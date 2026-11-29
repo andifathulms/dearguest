@@ -3,9 +3,19 @@
 .hm-actions { display: flex; flex-wrap: wrap; gap: 12px; }
 
 /* ---- hero: the dark stage, product first ---- */
+/* The painting's gilded silk falls down the right, behind the phones; its calm left
+   (~58 %) holds the copy. Phones: the jasmine band on top, the silk band at the foot. */
 .hm-hero {
-  background: radial-gradient(120% 90% at 85% 0%, #2E2131 0%, var(--dg-malam) 58%);
+  background: url('../brand/art/hero-bg-desktop.webp') 72% 50% / cover no-repeat, var(--dg-malam);
   padding-block: clamp(40px, 7vw, 88px) clamp(56px, 8vw, 104px);
+}
+@media (max-width: 900px) {
+  .hm-hero {
+    background:
+      url('../brand/art/hero-phone-top.webp') 50% -28px / 100% auto no-repeat,
+      url('../brand/art/hero-phone-bottom.webp') 50% 100% / 100% auto no-repeat,
+      var(--dg-malam);
+  }
 }
 .hm-hero-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 56px); align-items: center; }
 .hm-hero-copy { display: grid; gap: 24px; min-width: 0; }
@@ -69,8 +79,9 @@
   display: grid; grid-template-columns: minmax(0, 270px) minmax(0, 1fr); gap: clamp(28px, 5vw, 72px);
   align-items: center; border-radius: var(--dg-r-l);
   padding: clamp(24px, 4.5vw, 56px);
-  background: radial-gradient(90% 120% at 0% 0%, #2B202E 0%, var(--dg-malam) 60%);
-  box-shadow: 0 40px 80px -48px rgba(23, 17, 26, .6);
+  /* a jeweller's silk drape, its pool of light behind the phone */
+  background: url('../brand/art/stage-drape.webp') 30% 50% / cover no-repeat, var(--dg-malam);
+  box-shadow: inset 0 0 0 1px rgba(210, 174, 98, .22), 0 40px 80px -48px rgba(23, 17, 26, .6);
 }
 .hm-stage-phone { max-width: 270px; justify-self: center; }
 .hm-fade { animation: hm-fade .45s var(--dg-ease); }
@@ -95,7 +106,7 @@
 .hm-thumbs button[aria-pressed="true"] { border-color: var(--dg-prada); opacity: 1; }
 .hm-thumbs img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
 @media (max-width: 760px) {
-  .hm-stage { grid-template-columns: 1fr; }
+  .hm-stage { grid-template-columns: 1fr; background-position: 46% 0; background-size: auto 62%; }
   .hm-stage-phone { width: min(240px, 72%); }
   .hm-stage-info { justify-items: start; }
   .hm-thumbs { grid-auto-columns: 72px; width: 100%; }
@@ -139,7 +150,11 @@
 .hm-plan.featured { background: var(--dg-malam); color: var(--dg-on-malam); border-color: var(--dg-malam); box-shadow: 0 34px 60px -36px rgba(23, 17, 26, .7); }
 .hm-plan-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 26px; }
 .hm-plan-name { font: 600 16px/1 var(--dg-f-ui); }
-.hm-badge { font: 600 10.5px/1 var(--dg-f-ui); letter-spacing: .12em; text-transform: uppercase; padding: 7px 10px; border-radius: var(--dg-pill); background: var(--dg-prada); color: var(--dg-malam); }
+.hm-badge { font: 600 10.5px/1 var(--dg-f-ui); letter-spacing: .12em; text-transform: uppercase; padding: 7px 10px; border-radius: var(--dg-pill); background: var(--dg-leaf); color: var(--dg-malam); }
+/* the featured plan is sealed: a plum wax seal with the V pressed in, over the card's top edge */
+.hm-plan.featured { position: relative; padding-top: 64px; background: var(--dg-cloth), var(--dg-malam); box-shadow: inset 0 0 0 1px rgba(210, 174, 98, .3), 0 34px 60px -36px rgba(23, 17, 26, .7); }
+.hm-plan.featured::before { content: ""; position: absolute; top: -34px; left: calc(50% - 34px); width: 68px; height: 88px; background: url('../brand/art/wax-seal.webp') center / contain no-repeat; filter: drop-shadow(0 6px 8px rgba(10, 6, 12, .45)); }
+.hm-plan.featured::after { content: "V"; position: absolute; top: -34px; left: calc(50% - 34px); width: 68px; height: 68px; display: grid; place-items: center; font: 400 30px/1 var(--dg-f-display); color: #E3C27E; text-shadow: 0 1px 0 rgba(0, 0, 0, .45); }
 .hm-plan:not(.featured) .hm-badge { background: var(--dg-paper); color: var(--dg-prada-deep); }
 .hm-amount { display: grid; gap: 4px; }
 .hm-amount s { font-size: 14px; color: var(--dg-muted); text-decoration-color: var(--dg-bad); }
@@ -189,9 +204,21 @@
 @media (max-width: 860px) { .hm-faq-grid { grid-template-columns: 1fr; } }
 
 /* ---- closing ---- */
-.hm-closing { background: radial-gradient(80% 120% at 50% 100%, #2E2131 0%, var(--dg-malam) 62%); }
+/* the evening's end: lamps, jasmine and silk along the foot, the headline in the calm above */
+.hm-closing { background: url('../brand/art/closing-desktop.webp') 50% 100% / cover no-repeat, var(--dg-malam); padding-bottom: clamp(140px, 16vw, 220px); }
 .hm-closing-inner { display: grid; gap: 32px; justify-items: center; text-align: center; }
 .hm-closing .dg-display { max-width: 16ch; font-size: clamp(40px, 6vw, 72px); }
 
 /* the sticky bar must not cover the footer's last line on phones */
 @media (max-width: 760px) { .hm .dg-footer { padding-bottom: calc(100px + env(safe-area-inset-bottom, 0px)); } }
+
+/* ---- jasmine in the corners of the light bands (wide screens; on phones they'd crowd the headings) ---- */
+@media (min-width: 761px) {
+  .hm #fitur, .hm #faq { position: relative; }
+  .hm #fitur::before, .hm #faq::before {
+    content: ""; position: absolute; top: 0; width: clamp(150px, 15vw, 220px); aspect-ratio: 567 / 605;
+    background: url('../brand/art/melati-corner.webp') 0 0 / contain no-repeat; pointer-events: none;
+  }
+  .hm #fitur::before { right: 0; transform: scaleX(-1); }
+  .hm #faq::before { left: 0; }
+}

@@ -224,6 +224,43 @@
 .dg-input:focus { outline: none; border-color: var(--dg-ink-soft); box-shadow: 0 0 0 3px rgba(142, 106, 44, .16); }
 .dg-input::placeholder { color: #A99EA5; }
 
+/* ---- material: "Malam Prada" (brand art from PROMPT-BRAND-ASSETS.md, built by
+   scripts/build_brand_art.py). The night is cloth with a gold-leaf lattice pressed into it,
+   barely seen; gold words, numbers and buttons are real gold leaf, not flat paint. ---- */
+.dg {
+  --dg-cloth: linear-gradient(rgba(23, 17, 26, .93), rgba(23, 17, 26, .93)), url('./art/prada-tile.webp') 0 0 / 192px;
+  --dg-leaf: url('./art/gold-leaf.webp') 50% 50% / cover;
+}
+.dg-dark, .dg-footer { background: var(--dg-cloth), var(--dg-malam); }
+/* the leaf sheen: a soft band of light that crosses the gold now and then */
+.dg-foil, .dg-dark .dg-display em, .dg-dark .dg-h2 em, .dg-dark .dg-h3 em {
+  color: var(--dg-prada);
+  background: linear-gradient(105deg, transparent 40%, rgba(255, 244, 214, .55) 50%, transparent 60%) 200% 0 / 250% 100% no-repeat, var(--dg-leaf);
+  background-blend-mode: normal;   /* not the porcelain rule's multiply: clipped to text, it multiplies against black */
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+  padding-right: .08em; margin-right: -.08em;   /* the italic's overhang stays inside the clip */
+}
+/* on porcelain the leaf is burnished darker, so it keeps its contrast */
+.dg-display em, .dg-h2 em, .dg-h3 em {
+  background: linear-gradient(rgba(126, 90, 30, .72), rgba(126, 90, 30, .72)), var(--dg-leaf);
+  background-blend-mode: multiply;
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+  padding-right: .08em; margin-right: -.08em;
+}
+.dg-btn-gold {
+  background: linear-gradient(180deg, rgba(255, 246, 222, .28), transparent 55%), var(--dg-leaf);
+  box-shadow: inset 0 0 0 1px rgba(142, 106, 44, .45), 0 10px 24px -14px rgba(142, 106, 44, .8);
+}
+.dg-btn-gold:hover { background: linear-gradient(180deg, rgba(255, 246, 222, .4), transparent 60%), var(--dg-leaf); }
+@media (prefers-reduced-motion: no-preference) {
+  .dg-foil, .dg-dark .dg-display em, .dg-dark .dg-h2 em { animation: dg-sheen 9s var(--dg-ease) 1.2s infinite; }
+  @keyframes dg-sheen { 0% { background-position: 200% 0, 50% 50%; } 30%, 100% { background-position: -100% 0, 50% 50%; } }
+}
+/* a jasmine string, the divider above a centred heading */
+.dg-garland { display: block; width: min(380px, 78%); aspect-ratio: 1100 / 284; margin: 0 auto 8px; background: url('./art/melati-garland.webp') center / contain no-repeat; }
+
 @media (prefers-reduced-motion: reduce) {
   .dg *, .dg *::before, .dg *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }

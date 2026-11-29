@@ -267,6 +267,7 @@ function Pricing({ plans }) {
     <section className="dg-band" id="harga">
       <div className="dg-container">
         <div className="dg-head center">
+          <span className="dg-garland" aria-hidden="true" />
           <p className="dg-eyebrow">Harga</p>
           <h2 className="dg-h2">Sekali bayar, <em>tanpa biaya bulanan</em>.</h2>
           <p className="dg-lead">Mulai gratis. Bayar saat undangan siap diaktifkan.</p>
@@ -391,6 +392,7 @@ function Closing() {
   return (
     <section className="dg-band dg-dark hm-closing">
       <div className="dg-container hm-closing-inner">
+        <span className="dg-garland" aria-hidden="true" />
         <h2 className="dg-display">Hari kalian layak <em>dirayakan dengan indah</em>.</h2>
         <div className="hm-actions">
           <Link to="/register" className="dg-btn dg-btn-gold">Buat Undangan Gratis</Link>
