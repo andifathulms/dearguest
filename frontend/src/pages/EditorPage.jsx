@@ -28,8 +28,9 @@ import { Icon } from '../brand/icons.jsx'
 import EditorHeader from './editor/Header.jsx'
 import PublishCard, { StatusStrip } from './editor/PublishCard.jsx'
 import { StepTabs, StepRail, useActiveSection } from './editor/StepNav.jsx'
-import { checksFor } from './editor/progress.js'
+import { checksFor, SECTIONS, goTo } from './editor/progress.js'
 import { PhotoDrop, PhotosDrop, AudioPick } from './editor/media.jsx'
+import { Item, useOpenItems, whenLabel, dateLabel } from './editor/Item.jsx'
 
 
 
@@ -365,6 +366,7 @@ function EventAudience({ it, i, update, knownGroups }) {
 function EventsSection({ inv, reload, notify }) {
   const t = makeT(inv.copy_variant)
   const [items, setItems] = useState(inv.events.map(toDraft))
+  const items_ = useOpenItems()
   useEffect(() => { setItems(inv.events.map(toDraft)) }, [inv])
   const [guestGroups, setGuestGroups] = useState([])
   useEffect(() => {
@@ -428,17 +430,16 @@ function EventsSection({ inv, reload, notify }) {
       <p className="ed-card-sub">Semua acara pernikahan kalian. Hitung mundur mengarah ke acara utama.</p>
       {items.length === 0 && <p className="ed-empty">Belum ada acara.</p>}
       {items.map((it, i) => (
-        <div className="ed-item" key={it.id || `new-${i}`}>
-          <div className="ed-item-head">
-            <strong>{it.title || t(`events.type.${it.event_type}`)}{it.restricted && it.groups.length > 0 && <small className="ed-aud-tag"> · {it.groups.join(', ')}</small>}</strong>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+        <Item key={it.id || `new-${i}`} open={items_.isOpen(it.id || `new-${i}`, !it.id)} onToggle={() => items_.toggle(it.id || `new-${i}`, !it.id)}
+          title={<>{it.title || t(`events.type.${it.event_type}`)}{it.is_primary && <span className="ed-pill">Acara utama</span>}</>}
+          summary={[whenLabel(it.startLocal, TZ_LABEL[it.timezone]), it.venue_name, it.restricted && it.groups.length > 0 && `Grup: ${it.groups.join(', ')}`].filter(Boolean).join(' · ') || 'Belum diisi'}
+          controls={<>
               <div className="ed-reorder">
                 <button onClick={() => move(i, -1)} disabled={i === 0} aria-label="Naik">↑</button>
                 <button onClick={() => move(i, 1)} disabled={i === items.length - 1} aria-label="Turun">↓</button>
               </div>
               <button className="ed-mini ed-btn-danger" onClick={() => delOne(it, i)}>Hapus</button>
-            </div>
-          </div>
+            </>}>
           <div className="ed-row2">
             <div className="ed-field"><label htmlFor={`evt-${i}-type`}>Jenis acara</label>
               <select id={`evt-${i}-type`} className="ed-select" value={it.event_type} onChange={e => update(i, 'event_type', e.target.value)}>
@@ -470,8 +471,8 @@ function EventsSection({ inv, reload, notify }) {
             <div className="ed-field"><label htmlFor={`evt-${i}-dress`}>Dress code (opsional)</label><input id={`evt-${i}-dress`} className="ed-input" value={it.dress_code} onChange={e => update(i, 'dress_code', e.target.value)} /></div>
           </div>
           <EventAudience it={it} i={i} update={update} knownGroups={guestGroups} />
-          <button className="ed-btn ed-btn-sm" onClick={() => saveOne(it, i)}>Simpan Acara</button>
-        </div>
+          <button className="ed-btn ed-btn-sm" onClick={() => saveOne(it, i)}>Simpan acara</button>
+        </Item>
       ))}
       <div className="ed-add-row">
         {suggestions.map(type => (
@@ -486,6 +487,7 @@ function EventsSection({ inv, reload, notify }) {
 /* ---------------- Stories ---------------- */
 function StoriesSection({ inv, reload, notify }) {
   const [items, setItems] = useState(inv.stories)
+  const items_ = useOpenItems()
   useEffect(() => setItems(inv.stories), [inv])
   const update = (i, k, v) => setItems(arr => arr.map((it, j) => j === i ? { ...it, [k]: v } : it))
   const addDraft = () => setItems(arr => [...arr, { title: '', description: '', date: '', order: arr.length }])
@@ -525,23 +527,22 @@ function StoriesSection({ inv, reload, notify }) {
       <p className="ed-card-sub">Perjalanan cinta kalian (opsional).</p>
       {items.length === 0 && <p className="ed-empty">Belum ada kisah.</p>}
       {items.map((it, i) => (
-        <div className="ed-item" key={it.id || `new-${i}`}>
-          <div className="ed-item-head"><strong>{it.title || 'Kisah baru'}</strong>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+        <Item key={it.id || `new-${i}`} open={items_.isOpen(it.id || `new-${i}`, !it.id)} onToggle={() => items_.toggle(it.id || `new-${i}`, !it.id)}
+          title={it.title || 'Kisah baru'} summary={[dateLabel(it.date), it.description && `${it.description.slice(0, 60)}${it.description.length > 60 ? '…' : ''}`].filter(Boolean).join(' · ')}
+          controls={<>
               <div className="ed-reorder">
                 <button onClick={() => move(i, -1)} disabled={i === 0} aria-label="Naik">↑</button>
                 <button onClick={() => move(i, 1)} disabled={i === items.length - 1} aria-label="Turun">↓</button>
               </div>
               <button className="ed-mini ed-btn-danger" onClick={() => delOne(it, i)}>Hapus</button>
-            </div>
-          </div>
+            </>}>
           <div className="ed-row2">
             <div className="ed-field"><label htmlFor={`sty-${i}-title`}>Judul</label><input id={`sty-${i}-title`} className="ed-input" value={it.title} onChange={e => update(i, 'title', e.target.value)} /></div>
             <div className="ed-field"><label htmlFor={`sty-${i}-date`}>Tanggal (opsional)</label><input id={`sty-${i}-date`} className="ed-input" type="date" value={it.date || ''} onChange={e => update(i, 'date', e.target.value)} /></div>
           </div>
           <div className="ed-field"><label htmlFor={`sty-${i}-desc`}>Cerita</label><textarea id={`sty-${i}-desc`} className="ed-textarea" value={it.description} onChange={e => update(i, 'description', e.target.value)} /></div>
-          <button className="ed-btn ed-btn-sm" onClick={() => saveOne(it)}>Simpan Kisah</button>
-        </div>
+          <button className="ed-btn ed-btn-sm" onClick={() => saveOne(it)}>Simpan kisah</button>
+        </Item>
       ))}
       <button className="ed-btn-ghost ed-btn ed-btn-sm" onClick={addDraft}>+ Tambah Kisah</button>
     </div>
@@ -621,6 +622,7 @@ function GallerySection({ inv, reload, notify }) {
 /* ---------------- Gifts ---------------- */
 function GiftsSection({ inv, reload, notify }) {
   const [items, setItems] = useState(inv.bank_accounts)
+  const items_ = useOpenItems()
   const [qris, setQris] = useState({})
   useEffect(() => setItems(inv.bank_accounts), [inv])
   const update = (i, k, v) => setItems(arr => arr.map((it, j) => j === i ? { ...it, [k]: v } : it))
@@ -650,10 +652,9 @@ function GiftsSection({ inv, reload, notify }) {
       <p className="ed-card-sub">Rekening bank, e-wallet, atau QRIS untuk tamu yang ingin memberi.</p>
       {items.length === 0 && <p className="ed-empty">Belum ada rekening.</p>}
       {items.map((it, i) => (
-        <div className="ed-item" key={it.id || `new-${i}`}>
-          <div className="ed-item-head"><strong>{it.bank_name || 'Rekening baru'}</strong>
-            <button className="ed-mini ed-btn-danger" onClick={() => delOne(it, i)}>Hapus</button>
-          </div>
+        <Item key={it.id || `new-${i}`} open={items_.isOpen(it.id || `new-${i}`, !it.id)} onToggle={() => items_.toggle(it.id || `new-${i}`, !it.id)}
+          title={it.bank_name || 'Rekening baru'} summary={[it.account_type === 'qris' ? 'QRIS' : it.account_number, it.account_name && `a.n. ${it.account_name}`].filter(Boolean).join(' · ')}
+          controls={<button className="ed-mini ed-btn-danger" onClick={() => delOne(it, i)}>Hapus</button>}>
           <div className="ed-row2">
             <div className="ed-field"><label htmlFor={`gift-${i}-type`}>Jenis</label>
               <select id={`gift-${i}-type`} className="ed-select" value={it.account_type} onChange={e => update(i, 'account_type', e.target.value)}>
@@ -663,16 +664,37 @@ function GiftsSection({ inv, reload, notify }) {
             <div className="ed-field"><label htmlFor={`gift-${i}-name`}>Nama (bank / e-wallet)</label><input id={`gift-${i}-name`} className="ed-input" value={it.bank_name} onChange={e => update(i, 'bank_name', e.target.value)} placeholder="BCA / GoPay / QRIS" /></div>
           </div>
           {it.account_type !== 'qris' && (
-            <div className="ed-field"><label htmlFor={`gift-${i}-num`}>Nomor</label><input id={`gift-${i}-num`} className="ed-input" value={it.account_number} onChange={e => update(i, 'account_number', e.target.value)} /></div>
+            <div className="ed-field"><label htmlFor={`gift-${i}-num`}>Nomor</label><input id={`gift-${i}-num`} className="ed-input" inputMode="numeric" value={it.account_number} onChange={e => update(i, 'account_number', e.target.value)} /></div>
           )}
           <div className="ed-field"><label htmlFor={`gift-${i}-holder`}>Atas nama</label><input id={`gift-${i}-holder`} className="ed-input" value={it.account_name} onChange={e => update(i, 'account_name', e.target.value)} /></div>
           {it.account_type === 'qris' && (
             <PhotoDrop id={`gift-${i}-qris`} label="Gambar QRIS" current={it.qris_image} pending={qris[i]} onFile={f => setQris(q => ({ ...q, [i]: f }))} />
           )}
-          <button className="ed-btn ed-btn-sm" onClick={() => saveOne(it, i)}>Simpan</button>
-        </div>
+          <button className="ed-btn ed-btn-sm" onClick={() => saveOne(it, i)}>Simpan rekening</button>
+        </Item>
       ))}
       <button className="ed-btn-ghost ed-btn ed-btn-sm" onClick={addDraft}>+ Tambah Rekening</button>
+    </div>
+  )
+}
+
+/* ---------------- Phone bottom bar ---------------- */
+// Thumb-reach actions on phones: switch between editing and the preview, and
+// go on to the next step. On the last step it publishes (or opens the live page).
+function BottomBar({ inv, active, showPreview, setShowPreview }) {
+  const idx = SECTIONS.findIndex(s => s.id === active)
+  const next = SECTIONS[idx + 1]
+  return (
+    <div className="ed-bottom">
+      <div className="ed-seg" role="group" aria-label="Tampilan">
+        <button type="button" aria-pressed={!showPreview} onClick={() => setShowPreview(false)}>Edit</button>
+        <button type="button" aria-pressed={showPreview} onClick={() => setShowPreview(true)}>Pratinjau</button>
+      </div>
+      {!showPreview && (next
+        ? <button type="button" className="ed-btn ed-btn-sm" onClick={() => goTo(`sec-${next.id}`)}>{next.id === 'publikasi' ? 'Publikasikan' : `Lanjut: ${next.label}`}{Icon.arrow}</button>
+        : inv.is_active
+          ? <a className="ed-btn ed-btn-sm" href={`/${inv.slug}`} target="_blank" rel="noopener noreferrer">Lihat undangan{Icon.external}</a>
+          : null)}
     </div>
   )
 }
@@ -787,7 +809,8 @@ export default function EditorPage() {
       )}
       </div>
 
-      {toast && <div className="ed-toast">{toast}</div>}
+      <BottomBar inv={inv} active={active} showPreview={showPreview} setShowPreview={setShowPreview} />
+      {toast && <div className="ed-toast" role="status">{toast}</div>}
     </div>
   )
 }
