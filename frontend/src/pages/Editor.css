@@ -225,6 +225,18 @@
   .ed-item:not(.open) .ed-item-ctrl { display: none; }
 }
 
+/* Default texts (Teks & ayat) */
+.ed-default { margin: 0; border: 1px solid var(--dg-line); border-radius: 12px; background: #fdfbf8; padding: 0.9rem 1rem; display: grid; gap: 0.5rem; justify-items: start; }
+.ed-default figcaption { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dg-muted); }
+.ed-default blockquote { margin: 0; font-size: 0.95rem; font-style: italic; line-height: 1.6; color: var(--dg-ink-soft); }
+.ed-reset { margin-top: 0.4rem; font-size: 0.84rem; }
+
+/* Empty states: what goes here, and whether it can be skipped. */
+.ed-empty-state { border: 1px dashed #d8cdbd; border-radius: 12px; padding: 1rem 1.1rem; margin-bottom: 0.9rem; background: #fdfbf8; display: grid; gap: 0.4rem; }
+.ed-empty-state p { margin: 0; font-size: 0.92rem; line-height: 1.55; color: var(--dg-ink-soft); }
+.ed-empty-state b { color: var(--dg-ink); }
+.ed-empty-state .ed-add-row { margin-top: 0.35rem; }
+
 .ed-empty { font-size: 0.92rem; color: var(--dg-muted); padding: 0.25rem 0 1rem; margin: 0; }
 
 .ed-gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 0.75rem; margin: 0 0 1rem; }

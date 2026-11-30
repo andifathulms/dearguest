@@ -25,7 +25,7 @@ import '../brand/brand.css'
 import './Editor.css'
 import { copyText } from '../utils/clipboard.js'
 import { Icon } from '../brand/icons.jsx'
-import EditorHeader from './editor/Header.jsx'
+import EditorHeader, { EdIcon } from './editor/Header.jsx'
 import ThemePicker from './editor/ThemePicker.jsx'
 import PublishCard, { StatusStrip } from './editor/PublishCard.jsx'
 import { StepTabs, StepRail, useActiveSection } from './editor/StepNav.jsx'
@@ -112,6 +112,37 @@ function ThemeSection({ inv, patchInv, notify }) {
   )
 }
 
+/* A text the variant writes for the couple: shown as the default until they
+   choose to change it, so the default never looks like something they typed. */
+function DefaultText({ id, label, value, fallback, onChange }) {
+  const [editing, setEditing] = useState(false)
+  const ref = useRef(null)
+  useEffect(() => { if (editing) ref.current?.focus() }, [editing])
+  if (!value && !editing) {
+    return (
+      <div className="ed-field">
+        <span className="ed-label" id={`${id}-label`}>{label}</span>
+        <figure className="ed-default" aria-labelledby={`${id}-label`}>
+          <figcaption>Teks bawaan</figcaption>
+          <blockquote>{fallback}</blockquote>
+          <button type="button" className="ed-link" onClick={() => { onChange(fallback); setEditing(true) }}>{EdIcon.pencil}Ubah teks</button>
+        </figure>
+      </div>
+    )
+  }
+  function reset() {
+    if (value !== fallback && !window.confirm('Kembalikan ke teks bawaan? Teks kalian akan dihapus.')) return
+    onChange(''); setEditing(false)
+  }
+  return (
+    <div className="ed-field">
+      <label htmlFor={id}>{label}</label>
+      <textarea id={id} ref={ref} className="ed-textarea" value={value} onChange={e => onChange(e.target.value)} />
+      <button type="button" className="ed-voucher-toggle ed-reset" onClick={reset}>Kembali ke teks bawaan</button>
+    </div>
+  )
+}
+
 /* Teks & ayat: language style, opening and closing texts, the verse. */
 function TextSection({ inv, patchInv }) {
   const { f, set } = useInvFields(inv, 'teks', [
@@ -132,16 +163,8 @@ function TextSection({ inv, patchInv }) {
         </select>
         <p className="ed-hint">Mengatur salam, nama acara, dan ayat bawaan.</p>
       </div>
-      <div className="ed-field">
-        <label htmlFor="set-opening">Teks pembuka</label>
-        <textarea id="set-opening" className="ed-textarea" value={f.opening_text} onChange={e => set('opening_text', e.target.value)} placeholder={tv('greeting.default')} />
-        <p className="ed-hint">Kosongkan untuk memakai teks bawaan.</p>
-      </div>
-      <div className="ed-field">
-        <label htmlFor="set-closing">Teks penutup</label>
-        <textarea id="set-closing" className="ed-textarea" value={f.closing_text} onChange={e => set('closing_text', e.target.value)} placeholder={tv('closing.default')} />
-        <p className="ed-hint">Kosongkan untuk memakai teks bawaan.</p>
-      </div>
+      <DefaultText id="set-opening" label="Teks pembuka" value={f.opening_text} fallback={tv('greeting.default')} onChange={v => set('opening_text', v)} />
+      <DefaultText id="set-closing" label="Teks penutup" value={f.closing_text} fallback={tv('closing.default')} onChange={v => set('closing_text', v)} />
       <div className="ed-field">
         <label htmlFor="set-scripture">Ayat / kutipan</label>
         <select id="set-scripture" className="ed-select" value={f.scripture_mode} onChange={e => set('scripture_mode', e.target.value)}>
@@ -410,7 +433,11 @@ function EventsSection({ inv, reload, notify }) {
     <div className="ed-card">
       <h2>Rangkaian Acara</h2>
       <p className="ed-card-sub">Semua acara pernikahan kalian. Hitung mundur mengarah ke acara utama.</p>
-      {items.length === 0 && <p className="ed-empty">Belum ada acara.</p>}
+      {items.length === 0 && (
+        <div className="ed-empty-state">
+          <p><b>Belum ada acara.</b> Tambahkan akad, pemberkatan, resepsi, atau acara adat. Tamu melihat tanggal, tempat, dan peta setiap acara.</p>
+        </div>
+      )}
       {items.map((it, i) => (
         <Item key={it.id || `new-${i}`} open={items_.isOpen(it.id || `new-${i}`, !it.id)} onToggle={() => items_.toggle(it.id || `new-${i}`, !it.id)}
           title={<>{it.title || t(`events.type.${it.event_type}`)}{it.is_primary && <span className="ed-pill">Acara utama</span>}</>}
@@ -472,7 +499,7 @@ function StoriesSection({ inv, reload, notify }) {
   const items_ = useOpenItems()
   useEffect(() => setItems(inv.stories), [inv.stories])
   const update = (i, k, v) => setItems(arr => arr.map((it, j) => j === i ? { ...it, [k]: v } : it))
-  const addDraft = () => setItems(arr => [...arr, { title: '', description: '', date: '', order: arr.length }])
+  const addDraft = (title = '') => setItems(arr => [...arr, { title, description: '', date: '', order: arr.length }])
 
   async function move(i, dir) {
     const j = i + dir
@@ -507,7 +534,17 @@ function StoriesSection({ inv, reload, notify }) {
     <div className="ed-card">
       <h2>Kisah Cinta</h2>
       <p className="ed-card-sub">Perjalanan cinta kalian (opsional).</p>
-      {items.length === 0 && <p className="ed-empty">Belum ada kisah.</p>}
+      {items.length === 0 && (
+        <div className="ed-empty-state">
+          <p><b>Ceritakan perjalanan kalian</b> dalam beberapa momen, mis. pertama bertemu, lamaran, dan hari bahagia.</p>
+          <p className="ed-hint">Bagian ini boleh dilewati. Tanpa kisah, bagian ini tidak tampil di undangan.</p>
+          <div className="ed-add-row">
+            {['Pertama bertemu', 'Lamaran', 'Menuju hari bahagia'].map(title => (
+              <button key={title} type="button" className="ed-btn-ghost ed-btn ed-btn-sm" onClick={() => addDraft(title)}>+ {title}</button>
+            ))}
+          </div>
+        </div>
+      )}
       {items.map((it, i) => (
         <Item key={it.id || `new-${i}`} open={items_.isOpen(it.id || `new-${i}`, !it.id)} onToggle={() => items_.toggle(it.id || `new-${i}`, !it.id)}
           title={it.title || 'Kisah baru'} summary={[dateLabel(it.date), it.description && `${it.description.slice(0, 60)}${it.description.length > 60 ? '…' : ''}`].filter(Boolean).join(' · ')}
@@ -526,7 +563,7 @@ function StoriesSection({ inv, reload, notify }) {
           <button className="ed-btn ed-btn-sm" onClick={() => saveOne(it)}>Simpan kisah</button>
         </Item>
       ))}
-      <button className="ed-btn-ghost ed-btn ed-btn-sm" onClick={addDraft}>+ Tambah Kisah</button>
+      {items.length > 0 && <button className="ed-btn-ghost ed-btn ed-btn-sm" onClick={() => addDraft()}>+ Tambah kisah</button>}
     </div>
   )
 }
@@ -597,6 +634,7 @@ function GallerySection({ inv, reload, notify }) {
         </div>
       )}
       <PhotosDrop id="gal-file" busy={busy} progress={progress} onFiles={upload} />
+      {inv.photos.length === 0 && <p className="ed-hint">Tanpa foto, galeri tidak tampil di undangan. 6 sampai 12 foto biasanya pas.</p>}
     </div>
   )
 }
@@ -608,7 +646,7 @@ function GiftsSection({ inv, reload, notify }) {
   const [qris, setQris] = useState({})
   useEffect(() => setItems(inv.bank_accounts), [inv.bank_accounts])
   const update = (i, k, v) => setItems(arr => arr.map((it, j) => j === i ? { ...it, [k]: v } : it))
-  const addDraft = () => setItems(arr => [...arr, { account_type: 'bank', bank_name: '', account_number: '', account_name: '', order: arr.length }])
+  const addDraft = (account_type = 'bank') => setItems(arr => [...arr, { account_type, bank_name: account_type === 'qris' ? 'QRIS' : '', account_number: '', account_name: '', order: arr.length }])
 
   async function saveOne(it, i) {
     try {
@@ -632,7 +670,12 @@ function GiftsSection({ inv, reload, notify }) {
     <div className="ed-card">
       <h2>Amplop digital</h2>
       <p className="ed-card-sub">Rekening bank, e-wallet, atau QRIS untuk tamu yang ingin memberi.</p>
-      {items.length === 0 && <p className="ed-empty">Belum ada rekening.</p>}
+      {items.length === 0 && (
+        <div className="ed-empty-state">
+          <p><b>Belum ada rekening.</b> Tamu bisa menyalin nomor rekening atau memindai QRIS dengan satu ketukan.</p>
+          <p className="ed-hint">Bagian ini boleh dilewati. Kalian juga bisa memakai wishlist atau alamat kado di bawah.</p>
+        </div>
+      )}
       {items.map((it, i) => (
         <Item key={it.id || `new-${i}`} open={items_.isOpen(it.id || `new-${i}`, !it.id)} onToggle={() => items_.toggle(it.id || `new-${i}`, !it.id)}
           title={it.bank_name || 'Rekening baru'} summary={[it.account_type === 'qris' ? 'QRIS' : it.account_number, it.account_name && `a.n. ${it.account_name}`].filter(Boolean).join(' · ')}
@@ -655,7 +698,11 @@ function GiftsSection({ inv, reload, notify }) {
           <button className="ed-btn ed-btn-sm" onClick={() => saveOne(it, i)}>Simpan rekening</button>
         </Item>
       ))}
-      <button className="ed-btn-ghost ed-btn ed-btn-sm" onClick={addDraft}>+ Tambah Rekening</button>
+      <div className="ed-add-row">
+        <button className="ed-btn-ghost ed-btn ed-btn-sm" onClick={() => addDraft('bank')}>+ Rekening bank</button>
+        <button className="ed-btn-ghost ed-btn ed-btn-sm" onClick={() => addDraft('ewallet')}>+ E-wallet</button>
+        <button className="ed-btn-ghost ed-btn ed-btn-sm" onClick={() => addDraft('qris')}>+ QRIS</button>
+      </div>
     </div>
   )
 }
