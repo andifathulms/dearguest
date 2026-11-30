@@ -41,6 +41,9 @@ MIDDLEWARE = [
 
 ROOT_URLCONF = 'config.urls'
 
+# Saving an event looks up a pasted maps.app.goo.gl link once for its pin (maps.py).
+MAPS_RESOLVE_SHORT_LINKS = config('MAPS_RESOLVE_SHORT_LINKS', default=True, cast=bool)
+
 # Django admin (config/admin_site.py): its own path and a TOTP second factor.
 ADMIN_URL = config('ADMIN_URL', default='admin/').strip('/') + '/'
 ADMIN_REQUIRE_OTP = config('ADMIN_REQUIRE_OTP', default=not DEBUG, cast=bool)

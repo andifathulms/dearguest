@@ -337,8 +337,12 @@ class EventWriteSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError({'end': 'Waktu selesai harus setelah waktu mulai.'})
         # A share link or "lat, lng" -> cleaned link + coordinates (maps.py).
         if 'maps_link' in attrs:
+            inst = self.instance
+            if inst is not None and attrs['maps_link'] and attrs['maps_link'] == inst.maps_link and inst.lat is not None:
+                attrs.pop('maps_link')   # unchanged and already located: no second lookup
+                return attrs
             try:
-                attrs['maps_link'], attrs['lat'], attrs['lng'] = maps.normalise_maps_input(attrs['maps_link'])
+                attrs['maps_link'], attrs['lat'], attrs['lng'] = maps.normalise_maps_input(attrs['maps_link'], resolve=True)
             except maps.MapsInputError as exc:
                 raise serializers.ValidationError({'maps_link': str(exc)})
         return attrs

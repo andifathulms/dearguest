@@ -6,6 +6,7 @@ import { invitationUrl } from '../utils/publicUrl.js'
 import { getTheme } from '../themes/registry.js'
 import { makeT, variantOptions, variantMeta } from '../copy/copy.js'
 import { EVENT_TIMEZONES, TZ_LABEL, fromLocalInput, toLocalInputValue } from '../utils/dates.js'
+import { readMapsInput, previewMapUrls } from '../utils/maps.js'
 import scriptureData from '../copy/scripture.json'
 
 // Packs that offer photo filters declare them in their theme.json (tiny files,
@@ -332,6 +333,35 @@ const toDraft = e => ({
   groups: e.groups || [], restricted: (e.groups || []).length > 0,
 })
 
+// The events as the preview should show them while they're being edited:
+// a saved, untouched event as the server sent it, an edited or new one built
+// here (its map links by utils/maps.js). New events need a start time first.
+const EVENT_FIELDS = ['event_type', 'title', 'startLocal', 'endLocal', 'timezone', 'venue_name', 'address', 'maps_link', 'dress_code', 'is_primary']
+function previewEvents(items, saved) {
+  return items.flatMap((it, i) => {
+    const orig = it.id && saved.find(e => e.id === it.id)
+    if (orig) {
+      const before = toDraft(orig)
+      if (EVENT_FIELDS.every(k => (before[k] ?? '') === (it[k] ?? ''))) return [{ ...orig, order: i }]
+    }
+    if (!it.startLocal) return orig ? [{ ...orig, order: i }] : []
+    return [{
+      ...(orig || {}), id: it.id || `new-${i}`, event_type: it.event_type, title: it.title, timezone: it.timezone,
+      start: fromLocalInput(it.startLocal, it.timezone), end: it.endLocal ? fromLocalInput(it.endLocal, it.timezone) : null,
+      venue_name: it.venue_name, address: it.address, dress_code: it.dress_code, is_primary: Boolean(it.is_primary),
+      order: i, groups: it.restricted ? it.groups : [], ...previewMapUrls(it),
+    }]
+  })
+}
+
+// Under the maps field: what was understood from the paste, before saving.
+function MapsHint({ value }) {
+  if (!value?.trim()) return <p className="ed-hint">Di Google Maps: buka tempatnya → Bagikan → Salin link, lalu tempel di sini.</p>
+  const read = readMapsInput(value)
+  if (read.error) return <p className="ed-hint ed-warn">{read.error}</p>
+  return <p className="ed-hint">{read.coords ? 'Titik lokasi terbaca. Peta menunjuk titik ini.' : 'Link Google Maps terbaca. Titiknya dicari saat disimpan.'}</p>
+}
+
 // "Siapa yang melihat acara ini": everyone, or only some guest groups (e.g.
 // akad for Keluarga, or reception sessions by group). Groups come from the
 // guest list; a name can also be typed before the guests are added.
@@ -373,6 +403,10 @@ function EventsSection({ inv, reload, notify }) {
   const [items, setItems] = useState(inv.events.map(toDraft))
   const items_ = useOpenItems()
   useEffect(() => { setItems(inv.events.map(toDraft)) }, [inv.events])
+  // Unsaved changes show in the live preview too.
+  const { setDraft } = useEditor()
+  useEffect(() => { setDraft('events', { events: previewEvents(items, inv.events) }) }, [items, inv.events, setDraft])
+  useEffect(() => () => setDraft('events', undefined), [setDraft])
   const [guestGroups, setGuestGroups] = useState([])
   useEffect(() => {
     api.get(`/invitations/${inv.slug}/guests/`)
@@ -476,7 +510,7 @@ function EventsSection({ inv, reload, notify }) {
           <div className="ed-field"><label htmlFor={`evt-${i}-venue`}>Nama tempat</label><input id={`evt-${i}-venue`} className="ed-input" value={it.venue_name} onChange={e => update(i, 'venue_name', e.target.value)} /></div>
           <div className="ed-field"><label htmlFor={`evt-${i}-addr`}>Alamat</label><textarea id={`evt-${i}-addr`} className="ed-textarea" value={it.address} onChange={e => update(i, 'address', e.target.value)} /></div>
           <div className="ed-row2">
-            <div className="ed-field"><label htmlFor={`evt-${i}-maps`}>Link Google Maps atau koordinat</label><input id={`evt-${i}-maps`} className="ed-input" value={it.maps_link} onChange={e => update(i, 'maps_link', e.target.value)} placeholder="https://maps.app.goo.gl/… atau -7.80, 110.36" /></div>
+            <div className="ed-field"><label htmlFor={`evt-${i}-maps`}>Link Google Maps atau koordinat</label><input id={`evt-${i}-maps`} className="ed-input" value={it.maps_link} onChange={e => update(i, 'maps_link', e.target.value)} placeholder="https://maps.app.goo.gl/… atau -7.80, 110.36" /><MapsHint value={it.maps_link} /></div>
             <div className="ed-field"><label htmlFor={`evt-${i}-dress`}>Dress code (opsional)</label><input id={`evt-${i}-dress`} className="ed-input" value={it.dress_code} onChange={e => update(i, 'dress_code', e.target.value)} /></div>
           </div>
           <EventAudience it={it} i={i} update={update} knownGroups={guestGroups} />

@@ -2,7 +2,9 @@
 URLs are refused, and the iframe URL is always built by the server."""
 from decimal import Decimal
 
-from django.test import SimpleTestCase
+from unittest import mock
+
+from django.test import SimpleTestCase, override_settings
 
 from apps.invitations import maps
 from apps.invitations.models import Event
@@ -32,6 +34,42 @@ class NormaliseMapsInputTests(SimpleTestCase):
         _, lat, lng = maps.normalise_maps_input(url)
         self.assertEqual((lat, lng), (Decimal('-7.803820'), Decimal('110.362392')))
 
+    def test_the_link_is_found_in_shared_text(self):
+        # Maps' share sheet often copies the place name and address with the link.
+        for raw in ('Baruga Makassar\nJl. Sultan Alauddin\nhttps://maps.app.goo.gl/AbCdEf123',
+                    'Baruga https://maps.app.goo.gl/AbCdEf123.'):
+            with self.subTest(raw=raw):
+                self.assertEqual(maps.normalise_maps_input(raw), ('https://maps.app.goo.gl/AbCdEf123', None, None))
+
+    def test_a_dropped_pin_search_link_carries_coordinates(self):
+        _, lat, lng = maps.normalise_maps_input('https://www.google.com/maps/search/-5.1477,+119.4327?entry=tts')
+        self.assertEqual((lat, lng), (Decimal('-5.147700'), Decimal('119.432700')))
+
+    def test_a_short_link_is_resolved_only_when_asked(self):
+        place = 'https://www.google.com/maps/place/Baruga/@-5.14,119.43,17z/data=!3d-5.1477!4d119.4327'
+        with mock.patch.object(maps, '_resolve_short', return_value=maps._coords_from_url(place)) as resolve:
+            self.assertEqual(maps.normalise_maps_input('https://maps.app.goo.gl/AbCdEf123')[1:], (None, None))
+            resolve.assert_not_called()
+            self.assertEqual(maps.normalise_maps_input('https://maps.app.goo.gl/AbCdEf123', resolve=True)[1:],
+                             (Decimal('-5.147700'), Decimal('119.432700')))
+
+    def test_resolving_reads_only_a_google_maps_redirect(self):
+        def answer(location, code=302):
+            err = maps.urllib.error.HTTPError('u', code, 'x', {'Location': location}, None)
+            opener = mock.Mock(open=mock.Mock(side_effect=err))
+            return mock.patch.object(maps.urllib.request, 'build_opener', return_value=opener)
+        with answer('https://www.google.com/maps/place/X/data=!3d-5.1477!4d119.4327'):
+            self.assertEqual(maps._resolve_short('https://maps.app.goo.gl/AbCdEf123'), (Decimal('-5.147700'), Decimal('119.432700')))
+        with answer('https://evil.example/maps/@-5.1,119.4,17z'):
+            self.assertIsNone(maps._resolve_short('https://maps.app.goo.gl/AbCdEf123'))
+        with answer('', 404):
+            self.assertIsNone(maps._resolve_short('https://maps.app.goo.gl/AbCdEf123'))
+        # Only maps.app.goo.gl short ids are ever requested.
+        with mock.patch.object(maps.urllib.request, 'build_opener') as build:
+            self.assertIsNone(maps._resolve_short('https://goo.gl/maps/xyz'))
+            self.assertIsNone(maps._resolve_short('https://maps.app.goo.gl/../etc'))
+            build.assert_not_called()
+
     def test_refused_inputs(self):
         embed = '<iframe src="https://www.google.com/maps/embed?pb=!1m18" width="600"></iframe>'
         with self.assertRaisesMessage(maps.MapsInputError, 'bukan kode embed'):
@@ -42,6 +80,7 @@ class NormaliseMapsInputTests(SimpleTestCase):
                 maps.normalise_maps_input(raw)
 
 
+@override_settings(MAPS_RESOLVE_SHORT_LINKS=False)
 class EventMapsApiTests(APITestBase):
     def setUp(self):
         super().setUp()
