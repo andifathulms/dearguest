@@ -167,6 +167,13 @@ Vowvella's own operator app. It is separate from the Django admin, which stays t
 - **Publishing:** an article is live when `status='published'` and `published_at` has passed, so a future time
   schedules it. A live article keeps its slug.
 - **Rights:** Staf write and publish; only the owner deletes.
+- **Readers (`blog_views.py`):**
+  - The SPA posts `/api/blog/<slug>/view/` once per browser session. The server counts once per address and
+    article per half hour (cache only), and never counts crawlers or articles that aren't live.
+  - Only counts are kept: `Article.views`, and `ArticleViewDay` per day (WIB) and kind of source. The referrer is
+    reduced to that kind and dropped.
+  - The public API shows a count only from `BlogSettings.public_views_threshold` (default 20, set by the owner in
+    the backoffice). Staff see every count in the Artikel analytics and the editor.
 
 ### Production: the VPS
 The generic procedure (rollback, restore, rotating secrets, incidents) is in `RUNBOOK.md`. This VPS:
