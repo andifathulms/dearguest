@@ -1,7 +1,7 @@
 /* ===== /tema/:id: one theme, its demo in a phone, on the dark stage ===== */
 .td-stage { background: radial-gradient(90% 110% at 15% 0%, #2E2131 0%, var(--dg-malam) 60%); padding-block: clamp(32px, 5vw, 72px); }
 .td-main { display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 1fr); gap: clamp(32px, 6vw, 88px); align-items: start; }
-.td-phone { justify-self: center; width: min(100%, 380px); aspect-ratio: 390 / 844; position: sticky; top: calc(88px + env(safe-area-inset-top, 0px)); }
+.td-phone { justify-self: center; width: min(100%, 380px, calc((100svh - 128px) * 390 / 844)); aspect-ratio: 390 / 844; position: sticky; top: calc(88px + env(safe-area-inset-top, 0px)); }
 .td-phone > iframe, .td-phone > img { background: #fff; }
 
 .td-info { display: grid; gap: 18px; align-content: start; padding-top: 8px; min-width: 0; }
