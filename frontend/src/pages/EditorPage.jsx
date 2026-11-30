@@ -26,6 +26,7 @@ import { normaliseCode, voucherLabel } from '../utils/vouchers.js'
 import '../brand/brand.css'
 import './Editor.css'
 import { copyText } from '../utils/clipboard.js'
+import { Icon } from '../brand/icons.jsx'
 
 const ADMIN_WA = import.meta.env.VITE_ADMIN_WHATSAPP_NUMBER || '628123456789'
 
@@ -739,10 +740,17 @@ function AddonPicker({ addons, picked, onToggle, owned = [] }) {
 }
 
 function PayBox({ total, methods, notify }) {
+  // Without payment methods set in the backoffice, the admin sends the account by WhatsApp.
+  if (methods.length === 0) {
+    return (
+      <div className="ed-pay">
+        <p className="ed-pay-total">Total <b>{formatRp(total)}</b>. Admin akan mengirim nomor rekening lewat WhatsApp.</p>
+      </div>
+    )
+  }
   return (
     <div className="ed-pay">
-      <p className="ed-pay-total">Bayar <b>{formatRp(total)}</b> ke salah satu:</p>
-      {methods.length === 0 && <p className="ed-pay-none">Nomor rekening dikirim admin lewat WhatsApp.</p>}
+      <p className="ed-pay-total">Transfer <b>{formatRp(total)}</b> ke salah satu:</p>
       {methods.map((m, i) => m.kind === 'qris' && m.qris_image ? (
         <figure key={i} className="ed-pay-qris">
           <a href={m.qris_image} target="_blank" rel="noopener noreferrer"><img src={m.qris_image} alt={`QRIS ${m.account_name || 'Vowvella'}`} /></a>
@@ -750,11 +758,20 @@ function PayBox({ total, methods, notify }) {
         </figure>
       ) : (
         <div key={i} className="ed-pay-acct">
-          <span><b>{m.label}</b> {m.account_number}{m.account_name ? <small> a.n. {m.account_name}</small> : null}</span>
+          <span><b>{m.label}</b> <span className="ed-pay-num">{m.account_number}</span>{m.account_name ? <small> a.n. {m.account_name}</small> : null}</span>
           <button type="button" className="ed-mini" onClick={() => copyText(m.account_number).then(() => notify('Nomor disalin'), () => {})}>Salin</button>
         </div>
       ))}
     </div>
+  )
+}
+
+// The WhatsApp hand-off: opens the chat with the payment message.
+function WaButton({ href, onClick, children }) {
+  return (
+    <a className="ed-btn ed-btn-wa" href={href} target="_blank" rel="noopener noreferrer" onClick={onClick}>
+      {Icon.whatsapp}{children}
+    </a>
   )
 }
 
@@ -795,7 +812,7 @@ function AddonCard({ inv, shop, reload, notify }) {
           {picked.length > 0 && (
             <>
               <PayBox total={total} methods={shop.methods} notify={notify} />
-              <a className="ed-mini ed-pay-wa" href={waUrl} target="_blank" rel="noopener noreferrer" onClick={request}>Saya sudah bayar · kirim bukti</a>
+              <WaButton href={waUrl} onClick={request}>Kirim bukti bayar {formatRp(total)}</WaButton>
             </>
           )}
         </div>
@@ -842,21 +859,33 @@ function ActivateCard({ inv, shop, reload, notify }) {
     finally { setActivating(false) }
   }
 
-  // Status: draft → requested → code-issued → active
+  // Status: draft → requested → code-issued → active. Each state shows its own
+  // message and action; the code field waits until there is a code to type
+  // (or the couple says they already have one).
   const step = inv.has_activation_code ? 2 : (inv.activation_requested ? 1 : 0)
-
+  const [haveCode, setHaveCode] = useState(false)
+  const STEPS = ['Bayar', 'Konfirmasi admin', 'Masukkan kode']
+  const codeForm = (
+    <div className="ed-pub-row">
+      <input className="ed-input ed-code" aria-label="Kode aktivasi" value={code} onChange={e => setCode(e.target.value)} placeholder="mis. A7K2QX"
+        onKeyDown={e => { if (e.key === 'Enter') activate() }} />
+      <button className="ed-btn" onClick={activate} disabled={activating}>{activating ? 'Memeriksa…' : 'Aktifkan'}</button>
+    </div>
+  )
   return (
     <div className="ed-card ed-publish">
       <h2>Publikasikan Undangan</h2>
       <p className="ed-card-sub">Undangan masih tahap coba gratis. Bayar sekali untuk membagikannya ke tamu.</p>
-      <div className="ed-stepper">
-        <div className={`ed-step ${step >= 1 ? 'done' : ''}`}><span>1</span> Bayar</div>
-        <div className={`ed-step ${step >= 2 ? 'done' : ''}`}><span>2</span> Konfirmasi admin</div>
-        <div className="ed-step"><span>3</span> Masukkan kode</div>
-      </div>
-      <ol className="ed-steps">
-        <li>
-          <strong>Pilih tambahan bila perlu, lalu bayar.</strong>
+      <ol className="ed-stepper">
+        {STEPS.map((label, i) => (
+          <li key={label} className={`ed-step ${i < step ? 'done' : ''} ${i === step ? 'now' : ''}`} aria-current={i === step ? 'step' : undefined}>
+            <span>{i < step ? Icon.check : i + 1}</span> {label}
+          </li>
+        ))}
+      </ol>
+
+      {step === 0 && (
+        <div className="ed-pub-step">
           {plans.length > 1 ? (
             <div className="ed-pub-plans" role="radiogroup" aria-label="Paket">
               {plans.map(p => (
@@ -872,28 +901,32 @@ function ActivateCard({ inv, shop, reload, notify }) {
               <small> · sekali bayar, semua fitur, tanpa watermark</small></p>
           )}
           <VoucherBox slug={inv.slug} onChange={onVoucher} />
+          {shop.addons.length > 0 && <p className="ed-label ed-addons-title">Tambahan (opsional)</p>}
           <AddonPicker addons={shop.addons} picked={picked} onToggle={slug => setPicked(p => toggle(p, slug))} />
           {plan && <PayBox total={total} methods={shop.methods} notify={notify} />}
-          <div className="ed-pub-row">
-            <a className="ed-mini ed-pay-wa" href={waUrl} target="_blank" rel="noopener noreferrer" onClick={request}>
-              {inv.activation_requested ? 'Kirim bukti lewat WhatsApp' : 'Saya sudah bayar · kirim bukti'}
-            </a>
-            {inv.activation_requested && <span className="ed-saved">✓ Permintaan aktivasi terkirim</span>}
-          </div>
-          {inv.activation_requested && !inv.has_activation_code && (
-            <p className="ed-pub-wait">Menunggu konfirmasi admin. Kode aktivasi dikirim lewat WhatsApp.</p>
-          )}
-        </li>
-        <li>
-          <strong>Masukkan kode aktivasi dari admin.</strong>
-          {inv.has_activation_code && <p className="ed-pub-ready">Admin sudah menerbitkan kode. Cek WhatsApp, lalu masukkan di bawah.</p>}
-          <div className="ed-pub-row">
-            <input className="ed-input" aria-label="Kode aktivasi" style={{ maxWidth: '200px', textTransform: 'uppercase', letterSpacing: '0.1em' }} value={code} onChange={e => setCode(e.target.value)} placeholder="mis. A7K2QX" />
-            <button className="ed-btn ed-btn-sm" onClick={activate} disabled={activating}>{activating ? '…' : 'Aktifkan'}</button>
-          </div>
-          {err && <p className="ed-pub-err">{err}</p>}
-        </li>
-      </ol>
+          <WaButton href={waUrl} onClick={request}>Kirim bukti bayar {formatRp(total)}</WaButton>
+          <p className="ed-hint">WhatsApp terbuka dengan pesan untuk admin. Lampirkan bukti transfer, lalu kirim.</p>
+          {haveCode ? <div className="ed-pub-code">{codeForm}</div>
+            : <button type="button" className="ed-voucher-toggle" onClick={() => setHaveCode(true)}>Sudah punya kode aktivasi?</button>}
+        </div>
+      )}
+
+      {step === 1 && (
+        <div className="ed-pub-step">
+          <p className="ed-pub-wait"><b>Menunggu konfirmasi admin.</b> Kode aktivasi dikirim lewat WhatsApp setelah pembayaran dicek.</p>
+          <p className="ed-label">Sudah menerima kode? Masukkan di sini.</p>
+          {codeForm}
+          <WaButton href={waUrl}>Kirim ulang bukti lewat WhatsApp</WaButton>
+        </div>
+      )}
+
+      {step === 2 && (
+        <div className="ed-pub-step">
+          <p className="ed-pub-ready">Admin sudah menerbitkan kode. Cek WhatsApp, lalu masukkan di bawah.</p>
+          {codeForm}
+        </div>
+      )}
+      {err && <p className="ed-pub-err" role="alert">{err}</p>}
     </div>
   )
 }

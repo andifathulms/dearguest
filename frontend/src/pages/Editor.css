@@ -183,11 +183,8 @@
 /* Publish / activation card */
 .ed-publish { border-color: #f0dcb8; background: linear-gradient(180deg, #fffdf9, #fdf6ea); }
 .ed-publish.active { border-color: #bfe3c8; background: linear-gradient(180deg, #f6fbf7, #eef7f0); }
-.ed-steps { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: column; gap: 1rem; }
-.ed-steps li { font-size: 0.86rem; color: var(--dg-ink-soft); line-height: 1.5; }
-.ed-steps li strong { display: block; margin-bottom: 0.5rem; color: var(--dg-ink); }
 .ed-pub-row { display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap; }
-.ed-pub-err { color: var(--dg-bad); font-size: 0.8rem; margin-top: 0.4rem; }
+.ed-pub-err { color: var(--dg-bad); font-size: 0.875rem; margin-top: 0.5rem; }
 .ed-pub-plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 0.5rem; margin-bottom: 0.4rem; }
 .ed-pub-plan { display: grid; gap: 2px; text-align: left; padding: 0.7rem 0.85rem; border-radius: 12px; border: 1px solid #eadfcd; background: #fff; cursor: pointer; font: inherit; color: var(--dg-ink-soft); }
 .ed-pub-plan b { color: var(--dg-ink); }
@@ -199,8 +196,8 @@
 .ed-pub-owned { color: var(--dg-good); font-size: 0.82rem; margin: 0.8rem 0 0; }
 .ed-more { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #e3eee6; display: grid; gap: 0.6rem; }
 .ed-addons { display: grid; gap: 0.45rem; margin: 0.6rem 0; }
-.ed-addon { display: grid; grid-template-columns: 18px 1fr; gap: 0.55rem; align-items: start; padding: 0.6rem 0.75rem; border: 1px solid #eadfcd; border-radius: 12px; background: #fff; cursor: pointer; font-size: 0.84rem; color: var(--dg-ink-soft); }
-.ed-addon input { margin-top: 0.2rem; accent-color: var(--dg-ink); }
+.ed-addon { display: grid; grid-template-columns: 18px 1fr; gap: 0.7rem; align-items: start; padding: 0.8rem 0.9rem; border: 1px solid #eadfcd; border-radius: 12px; background: #fff; cursor: pointer; font-size: 0.84rem; color: var(--dg-ink-soft); }
+.ed-addon input { width: 18px; height: 18px; margin: 0.15rem 0 0; accent-color: var(--dg-ink); }
 .ed-addon b { color: var(--dg-ink); }
 .ed-addon small { display: block; color: var(--dg-muted); margin-top: 2px; line-height: 1.45; }
 .ed-addon.on { border-color: var(--dg-ink); }
@@ -214,15 +211,26 @@
 .ed-pay-qris img { width: min(240px, 100%); height: auto; border-radius: 8px; border: 1px solid #eee; }
 .ed-pay-acct { display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
 .ed-pay-acct small { color: var(--dg-muted); }
-.ed-pay-wa { background: #25d366; color: #fff; border-color: #25d366; }
-.ed-pay-wa:hover { background: #1ebe5b; color: #fff; border-color: #1ebe5b; }
-.ed-pub-wait { color: #a9772a; font-size: 0.8rem; margin-top: 0.5rem; }
-.ed-pub-ready { color: var(--dg-good); font-size: 0.8rem; margin-top: 0.5rem; font-weight: 500; }
-.ed-stepper { display: flex; gap: 1rem; margin-bottom: 1.25rem; flex-wrap: wrap; }
-.ed-step { display: flex; align-items: center; gap: 0.45rem; font-size: 0.78rem; color: var(--dg-muted); }
-.ed-step span { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: #eee9e0; color: var(--dg-muted); font-size: 0.72rem; }
-.ed-step.done { color: var(--dg-ink); }
-.ed-step.done span { background: var(--dg-ink); color: #fff; }
+.ed-pub-wait { color: #7a5416; background: #fbeede; border-radius: 10px; padding: 0.75rem 0.9rem; font-size: 0.9rem; line-height: 1.5; justify-self: stretch; }
+.ed-pub-ready { color: var(--dg-good); background: #e9f4ec; border-radius: 10px; padding: 0.75rem 0.9rem; font-size: 0.9rem; font-weight: 500; justify-self: stretch; }
+.ed-stepper { list-style: none; margin: 0 0 1.5rem; padding: 0; display: flex; gap: 0.5rem 1.25rem; flex-wrap: wrap; }
+.ed-step { display: flex; align-items: center; gap: 0.5rem; font-size: 0.875rem; color: var(--dg-muted); }
+.ed-step span { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: #eee9e0; color: var(--dg-muted); font-size: 0.78rem; font-weight: 600; }
+.ed-step span svg { width: 14px; height: 14px; }
+.ed-step.done { color: var(--dg-ink-soft); }
+.ed-step.done span { background: var(--dg-good); color: #fff; }
+.ed-step.now { color: var(--dg-ink); font-weight: 600; }
+.ed-step.now span { background: var(--dg-ink); color: #fff; }
+.ed-pub-step { display: grid; gap: 0.75rem; justify-items: start; }
+.ed-pub-step > * { margin: 0; }
+.ed-pub-step > .ed-addons, .ed-pub-step > .ed-pay, .ed-pub-step > .ed-pub-plans, .ed-pub-step > .ed-pub-code, .ed-pub-step > .ed-pub-row { justify-self: stretch; }
+.ed-addons-title { margin: 0.25rem 0 -0.25rem; }
+.ed-code { max-width: 200px; text-transform: uppercase; letter-spacing: 0.12em; font-variant-numeric: tabular-nums; }
+.ed-pay-num { font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
+/* WhatsApp hand-off: a deep green so white text passes 4.5:1. */
+.ed-btn-wa { background: #0F6E3A; color: #fff; }
+.ed-btn-wa:hover:not(:disabled) { background: #0B5A2F; color: #fff; }
+.ed-btn-wa svg { width: 18px; height: 18px; }
 
 /* Image cropper modal */
 .crop-overlay {
