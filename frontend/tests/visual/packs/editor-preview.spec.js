@@ -21,8 +21,9 @@ test('live preview follows theme and photo-filter changes', async ({ page }) => 
   }
 
   await show()
-  // The pack renders in the preview, without the opening gate.
-  await expect(preview.locator('.pk-root')).toHaveAttribute('data-photo-filter', 'none')
+  // The pack renders in the preview, without the opening gate. (On phones the
+  // preview first loads here, a whole invitation from cold: allow it longer.)
+  await expect(preview.locator('.pk-root')).toHaveAttribute('data-photo-filter', 'none', { timeout: 15_000 })
   await expect(preview.locator('.pk-opening')).toHaveCount(0)
 
   // Photo filter: offered for this pack; the preview follows, and it saves.

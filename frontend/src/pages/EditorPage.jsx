@@ -737,6 +737,10 @@ export default function EditorPage() {
   const [toast, setToast] = useState('')
   // Wide screens show the live preview beside the form from the start.
   const [showPreview, setShowPreview] = useState(() => !!window.matchMedia?.('(min-width: 1025px)').matches)
+  // Once opened, the preview stays loaded and is only hidden, so switching
+  // back to it (Edit / Pratinjau on phones) is instant instead of a reload.
+  const [previewLoaded, setPreviewLoaded] = useState(showPreview)
+  useEffect(() => { if (showPreview) setPreviewLoaded(true) }, [showPreview])
   // Unsaved edits in a list entry (events, stories, accounts save by button).
   const [listDirty, setListDirty] = useState(false)
   const editor = useEditorState()
@@ -867,8 +871,8 @@ export default function EditorPage() {
         <section className="ed-anchor" id="sec-publikasi"><PublishCard inv={inv} checks={checks} reload={load} notify={notify} /></section>
       </div>
 
-      {showPreview && (
-        <div className="ed-preview">
+      {previewLoaded && (
+        <div className="ed-preview" hidden={!showPreview}>
           <div className="ed-preview-head">
             <span>Pratinjau</span>
             <a className="ed-icon-btn" href={`/${inv.slug}`} target="_blank" rel="noopener noreferrer" aria-label="Buka di tab baru" title="Buka di tab baru">{Icon.external}</a>

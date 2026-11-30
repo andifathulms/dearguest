@@ -121,7 +121,9 @@ export default function InvitationPage() {
     ? catalogThemes().find(t => t.demo === slug) : null
   return (
     <GuestProvider value={guest}>
-      <ThemeRenderer invitation={invitation} guestName={guestName} preview={preview} />
+      {/* In the editor's live preview, a new photo filter re-renders the page:
+          WebKit doesn't always restyle the photos for the attribute alone. */}
+      <ThemeRenderer key={preview ? invitation.photo_filter || 'none' : undefined} invitation={invitation} guestName={guestName} preview={preview} />
       {demoTheme && <Suspense fallback={null}><DemoBar theme={demoTheme} /></Suspense>}
       {invitation.checkin_qr && guest && <Suspense fallback={null}><CheckinQr slug={slug} guest={guest} seat={invitation.seat} /></Suspense>}
     </GuestProvider>
