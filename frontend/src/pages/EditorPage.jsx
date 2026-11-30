@@ -29,6 +29,7 @@ import EditorHeader from './editor/Header.jsx'
 import PublishCard, { StatusStrip } from './editor/PublishCard.jsx'
 import { StepTabs, StepRail, useActiveSection } from './editor/StepNav.jsx'
 import { checksFor } from './editor/progress.js'
+import { PhotoDrop, PhotosDrop, AudioPick } from './editor/media.jsx'
 
 
 
@@ -104,11 +105,8 @@ function ThemeSection({ inv, reload, notify }) {
           <p className="ed-hint">Berlaku untuk semua foto di undangan.</p>
         </div>
       )}
-      <div className="ed-field">
-        <label htmlFor="set-hero">Foto hero {inv.hero_photo && <a href={inv.hero_photo} target="_blank" rel="noopener noreferrer" className="ed-label-link">(foto saat ini)</a>}</label>
-        <input id="set-hero" className="ed-file" type="file" accept="image/*" onChange={e => setHeroPhoto(e.target.files[0] || null)} />
-        <p className="ed-hint">Tampil penuh di awal undangan, setelah sampul dibuka.</p>
-      </div>
+      <PhotoDrop id="set-hero" label="Foto hero" shape="wide" current={inv.hero_photo} pending={heroPhoto} onFile={setHeroPhoto}
+        hint="Tampil penuh di awal undangan, setelah sampul dibuka." />
       {presets.length > 0 && (
         <div className="ed-field">
           <label htmlFor="set-preset">Musik latar</label>
@@ -118,10 +116,7 @@ function ThemeSection({ inv, reload, notify }) {
           </select>
         </div>
       )}
-      <div className="ed-field">
-        <label htmlFor="set-music">{presets.length > 0 ? 'Atau unggah musik sendiri' : 'Musik latar'} {inv.music_file && <a href={inv.music_file} target="_blank" rel="noopener noreferrer" className="ed-label-link">(file saat ini)</a>}</label>
-        <input id="set-music" className="ed-file" type="file" accept="audio/*" onChange={e => setMusic(e.target.files[0] || null)} />
-      </div>
+      <AudioPick id="set-music" label={presets.length > 0 ? 'Atau unggah musik sendiri' : 'Musik latar'} current={inv.music_file} pending={music} onFile={setMusic} />
       <SaveRow onClick={onSave} saving={saving} label="Simpan tampilan" />
     </div>
   )
@@ -246,7 +241,7 @@ function GiftExtrasCard({ inv, reload, notify }) {
 /* ---------------- Couple ---------------- */
 const PERSON_KEYS = ['name', 'parents', 'bio', 'child_order', 'father', 'father_deceased', 'mother', 'mother_deceased', 'instagram']
 
-function PersonFields({ person, label, f, set, photo, onPhoto }) {
+function PersonFields({ person, label, f, set, photo, pendingPhoto, onPhoto }) {
   const id = k => `cpl-${person}-${k}`
   const v = k => f[`${person}_${k}`]
   const on = k => e => set(`${person}_${k}`, e.target.type === 'checkbox' ? e.target.checked : e.target.value)
@@ -265,12 +260,7 @@ function PersonFields({ person, label, f, set, photo, onPhoto }) {
       )}
       <div className="ed-field"><label htmlFor={id('ig')}>Instagram (opsional)</label><input id={id('ig')} className="ed-input" value={v('instagram')} onChange={on('instagram')} placeholder="@username" /></div>
       <div className="ed-field"><label htmlFor={id('bio')}>Bio (opsional)</label><textarea id={id('bio')} className="ed-textarea" value={v('bio')} onChange={on('bio')} /></div>
-      <div className="ed-field"><label htmlFor={id('photo')}>Foto</label>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-          {photo && <img className="ed-thumb" src={photo} alt={`Foto ${label}`} />}
-          <input id={id('photo')} className="ed-file" type="file" accept="image/*" onChange={e => e.target.files[0] && onPhoto(e.target.files[0])} />
-        </div>
-      </div>
+      <PhotoDrop id={id('photo')} label={`Foto ${label}`} shape="round" current={photo} pending={pendingPhoto} onFile={onPhoto} />
     </div>
   )
 }
@@ -280,7 +270,6 @@ function CoupleSection({ inv, reload, notify }) {
   const [f, setF] = useState(() => Object.fromEntries(['bride', 'groom'].flatMap(person =>
     PERSON_KEYS.map(k => [`${person}_${k}`, c[`${person}_${k}`] ?? (k.endsWith('deceased') ? false : '')]))))
   const [photos, setPhotos] = useState({ bride_photo: null, groom_photo: null })
-  const [previews, setPreviews] = useState({})
   const [cropping, setCropping] = useState(null)
   const [saving, setSaving] = useState(false)
   const set = (k, v) => setF(s => ({ ...s, [k]: v }))
@@ -293,6 +282,7 @@ function CoupleSection({ inv, reload, notify }) {
       if (photos.bride_photo) fd.append('bride_photo', photos.bride_photo)
       if (photos.groom_photo) fd.append('groom_photo', photos.groom_photo)
       await api.put(`/my/invitations/${inv.slug}/couple/`, fd)
+      setPhotos({ bride_photo: null, groom_photo: null })
       notify('Data mempelai tersimpan')
       reload()
     } catch (e) {
@@ -305,8 +295,8 @@ function CoupleSection({ inv, reload, notify }) {
       <h2>Mempelai</h2>
       <p className="ed-card-sub">Nama, orang tua, bio, dan foto kedua mempelai.</p>
       <div className="ed-row2">
-        <PersonFields person="bride" label="mempelai wanita" f={f} set={set} photo={previews.bride_photo || c.bride_photo} onPhoto={file => setCropping({ field: 'bride_photo', file })} />
-        <PersonFields person="groom" label="mempelai pria" f={f} set={set} photo={previews.groom_photo || c.groom_photo} onPhoto={file => setCropping({ field: 'groom_photo', file })} />
+        <PersonFields person="bride" label="mempelai wanita" f={f} set={set} photo={c.bride_photo} pendingPhoto={photos.bride_photo} onPhoto={file => setCropping({ field: 'bride_photo', file })} />
+        <PersonFields person="groom" label="mempelai pria" f={f} set={set} photo={c.groom_photo} pendingPhoto={photos.groom_photo} onPhoto={file => setCropping({ field: 'groom_photo', file })} />
       </div>
       <div className="ed-save-row"><button className="ed-btn" onClick={save} disabled={saving}>{saving ? 'Menyimpan…' : 'Simpan Mempelai'}</button></div>
 
@@ -316,7 +306,6 @@ function CoupleSection({ inv, reload, notify }) {
           onCancel={() => setCropping(null)}
           onDone={cropped => {
             setPhotos(p => ({ ...p, [cropping.field]: cropped }))
-            setPreviews(pv => ({ ...pv, [cropping.field]: URL.createObjectURL(cropped) }))
             setCropping(null)
           }}
         />
@@ -561,24 +550,33 @@ function StoriesSection({ inv, reload, notify }) {
 
 /* ---------------- Gallery ---------------- */
 function GallerySection({ inv, reload, notify }) {
-  const [file, setFile] = useState(null)
-  const [caption, setCaption] = useState('')
   const [busy, setBusy] = useState(false)
+  const [progress, setProgress] = useState('')
 
-  async function upload() {
-    if (!file) return
+  // Several photos at once, one after another so a slow phone isn't swamped.
+  async function upload(files) {
     setBusy(true)
+    let done = 0
     try {
-      const compressed = await compressImage(file)
-      const fd = new FormData()
-      fd.append('image', compressed); fd.append('caption', caption); fd.append('order', inv.photos.length)
-      await api.post(`/my/invitations/${inv.slug}/photos/`, fd)
-      setFile(null); setCaption(''); notify('Foto diunggah'); reload()
-    } catch { notify('Gagal mengunggah') } finally { setBusy(false) }
+      for (const file of files) {
+        setProgress(files.length > 1 ? `Mengunggah ${done + 1} dari ${files.length}…` : 'Mengunggah…')
+        const fd = new FormData()
+        fd.append('image', await compressImage(file)); fd.append('caption', ''); fd.append('order', inv.photos.length + done)
+        await api.post(`/my/invitations/${inv.slug}/photos/`, fd)
+        done++
+      }
+      notify(done > 1 ? `${done} foto diunggah` : 'Foto diunggah')
+    } catch { notify(done ? `${done} foto diunggah, sisanya gagal` : 'Gagal mengunggah') }
+    finally { setBusy(false); setProgress(''); reload() }
   }
   async function del(id) {
     if (!window.confirm('Hapus foto ini?')) return
     try { await api.delete(`/my/invitations/${inv.slug}/photos/${id}/`); notify('Foto dihapus'); reload() } catch { notify('Gagal menghapus') }
+  }
+  async function saveCaption(p, caption) {
+    if (caption === (p.caption || '')) return
+    try { await api.patch(`/my/invitations/${inv.slug}/photos/${p.id}/`, { caption }); notify('Keterangan tersimpan'); reload() }
+    catch { notify('Gagal menyimpan keterangan') }
   }
   async function move(i, dir) {
     const arr = [...inv.photos]
@@ -596,24 +594,26 @@ function GallerySection({ inv, reload, notify }) {
   return (
     <div className="ed-card">
       <h2>Galeri</h2>
-      <p className="ed-card-sub">Foto prewedding dan momen kalian.</p>
+      <p className="ed-card-sub">Foto prewedding dan momen kalian. {inv.photos.length > 0 && `${inv.photos.length} foto.`}</p>
       {inv.photos.length > 0 && (
         <div className="ed-gallery-grid">
           {inv.photos.map((p, idx) => (
-            <div className="ed-gallery-cell" key={p.id}>
-              <img src={p.image} alt={p.caption || ''} />
-              <button className="ed-gallery-del" onClick={() => del(p.id)} aria-label="Hapus">×</button>
-              <div className="ed-gallery-move">
-                <button onClick={() => move(idx, -1)} disabled={idx === 0} aria-label="Geser kiri">‹</button>
-                <button onClick={() => move(idx, 1)} disabled={idx === inv.photos.length - 1} aria-label="Geser kanan">›</button>
+            <figure className="ed-gallery-cell" key={p.id}>
+              <div className="ed-gallery-img">
+                <img src={p.image} alt={p.caption || `Foto ${idx + 1}`} loading="lazy" />
+                <button className="ed-gallery-del" onClick={() => del(p.id)} aria-label={`Hapus foto ${idx + 1}`}>{Icon.close}</button>
+                <div className="ed-gallery-move">
+                  <button onClick={() => move(idx, -1)} disabled={idx === 0} aria-label={`Geser foto ${idx + 1} ke kiri`}>‹</button>
+                  <button onClick={() => move(idx, 1)} disabled={idx === inv.photos.length - 1} aria-label={`Geser foto ${idx + 1} ke kanan`}>›</button>
+                </div>
               </div>
-            </div>
+              <input className="ed-gallery-caption" defaultValue={p.caption || ''} placeholder="Keterangan" aria-label={`Keterangan foto ${idx + 1}`}
+                onBlur={e => saveCaption(p, e.target.value.trim())} onKeyDown={e => { if (e.key === 'Enter') e.currentTarget.blur() }} />
+            </figure>
           ))}
         </div>
       )}
-      <div className="ed-field"><label htmlFor="gal-file">Tambah foto</label><input id="gal-file" className="ed-file" type="file" accept="image/*" onChange={e => setFile(e.target.files[0] || null)} /></div>
-      <div className="ed-field"><label htmlFor="gal-caption">Keterangan (opsional)</label><input id="gal-caption" className="ed-input" value={caption} onChange={e => setCaption(e.target.value)} /></div>
-      <button className="ed-btn ed-btn-sm" onClick={upload} disabled={busy || !file}>{busy ? 'Mengunggah…' : 'Unggah Foto'}</button>
+      <PhotosDrop id="gal-file" busy={busy} progress={progress} onFiles={upload} />
     </div>
   )
 }
@@ -633,6 +633,7 @@ function GiftsSection({ inv, reload, notify }) {
       if (qris[i]) fd.append('qris_image', qris[i])
       if (it.id) await api.put(`/my/invitations/${inv.slug}/bank-accounts/${it.id}/`, fd)
       else await api.post(`/my/invitations/${inv.slug}/bank-accounts/`, fd)
+      setQris(q => ({ ...q, [i]: null }))
       notify('Rekening tersimpan'); reload()
     } catch { notify('Gagal menyimpan') }
   }
@@ -666,7 +667,7 @@ function GiftsSection({ inv, reload, notify }) {
           )}
           <div className="ed-field"><label htmlFor={`gift-${i}-holder`}>Atas nama</label><input id={`gift-${i}-holder`} className="ed-input" value={it.account_name} onChange={e => update(i, 'account_name', e.target.value)} /></div>
           {it.account_type === 'qris' && (
-            <div className="ed-field"><label htmlFor={`gift-${i}-qris`}>Gambar QRIS {it.qris_image && <a href={it.qris_image} target="_blank" rel="noopener noreferrer" style={{ color: '#b8924e' }}>(lihat)</a>}</label><input id={`gift-${i}-qris`} className="ed-file" type="file" accept="image/*" onChange={e => setQris(q => ({ ...q, [i]: e.target.files[0] || null }))} /></div>
+            <PhotoDrop id={`gift-${i}-qris`} label="Gambar QRIS" current={it.qris_image} pending={qris[i]} onFile={f => setQris(q => ({ ...q, [i]: f }))} />
           )}
           <button className="ed-btn ed-btn-sm" onClick={() => saveOne(it, i)}>Simpan</button>
         </div>
