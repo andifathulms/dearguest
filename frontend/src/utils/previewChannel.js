@@ -18,10 +18,13 @@ const SECTION_SELECTORS = {
   amplop: '.amplod-section',
 }
 
+// window.scrollTo, never scrollIntoView: in an iframe, scrollIntoView also
+// scrolls the editor page around the frame, which cancels the editor's own
+// smooth scroll halfway and leaves both in the wrong place.
 export function scrollPreviewTo(section) {
   if (section === 'tema') { window.scrollTo({ top: 0, behavior: 'smooth' }); return }
   const el = SECTION_SELECTORS[section] && document.querySelector(SECTION_SELECTORS[section])
-  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY, behavior: 'smooth' })
 }
 
 // In the preview: listen to the editor. Returns a cleanup function.

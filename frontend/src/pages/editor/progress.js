@@ -38,10 +38,16 @@ export function sectionState(id, inv, checks) {
   return null
 }
 
+export const GOTO_EVENT = 'ed:goto'
+
 // Scroll to a field (or section) and focus it, under the sticky header.
 export function goTo(target) {
   const el = document.getElementById(target)
   if (!el) return
+  // The step being jumped to is the active one from the click on (StepNav's
+  // useActiveSection), not each section the smooth scroll passes.
+  const section = el.closest('[id^="sec-"]')
+  if (section) window.dispatchEvent(new CustomEvent(GOTO_EVENT, { detail: section.id.slice(4) }))
   el.scrollIntoView({ behavior: 'smooth', block: el.tagName === 'SECTION' ? 'start' : 'center' })
   if (el.matches('input, textarea, select')) setTimeout(() => el.focus({ preventScroll: true }), 400)
 }
