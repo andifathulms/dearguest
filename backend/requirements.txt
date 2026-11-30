@@ -11,3 +11,4 @@ setuptools==84.1.0
 sentry-sdk==2.73.0
 django-otp==1.7.5
 qrcode==8.2
+cryptography==50.0.2  # RS256 for PyJWT: verifying Google sign-in tokens

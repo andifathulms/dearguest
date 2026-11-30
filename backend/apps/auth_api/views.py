@@ -17,6 +17,11 @@ from rest_framework_simplejwt.serializers import TokenRefreshSerializer
 from rest_framework_simplejwt.token_blacklist.models import BlacklistedToken, OutstandingToken
 from rest_framework_simplejwt.tokens import RefreshToken
 
+import re
+
+from apps.invitations.models import CoupleProfile
+
+from . import google
 from .cookies import REFRESH_COOKIE, clear_session, mark_recent, recently_authenticated, set_session
 from .serializers import RegisterSerializer, FlexibleTokenObtainPairSerializer
 
@@ -92,6 +97,62 @@ class RegisterView(generics.CreateAPIView):
         return set_session(request, response, refresh.access_token, refresh)
 
 
+class GoogleLoginView(APIView):
+    """"Masuk dengan Google". GET tells the client whether it is on (and the
+    client id for the button); POST {credential} takes the ID token from Google
+    Identity Services and logs in, creating the account the first time.
+
+    An email that already belongs to a password account is not linked
+    automatically: whoever registered it first may not own the address, and
+    linking would hand them the Google user's invitations (pre-hijacking)."""
+    permission_classes = [AllowAny]
+    authentication_classes = []
+    throttle_scope = 'login'
+
+    def get(self, request):
+        return Response({'client_id': settings.GOOGLE_CLIENT_ID or None})
+
+    def post(self, request):
+        if not settings.GOOGLE_CLIENT_ID:
+            return Response({'detail': 'Masuk dengan Google belum tersedia.'}, status=status.HTTP_404_NOT_FOUND)
+        try:
+            claims = google.verify(request.data.get('credential'))
+        except google.GoogleTokenError:
+            return Response({'detail': 'Masuk dengan Google gagal. Coba lagi.'}, status=status.HTTP_400_BAD_REQUEST)
+        profile = CoupleProfile.objects.select_related('user').filter(google_sub=claims['sub']).first()
+        created = False
+        if profile:
+            user = profile.user
+            if not user.is_active:
+                return Response({'detail': 'Akun ini dinonaktifkan.'}, status=status.HTTP_403_FORBIDDEN)
+        else:
+            email = claims['email'].strip().lower()
+            if User.objects.filter(email__iexact=email).exists():
+                return Response({'detail': 'Email ini sudah terdaftar. Masuk dengan username dan kata sandi kamu.',
+                                 'code': 'email_taken'}, status=status.HTTP_409_CONFLICT)
+            user = User.objects.create_user(username=_username_from(email), email=email)
+            user.set_unusable_password()
+            user.save(update_fields=['password'])
+            CoupleProfile.objects.update_or_create(user=user, defaults={'google_sub': claims['sub']})
+            funnel.record('register', funnel.clean_utm(request.data))
+            activity.record('register', user=user, source=funnel.clean_utm(request.data).get('utm_source', '') or 'google')
+            created = True
+        refresh = RefreshToken.for_user(user)
+        response = Response({'username': user.username, 'created': created},
+                            status=status.HTTP_201_CREATED if created else status.HTTP_200_OK)
+        return set_session(request, response, refresh.access_token, refresh)
+
+
+def _username_from(email):
+    """dinda.raka@gmail.com -> dinda.raka (or dinda.raka2, 3, ... when taken)."""
+    base = re.sub(r'[^a-z0-9._]', '', email.split('@')[0].lower())[:24] or 'pengguna'
+    name, n = base, 1
+    while User.objects.filter(username__iexact=name).exists():
+        n += 1
+        name = f'{base}{n}'
+    return name
+
+
 class MeView(APIView):
     """Current user + their invitation slug (used to route into the dashboard/editor)."""
     permission_classes = [IsAuthenticated]
@@ -100,14 +161,33 @@ class MeView(APIView):
         user = request.user
         invitations = list(user.invitations.order_by('-created_at').values('slug', 'is_active'))
         get_token(request)   # make sure the client has a CSRF cookie
+        profile = getattr(user, 'profile', None)
         return Response({
             'username': user.username,
             'email': user.email,
             'is_staff': user.is_staff,
+            # Accounts made with Google have no password and no WhatsApp yet;
+            # the onboarding asks for the number, reauth uses Google instead.
+            'has_password': user.has_usable_password(),
+            'needs_whatsapp': not (profile and profile.whatsapp),
             'invitations': invitations,
             # First slug for convenience / backward compatibility.
             'invitation_slug': invitations[0]['slug'] if invitations else None,
         })
+
+    def patch(self, request):
+        """Set the WhatsApp number (Google accounts are created without one)."""
+        raw = request.data.get('whatsapp')
+        if raw is None:
+            return Response({'detail': 'Tidak ada yang diubah.'}, status=status.HTTP_400_BAD_REQUEST)
+        try:
+            number = RegisterSerializer().validate_whatsapp(raw)
+        except Exception as exc:   # serializers.ValidationError
+            detail = getattr(exc, 'detail', None)
+            return Response({'whatsapp': detail if isinstance(detail, list) else [str(exc)]},
+                            status=status.HTTP_400_BAD_REQUEST)
+        CoupleProfile.objects.update_or_create(user=request.user, defaults={'whatsapp': number})
+        return Response({'whatsapp': number})
 
 
 class PasswordResetView(APIView):
@@ -162,15 +242,28 @@ class PasswordResetConfirmView(APIView):
 
 
 class ReauthView(APIView):
-    """POST {password}: confirm the password again before export or account
-    deletion. Sets the short-lived dg_recent cookie."""
+    """POST {password} (or {credential} for an account made with Google):
+    confirm again before export or account deletion. Sets the short-lived
+    dg_recent cookie."""
     permission_classes = [IsAuthenticated]
     throttle_scope = 'login'
 
     def post(self, request):
-        if not request.user.check_password(request.data.get('password') or ''):
+        user = request.user
+        if not user.has_usable_password() and request.data.get('credential'):
+            # A Google account confirms with Google instead: a fresh ID token
+            # for the same Google account.
+            profile = getattr(user, 'profile', None)
+            try:
+                claims = google.verify(request.data['credential'])
+            except google.GoogleTokenError:
+                claims = None
+            if not (claims and profile and profile.google_sub and claims['sub'] == profile.google_sub):
+                return Response({'detail': 'Konfirmasi Google gagal.'}, status=status.HTTP_403_FORBIDDEN)
+            return mark_recent(Response(status=status.HTTP_204_NO_CONTENT), user)
+        if not user.check_password(request.data.get('password') or ''):
             return Response({'detail': 'Kata sandi salah.'}, status=status.HTTP_403_FORBIDDEN)
-        return mark_recent(Response(status=status.HTTP_204_NO_CONTENT), request.user)
+        return mark_recent(Response(status=status.HTTP_204_NO_CONTENT), user)
 
 
 class DeleteAccountView(APIView):

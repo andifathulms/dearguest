@@ -4,6 +4,7 @@ import api from '../api/client.js'
 import { rememberTheme } from '../utils/themeChoice.js'
 import { storedUtm } from '../utils/funnel.js'
 import AuthShell from '../brand/AuthShell.jsx'
+import GoogleButton from '../brand/GoogleButton.jsx'
 import './Auth.css'
 
 export default function RegisterPage() {
@@ -52,6 +53,7 @@ export default function RegisterPage() {
         <p className="auth-sub">Gratis untuk dicoba. Bayar hanya saat undangan siap diaktifkan.</p>
 
         {error && <div className="auth-error">{error}</div>}
+        <GoogleButton text="signup_with" onError={setError} />
         <form onSubmit={handleSubmit}>
           <div className="auth-field">
             <label className="auth-label" htmlFor="reg-username">Username</label>

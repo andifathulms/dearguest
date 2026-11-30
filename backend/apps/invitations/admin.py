@@ -13,7 +13,7 @@ from . import staff_actions, themes, vouchers
 from .models import (
     Invitation, Couple, Event, Story, Photo, BankAccount, RSVP, Guest,
     CoupleProfile, ActivationRequest, Coupon, MusicPreset, FunnelEvent,
-    Plan, Testimonial, Payment, AbuseReport, VoucherRedemption, Article,
+    Plan, PaymentMethod, Testimonial, Payment, AbuseReport, VoucherRedemption, Article,
 )
 
 
@@ -296,6 +296,13 @@ class PlanAdmin(admin.ModelAdmin):
     list_display = ['name', 'price', 'compare_at_price', 'badge', 'is_featured', 'is_active', 'order']
     list_editable = ['price', 'compare_at_price', 'badge', 'is_featured', 'is_active', 'order']
     prepopulated_fields = {'slug': ('name',)}
+
+
+@admin.register(PaymentMethod)
+class PaymentMethodAdmin(admin.ModelAdmin):
+    """Where couples pay: shown on the editor's publish card, in this order."""
+    list_display = ['label', 'kind', 'account_number', 'account_name', 'is_active', 'order']
+    list_editable = ['is_active', 'order']
 
 
 class TestimonialAdminForm(forms.ModelForm):

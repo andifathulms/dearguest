@@ -32,6 +32,11 @@
   background: #F8EAE6; border: 1px solid #EBCBC2; color: var(--dg-bad);
   font-size: 14px; border-radius: var(--dg-r-s); padding: 11px 14px; margin-bottom: 18px;
 }
+/* "Masuk dengan Google": hidden (with its divider) until the server says it is on */
+.auth-google { min-height: 44px; display: flex; justify-content: center; }
+.auth-google:not([data-shown]), .auth-google:not([data-shown]) + .auth-or { display: none; }
+.auth-or { display: flex; align-items: center; gap: 12px; margin: 18px 0; color: var(--dg-muted); font-size: 13px; }
+.auth-or::before, .auth-or::after { content: ''; flex: 1; height: 1px; background: var(--dg-line); }
 .auth-foot { margin: 22px 0 0; font-size: 14.5px; color: var(--dg-muted); }
 .auth-foot + .auth-foot { margin-top: 10px; }
 .auth-foot a { color: var(--dg-ink); font-weight: 600; text-decoration: underline; text-decoration-color: var(--dg-line); text-underline-offset: 4px; }

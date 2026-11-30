@@ -719,19 +719,27 @@ function PublishCard({ inv, reload, notify }) {
   const [activating, setActivating] = useState(false)
   const [err, setErr] = useState('')
   const [plans, setPlans] = useState([])
+  const [methods, setMethods] = useState([])   // where to pay (admin: Cara bayar)
+  const [planSlug, setPlanSlug] = useState('')
   const [voucher, setVoucher] = useState(null)   // { voucher, prices } from VoucherBox
   const onVoucher = useCallback(data => setVoucher(data), [])
   useEffect(() => {
     if (inv.is_active) return
-    api.get('/site/marketing/').then(({ data }) => setPlans((data.plans || []).filter(p => p.price > 0))).catch(() => {})
+    api.get('/site/marketing/').then(({ data }) => {
+      const paid = (data.plans || []).filter(p => p.price > 0)
+      setPlans(paid)
+      setMethods(data.payment_methods || [])
+      setPlanSlug(s => s || (paid.find(p => p.is_featured) || paid[0])?.slug || '')
+    }).catch(() => {})
   }, [inv.is_active])
-
+  const plan = plans.find(p => p.slug === planSlug)
+  const priceOf = p => (voucher?.voucher && voucher.prices?.[p.slug]?.discount ? voucher.prices[p.slug].final : p.price)
   const voucherCode = voucher?.voucher?.code
-  const waUrl = `https://wa.me/${ADMIN_WA}?text=${encodeURIComponent(
-    `Halo admin, saya ingin mengaktifkan undangan "${inv.slug}"${voucherCode ? ` dengan voucher ${voucherCode}` : ''}. `
-    + 'Saya sudah melakukan pembayaran (bukti terlampir). Mohon kode aktivasinya.'
+  const waUrl = `https://wa.me/${ADMIN_WA}?text=${encodeURIComponent(plan
+    ? `Halo admin Vowvella, saya sudah membayar paket ${plan.name} (${formatRp(priceOf(plan))}) untuk undangan "${inv.slug}"`
+      + `${voucherCode ? ` dengan voucher ${voucherCode}` : ''}. Bukti pembayaran saya lampirkan. Mohon kode aktivasinya.`
+    : `Halo admin Vowvella, saya ingin mengaktifkan undangan "${inv.slug}".`
   )}`
-
   if (inv.is_active) {
     return (
       <div className="ed-card ed-publish active">
@@ -742,9 +750,12 @@ function PublishCard({ inv, reload, notify }) {
     )
   }
 
+  // "Saya sudah bayar": the link opens WhatsApp with the proof message; the
+  // activation request (with the plan) goes to the backoffice alongside it.
   async function request() {
+    if (inv.activation_requested) return
     setReqLoading(true)
-    try { await api.post(`/my/invitations/${inv.slug}/request-activation/`); notify('Permintaan aktivasi terkirim'); reload() }
+    try { await api.post(`/my/invitations/${inv.slug}/request-activation/`, { plan: planSlug }); notify('Permintaan aktivasi terkirim'); reload() }
     catch { notify('Gagal mengirim permintaan') } finally { setReqLoading(false) }
   }
   async function activate() {
@@ -765,31 +776,52 @@ function PublishCard({ inv, reload, notify }) {
       <p className="ed-card-sub">Undangan masih draft. Ikuti langkah berikut untuk mengaktifkannya.</p>
 
       <div className="ed-stepper">
-        <div className={`ed-step ${step >= 1 ? 'done' : ''}`}><span>1</span> Minta aktivasi</div>
-        <div className={`ed-step ${step >= 2 ? 'done' : ''}`}><span>2</span> Konfirmasi pembayaran</div>
+        <div className={`ed-step ${step >= 1 ? 'done' : ''}`}><span>1</span> Pilih paket &amp; bayar</div>
+        <div className={`ed-step ${step >= 2 ? 'done' : ''}`}><span>2</span> Konfirmasi admin</div>
         <div className="ed-step"><span>3</span> Masukkan kode</div>
       </div>
 
       <ol className="ed-steps">
         <li>
-          <strong>Hubungi admin & kirim bukti pembayaran.</strong>
+          <strong>Pilih paket, lalu bayar.</strong>
           {plans.length > 0 && (
-            <p className="ed-pub-plans">
+            <div className="ed-pub-plans" role="radiogroup" aria-label="Paket">
               {plans.map(p => {
-                const after = voucher?.voucher && voucher.prices?.[p.slug]
-                return after && after.discount
-                  ? <span key={p.slug}><b>{p.name}</b> <s>{formatRp(p.price)}</s> {formatRp(after.final)}</span>
-                  : <span key={p.slug}><b>{p.name}</b> {formatRp(p.price)}</span>
+                const final = priceOf(p)
+                return (
+                  <button type="button" key={p.slug} role="radio" aria-checked={p.slug === planSlug}
+                    className={`ed-pub-plan ${p.slug === planSlug ? 'on' : ''}`} onClick={() => setPlanSlug(p.slug)}>
+                    <b>{p.name}</b>
+                    <span>{final !== p.price && <s>{formatRp(p.price)}</s>} {formatRp(final)}</span>
+                  </button>
+                )
               })}
-              <small>sekali bayar per undangan</small>
-            </p>
+            </div>
           )}
+          <small className="ed-pub-note">Sekali bayar per undangan.</small>
           <VoucherBox slug={inv.slug} onChange={onVoucher} />
+          {plan && (
+            <div className="ed-pay">
+              <p className="ed-pay-total">Bayar <b>{formatRp(priceOf(plan))}</b> ke salah satu:</p>
+              {methods.length === 0 && <p className="ed-pay-none">Nomor rekening dikirim admin lewat WhatsApp.</p>}
+              {methods.map((m, i) => m.kind === 'qris' && m.qris_image ? (
+                <figure key={i} className="ed-pay-qris">
+                  <a href={m.qris_image} target="_blank" rel="noopener noreferrer"><img src={m.qris_image} alt={`QRIS ${m.account_name || 'Vowvella'}`} /></a>
+                  <figcaption>{m.label}{m.account_name ? ` · a.n. ${m.account_name}` : ''}<br />Scan dari aplikasi bank atau e-wallet apa pun. Ketuk untuk memperbesar.</figcaption>
+                </figure>
+              ) : (
+                <div key={i} className="ed-pay-acct">
+                  <span><b>{m.label}</b> {m.account_number}{m.account_name ? <small> a.n. {m.account_name}</small> : null}</span>
+                  <button type="button" className="ed-mini" onClick={() => copyText(m.account_number).then(() => notify('Nomor disalin'), () => {})}>Salin</button>
+                </div>
+              ))}
+            </div>
+          )}
           <div className="ed-pub-row">
-            {inv.activation_requested
-              ? <span className="ed-saved">✓ Permintaan aktivasi terkirim</span>
-              : <button className="ed-btn-ghost ed-btn ed-btn-sm" onClick={request} disabled={reqLoading}>{reqLoading ? '…' : 'Minta Aktivasi'}</button>}
-            <a className="ed-mini" style={{ background: '#25d366', color: '#fff', borderColor: '#25d366' }} href={waUrl} target="_blank" rel="noopener noreferrer">WhatsApp Admin</a>
+            <a className="ed-mini ed-pay-wa" href={waUrl} target="_blank" rel="noopener noreferrer" onClick={request} aria-disabled={reqLoading || undefined}>
+              {inv.activation_requested ? 'Kirim bukti lewat WhatsApp' : 'Saya sudah bayar · kirim bukti'}
+            </a>
+            {inv.activation_requested && <span className="ed-saved">✓ Permintaan aktivasi terkirim</span>}
           </div>
           {inv.activation_requested && !inv.has_activation_code && (
             <p className="ed-pub-wait">Menunggu konfirmasi admin. Kode aktivasi dikirim lewat WhatsApp.</p>

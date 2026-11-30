@@ -163,6 +163,10 @@ TELEGRAM_CHAT_ID = config('TELEGRAM_CHAT_ID', default='')
 
 # Public URLs used in emails, share pages, and redirects.
 FRONTEND_URL = config('FRONTEND_URL', default='http://localhost:5173').rstrip('/')
+
+# "Masuk dengan Google": the OAuth client id from Google Cloud (a Web client
+# whose authorised JavaScript origin is FRONTEND_URL). Empty = no Google button.
+GOOGLE_CLIENT_ID = config('GOOGLE_CLIENT_ID', default='')
 ADMIN_WHATSAPP_NUMBER = config('ADMIN_WHATSAPP_NUMBER', default='628123456789')
 
 # Structured JSON logs with request ids (config/logging.py); plain in development.

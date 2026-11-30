@@ -15,7 +15,7 @@ from django.db import transaction
 from rest_framework.exceptions import NotFound, PermissionDenied, ValidationError
 from rest_framework.permissions import IsAuthenticated
 
-from .models import Invitation, Couple, Event, Story, Photo, BankAccount, CoupleProfile, MusicPreset, RSVP
+from .models import Invitation, Couple, Event, Story, Photo, BankAccount, CoupleProfile, MusicPreset, Plan, RSVP
 from .serializers import (
     EditorInvitationSerializer,
     InvitationListSerializer,
@@ -159,7 +159,10 @@ class RequestActivationView(APIView):
         inv.activation_requested_at = timezone.now()
         inv.save(update_fields=['activation_requested', 'activation_requested_at'])
         use = vouchers.current(inv)
+        # The plan the couple says they paid for, from the publish card.
+        plan = Plan.objects.filter(slug=request.data.get('plan'), price__gt=0, is_active=True).first()
         activity.record('activation_requested', inv, request.user, tier=inv.tier,
+                        **({'plan': plan.slug} if plan else {}),
                         **({'voucher': use.coupon.code} if use else {}))
         # Notify admin so they can confirm payment and issue an activation code.
         couple = getattr(inv, 'couple', None)
@@ -172,6 +175,7 @@ class RequestActivationView(APIView):
             f"Akun    : {request.user.username}\n"
             f"WhatsApp: {wa or '(belum diisi)'}\n"
             f"Email   : {request.user.email or '(kosong)'}\n"
+            f"Paket   : {plan.name if plan else '-'}\n"
             f"Voucher : {use.coupon.code + ' (' + use.coupon.label() + ')' if use else '-'}\n\n"
             f"Konfirmasi pembayaran, lalu terbitkan kode aktivasi & set tier di admin:\n"
             f"Buka admin → Permintaan Aktivasi (nomor WhatsApp bisa diklik di sana).",

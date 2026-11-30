@@ -25,12 +25,20 @@ export default function OnboardingPage() {
   const [check, setCheck] = useState(null) // {valid, available}
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+  const [needsWhatsapp, setNeedsWhatsapp] = useState(false)   // accounts made with Google
+  const [whatsapp, setWhatsapp] = useState('')
   const debounce = useRef(null)
+  const errorRef = useRef(null)
 
   // Require login. A couple may create several invitations, so no redirect here.
   useEffect(() => {
-    api.get('/auth/me/').catch(() => navigate('/dashboard'))
+    api.get('/auth/me/').then(({ data }) => setNeedsWhatsapp(Boolean(data.needs_whatsapp))).catch(() => navigate('/dashboard'))
   }, [navigate])
+
+  // The error sits above a long form; on a phone the button is far below it.
+  useEffect(() => {
+    if (error) errorRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  }, [error])
 
   // Debounced slug availability check.
   useEffect(() => {
@@ -50,8 +58,16 @@ export default function OnboardingPage() {
     if (!slug || !check?.available) { setError('Pilih alamat undangan yang tersedia.'); return }
     if (!weddingDate) { setError('Isi tanggal pernikahan.'); return }
     if (!variant) { setError('Pilih gaya bahasa undangan.'); return }
+    if (needsWhatsapp && !/^08\d{8,12}$/.test(whatsapp.replace(/\D/g, '').replace(/^62/, '0'))) {
+      setError('Masukkan nomor WhatsApp yang valid, contoh: 081234567890.'); return
+    }
     setLoading(true)
     try {
+      if (needsWhatsapp) {
+        try { await api.patch('/auth/me/', { whatsapp }) }
+        catch (err) { setError(err.response?.data?.whatsapp?.[0] || 'Nomor WhatsApp tidak valid.'); setLoading(false); return }
+        setNeedsWhatsapp(false)
+      }
       await api.post('/my/invitations/', { slug, theme, wedding_date: weddingDate, copy_variant: variant, utm: storedUtm() })
       navigate(`/dashboard/${slug}/edit`)
     } catch (err) {
@@ -66,8 +82,16 @@ export default function OnboardingPage() {
         <h1>Buat Undangan Baru</h1>
         <p className="auth-sub">Tentukan alamat, tema, dan tanggal. Semua bisa diubah nanti di editor.</p>
 
-        {error && <div className="auth-error">{error}</div>}
+        {error && <div className="auth-error" ref={errorRef} role="alert">{error}</div>}
         <form onSubmit={handleSubmit}>
+          {needsWhatsapp && (
+            <div className="auth-field">
+              <label className="auth-label" htmlFor="onb-wa">Nomor WhatsApp</label>
+              <input className="auth-input" id="onb-wa" type="tel" inputMode="numeric" value={whatsapp}
+                onChange={e => setWhatsapp(e.target.value)} placeholder="mis. 081234567890" required autoComplete="tel" />
+              <p className="auth-hint">Untuk konfirmasi pembayaran dan aktivasi. Tidak ditampilkan ke tamu.</p>
+            </div>
+          )}
           <div className="auth-field">
             <label className="auth-label" htmlFor="onb-slug">Alamat undangan</label>
             <div className="onb-slug">

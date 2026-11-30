@@ -1,4 +1,5 @@
-"""Landing-page content the admin edits: pricing cards and couples' quotes.
+"""Landing-page content the admin edits: pricing cards, couples' quotes and
+where to pay (shown on the editor's publish card).
 
 GET /api/site/marketing/ is public and read-only. The landing page falls back
 to its built-in copy of the plans if this call fails, so the page never shows
@@ -8,7 +9,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from . import themes
-from .models import Plan, Testimonial
+from .models import PaymentMethod, Plan, Testimonial
 
 
 def plan_data(plan):
@@ -38,6 +39,16 @@ def testimonial_data(t):
     }
 
 
+def payment_data(method, request):
+    return {
+        'kind': method.kind,
+        'label': method.label,
+        'account_number': method.account_number,
+        'account_name': method.account_name,
+        'qris_image': request.build_absolute_uri(method.qris_image.url) if method.qris_image else None,
+    }
+
+
 class MarketingView(APIView):
     permission_classes = [AllowAny]
     authentication_classes = []
@@ -46,4 +57,5 @@ class MarketingView(APIView):
         return Response({
             'plans': [plan_data(p) for p in Plan.objects.filter(is_active=True)],
             'testimonials': [testimonial_data(t) for t in Testimonial.objects.filter(is_published=True)],
+            'payment_methods': [payment_data(m, request) for m in PaymentMethod.objects.filter(is_active=True)],
         })

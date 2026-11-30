@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import api from '../api/client.js'
 import AuthShell from '../brand/AuthShell.jsx'
+import GoogleButton from '../brand/GoogleButton.jsx'
 import './Auth.css'
 
 export default function DashboardLogin() {
@@ -35,6 +36,7 @@ export default function DashboardLogin() {
         <p className="auth-sub">Kelola undangan, daftar tamu, dan RSVP kalian.</p>
 
         {error && <div className="auth-error">{error}</div>}
+        <GoogleButton text="signin_with" onError={setError} />
         <form onSubmit={handleSubmit}>
           <div className="auth-field">
             <label className="auth-label" htmlFor="login-username">Username, email, atau nomor WhatsApp</label>

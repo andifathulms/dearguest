@@ -1,9 +1,11 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import api from '../api/client.js'
+import { GoogleIdButton } from '../brand/GoogleButton.jsx'
 
 // Data & privacy for the couple: download everything an invitation holds, or
-// delete the account. Both ask for the password again (POST /auth/reauth/).
+// delete the account. Both ask for the password again (POST /auth/reauth/), or,
+// for an account made with Google, a fresh Google sign-in.
 // Retention: guest data goes RETENTION_DAYS after the invitation expires
 // (backend retention.py); the couple is emailed a week before.
 export default function AccountData({ invitations }) {
@@ -12,6 +14,8 @@ export default function AccountData({ invitations }) {
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [hasPassword, setHasPassword] = useState(true)
+  useEffect(() => { api.get('/auth/me/').then(({ data }) => setHasPassword(data.has_password !== false)).catch(() => {}) }, [])
 
   function ask(kind, slug) {
     setPending({ kind, slug })
@@ -19,12 +23,16 @@ export default function AccountData({ invitations }) {
     setError('')
   }
 
-  async function confirm(e) {
+  function confirm(e) {
     e.preventDefault()
+    proceed({ password })
+  }
+
+  async function proceed(proof) {
     setBusy(true)
     setError('')
     try {
-      await api.post('/auth/reauth/', { password })
+      await api.post('/auth/reauth/', proof)
       if (pending.kind === 'export') {
         // A plain navigation: the browser downloads the ZIP with the cookies.
         window.location.assign(`/api/my/invitations/${pending.slug}/export.zip`)
@@ -34,7 +42,7 @@ export default function AccountData({ invitations }) {
         navigate('/', { replace: true })
       }
     } catch (err) {
-      setError(err.response?.status === 403 ? 'Kata sandi salah.' : 'Gagal. Coba lagi.')
+      setError(err.response?.status === 403 ? (hasPassword ? 'Kata sandi salah.' : 'Konfirmasi Google gagal.') : 'Gagal. Coba lagi.')
     } finally {
       setBusy(false)
     }
@@ -60,18 +68,26 @@ export default function AccountData({ invitations }) {
             <h3>{pending.kind === 'export' ? 'Unduh semua data' : 'Hapus akun?'}</h3>
             <p>
               {pending.kind === 'export'
-                ? 'File ZIP berisi daftar tamu, RSVP, ucapan, acara dan semua foto. Masukkan kata sandi untuk melanjutkan.'
+                ? `File ZIP berisi daftar tamu, RSVP, ucapan, acara dan semua foto. ${hasPassword ? 'Masukkan kata sandi' : 'Masuk lagi dengan Google'} untuk melanjutkan.`
                 : 'Akun, semua undangan dan seluruh datanya (tamu, RSVP, ucapan, foto, musik) akan dihapus permanen dan tidak bisa dikembalikan.'}
             </p>
-            <label className="mi-modal-label" htmlFor="mi-reauth">Kata sandi</label>
-            <input id="mi-reauth" className="dg-input" type="password" autoComplete="current-password" required value={password}
-              onChange={e => setPassword(e.target.value)} />
+            {hasPassword ? (
+              <>
+                <label className="mi-modal-label" htmlFor="mi-reauth">Kata sandi</label>
+                <input id="mi-reauth" className="dg-input" type="password" autoComplete="current-password" required value={password}
+                  onChange={e => setPassword(e.target.value)} />
+              </>
+            ) : (
+              <GoogleIdButton text="continue_with" onCredential={credential => proceed({ credential })} />
+            )}
             {error && <p className="mi-modal-error" role="alert">{error}</p>}
             <div className="mi-modal-actions">
               <button type="button" className="dg-btn dg-btn-line dg-btn-sm" onClick={() => setPending(null)} disabled={busy}>Batal</button>
-              <button type="submit" className={`dg-btn dg-btn-sm ${pending.kind === 'delete' ? 'dg-btn-line mi-danger' : 'dg-btn-ink'}`} disabled={busy}>
-                {pending.kind === 'export' ? 'Unduh' : 'Hapus permanen'}
-              </button>
+              {hasPassword && (
+                <button type="submit" className={`dg-btn dg-btn-sm ${pending.kind === 'delete' ? 'dg-btn-line mi-danger' : 'dg-btn-ink'}`} disabled={busy}>
+                  {pending.kind === 'export' ? 'Unduh' : 'Hapus permanen'}
+                </button>
+              )}
             </div>
           </form>
         </div>

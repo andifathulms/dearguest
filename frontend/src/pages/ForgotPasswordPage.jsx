@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import api from '../api/client.js'
 import AuthShell from '../brand/AuthShell.jsx'
+import { waLink } from '../brand/site.js'
 import './Auth.css'
 
 export default function ForgotPasswordPage() {
@@ -29,6 +30,7 @@ export default function ForgotPasswordPage() {
         {sent ? (
           <>
             <p className="auth-sub">Jika akun dengan data tersebut ada, kami telah mengirim tautan reset ke emailnya. Cek kotak masuk (dan folder spam) kamu.</p>
+            <p className="auth-hint">Akun tanpa email, atau email tidak masuk? <a href={waLink(`Halo admin Vowvella, saya lupa kata sandi akun "${ident}". Mohon bantuannya.`)} target="_blank" rel="noopener noreferrer">Minta bantuan admin lewat WhatsApp</a>.</p>
             <p className="auth-foot"><Link to="/dashboard">← Kembali ke Masuk</Link></p>
           </>
         ) : (

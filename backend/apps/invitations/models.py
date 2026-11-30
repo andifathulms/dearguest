@@ -184,6 +184,9 @@ class CoupleProfile(models.Model):
     user = models.OneToOneField('auth.User', on_delete=models.CASCADE, related_name='profile')
     max_invitations = models.PositiveIntegerField(default=1)
     whatsapp = models.CharField(max_length=20, blank=True)
+    # Google's stable account id ("sub") for "Masuk dengan Google"; set when the
+    # account was created through Google. Never the email, which can change.
+    google_sub = models.CharField(max_length=64, unique=True, null=True, blank=True)
 
     @property
     def whatsapp_intl(self):
@@ -491,6 +494,39 @@ class Plan(models.Model):
 
     def __str__(self):
         return f"{self.name} (Rp{self.price:,})".replace(',', '.')
+
+
+class PaymentMethod(models.Model):
+    """Where couples pay Vowvella for a plan: a QRIS code or a bank / e-wallet
+    account, shown on the editor's publish card. Edited in the admin; staff
+    still confirm each payment by hand (backoffice Aktivasi)."""
+    KINDS = [
+        ('qris', 'QRIS'),
+        ('bank', 'Transfer bank'),
+        ('ewallet', 'E-wallet'),
+    ]
+    kind = models.CharField(max_length=10, choices=KINDS, default='qris')
+    label = models.CharField(max_length=60, help_text='mis. "QRIS", "BCA", "GoPay".')
+    account_number = models.CharField(max_length=40, blank=True, help_text='Nomor rekening / nomor e-wallet. Kosongkan untuk QRIS.')
+    account_name = models.CharField(max_length=120, blank=True, help_text='Atas nama.')
+    qris_image = SafeImageField(upload_to='payment/', responsive=False, validators=[validate_image_upload],
+                                null=True, blank=True, help_text='Gambar QRIS statis (untuk jenis QRIS).')
+    is_active = models.BooleanField(default=True)
+    order = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ['order', 'pk']
+        verbose_name = 'Cara bayar'
+        verbose_name_plural = 'Cara bayar'
+
+    def clean(self):
+        if self.kind == 'qris' and not self.qris_image:
+            raise ValidationError({'qris_image': 'Unggah gambar QRIS.'})
+        if self.kind != 'qris' and not self.account_number:
+            raise ValidationError({'account_number': 'Isi nomor rekening / e-wallet.'})
+
+    def __str__(self):
+        return f'{self.label} {self.account_number}'.strip()
 
 
 class Testimonial(models.Model):

@@ -63,6 +63,7 @@ OWNERSHIP = {
     'api/auth/refresh/': 'public',
     'api/auth/logout/': 'public',
     'api/auth/register/': 'public',
+    'api/auth/google/': 'public',
     'api/auth/password-reset/': 'public',
     'api/auth/password-reset-confirm/': 'public',
     'api/csp-report/': 'public',
