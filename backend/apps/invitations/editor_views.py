@@ -15,7 +15,7 @@ from django.db import transaction
 from rest_framework.exceptions import NotFound, PermissionDenied, ValidationError
 from rest_framework.permissions import IsAuthenticated
 
-from .models import Invitation, Couple, Event, Story, Photo, BankAccount, CoupleProfile, MusicPreset, Plan, RSVP
+from .models import Invitation, Couple, Event, Story, Photo, BankAccount, CoupleProfile, MusicPreset, Plan, RSVP, AddOn
 from .serializers import (
     EditorInvitationSerializer,
     InvitationListSerializer,
@@ -146,7 +146,40 @@ class MusicPresetSelectView(APIView):
         return Response(EditorInvitationSerializer(inv, context={'request': request}).data)
 
 
+def _requested_addons(request, inv):
+    """Valid add-on slugs from the request that the invitation doesn't own yet."""
+    raw = request.data.get('addons') or []
+    wanted = set(raw) if isinstance(raw, list) else set()
+    return [a.slug for a in AddOn.objects.filter(is_active=True) if a.slug in wanted and a.slug not in (inv.addons or [])]
+
+
+def _tell_admin(request, inv, subject, lines):
+    """Email the admin a request; the backoffice Aktivasi page has it too."""
+    couple = getattr(inv, 'couple', None)
+    names = f"{couple.bride_name} & {couple.groom_name}" if couple else inv.slug
+    profile = getattr(request.user, 'profile', None)
+    wa = profile.whatsapp if profile else ''
+    send_mail(
+        f'{subject}: {inv.slug}',
+        f"Undangan '{inv.slug}' ({names}).\n\n"
+        f"Akun    : {request.user.username}\n"
+        f"WhatsApp: {wa or '(belum diisi)'}\n"
+        f"Email   : {request.user.email or '(kosong)'}\n"
+        + ''.join(f"{label:<8}: {value}\n" for label, value in lines)
+        + "\nCek pembayaran, lalu konfirmasi di backoffice → Aktivasi (nomor WhatsApp bisa diklik di sana).",
+        settings.DEFAULT_FROM_EMAIL,
+        [settings.ADMIN_EMAIL],
+        fail_silently=True,
+    )
+
+
+def _addon_names(slugs):
+    names = dict(AddOn.objects.filter(slug__in=slugs).values_list('slug', 'name'))
+    return ', '.join(names.get(s, s) for s in slugs) or '-'
+
+
 class RequestActivationView(APIView):
+    """POST {plan?, addons?}: "Saya sudah bayar" on the publish card."""
     permission_classes = [IsAuthenticated]
 
     def post(self, request, slug):
@@ -155,35 +188,45 @@ class RequestActivationView(APIView):
             return Response({'detail': 'Undangan tidak ditemukan.'}, status=status.HTTP_404_NOT_FOUND)
         if inv.is_active:
             return Response({'detail': 'Undangan sudah aktif.'}, status=status.HTTP_400_BAD_REQUEST)
+        addons = _requested_addons(request, inv)
         inv.activation_requested = True
         inv.activation_requested_at = timezone.now()
-        inv.save(update_fields=['activation_requested', 'activation_requested_at'])
+        inv.requested_addons = addons
+        inv.save(update_fields=['activation_requested', 'activation_requested_at', 'requested_addons'])
         use = vouchers.current(inv)
         # The plan the couple says they paid for, from the publish card.
         plan = Plan.objects.filter(slug=request.data.get('plan'), price__gt=0, is_active=True).first()
         activity.record('activation_requested', inv, request.user, tier=inv.tier,
                         **({'plan': plan.slug} if plan else {}),
+                        **({'addons': addons} if addons else {}),
                         **({'voucher': use.coupon.code} if use else {}))
-        # Notify admin so they can confirm payment and issue an activation code.
-        couple = getattr(inv, 'couple', None)
-        names = f"{couple.bride_name} & {couple.groom_name}" if couple else inv.slug
-        profile = getattr(request.user, 'profile', None)
-        wa = profile.whatsapp if profile else ''
-        send_mail(
-            f'[Aktivasi] Permintaan aktivasi: {inv.slug}',
-            f"Undangan '{inv.slug}' ({names}) meminta aktivasi.\n\n"
-            f"Akun    : {request.user.username}\n"
-            f"WhatsApp: {wa or '(belum diisi)'}\n"
-            f"Email   : {request.user.email or '(kosong)'}\n"
-            f"Paket   : {plan.name if plan else '-'}\n"
-            f"Voucher : {use.coupon.code + ' (' + use.coupon.label() + ')' if use else '-'}\n\n"
-            f"Konfirmasi pembayaran, lalu terbitkan kode aktivasi & set tier di admin:\n"
-            f"Buka admin → Permintaan Aktivasi (nomor WhatsApp bisa diklik di sana).",
-            settings.DEFAULT_FROM_EMAIL,
-            [settings.ADMIN_EMAIL],
-            fail_silently=True,
-        )
-        return Response({'activation_requested': True})
+        _tell_admin(request, inv, '[Aktivasi] Permintaan aktivasi', [
+            ('Paket', plan.name if plan else '-'),
+            ('Tambahan', _addon_names(addons)),
+            ('Voucher', use.coupon.code + ' (' + use.coupon.label() + ')' if use else '-'),
+        ])
+        return Response({'activation_requested': True, 'requested_addons': addons})
+
+
+class RequestAddonsView(APIView):
+    """POST {addons}: a live invitation asks for add-ons ("Tambahan" card)."""
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, slug):
+        inv = _owned(request.user, slug)
+        if not inv:
+            return Response({'detail': 'Undangan tidak ditemukan.'}, status=status.HTTP_404_NOT_FOUND)
+        if not inv.is_active:
+            return Response({'detail': 'Aktifkan undangan dulu; tambahan bisa dipilih di kartu Publikasikan.'},
+                            status=status.HTTP_400_BAD_REQUEST)
+        addons = _requested_addons(request, inv)
+        if not addons:
+            return Response({'detail': 'Pilih tambahan yang ingin dibeli.'}, status=status.HTTP_400_BAD_REQUEST)
+        inv.requested_addons = addons
+        inv.save(update_fields=['requested_addons'])
+        activity.record('addons_requested', inv, request.user, addons=addons)
+        _tell_admin(request, inv, '[Tambahan] Permintaan tambahan', [('Tambahan', _addon_names(addons))])
+        return Response({'requested_addons': addons})
 
 
 def voucher_state(inv):

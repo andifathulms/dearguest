@@ -133,10 +133,10 @@ class PaymentMethodTests(APITestBase):
         user = self.make_user()
         inv = self.make_invitation(owner=user, active=False)
         self.login(user)
-        res = self.client.post(f'/api/my/invitations/{inv.slug}/request-activation/', {'plan': 'bisnis'}, format='json')
+        res = self.client.post(f'/api/my/invitations/{inv.slug}/request-activation/', {'plan': 'premium'}, format='json')
         self.assertEqual(res.status_code, 200)
         event = ActivityEvent.objects.filter(kind='activation_requested').latest('pk')
-        self.assertEqual(event.meta.get('plan'), 'bisnis')
+        self.assertEqual(event.meta.get('plan'), 'premium')
 
     def test_unknown_plan_is_ignored(self):
         user = self.make_user()

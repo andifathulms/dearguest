@@ -135,6 +135,7 @@ def invitation_row(inv, today=None):
         'activation_requested_at': iso(inv.activation_requested_at), 'activated_at': iso(inv.activated_at),
         'created_at': iso(inv.created_at), 'updated_at': iso(inv.updated_at),
         'owner': inv.couple_user.username if inv.couple_user else None, 'whatsapp': _whatsapp(inv),
+        'addons': inv.addons or [], 'requested_addons': inv.requested_addons or [],
     }
 
 
@@ -345,16 +346,22 @@ def system():
 # ---- activations, couples, wishes, reports ----
 
 def activations():
-    """Pending requests, each with the voucher the couple pasted and the paid
-    plans' prices after it."""
+    """Pending requests, oldest first: invitations waiting to go live (with the
+    voucher the couple pasted and the plan's price after it), and live ones
+    that asked for add-ons. Each row has the add-on catalogue for the form."""
     from . import vouchers
+    from .models import AddOn
+    catalogue = [{'slug': a.slug, 'name': a.name, 'price': a.price} for a in AddOn.objects.filter(is_active=True)]
     qs = (real_invitations().select_related('couple', 'couple_user__profile')
-          .filter(activation_requested=True, is_active=False).order_by('activation_requested_at'))
+          .filter(Q(activation_requested=True, is_active=False) | Q(is_active=True) & ~Q(requested_addons=[]))
+          .order_by('activation_requested_at'))
     rows = []
     for inv in with_counts(qs):
-        use = vouchers.current(inv)
-        rows.append({**invitation_row(inv), 'prices': vouchers.prices(use.coupon if use else None),
-                     'voucher': {'id': use.coupon_id, **vouchers.public_data(use.coupon)} if use else None})
+        use = vouchers.current(inv) if not inv.is_active else None
+        rows.append({**invitation_row(inv), 'kind': 'addons' if inv.is_active else 'activation',
+                     'prices': vouchers.prices(use.coupon if use else None),
+                     'voucher': {'id': use.coupon_id, **vouchers.public_data(use.coupon)} if use else None,
+                     'addon_catalogue': catalogue})
     return rows
 
 

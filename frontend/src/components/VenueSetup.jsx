@@ -115,6 +115,12 @@ export default function VenueSetup({ slug }) {
         </span>
       </label>
       {message && <p className="wm-message" role="status">{message}</p>}
+      {state.paid === false && (
+        <p className="vs-addon">
+          <strong>Buku Tamu Digital belum dibeli.</strong> Kalian bisa mencobanya sekarang, tapi link ini baru bisa dipakai
+          penerima tamu setelah tambahan Buku Tamu Digital dibayar. Pilih di editor, kartu <em>Publikasikan</em> atau <em>Tambahan</em>.
+        </p>
+      )}
 
       {state.usher_enabled && (
         <>

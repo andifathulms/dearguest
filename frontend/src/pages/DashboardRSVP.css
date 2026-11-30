@@ -126,3 +126,6 @@
 .vs-souvenir .dg-input { width: 140px; }
 @media (max-width: 640px) { .vs-link { grid-template-columns: 1fr; } .vs-qr { justify-self: start; } }
 .vs-card > .dg-btn { justify-self: start; }
+
+/* Buku Tamu Digital not paid yet */
+.vs-addon { margin: 12px 0; padding: 12px 14px; border-radius: 12px; background: #fdf6ea; border: 1px solid #f0dcb8; color: #7a5a22; font-size: 14px; line-height: 1.5; }

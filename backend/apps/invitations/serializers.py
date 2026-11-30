@@ -486,7 +486,7 @@ class EditorInvitationSerializer(serializers.ModelSerializer):
             'opening_text', 'closing_text', 'dress_code', 'photo_filter', 'watermark', 'is_active',
             'copy_variant', 'scripture_mode', 'scripture_ref', 'scripture_text',
             'gift_recipient', 'gift_address', 'gift_phone', 'wishes_require_approval', 'wish_blocklist',
-            'activation_requested', 'has_activation_code',
+            'activation_requested', 'has_activation_code', 'addons', 'requested_addons',
             'music_file', 'music_preset', 'hero_photo', 'livestream_url', 'wishlist_url', 'gift_confirm',
             'couple', 'events', 'stories', 'photos', 'bank_accounts', 'wa_templates', 'features',
         ]

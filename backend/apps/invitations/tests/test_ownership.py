@@ -101,6 +101,7 @@ OWNERSHIP = {
     ]),
     'api/my/invitations/<slug:slug>/export.zip': ('owner', [('get', '/api/my/invitations/{slug}/export.zip')]),
     'api/my/invitations/<slug:slug>/request-activation/': ('owner', [('post', '/api/my/invitations/{slug}/request-activation/')]),
+    'api/my/invitations/<slug:slug>/request-addons/': ('owner', [('post', '/api/my/invitations/{slug}/request-addons/')]),
     'api/my/invitations/<slug:slug>/activate/': ('owner', [('post', '/api/my/invitations/{slug}/activate/')]),
     'api/my/invitations/<slug:slug>/voucher/': ('owner', [
         ('get', '/api/my/invitations/{slug}/voucher/'),

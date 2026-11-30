@@ -8,14 +8,24 @@ from django.contrib.auth.models import User
 from django.utils import timezone
 
 from apps.invitations import vouchers
-from apps.invitations.models import Coupon, Payment, VoucherRedemption
+from apps.invitations.models import Coupon, Payment, Plan, VoucherRedemption
 from apps.invitations.vouchers import VoucherError
 
 from .base import APITestBase
 from .migration_base import MigrationTestCase
 
 
-class VoucherRuleTests(APITestBase):
+class VoucherBase(APITestBase):
+    """The voucher maths below is written against two paid plans at fixed
+    prices, whatever the live price list is (0064 retired Bisnis)."""
+
+    def setUp(self):
+        super().setUp()
+        Plan.objects.update_or_create(slug='premium', defaults={'name': 'Premium', 'price': 99000, 'is_active': True})
+        Plan.objects.update_or_create(slug='bisnis', defaults={'name': 'Bisnis', 'price': 179000, 'is_active': True})
+
+
+class VoucherRuleTests(VoucherBase):
     def make(self, **kw):
         return Coupon.objects.create(**{'code': 'HEMAT', 'discount_percent': 20, **kw})
 
@@ -141,7 +151,7 @@ class CouponToVoucherMigrationTests(MigrationTestCase):
         self.assertEqual((use.status, use.tier, use.discount), ('redeemed', 'premium', 19800))
 
 
-class CoupleVoucherTests(APITestBase):
+class CoupleVoucherTests(VoucherBase):
     def setUp(self):
         super().setUp()
         self.voucher = Coupon.objects.create(code='HEMAT20', discount_percent=20, max_discount=30000)
@@ -184,7 +194,7 @@ class CoupleVoucherTests(APITestBase):
         self.assertEqual(ActivityEvent.objects.get(kind='activation_requested').meta['voucher'], 'HEMAT20')
 
 
-class StaffRedeemTests(APITestBase):
+class StaffRedeemTests(VoucherBase):
     def setUp(self):
         super().setUp()
         from django.contrib.auth.models import Group
@@ -225,7 +235,7 @@ class StaffRedeemTests(APITestBase):
         self.assertEqual(vouchers.left(self.voucher), 1)
 
 
-class StaffVoucherApiTests(APITestBase):
+class StaffVoucherApiTests(VoucherBase):
     def setUp(self):
         super().setUp()
         from django.contrib.auth.models import Group

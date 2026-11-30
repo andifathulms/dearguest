@@ -138,6 +138,20 @@ Vowvella's own operator app. It is separate from the Django admin, which stays t
 - Demo invitations are left out of every count.
 - Gateway orders and partner commissions wait for STRATEGY-REVIEW B4/B7.
 
+### Pricing and add-ons (from December 2026)
+- **One price per invitation:** "Undangan" (`Plan` premium, Rp79.000). "Coba Gratis" lets couples build and preview
+  without paying; nobody can open the invitation until it's paid. Bisnis is retired, but invitations that bought it keep
+  everything.
+- **Add-ons:** sold with or after the invitation. The `AddOn` model (admin "Tambahan"), migration 0064:
+  - `buku-tamu`: the ushers' link. It's gated in `entitlements.py`; the couple can always rehearse;
+  - `undangan-kedua`: `max_invitations` +1;
+  - `aktif-1-tahun`: expiry becomes the wedding + 365 days;
+  - `bantu-isi`: a service only.
+- **Who grants them:** staff, through `staff_actions.fulfill` (with activation) or `grant_addons` (on a live invitation).
+  Couples ask through the publish card (`request-activation` / `request-addons`).
+- **Vouchers** apply to the plan, not to add-ons.
+- **Where to pay:** `PaymentMethod` (admin "Cara bayar"), shown on the publish card.
+
 ### Vouchers
 - **Model:** the `Coupon` model, shown as "Voucher". The rules are in `vouchers.py`, the browser copy of the maths in
   `frontend/src/utils/vouchers.js`; keep the two in step (both have tests).

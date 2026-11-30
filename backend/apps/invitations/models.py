@@ -11,6 +11,7 @@ from .uploads import SafeFileField, SafeImageField, validate_audio_upload, valid
 
 # An invitation stays reachable this long after the wedding.
 EXPIRY_DAYS_AFTER_WEDDING = 90
+EXPIRY_DAYS_LONG = 365   # with the "aktif-1-tahun" add-on
 
 
 # Guest codes go into links people read aloud, type and scan: no 0/O, 1/l/I.
@@ -51,8 +52,8 @@ class Invitation(models.Model):
     ]
     TIER_CHOICES = [
         ('free', 'Gratis'),
-        ('premium', 'Premium'),
-        ('bisnis', 'Bisnis'),
+        ('premium', 'Undangan'),       # the one paid plan (Rp79.000 from 2026-12)
+        ('bisnis', 'Bisnis (lama)'),   # retired plan, kept for invitations that bought it
     ]
     slug = models.SlugField(unique=True, max_length=100)
     tier = models.CharField(max_length=10, choices=TIER_CHOICES, default='free')  # paid tiers remove the watermark
@@ -85,6 +86,10 @@ class Invitation(models.Model):
     wa_templates = models.JSONField(default=dict, blank=True)
     hero_photo = SafeImageField(upload_to='hero/', validators=[validate_image_upload], null=True, blank=True)  # full-bleed hero background
     watermark = models.BooleanField(default=True)
+    # Paid add-ons (AddOn slugs), granted by staff when they confirm payment;
+    # requested_addons is what the couple asked for and still waits for them.
+    addons = models.JSONField(default=list, blank=True)
+    requested_addons = models.JSONField(default=list, blank=True)
     music_file = SafeFileField(upload_to='music/', validators=[validate_audio_upload], null=True, blank=True)
     music_preset = models.ForeignKey('MusicPreset', null=True, blank=True, on_delete=models.SET_NULL, related_name='+')
     livestream_url = models.URLField(blank=True)  # YouTube/Instagram/Zoom link for remote guests
@@ -124,7 +129,8 @@ class Invitation(models.Model):
     def save(self, *args, **kwargs):
         date_changed = self.wedding_date != getattr(self, '_loaded_wedding_date', self.wedding_date)
         if not self.expires_at or date_changed:
-            self.expires_at = self.wedding_date + timedelta(days=EXPIRY_DAYS_AFTER_WEDDING)
+            days = EXPIRY_DAYS_LONG if 'aktif-1-tahun' in (self.addons or []) else EXPIRY_DAYS_AFTER_WEDDING
+            self.expires_at = self.wedding_date + timedelta(days=days)
         # A hand-set expiry may be extended, but never end before the wedding.
         self.expires_at = max(self.expires_at, self.wedding_date + timedelta(days=1))
 
@@ -496,6 +502,30 @@ class Plan(models.Model):
         return f"{self.name} (Rp{self.price:,})".replace(',', '.')
 
 
+class AddOn(models.Model):
+    """An optional extra a couple buys with (or after) the invitation, shown on
+    the landing page and the publish card. Staff grant it when they confirm the
+    payment (staff_actions.fulfill / grant_addons); what each slug unlocks:
+    - buku-tamu: the usher link works for the ushers (Mode Penerima Tamu);
+    - undangan-kedua: the account may hold one more invitation;
+    - aktif-1-tahun: online until 1 year after the wedding instead of 90 days;
+    - bantu-isi: a service, staff fill in the invitation (nothing in code)."""
+    slug = models.SlugField(max_length=30, unique=True)
+    name = models.CharField(max_length=60)
+    description = models.CharField(max_length=200, blank=True)
+    price = models.PositiveIntegerField(help_text='Rupiah, mis. 50000.')
+    is_active = models.BooleanField(default=True)
+    order = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ['order', 'pk']
+        verbose_name = 'Tambahan'
+        verbose_name_plural = 'Tambahan'
+
+    def __str__(self):
+        return f"{self.name} (Rp{self.price:,})".replace(',', '.')
+
+
 class PaymentMethod(models.Model):
     """Where couples pay Vowvella for a plan: a QRIS code or a bank / e-wallet
     account, shown on the editor's publish card. Edited in the admin; staff
@@ -669,6 +699,7 @@ class ActivityEvent(models.Model):
         ('invitation_created', 'Buat undangan'),
         ('theme_changed', 'Ganti tema'),
         ('activation_requested', 'Minta aktivasi'),
+        ('addons_requested', 'Minta tambahan'),
         ('activated', 'Aktif'),
         ('guests_imported', 'Impor tamu'),
         ('exported', 'Ekspor data'),
@@ -712,6 +743,7 @@ class Payment(models.Model):
     amount = models.PositiveIntegerField(help_text='Rupiah, mis. 99000.')
     channel = models.CharField(max_length=10, choices=CHANNELS, default='transfer')
     coupon = models.ForeignKey(Coupon, on_delete=models.SET_NULL, null=True, blank=True, related_name='payments')
+    addons = models.JSONField(default=list, blank=True)   # AddOn slugs paid for in this payment
     note = models.CharField(max_length=200, blank=True)
     recorded_by = models.ForeignKey('auth.User', on_delete=models.SET_NULL, null=True, blank=True, related_name='+')
     created_at = models.DateTimeField(auto_now_add=True, db_index=True)

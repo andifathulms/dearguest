@@ -110,7 +110,7 @@ export const STATUS = {
   expired: { label: 'Berakhir', tone: 'muted' },
   purged: { label: 'Data dihapus', tone: 'muted' },
 }
-export const TIER = { free: 'Gratis', premium: 'Premium', bisnis: 'Bisnis' }
+export const TIER = { free: 'Gratis', premium: 'Undangan', bisnis: 'Bisnis (lama)' }
 
 export function waLink(intl, text) {
   return `https://wa.me/${intl}${text ? `?text=${encodeURIComponent(text)}` : ''}`

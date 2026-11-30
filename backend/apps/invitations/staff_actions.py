@@ -16,7 +16,7 @@ from django.utils.encoding import force_bytes
 from django.utils.http import urlsafe_base64_encode
 
 from . import activity, vouchers
-from .models import Coupon, CoupleProfile, Invitation, Payment, Plan
+from .models import EXPIRY_DAYS_LONG, AddOn, Coupon, CoupleProfile, Invitation, Payment, Plan
 
 audit_log = logging.getLogger('vowvella.audit')
 TIER_LABELS = dict(Invitation.TIER_CHOICES)
@@ -37,20 +37,44 @@ def issue_code(inv, user):
     record(user, inv, 'Kode aktivasi diterbitkan')
 
 
+def valid_addons(slugs):
+    """The AddOn slugs among `slugs` that exist, in catalogue order."""
+    wanted = set(slugs or [])
+    return [a.slug for a in AddOn.objects.all() if a.slug in wanted]
+
+
+def _apply_addons(inv, slugs):
+    """Grant add-ons and what they unlock; returns the newly added slugs.
+    Saving is the caller's (addons, expires_at)."""
+    new = [s for s in slugs if s not in (inv.addons or [])]
+    inv.addons = [*(inv.addons or []), *new]
+    if 'aktif-1-tahun' in new:
+        inv.expires_at = max(inv.expires_at or inv.wedding_date, inv.wedding_date + timedelta(days=EXPIRY_DAYS_LONG))
+    if 'undangan-kedua' in new and inv.couple_user:
+        profile, _ = CoupleProfile.objects.get_or_create(user=inv.couple_user)
+        profile.max_invitations += 1
+        profile.save(update_fields=['max_invitations'])
+    return new
+
+
 @transaction.atomic
-def fulfill(inv, user, tier, amount, channel='transfer', coupon=None, note=''):
-    """The couple paid: record it, set the tier and issue the code staff send
-    them by WhatsApp. Bisnis also allows a second invitation. With a voucher,
-    it must still be usable for this plan (vouchers.VoucherError otherwise) and
-    is redeemed; without one, a code the couple pasted is released."""
+def fulfill(inv, user, tier, amount, channel='transfer', coupon=None, note='', addons=()):
+    """The couple paid: record it, set the tier, grant any add-ons and issue
+    the code staff send them by WhatsApp. Bisnis (retired) also allows a second
+    invitation. With a voucher, it must still be usable for this plan
+    (vouchers.VoucherError otherwise) and is redeemed; without one, a code the
+    couple pasted is released. Vouchers take money off the plan, not add-ons."""
+    addons = valid_addons(addons)
     if coupon:
         coupon = Coupon.objects.select_for_update().get(pk=coupon.pk)   # the quota can't be overrun
         vouchers.check(coupon, tier=tier, user=inv.couple_user, invitation=inv)
     inv.tier = tier
     inv.activation_code = secrets.token_hex(3).upper()
-    inv.save(update_fields=['tier', 'activation_code'])
+    _apply_addons(inv, addons)
+    inv.requested_addons = []
+    inv.save(update_fields=['tier', 'activation_code', 'addons', 'requested_addons', 'expires_at'])
     payment = Payment.objects.create(invitation=inv, tier=tier, amount=amount, channel=channel, coupon=coupon,
-                                     note=note, recorded_by=user)
+                                     addons=addons, note=note, recorded_by=user)
     if coupon:
         list_price = Plan.objects.filter(slug=tier).values_list('price', flat=True).first() or 0
         vouchers.redeem(inv, coupon, payment, tier, list_price)
@@ -61,7 +85,22 @@ def fulfill(inv, user, tier, amount, channel='transfer', coupon=None, note=''):
         if profile.max_invitations < 2:
             profile.max_invitations = 2
             profile.save(update_fields=['max_invitations'])
-    record(user, inv, f'Lunas: {TIER_LABELS[tier]}, kode diterbitkan')
+    extra = f' + {", ".join(addons)}' if addons else ''
+    record(user, inv, f'Lunas: {TIER_LABELS[tier]}{extra}, kode diterbitkan')
+
+
+@transaction.atomic
+def grant_addons(inv, user, addons, amount, channel='transfer', note=''):
+    """An already-paid invitation bought add-ons: record the payment and grant
+    them straight away (no activation code involved)."""
+    addons = valid_addons(addons)
+    _apply_addons(inv, addons)
+    inv.requested_addons = [s for s in (inv.requested_addons or []) if s not in addons]
+    inv.save(update_fields=['addons', 'requested_addons', 'expires_at'])
+    Payment.objects.create(invitation=inv, tier=inv.tier, amount=amount, channel=channel, addons=addons,
+                           note=note, recorded_by=user)
+    record(user, inv, f'Tambahan lunas: {", ".join(addons) or "-"}')
+    return addons
 
 
 def set_active(inv, user, on):

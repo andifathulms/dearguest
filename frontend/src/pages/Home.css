@@ -141,6 +141,14 @@
 @media (max-width: 760px) { .hm-steps { grid-template-columns: 1fr; gap: 28px; } }
 
 /* ---- pricing ---- */
+.hm-addons { max-width: 1040px; margin: 40px auto 0; }
+.hm-addons-title { font: 600 15px/1.3 var(--dg-f-ui); text-align: center; margin: 0 0 16px; color: var(--dg-ink); }
+.hm-addon-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.hm-addon { border: 1px solid var(--dg-line); border-radius: var(--dg-r-s, 14px); padding: 16px 18px; background: var(--dg-porcelain, #fff); }
+.hm-addon-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.hm-addon-name { font: 600 15px/1.3 var(--dg-f-ui); color: var(--dg-ink); }
+.hm-addon-price { color: var(--dg-prada-deep); font-weight: 600; white-space: nowrap; }
+.hm-addon p { margin: 8px 0 0; font-size: 14px; line-height: 1.5; color: var(--dg-ink-soft); }
 .hm-prices { display: grid; grid-template-columns: var(--cols); gap: 16px; align-items: stretch; max-width: 1040px; margin: 0 auto; }
 .hm-plan {
   display: grid; grid-template-rows: auto auto auto 1fr auto; gap: 16px;

@@ -36,7 +36,7 @@ function InvitationCard({ it }) {
           <p className="mi-card-meta">
             {themeName(it.theme)}
             {it.wedding_date ? ` · ${formatDateOnly(it.wedding_date, { day: 'numeric', month: 'short', year: 'numeric' })}` : ''}
-            {it.tier && it.tier !== 'free' ? ` · ${it.tier === 'bisnis' ? 'Bisnis' : 'Premium'}` : ''}
+            {it.tier && it.tier !== 'free' ? ' · Lunas' : ''}
           </p>
           {statusBadge(it)}
         </div>
@@ -109,8 +109,8 @@ export default function MyInvitationsPage() {
                 <Link to="/onboarding" className="dg-btn dg-btn-line">{Icon.plus} Undangan baru</Link>
               ) : (
                 <a className="dg-btn dg-btn-wa" target="_blank" rel="noopener noreferrer"
-                  href={waLink('Halo admin, saya ingin upgrade ke paket Bisnis (2 undangan).')}>
-                  {Icon.whatsapp} Upgrade ke Bisnis untuk undangan ke-2
+                  href={waLink('Halo admin Vowvella, saya ingin membeli tambahan Undangan Kedua untuk akun saya.')}>
+                  {Icon.whatsapp} Beli Undangan Kedua
                 </a>
               ))}
             </div>

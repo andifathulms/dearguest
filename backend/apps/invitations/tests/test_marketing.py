@@ -11,22 +11,24 @@ class MarketingEndpointTests(TestCase):
     def setUp(self):
         self.client = APIClient()
 
-    def test_migration_seeds_todays_three_plans_in_order(self):
+    def test_migrations_leave_one_paid_plan_and_four_addons(self):
+        # 0064: a free trial and one price per invitation; Bisnis is retired.
         data = self.client.get(self.url).json()
-        self.assertEqual([p['slug'] for p in data['plans']], ['gratis', 'premium', 'bisnis'])
+        self.assertEqual([p['slug'] for p in data['plans']], ['gratis', 'premium'])
         premium = data['plans'][1]
-        self.assertEqual((premium['price'], premium['compare_at_price']), (99000, 199000))
+        self.assertEqual((premium['name'], premium['price'], premium['compare_at_price']), ('Undangan', 79000, None))
         self.assertTrue(premium['is_featured'])
-        self.assertIn('Tanpa watermark', premium['features'])
+        self.assertEqual([(a['slug'], a['price']) for a in data['addons']],
+                         [('buku-tamu', 50000), ('undangan-kedua', 49000), ('bantu-isi', 50000), ('aktif-1-tahun', 25000)])
 
     def test_inactive_plans_are_hidden(self):
-        Plan.objects.filter(slug='bisnis').update(is_active=False)
+        Plan.objects.filter(slug='gratis').update(is_active=False)
         slugs = [p['slug'] for p in self.client.get(self.url).json()['plans']]
-        self.assertNotIn('bisnis', slugs)
+        self.assertNotIn('gratis', slugs)
 
     def test_compare_price_only_when_higher(self):
         # A "was" price at or below today's price is never shown struck through.
-        Plan.objects.filter(slug='premium').update(compare_at_price=99000)
+        Plan.objects.filter(slug='premium').update(compare_at_price=79000)
         premium = next(p for p in self.client.get(self.url).json()['plans'] if p['slug'] == 'premium')
         self.assertIsNone(premium['compare_at_price'])
 

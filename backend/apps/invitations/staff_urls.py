@@ -15,6 +15,7 @@ urlpatterns = [
     path('invitations/<int:pk>/action/', v.InvitationActionView.as_view()),
     path('activations/', v.ActivationListView.as_view()),
     path('activations/<int:pk>/fulfill/', v.FulfillView.as_view()),
+    path('activations/<int:pk>/addons/', v.GrantAddonsView.as_view()),
     path('couples/', v.CoupleListView.as_view()),
     path('couples/<int:pk>/allow-two/', v.CoupleAllowTwoView.as_view()),
     path('couples/<int:pk>/reset-link/', v.CoupleResetLinkView.as_view()),

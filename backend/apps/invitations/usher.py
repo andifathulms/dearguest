@@ -24,6 +24,8 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from .entitlements import has_feature
+
 from . import audience, csv_export
 from .copy import event_label
 from .editor_views import _owned
@@ -85,6 +87,11 @@ class _UsherView(APIView):
             return Response({'detail': 'Link penerima tamu tidak ditemukan atau sudah dimatikan.'}, status=status.HTTP_404_NOT_FOUND)
         user = request.user
         own = user.is_authenticated and (user.is_staff or inv.couple_user_id == user.id)
+        if not own and not has_feature(inv, 'guest_book'):
+            # The couple can set up and rehearse; the ushers' link works once
+            # the Buku Tamu Digital add-on is paid.
+            return Response({'detail': 'Buku Tamu Digital belum aktif untuk undangan ini. Hubungi pasangan pengantin.',
+                             'code': 'addon_required'}, status=status.HTTP_403_FORBIDDEN)
         if not own and not window_open(inv):
             start, end = window(inv)
             return Response({'detail': f'Link penerima tamu aktif {start:%d/%m/%Y} sampai {end:%d/%m/%Y}.',
@@ -279,7 +286,10 @@ class MyUsherView(APIView):
         start, end = window(inv)
         return {'usher_enabled': inv.usher_enabled, 'token': inv.usher_token if inv.usher_enabled else '',
                 'window_start': start, 'window_end': end, 'window_open': window_open(inv),
-                'souvenir_stock': inv.souvenir_stock, 'stats': stats(inv)}
+                'souvenir_stock': inv.souvenir_stock, 'stats': stats(inv),
+                # False until the Buku Tamu Digital add-on is paid: the couple
+                # can rehearse, the ushers' link answers 403.
+                'paid': has_feature(inv, 'guest_book')}
 
     def get(self, request, slug):
         inv = _owned(request.user, slug)

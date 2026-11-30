@@ -10,7 +10,7 @@ import { useSession } from '../api/session.js'
 import { SiteNav, SiteFooter, StickyBar, useHashScroll } from '../brand/SiteChrome.jsx'
 import { Icon } from '../brand/icons.jsx'
 import { WA_HELP, waLink } from '../brand/site.js'
-import { DEFAULT_PLANS, formatRp } from '../brand/plans.js'
+import { DEFAULT_ADDONS, DEFAULT_PLANS, formatRp } from '../brand/plans.js'
 import { ArticleCard } from './blog/blogShared.jsx'
 import './blog/Blog.css'
 import '../brand/brand.css'
@@ -59,22 +59,24 @@ const STEPS = [
 ]
 
 const FAQS = [
-  { q: 'Berapa lama membuat undangannya?', a: 'Isi data mempelai, acara, dan foto, lalu lihat pratinjaunya langsung. Semua tersimpan, jadi bisa dilanjutkan kapan saja. Kalau ingin disiapkan oleh admin, paket Bisnis dikerjakan dalam 24 jam.' },
+  { q: 'Berapa lama membuat undangannya?', a: 'Isi data mempelai, acara, dan foto, lalu lihat pratinjaunya langsung. Semua tersimpan, jadi bisa dilanjutkan kapan saja. Kalau ingin disiapkan oleh admin, pilih tambahan Kami Bantu Isi.' },
   { q: 'Apakah nama tamu bisa muncul otomatis?', a: 'Bisa. Masukkan daftar tamu (bisa ditempel dari Excel atau Google Sheets), dan setiap tamu mendapat tautan pribadi dengan namanya di sampul undangan.' },
   { q: 'Apakah tautannya aman dibuka tamu?', a: 'Aman. Undangan ini tautan web biasa yang dibuka di browser, bukan file APK yang harus diunduh atau dipasang. Di WhatsApp, pratinjau tautan pribadi menampilkan sampul undangan dan nama tamu itu sendiri, jadi tamu tahu pesannya memang dari kalian.' },
   { q: 'Bisakah dipakai untuk menyambut tamu di hari-H?', a: 'Bisa. Penerima tamu membuka tautan khusus di ponselnya, memindai QR di undangan tamu, lalu mencatat jumlah yang datang, meja, nomor amplop, dan suvenir. Daftar tamu yang hadir bisa diunduh setelah acara.' },
-  { q: 'Bagaimana cara membayar?', a: 'Coba gratis dulu. Saat siap, minta aktivasi dari editor, transfer sesuai paket, lalu kirim bukti ke admin lewat WhatsApp. Admin mengirim kode aktivasi, dan undangan langsung aktif tanpa watermark.' },
+  { q: 'Bagaimana cara membayar?', a: 'Coba gratis dulu. Saat siap, pilih tambahan bila perlu, bayar lewat QRIS atau transfer dari editor, lalu kirim bukti ke admin lewat WhatsApp. Admin mengirim kode aktivasi, dan undangan langsung aktif tanpa watermark.' },
   { q: 'Apakah ada pilihan untuk agama selain Islam?', a: `Ada. Pilih gaya teks ${joinId(VARIANTS.map(v => v.label))}. Salam pembuka, nama acara, dan ayat mengikuti pilihan itu, dan bisa diubah kapan saja.` },
   { q: 'Bisakah ganti tema setelah undangan dibuat?', a: 'Bisa, kapan saja dari editor. Data, foto, dan daftar tamu tetap utuh.' },
-  { q: 'Berapa lama undangan bisa diakses?', a: 'Undangan berbayar aktif hingga 3 bulan setelah tanggal pernikahan. Paket Gratis aktif 14 hari.' },
+  { q: 'Berapa lama undangan bisa diakses?', a: 'Undangan aktif hingga 90 hari setelah tanggal pernikahan, atau 1 tahun dengan tambahan Aktif 1 Tahun. Selama masih coba gratis, undangan belum bisa dibuka tamu.' },
 ]
 
 function useMarketing() {
-  const [data, setData] = useState({ plans: DEFAULT_PLANS, testimonials: [] })
+  const [data, setData] = useState({ plans: DEFAULT_PLANS, addons: DEFAULT_ADDONS, testimonials: [] })
   useEffect(() => {
     let live = true
     api.get('/site/marketing/')
-      .then(({ data: d }) => live && setData({ plans: d.plans?.length ? d.plans : DEFAULT_PLANS, testimonials: d.testimonials || [] }))
+      .then(({ data: d }) => live && setData({
+        plans: d.plans?.length ? d.plans : DEFAULT_PLANS, addons: d.addons || DEFAULT_ADDONS, testimonials: d.testimonials || [],
+      }))
       .catch(() => {})
     return () => { live = false }
   }, [])
@@ -261,7 +263,7 @@ function Coupon({ coupon, setCoupon }) {
   )
 }
 
-function Pricing({ plans }) {
+function Pricing({ plans, addons }) {
   const [coupon, setCoupon] = useState(null)
   return (
     <section className="dg-band" id="harga">
@@ -269,8 +271,8 @@ function Pricing({ plans }) {
         <div className="dg-head center">
           <span className="dg-garland" aria-hidden="true" />
           <p className="dg-eyebrow">Harga</p>
-          <h2 className="dg-h2">Sekali bayar, <em>tanpa biaya bulanan</em>.</h2>
-          <p className="dg-lead">Mulai gratis. Bayar saat undangan siap diaktifkan.</p>
+          <h2 className="dg-h2">Satu harga per undangan, <em>tanpa biaya bulanan</em>.</h2>
+          <p className="dg-lead">Mulai gratis. Bayar saat undangan siap dibagikan, tambah fitur hanya bila perlu.</p>
         </div>
         <div className="hm-prices" style={{ '--cols': `repeat(${Math.min(plans.length, 3)}, minmax(0, 1fr))` }}>
           {plans.map(p => {
@@ -293,6 +295,19 @@ function Pricing({ plans }) {
             )
           })}
         </div>
+        {addons.length > 0 && (
+          <div className="hm-addons">
+            <h3 className="hm-addons-title">Tambahan, bila perlu</h3>
+            <div className="hm-addon-grid">
+              {addons.map(a => (
+                <div key={a.slug} className="hm-addon">
+                  <div className="hm-addon-top"><span className="hm-addon-name">{a.name}</span><span className="dg-num hm-addon-price">+{formatRp(a.price)}</span></div>
+                  {a.description && <p>{a.description}</p>}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
         <div className="hm-price-foot">
           <Coupon coupon={coupon} setCoupon={setCoupon} />
           <a className="dg-link" target="_blank" rel="noopener noreferrer"
@@ -404,7 +419,7 @@ function Closing() {
 }
 
 export default function LandingPage() {
-  const { plans, testimonials } = useMarketing()
+  const { plans, addons, testimonials } = useMarketing()
   useEffect(trackVisit, [])
   useHashScroll()
   return (
@@ -415,7 +430,7 @@ export default function LandingPage() {
         <ThemePicker />
         <Features />
         <Steps />
-        <Pricing plans={plans} />
+        <Pricing plans={plans} addons={addons} />
         <Testimonials items={testimonials} />
         <FromTheBlog />
         <Faq />

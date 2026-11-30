@@ -9,7 +9,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from . import themes
-from .models import PaymentMethod, Plan, Testimonial
+from .models import AddOn, PaymentMethod, Plan, Testimonial
 
 
 def plan_data(plan):
@@ -57,5 +57,7 @@ class MarketingView(APIView):
         return Response({
             'plans': [plan_data(p) for p in Plan.objects.filter(is_active=True)],
             'testimonials': [testimonial_data(t) for t in Testimonial.objects.filter(is_published=True)],
+            'addons': [{'slug': a.slug, 'name': a.name, 'description': a.description, 'price': a.price}
+                       for a in AddOn.objects.filter(is_active=True)],
             'payment_methods': [payment_data(m, request) for m in PaymentMethod.objects.filter(is_active=True)],
         })

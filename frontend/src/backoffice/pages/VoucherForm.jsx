@@ -12,7 +12,7 @@ function initial(v) {
     discount_percent: v?.discount_percent ? String(v.discount_percent) : '',
     discount_amount: v?.discount_amount ? String(v.discount_amount) : '',
     max_discount: v?.max_discount ? String(v.max_discount) : '',
-    plans: v?.plans?.length ? v.plans : ['premium', 'bisnis'],
+    plans: v?.plans?.length ? v.plans : ['premium'],
     quota: v?.quota ? String(v.quota) : '',
     starts_at: toLocalInputValue(v?.starts_at, TZ),
     ends_at: toLocalInputValue(v?.ends_at, TZ),

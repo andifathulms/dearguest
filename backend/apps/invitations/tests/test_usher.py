@@ -15,7 +15,7 @@ class UsherTests(APITestBase):
     def setUp(self):
         super().setUp()
         self.owner = self.make_user()
-        self.inv = self.make_invitation(owner=self.owner)
+        self.inv = self.make_invitation(owner=self.owner, addons=['buku-tamu'])   # the paid add-on
         self.day = self.inv.wedding_date
         Event.objects.create(invitation=self.inv, event_type='akad', venue_name='Masjid', address='-', is_primary=True,
                              start=datetime(self.day.year, self.day.month, self.day.day, 1, tzinfo=dt_tz.utc), groups=['Keluarga'])

@@ -13,7 +13,7 @@ class SeatingTests(APITestBase):
     def setUp(self):
         super().setUp()
         self.owner = self.make_user()
-        self.inv = self.make_invitation(owner=self.owner)
+        self.inv = self.make_invitation(owner=self.owner, addons=['buku-tamu'])   # ushers need the add-on
         self.budi = Guest.objects.create(invitation=self.inv, name='Budi', table='Meja 12')
         self.siti = Guest.objects.create(invitation=self.inv, name='Siti')
         self.login(self.owner)

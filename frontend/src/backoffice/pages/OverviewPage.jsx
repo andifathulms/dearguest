@@ -39,7 +39,7 @@ function Overview({ d }) {
         <Stat label="Daftar baru · 7 hari" value={num(n.signups_week)} note={change(n.signups_week, n.signups_prev_week)}
           to="/backoffice/pasangan" />
         <Stat label="Undangan aktif" value={num(n.live)} to="/backoffice/undangan"
-          note={`${tiers.premium || 0} Premium · ${tiers.bisnis || 0} Bisnis · ${tiers.free || 0} Gratis`} />
+          note={`${(tiers.premium || 0) + (tiers.bisnis || 0)} lunas · ${tiers.free || 0} gratis`} />
         <Stat label="Undangan baru · 7 hari" value={num(n.new_invitations_week)} note={`${n.activated_week} jadi aktif`} />
         <Stat label="RSVP · 7 hari" value={num(n.rsvps_week)} note={change(n.rsvps_week, n.rsvps_prev_week)} />
         <Stat label="Ucapan ditahan" value={num(n.wishes_held)} to="/backoffice/ucapan"

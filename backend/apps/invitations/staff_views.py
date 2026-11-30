@@ -151,8 +151,34 @@ class ActivationListView(StaffView):
                          'coupons': [{'id': c.pk, **vouchers.public_data(c)} for c in usable]})
 
 
+def _payment_fields(data, errors):
+    """Amount and channel from a payment form, errors filled in."""
+    try:
+        amount = int(data.get('amount'))
+        if amount < 0:
+            raise ValueError
+    except (TypeError, ValueError):
+        errors['amount'] = 'Isi jumlah dalam rupiah, mis. 79000.'
+        amount = None
+    channel = data.get('channel') or 'transfer'
+    if channel not in dict(Payment.CHANNELS):
+        errors['channel'] = 'Cara bayar tidak dikenal.'
+    return amount, channel
+
+
+def _addons_field(data, errors):
+    raw = data.get('addons') or []
+    if not isinstance(raw, list) or any(not isinstance(x, str) for x in raw):
+        errors['addons'] = 'Daftar tambahan tidak valid.'
+        return []
+    addons = staff_actions.valid_addons(raw)
+    if len(addons) != len(set(raw)):
+        errors['addons'] = 'Ada tambahan yang tidak dikenal.'
+    return addons
+
+
 class FulfillView(StaffView):
-    """POST {tier, amount, channel, coupon?, note?}: the couple paid."""
+    """POST {tier, amount, channel, addons?, coupon?, note?}: the couple paid."""
 
     def post(self, request, pk):
         if not request.user.has_perm('invitations.add_payment'):
@@ -162,17 +188,9 @@ class FulfillView(StaffView):
         errors = {}
         tier = data.get('tier')
         if tier not in ('premium', 'bisnis'):
-            errors['tier'] = 'Pilih Premium atau Bisnis.'
-        try:
-            amount = int(data.get('amount'))
-            if amount < 0:
-                raise ValueError
-        except (TypeError, ValueError):
-            errors['amount'] = 'Isi jumlah dalam rupiah, mis. 99000.'
-            amount = None
-        channel = data.get('channel') or 'transfer'
-        if channel not in dict(Payment.CHANNELS):
-            errors['channel'] = 'Cara bayar tidak dikenal.'
+            errors['tier'] = 'Pilih paket.'
+        amount, channel = _payment_fields(data, errors)
+        addons = _addons_field(data, errors)
         coupon = None
         if data.get('coupon'):
             coupon = Coupon.objects.filter(pk=data.get('coupon')).first()
@@ -181,11 +199,31 @@ class FulfillView(StaffView):
         if errors:
             return Response(errors, status=status.HTTP_400_BAD_REQUEST)
         try:
-            staff_actions.fulfill(inv, request.user, tier, amount, channel, coupon, str(data.get('note') or '')[:200])
+            staff_actions.fulfill(inv, request.user, tier, amount, channel, coupon, str(data.get('note') or '')[:200],
+                                  addons=addons)
         except vouchers.VoucherError as exc:
             return Response({'coupon': str(exc)}, status=status.HTTP_400_BAD_REQUEST)
         inv.refresh_from_db()
-        return Response({'activation_code': inv.activation_code, 'tier': inv.tier})
+        return Response({'activation_code': inv.activation_code, 'tier': inv.tier, 'addons': inv.addons})
+
+
+class GrantAddonsView(StaffView):
+    """POST {addons, amount, channel, note?}: a live invitation paid for add-ons."""
+
+    def post(self, request, pk):
+        if not request.user.has_perm('invitations.add_payment'):
+            return Response({'detail': 'Akun ini tidak boleh mencatat pembayaran.'}, status=status.HTTP_403_FORBIDDEN)
+        inv = get_object_or_404(Invitation, pk=pk)
+        errors = {}
+        amount, channel = _payment_fields(request.data, errors)
+        addons = _addons_field(request.data, errors)
+        if not addons and 'addons' not in errors:
+            errors['addons'] = 'Pilih tambahan yang dibayar.'
+        if errors:
+            return Response(errors, status=status.HTTP_400_BAD_REQUEST)
+        staff_actions.grant_addons(inv, request.user, addons, amount, channel, str(request.data.get('note') or '')[:200])
+        inv.refresh_from_db()
+        return Response({'addons': inv.addons})
 
 
 class CoupleListView(StaffView):

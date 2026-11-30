@@ -13,7 +13,7 @@ from . import staff_actions, themes, vouchers
 from .models import (
     Invitation, Couple, Event, Story, Photo, BankAccount, RSVP, Guest,
     CoupleProfile, ActivationRequest, Coupon, MusicPreset, FunnelEvent,
-    Plan, PaymentMethod, Testimonial, Payment, AbuseReport, VoucherRedemption, Article,
+    Plan, AddOn, PaymentMethod, Testimonial, Payment, AbuseReport, VoucherRedemption, Article,
 )
 
 
@@ -296,6 +296,13 @@ class PlanAdmin(admin.ModelAdmin):
     list_display = ['name', 'price', 'compare_at_price', 'badge', 'is_featured', 'is_active', 'order']
     list_editable = ['price', 'compare_at_price', 'badge', 'is_featured', 'is_active', 'order']
     prepopulated_fields = {'slug': ('name',)}
+
+
+@admin.register(AddOn)
+class AddOnAdmin(admin.ModelAdmin):
+    """Optional extras sold with the invitation (landing page, publish card)."""
+    list_display = ['name', 'slug', 'price', 'is_active', 'order']
+    list_editable = ['price', 'is_active', 'order']
 
 
 @admin.register(PaymentMethod)

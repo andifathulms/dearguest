@@ -175,6 +175,18 @@
 .ed-pub-plan b { color: var(--dg-ink); }
 .ed-pub-plan s { color: var(--dg-muted); font-size: 0.78rem; }
 .ed-pub-plan.on { border-color: var(--dg-ink); box-shadow: 0 0 0 1px var(--dg-ink); }
+.ed-pub-base { margin: 0 0 0.4rem; }
+.ed-pub-base b { color: var(--dg-ink); }
+.ed-pub-base s, .ed-pub-base small { color: var(--dg-muted); }
+.ed-pub-owned { color: var(--dg-good); font-size: 0.82rem; margin: 0.8rem 0 0; }
+.ed-more { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #e3eee6; display: grid; gap: 0.6rem; }
+.ed-addons { display: grid; gap: 0.45rem; margin: 0.6rem 0; }
+.ed-addon { display: grid; grid-template-columns: 18px 1fr; gap: 0.55rem; align-items: start; padding: 0.6rem 0.75rem; border: 1px solid #eadfcd; border-radius: 12px; background: #fff; cursor: pointer; font-size: 0.84rem; color: var(--dg-ink-soft); }
+.ed-addon input { margin-top: 0.2rem; accent-color: var(--dg-ink); }
+.ed-addon b { color: var(--dg-ink); }
+.ed-addon small { display: block; color: var(--dg-muted); margin-top: 2px; line-height: 1.45; }
+.ed-addon.on { border-color: var(--dg-ink); }
+.ed-addon-price { color: var(--dg-prada-deep); font-weight: 600; }
 .ed-pub-note { display: block; color: var(--dg-muted); font-size: 0.76rem; margin-bottom: 0.4rem; }
 .ed-pay { margin: 0.8rem 0; padding: 0.85rem; border-radius: 12px; background: #fff; border: 1px solid #eadfcd; display: grid; gap: 0.7rem; }
 .ed-pay-total { margin: 0; }
