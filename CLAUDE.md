@@ -165,6 +165,8 @@ Vowvella's own operator app. It is separate from the Django admin, which stays t
   - `undangan-kedua`: `max_invitations` +1;
   - `aktif-1-tahun`: expiry becomes the wedding + 365 days;
   - `bantu-isi`: a service only.
+- **On sale or not:** backoffice → Pembayaran → Tambahan, "Sembunyikan" / "Jual lagi". The owner can also add one there;
+  a new slug unlocks nothing in code, so it is a service staff deliver by hand (like `bantu-isi`).
 - **Who grants them:** staff, through `staff_actions.fulfill` (with activation) or `grant_addons` (on a live invitation).
   Couples ask through the publish card (`request-activation` / `request-addons`).
 - **Vouchers** apply to the plan, not to add-ons.
