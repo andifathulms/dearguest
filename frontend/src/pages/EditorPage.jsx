@@ -790,7 +790,7 @@ export default function EditorPage() {
   const refresh = useCallback(keys => api.get(`/my/invitations/${slug}/`)
     .then(({ data }) => { patchInv(Object.fromEntries(keys.map(k => [k, data[k]]))); setListDirty(false) })
     .catch(() => notify('Gagal memuat ulang')), [slug, patchInv, notify])
-  const reloadEvents = useCallback(() => refresh(['events', 'wedding_date']), [refresh])
+  const reloadEvents = useCallback(() => refresh(['events']), [refresh])
   const reloadStories = useCallback(() => refresh(['stories']), [refresh])
   const reloadPhotos = useCallback(() => refresh(['photos']), [refresh])
   const reloadAccounts = useCallback(() => refresh(['bank_accounts']), [refresh])

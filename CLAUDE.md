@@ -117,6 +117,24 @@ objects need the reviewer's answers listed at the end of each prompt file. Live:
 (three props: the marawa read as a national flag and was left out), Gebyok Sogan, Kembang Kelapa,
 Lengkung Pasir.
 
+### Editor (`/dashboard/<slug>/edit`)
+- **Code:** `pages/EditorPage.jsx` (the sections) and `pages/editor/`:
+  - header and menu;
+  - steps and progress (`progress.js` holds the six checks);
+  - the publish receipt;
+  - photo and music pickers;
+  - the theme picker;
+  - autosave;
+  - folding list items.
+- **Saving:** field cards (Tema, Mempelai, Teks & ayat, Info untuk tamu, Kado) autosave the changed fields about
+  0.9s after the last edit (`autosave.jsx`), and photos and music upload when picked. Events, stories and accounts
+  keep a "Simpan" button. Saves merge into the page's invitation instead of refetching it, so unsaved list entries
+  survive.
+- **Live preview:** the preview is `/<slug>?preview=1` in an iframe. The editor posts the draft and the current
+  section to it (`utils/previewChannel.js`, same origin only), and `InvitationPage` renders the draft and scrolls to
+  that section.
+- **Test:** `tests/visual/packs/editor-preview.spec.js`.
+
 ### Backoffice (`/backoffice`)
 Vowvella's own operator app. It is separate from the Django admin, which stays the raw tool at `ADMIN_URL`.
 
