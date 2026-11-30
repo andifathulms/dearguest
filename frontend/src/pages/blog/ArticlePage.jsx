@@ -44,8 +44,43 @@ export default function ArticlePage() {
   )
 }
 
+// The section being read: the last heading whose top has passed the line
+// just under the sticky header. Checked once per frame while scrolling.
+const READ_LINE = 140
+
+function useCurrentSection(key) {
+  const [current, setCurrent] = useState(-1)
+  useEffect(() => {
+    const ids = key ? key.split('|') : []
+    if (!ids.length) return undefined
+    let frame = 0
+    const check = () => {
+      frame = 0
+      const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4
+      if (atBottom) { setCurrent(ids.length - 1); return }
+      let index = -1
+      ids.forEach((id, i) => {
+        const el = document.getElementById(id)
+        if (el && el.getBoundingClientRect().top <= READ_LINE) index = i
+      })
+      setCurrent(index)
+    }
+    const onScroll = () => { if (!frame) frame = requestAnimationFrame(check) }
+    check()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll)
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onScroll)
+      if (frame) cancelAnimationFrame(frame)
+    }
+  }, [key])
+  return current
+}
+
 function Article({ a }) {
   const toc = a.toc.filter(h => h.level === 2)
+  const current = useCurrentSection(toc.map(h => h.id).join('|'))
   return (
     <>
       <article className="bl-article">
@@ -62,7 +97,13 @@ function Article({ a }) {
           {toc.length >= 3 && (
             <nav className="bl-toc" aria-label="Isi artikel">
               <p className="dg-eyebrow">Isi artikel</p>
-              <ol>{toc.map(h => <li key={h.id}><a href={`#${h.id}`}>{h.text}</a></li>)}</ol>
+              <ol>
+                {toc.map((h, i) => (
+                  <li key={h.id} className={i === current ? 'current' : i < current ? 'read' : ''}>
+                    <a href={`#${h.id}`} aria-current={i === current ? 'location' : undefined}>{h.text}</a>
+                  </li>
+                ))}
+              </ol>
             </nav>
           )}
           {/* Safe: rendered and escaped by the server (blog.render), never raw input. */}
