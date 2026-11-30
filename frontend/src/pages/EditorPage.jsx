@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import api from '../api/client.js'
 import { logout as logoutSession } from '../api/session.js'
@@ -911,6 +911,17 @@ export default function EditorPage() {
   const [dirty, setDirty] = useState(false)
 
   const notify = useCallback(msg => { setToast(msg); setTimeout(() => setToast(''), 2200) }, [])
+  // The sticky header wraps on narrow screens; its real height places the
+  // preview and the section anchors below it.
+  const rootRef = useRef(null)
+  const topRef = useRef(null)
+  useEffect(() => {
+    const top = topRef.current
+    if (!top || typeof ResizeObserver === 'undefined') return
+    const ro = new ResizeObserver(() => rootRef.current?.style.setProperty('--ed-top-h', `${top.offsetHeight}px`))
+    ro.observe(top)
+    return () => ro.disconnect()
+  }, [status])
 
   // Warn before leaving with unsaved edits.
   useEffect(() => {
@@ -948,7 +959,8 @@ export default function EditorPage() {
   if (status === 'error') return <div className="dg ed" style={{ display: 'grid', placeItems: 'center' }}><p style={{ color: '#8a7f74', padding: '4rem' }}>Gagal memuat. Coba muat ulang.</p></div>
 
   return (
-    <div className="dg ed">
+    <div className="dg ed" ref={rootRef}>
+      <header className="ed-top" ref={topRef}>
       <div className="ed-bar">
         <div className="ed-bar-title">Editor Undangan<small>{inv.slug}</small></div>
         <div className="ed-bar-actions">
@@ -970,6 +982,7 @@ export default function EditorPage() {
         <a href="#sec-galeri">Galeri</a>
         <a href="#sec-amplop">Amplop</a>
       </nav>
+      </header>
 
       <div className={`ed-main ${showPreview ? 'with-preview' : ''}`} onChange={() => setDirty(true)}>
       <div className="ed-body">
