@@ -792,8 +792,9 @@ class Article(models.Model):
     created_by = models.ForeignKey('auth.User', on_delete=models.SET_NULL, null=True, blank=True, related_name='+')
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
-    # All-time readers (blog_views.py); ArticleViewDay has them per day and source.
+    # All-time readers and shares (blog_views.py); the *Day tables have them per day.
     views = models.PositiveIntegerField(default=0, editable=False)
+    shares = models.PositiveIntegerField(default=0, editable=False)
 
     class Meta:
         ordering = ['-published_at', '-created_at']
@@ -830,6 +831,27 @@ class ArticleViewDay(models.Model):
     class Meta:
         constraints = [models.UniqueConstraint(fields=['article', 'day', 'source'], name='one_row_per_article_day_source')]
         indexes = [models.Index(fields=['day'])]
+
+
+class ArticleShareDay(models.Model):
+    """Shares of an article on one day (WIB) through one channel: a reader
+    pressed that share button. Only counts (blog_views.py)."""
+    CHANNELS = [
+        ('whatsapp', 'WhatsApp'),
+        ('facebook', 'Facebook'),
+        ('x', 'X'),
+        ('telegram', 'Telegram'),
+        ('copy', 'Salin tautan'),
+        ('native', 'Menu bagikan ponsel'),
+    ]
+    article = models.ForeignKey(Article, on_delete=models.CASCADE, related_name='share_days')
+    day = models.DateField()
+    channel = models.CharField(max_length=10, choices=CHANNELS)
+    shares = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=['article', 'day', 'channel'], name='one_row_per_article_day_channel')]
+        indexes = [models.Index(fields=['day'], name='invitations_share_day_idx')]
 
 
 class BlogSettings(models.Model):

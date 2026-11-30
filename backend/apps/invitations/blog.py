@@ -522,7 +522,7 @@ def staff_row(article, request=None):
         'updated_at': article.updated_at.isoformat() if article.updated_at else None,
         'author_name': article.author_name, 'excerpt': article.excerpt, 'description': description(article),
         'cover': _abs(request, article.cover), 'reading_minutes': reading_minutes(article.body),
-        'words': len(plain_text(article.body).split()), 'views': article.views,
+        'words': len(plain_text(article.body).split()), 'views': article.views, 'shares': article.shares,
     }
 
 

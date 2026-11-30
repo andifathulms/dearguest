@@ -45,6 +45,7 @@ OWNERSHIP = {
     'api/blog/': 'public',
     'api/blog/<slug:slug>/': 'public',
     'api/blog/<slug:slug>/view/': 'public',   # counts a reader; no data back (test_blog.ViewCountTests)
+    'api/blog/<slug:slug>/share/': 'public',  # counts a share; no data back (test_blog.ShareCountTests)
     r'^blog/?$': 'public',
     'blog/rss.xml': 'public',
     r'^blog/(?P<slug>[-a-z0-9]+)/?$': 'public',

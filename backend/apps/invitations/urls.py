@@ -73,6 +73,7 @@ urlpatterns = [
     path('blog/', blog.ArticleListView.as_view()),
     path('blog/<slug:slug>/', blog.ArticleDetailView.as_view()),
     path('blog/<slug:slug>/view/', blog_views.ArticleViewView.as_view()),
+    path('blog/<slug:slug>/share/', blog_views.ArticleShareView.as_view()),
     path('music-presets/', MusicPresetListView.as_view()),
     path('invitations/<slug:slug>/guests/', GuestListCreateView.as_view()),
     path('invitations/<slug:slug>/guests/import/', GuestImportView.as_view()),

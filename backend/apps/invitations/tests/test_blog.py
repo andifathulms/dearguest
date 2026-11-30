@@ -287,3 +287,54 @@ class BlogAnalyticsTests(APITestBase):
         res = self.client.patch('/api/staff/blog-settings/', {'public_views_threshold': 3}, format='json')
         self.assertEqual(res.data, {'public_views_threshold': 3})
         self.assertEqual(self.client.get('/api/blog/satu/').data['views'], 4)
+
+
+class ShareCountTests(APITestBase):
+    def setUp(self):
+        super().setUp()
+        self.article = Article.objects.create(title='Bagikan', slug='bagikan', body='Isi.', status='published',
+                                              published_at=timezone.now() - timedelta(hours=1))
+        self.url = '/api/blog/bagikan/share/'
+
+    def share(self, channel, ip='10.0.0.1', ua='Mozilla/5.0'):
+        return self.client.post(self.url, {'channel': channel}, format='json', REMOTE_ADDR=ip, HTTP_USER_AGENT=ua)
+
+    def test_counted_per_channel_once_per_address_and_never_for_bots(self):
+        from apps.invitations.models import ArticleShareDay
+        self.assertEqual(self.share('whatsapp').status_code, 204)
+        self.share('whatsapp')                                  # pressed twice
+        self.share('copy')
+        self.share('whatsapp', ip='10.0.0.2')
+        self.share('telepati')                                  # unknown channel
+        self.share('facebook', ua='facebookexternalhit/1.1')
+        self.article.refresh_from_db()
+        self.assertEqual(self.article.shares, 3)
+        self.assertEqual(dict(ArticleShareDay.objects.values_list('channel', 'shares')), {'whatsapp': 2, 'copy': 1})
+
+    def test_drafts_are_not_counted(self):
+        Article.objects.filter(pk=self.article.pk).update(status='draft')
+        self.share('whatsapp')
+        self.article.refresh_from_db()
+        self.assertEqual(self.article.shares, 0)
+
+    def test_readers_from_a_shared_link_count_as_social(self):
+        from apps.invitations.blog_views import source_of
+        self.assertEqual(source_of('', 'share'), 'social')
+        self.client.post('/api/blog/bagikan/view/', {'referrer': '', 'utm_medium': 'share'}, format='json')
+        from apps.invitations.models import ArticleViewDay
+        self.assertEqual(ArticleViewDay.objects.get().source, 'social')
+
+    def test_staff_see_shares(self):
+        from apps.invitations.blog_views import count_share
+        count_share(self.article, 'whatsapp')
+        count_share(self.article, 'x')
+        owner = User.objects.create_user('pemilik', password=PASSWORD, is_staff=True, is_superuser=True)
+        client = APIClient()
+        with override_settings(ADMIN_REQUIRE_OTP=False):
+            client.post('/api/staff/login/', {'username': owner.username, 'password': PASSWORD}, format='json')
+        d = client.get('/api/staff/articles/analytics/').data
+        self.assertEqual(d['shares_period'], 2)
+        self.assertEqual({c['key']: c['shares'] for c in d['shares_by_channel']}['whatsapp'], 1)
+        stats = client.get(f'/api/staff/articles/{self.article.pk}/').data['stats']
+        self.assertEqual(stats['shares'], 2)
+        self.assertEqual(client.get('/api/staff/articles/').data['results'][0]['shares'], 2)
