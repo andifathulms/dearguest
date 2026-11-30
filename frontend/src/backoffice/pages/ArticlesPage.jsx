@@ -57,7 +57,7 @@ export default function ArticlesPage() {
                   <span className="bo-article-title">{a.title}</span>
                   <span className="bo-quiet">
                     {a.category_label} · {num(a.words)} kata · {a.reading_minutes} menit baca · /blog/{a.slug}
-                    {a.state !== 'draft' && <> · <b className="dg-num">{num(a.views)}</b> pembaca</>}
+                    {a.state !== 'draft' && <> · <b className="dg-num">{num(a.views)}</b> pembaca · <b className="dg-num">{num(a.shares)}</b> dibagikan</>}
                   </span>
                   <span className="bo-quiet">
                     {a.state === 'draft' ? `Diubah ${dateTime(a.updated_at)}`

@@ -29,16 +29,17 @@ export function DailyBars({ daily, small = false }) {
   )
 }
 
-export function Sources({ rows }) {
-  const total = rows.reduce((n, r) => n + r.views, 0)
-  if (!total) return <p className="bo-quiet">Belum ada pembaca.</p>
+// A breakdown as bars: readers per source, or (field="shares") shares per channel.
+export function Sources({ rows, field = 'views', empty = 'Belum ada pembaca.' }) {
+  const total = rows.reduce((n, r) => n + r[field], 0)
+  if (!total) return <p className="bo-quiet">{empty}</p>
   return (
     <ul className="bo-sources">
-      {rows.filter(r => r.views).sort((a, b) => b.views - a.views).map(r => (
+      {rows.filter(r => r[field]).sort((a, b) => b[field] - a[field]).map(r => (
         <li key={r.key}>
           <span>{r.label}</span>
-          <span className="bo-bar"><i style={{ width: `${(r.views / total) * 100}%` }} /></span>
-          <b className="dg-num">{num(r.views)}</b>
+          <span className="bo-bar"><i style={{ width: `${(r[field] / total) * 100}%` }} /></span>
+          <b className="dg-num">{num(r[field])}</b>
         </li>
       ))}
     </ul>
@@ -62,6 +63,7 @@ export default function BlogReaders() {
               <div className="bo-readers-totals">
                 <div><span className="bo-stat-label">{d.days} hari terakhir</span><span className="bo-readers-big dg-num">{num(d.total_period)}</span></div>
                 <div><span className="bo-stat-label">Sejak awal</span><span className="bo-readers-big dg-num">{num(d.total_all_time)}</span></div>
+                <div><span className="bo-stat-label">Dibagikan · {d.days} hari</span><span className="bo-readers-big dg-num">{num(d.shares_period)}</span></div>
               </div>
               <DailyBars daily={d.daily} />
               <Threshold value={d.public_views_threshold} canChange={d.can_change_settings} onSaved={state.reload} />
@@ -69,6 +71,8 @@ export default function BlogReaders() {
             <div className="bo-readers-side">
               <h3 className="bo-mini-title">Dari mana</h3>
               <Sources rows={d.by_source} />
+              <h3 className="bo-mini-title">Dibagikan lewat</h3>
+              <Sources rows={d.shares_by_channel} field="shares" empty="Belum ada yang membagikan." />
               <h3 className="bo-mini-title">Paling dibaca · {d.days} hari</h3>
               {d.top.length ? (
                 <ol className="bo-top">

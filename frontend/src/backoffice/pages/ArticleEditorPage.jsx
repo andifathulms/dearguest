@@ -266,6 +266,8 @@ function Editor({ initial, options }) {
               </div>
               <DailyBars daily={initial.stats.daily} small />
               <Sources rows={initial.stats.by_source} />
+              <h3 className="bo-mini-title">Dibagikan · {num(initial.stats.shares)}</h3>
+              <Sources rows={initial.stats.shares_by_channel} field="shares" empty="Belum ada yang membagikan." />
             </section>
           )}
 
