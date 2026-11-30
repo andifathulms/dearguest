@@ -23,7 +23,9 @@ from rest_framework_simplejwt.tokens import RefreshToken
 from apps.auth_api.cookies import set_session
 
 from . import backoffice, blog, blog_views, staff_actions, themes, vouchers
-from .models import AbuseReport, Article, ArticleImage, BlogSettings, Coupon, Invitation, Payment, RSVP
+from .models import (
+    AbuseReport, AddOn, Article, ArticleImage, BlogSettings, Coupon, Invitation, Payment, PaymentMethod, Plan, RSVP,
+)
 from .uploads import validate_image_upload
 from .throttling import client_ip
 
@@ -530,3 +532,163 @@ class BlogSettingsView(StaffView):
         row.save(update_fields=['public_views_threshold', 'updated_at'])
         staff_actions.record(request.user, row, f'Ambang jumlah pembaca publik: {before} → {value}')
         return Response({'public_views_threshold': value})
+
+
+# ---- payment settings: where couples pay, the price, the add-ons ----
+# Everyone in the backoffice can read them; changing them needs the model's
+# change permission (the owner; the Staf group has none of these).
+
+def _method(m, request):
+    return {'id': m.pk, 'kind': m.kind, 'label': m.label, 'account_number': m.account_number,
+            'account_name': m.account_name, 'is_active': m.is_active, 'order': m.order,
+            'qris_image': request.build_absolute_uri(m.qris_image.url) if m.qris_image else None}
+
+
+def _plan(p):
+    return {'id': p.pk, 'slug': p.slug, 'name': p.name, 'price': p.price, 'compare_at_price': p.compare_at_price,
+            'badge': p.badge, 'audience': p.audience, 'features': p.features, 'is_active': p.is_active}
+
+
+def _addon(a):
+    return {'id': a.pk, 'slug': a.slug, 'name': a.name, 'description': a.description, 'price': a.price,
+            'is_active': a.is_active, 'order': a.order}
+
+
+def _forbidden(request, perm):
+    if request.user.has_perm(f'invitations.{perm}'):
+        return None
+    return Response({'detail': 'Hanya pemilik yang bisa mengubah pengaturan pembayaran.'}, status=status.HTTP_403_FORBIDDEN)
+
+
+def _rupiah(value, field, errors, allow_none=False):
+    if allow_none and value in (None, ''):
+        return None
+    try:
+        amount = int(value)
+        if amount < 0:
+            raise ValueError
+        return amount
+    except (TypeError, ValueError):
+        errors[field] = 'Isi jumlah dalam rupiah, mis. 79000.'
+        return None
+
+
+def _flag(value):
+    return value in (True, 'true', '1', 1, 'on')
+
+
+class PaymentSettingsView(StaffView):
+    """GET where couples pay (Cara bayar), the paid plans and the add-ons."""
+
+    def get(self, request):
+        return Response({
+            'methods': [_method(m, request) for m in PaymentMethod.objects.all()],
+            'plans': [_plan(p) for p in Plan.objects.filter(is_active=True, price__gt=0)],
+            'addons': [_addon(a) for a in AddOn.objects.all()],
+            'can_change': request.user.has_perm('invitations.change_paymentmethod'),
+        })
+
+
+class PaymentMethodListView(StaffView):
+    """POST a payment method (multipart, with qris_image for QRIS)."""
+
+    def post(self, request):
+        denied = _forbidden(request, 'add_paymentmethod')
+        if denied:
+            return denied
+        return _save_method(request, PaymentMethod(order=PaymentMethod.objects.count()), status.HTTP_201_CREATED)
+
+
+class PaymentMethodDetailView(StaffView):
+    """PATCH (multipart or JSON) or DELETE one payment method."""
+
+    def patch(self, request, pk):
+        denied = _forbidden(request, 'change_paymentmethod')
+        if denied:
+            return denied
+        return _save_method(request, get_object_or_404(PaymentMethod, pk=pk), status.HTTP_200_OK)
+
+    def delete(self, request, pk):
+        denied = _forbidden(request, 'delete_paymentmethod')
+        if denied:
+            return denied
+        method = get_object_or_404(PaymentMethod, pk=pk)
+        staff_actions.delete_payment_method(request.user, method)
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+def _save_method(request, method, ok_status):
+    data, errors = request.data, {}
+    if 'kind' in data:
+        if data['kind'] not in dict(PaymentMethod.KINDS):
+            errors['kind'] = 'Jenis tidak dikenal.'
+        method.kind = data['kind']
+    for field, size in (('label', 60), ('account_number', 40), ('account_name', 120)):
+        if field in data:
+            setattr(method, field, str(data[field] or '').strip()[:size])
+    if 'is_active' in data:
+        method.is_active = _flag(data['is_active'])
+    image = None
+    if request.FILES.get('qris_image'):
+        image, error = _image_or_error(request, 'qris_image')
+        if error:
+            return error
+    if not method.label:
+        errors['label'] = 'Isi nama, mis. "QRIS" atau "BCA".'
+    if errors:
+        return Response(errors, status=status.HTTP_400_BAD_REQUEST)
+    try:
+        staff_actions.save_payment_method(request.user, method, image)
+    except DjangoValidationError as exc:
+        return Response(exc.message_dict, status=status.HTTP_400_BAD_REQUEST)
+    return Response(_method(method, request), status=ok_status)
+
+
+class PlanPriceView(StaffView):
+    """PATCH {name?, price?, compare_at_price?, badge?, audience?, features?}."""
+
+    def patch(self, request, pk):
+        denied = _forbidden(request, 'change_plan')
+        if denied:
+            return denied
+        plan = get_object_or_404(Plan, pk=pk)
+        data, errors, changes = request.data, {}, {}
+        if 'price' in data:
+            changes['price'] = _rupiah(data['price'], 'price', errors)
+        if 'compare_at_price' in data:
+            changes['compare_at_price'] = _rupiah(data['compare_at_price'], 'compare_at_price', errors, allow_none=True)
+        for field, size in (('name', 60), ('badge', 40), ('audience', 140)):
+            if field in data:
+                changes[field] = str(data[field] or '').strip()[:size]
+        if 'features' in data:
+            changes['features'] = str(data['features'] or '').strip()
+        if changes.get('name') == '':
+            errors['name'] = 'Isi nama paket.'
+        if errors:
+            return Response(errors, status=status.HTTP_400_BAD_REQUEST)
+        staff_actions.update_priced(request.user, plan, changes)
+        return Response(_plan(plan))
+
+
+class AddOnPriceView(StaffView):
+    """PATCH {name?, description?, price?, is_active?}."""
+
+    def patch(self, request, pk):
+        denied = _forbidden(request, 'change_addon')
+        if denied:
+            return denied
+        addon = get_object_or_404(AddOn, pk=pk)
+        data, errors, changes = request.data, {}, {}
+        if 'price' in data:
+            changes['price'] = _rupiah(data['price'], 'price', errors)
+        for field, size in (('name', 60), ('description', 200)):
+            if field in data:
+                changes[field] = str(data[field] or '').strip()[:size]
+        if 'is_active' in data:
+            changes['is_active'] = _flag(data['is_active'])
+        if changes.get('name') == '':
+            errors['name'] = 'Isi nama tambahan.'
+        if errors:
+            return Response(errors, status=status.HTTP_400_BAD_REQUEST)
+        staff_actions.update_priced(request.user, addon, changes)
+        return Response(_addon(addon))

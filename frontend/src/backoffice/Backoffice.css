@@ -446,3 +446,15 @@ a.bo-stat:hover { border-color: var(--dg-ink-soft); transform: translateY(-1px);
 .bo-threshold .dg-input { width: 90px; padding: 8px 10px; font-size: 14px; }
 .bo-link-btn { background: none; border: 0; padding: 0; margin-left: 4px; font: 600 13.5px var(--dg-f-ui); color: var(--dg-ink);
   text-decoration: underline; text-decoration-color: var(--dg-prada); text-underline-offset: 3px; cursor: pointer; }
+
+/* Pembayaran: cara bayar, harga, tambahan */
+.bo-pay-list { display: grid; gap: 4px; margin-top: 12px; }
+.bo-pay-row { display: flex; align-items: center; gap: 16px; padding: 12px 0; border-top: 1px solid var(--dg-line); flex-wrap: wrap; }
+.bo-pay-row:first-child { border-top: 0; }
+.bo-pay-text { flex: 1; min-width: 200px; }
+.bo-pay-text p { margin: 4px 0 0; }
+.bo-pay-qris { width: 72px; height: 72px; object-fit: contain; border: 1px solid var(--dg-line); border-radius: 8px; background: #fff; }
+.bo-pay-form { margin: 12px 0; padding: 16px; border: 1px solid var(--dg-line); border-radius: 14px; }
+.bo-check { display: inline-flex; align-items: center; gap: 8px; font-size: 14.5px; cursor: pointer; }
+.bo-check input { width: 17px; height: 17px; accent-color: var(--dg-ink); }
+.bo-span { grid-column: 1 / -1; }

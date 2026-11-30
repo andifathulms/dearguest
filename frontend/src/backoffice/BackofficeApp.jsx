@@ -22,6 +22,7 @@ import VouchersPage from './pages/VouchersPage.jsx'
 import VoucherDetailPage from './pages/VoucherDetailPage.jsx'
 import ArticlesPage from './pages/ArticlesPage.jsx'
 import ArticleEditorPage from './pages/ArticleEditorPage.jsx'
+import PaymentSettingsPage from './pages/PaymentSettingsPage.jsx'
 import '../brand/brand.css'
 import '../pages/Auth.css'
 import '../pages/blog/Blog.css'
@@ -48,6 +49,7 @@ const NAV = [
     { to: '/backoffice/laporan', label: 'Laporan' },
   ] },
   { group: 'Bisnis', items: [
+    { to: '/backoffice/pembayaran', label: 'Pembayaran' },
     { to: '/backoffice/voucher', label: 'Voucher' },
     { to: '/backoffice/artikel', label: 'Artikel' },
     { to: '/backoffice/tema', label: 'Tema' },
@@ -193,6 +195,7 @@ function Shell() {
             <Route path="pasangan" element={<CouplesPage />} />
             <Route path="ucapan" element={<WishesPage />} />
             <Route path="laporan" element={<ReportsPage />} />
+            <Route path="pembayaran" element={<PaymentSettingsPage />} />
             <Route path="voucher" element={<VouchersPage />} />
             <Route path="voucher/:id" element={<VoucherDetailPage />} />
             <Route path="artikel" element={<ArticlesPage />} />

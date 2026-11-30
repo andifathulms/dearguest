@@ -150,7 +150,7 @@ Vowvella's own operator app. It is separate from the Django admin, which stays t
 - **Who grants them:** staff, through `staff_actions.fulfill` (with activation) or `grant_addons` (on a live invitation).
   Couples ask through the publish card (`request-activation` / `request-addons`).
 - **Vouchers** apply to the plan, not to add-ons.
-- **Where to pay:** `PaymentMethod` (admin "Cara bayar"), shown on the publish card.
+- **Where to pay, the price and the add-ons** are edited in **backoffice → Pembayaran** (owner only; Staf read): `PaymentMethod`, `Plan`, `AddOn`. They show on the publish card and the landing page with no deploy.
 
 ### Vouchers
 - **Model:** the `Coupon` model, shown as "Voucher". The rules are in `vouchers.py`, the browser copy of the maths in

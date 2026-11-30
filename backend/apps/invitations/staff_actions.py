@@ -186,3 +186,34 @@ def decide_report(report, user, decision, note=''):
         inv.is_active = active
         inv.save(update_fields=['is_active'])
     record(user, inv or report, text)
+
+
+def save_payment_method(user, method, image=None):
+    """Create or change where couples pay; a new QRIS image replaces the old."""
+    created = method.pk is None
+    if image is not None:
+        if method.qris_image:
+            method.qris_image.delete(save=False)
+        method.qris_image = image
+    method.full_clean()
+    method.save()
+    record(user, method, f'Cara bayar {"ditambah" if created else "diubah"}: {method}')
+
+
+def delete_payment_method(user, method):
+    record(user, method, f'Cara bayar dihapus: {method}')
+    if method.qris_image:
+        method.qris_image.delete(save=False)
+    method.delete()
+
+
+def update_priced(user, obj, changes):
+    """A Plan or AddOn: name, price and their copy. The audit line says the
+    prices before and after, so a price change can be traced."""
+    before = obj.price
+    for field, value in changes.items():
+        setattr(obj, field, value)
+    obj.save(update_fields=list(changes) or None)
+    price = f', harga Rp{before:,} → Rp{obj.price:,}'.replace(',', '.') if obj.price != before else ''
+    kind = 'Tambahan' if isinstance(obj, AddOn) else 'Paket'
+    record(user, obj, f'{kind} {obj.name} diubah: {", ".join(sorted(changes))}{price}')
