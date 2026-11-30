@@ -77,7 +77,7 @@ export default function OnboardingPage() {
   }
 
   return (
-    <AuthShell wide>
+    <AuthShell wide theme={theme}>
       <div className="auth-card auth-wide">
         <h1>Buat Undangan Baru</h1>
         <p className="auth-sub">Tentukan alamat, tema, dan tanggal. Semua bisa diubah nanti di editor.</p>

@@ -11,18 +11,19 @@ const COVERS = selectableThemes().filter(t => t.previewImage)
 // Login, register, password reset and onboarding: the form on porcelain, and
 // on wide screens a slowly changing cover on the dark stage beside it, so even
 // signing in reminds the couple what they're making. If they picked a theme on
-// /tema/:id, that cover is shown first.
-export default function AuthShell({ children, wide = false }) {
+// /tema/:id, that cover is shown first. A page where the couple picks a theme
+// (onboarding) passes it as `theme`: that cover then stays, following their choice.
+export default function AuthShell({ children, wide = false, theme }) {
   const [i, setI] = useState(() => {
     const picked = chosenTheme(COVERS.map(t => t.id))
     return Math.max(0, COVERS.findIndex(t => t.id === picked))
   })
   useEffect(() => {
-    if (COVERS.length < 2 || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
+    if (theme || COVERS.length < 2 || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
     const t = setInterval(() => setI(n => (n + 1) % COVERS.length), 5000)
     return () => clearInterval(t)
-  }, [])
-  const cover = COVERS[i]
+  }, [theme])
+  const cover = COVERS.find(t => t.id === theme) || COVERS[i]
 
   return (
     <div className={`dg auth ${wide ? 'auth-is-wide' : ''}`}>
