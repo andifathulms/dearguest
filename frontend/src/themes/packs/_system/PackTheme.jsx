@@ -75,10 +75,11 @@ export default function PackTheme({ entry, pack, invitation, guestName, preview 
   const sections = [
     [true, <GuestGreeting guestName={guestName} openingText={invitation.opening_text} seat={invitation.seat} />],
     [Boolean(scriptureFor(invitation)), <ScriptureSection />],
+    // The couple come right after the greeting and verse, before the date and venue.
+    [Boolean(invitation.couple), <ProfileSection couple={couple} />],
     [Boolean(primary?.start), <CountdownTimer targetDate={primary?.start} />],
     [has(events), <EventsSection events={events} dressCode={invitation.dress_code} />, 'prop-1'],
     [has(invitation.stories), <StorySection stories={invitation.stories} />, 'prop-2'],
-    [Boolean(invitation.couple), <ProfileSection couple={couple} />],
     [has(invitation.photos), <GallerySection photos={invitation.photos} />],
     [has(invitation.bank_accounts) || Boolean(invitation.wishlist_url || invitation.gift_address?.trim()), <AmplodDigital bankAccounts={invitation.bank_accounts} wishlistUrl={invitation.wishlist_url} />, 'prop-3'],
     [true, <RSVPForm slug={invitation.slug} />, 'prop-4'],

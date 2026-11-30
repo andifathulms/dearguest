@@ -143,7 +143,7 @@ Set by `theme.json → layoutVariant`; applied as `data-layout` on the pack root
 - `photo` (default): the couple's photo fills the hero behind a scrim (the variants above).
 - `framed`: the hero is painted and the couple's photo sits in `photo-ring` above the names. On portrait screens, `hero-top` / `hero-bottom` bands are pinned to the section's top and bottom. The section grows to fit its content, so the flowers never cover the names; the pack sets the padding from the bands' painted heights. `hero-bg` is the painting for wide screens, or for every screen if there are no bands.
 
-All variants use the same sections in the same order: greeting, countdown, events, story, profiles, gallery, gift, RSVP, wishes, maps, livestream, share, closing, watermark.
+All variants use the same sections in the same order: greeting, verse, profiles (the couple come first, as on printed invitations), countdown, events, story, gallery, gift, RSVP, wishes, maps, livestream, share, closing, watermark.
 
 ---
 
