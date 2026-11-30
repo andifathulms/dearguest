@@ -25,7 +25,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from . import themes
-from .models import Article
+from .models import Article, BlogSettings
 
 WORDS_PER_MINUTE = 200
 SITE_NAME = 'Vowvella'
@@ -222,19 +222,21 @@ def theme_card(theme_id):
             'category': (entry.get('catalog') or {}).get('category', '')}
 
 
-def card(article, request=None):
+def card(article, request=None, threshold=None):
+    from .blog_views import public_views
     return {
         'slug': article.slug, 'title': article.title, 'category': article.category,
         'category_label': CATEGORY_LABELS.get(article.category, article.category),
         'excerpt': description(article), 'cover': _abs(request, article.cover), 'cover_alt': article.cover_alt,
         'published_at': article.published_at.isoformat() if article.published_at else None,
         'reading_minutes': reading_minutes(article.body), 'author_name': article.author_name,
+        'views': public_views(article, threshold),
     }
 
 
-def full(article, request=None):
+def full(article, request=None, threshold=None):
     return {
-        **card(article, request), 'html': render(article.body), 'toc': headings(article.body),
+        **card(article, request, threshold), 'html': render(article.body), 'toc': headings(article.body),
         'seo_title': article.seo_title or article.title, 'theme': theme_card(article.theme),
         'updated_at': article.updated_at.isoformat() if article.updated_at else None,
     }
@@ -407,12 +409,13 @@ class ArticleListView(APIView):
             size, page = PAGE_SIZE, 1
         count = qs.count()
         rows = qs[(page - 1) * size: page * size]
+        threshold = BlogSettings.current().public_views_threshold
         counts = {k: 0 for k in CATEGORY_LABELS}
         for key in live().values_list('category', flat=True):
             counts[key] = counts.get(key, 0) + 1
         return Response({
             'count': count, 'page': page, 'pages': max(1, -(-count // size)),
-            'results': [card(a, request) for a in rows],
+            'results': [card(a, request, threshold) for a in rows],
             'categories': [{'key': k, 'label': v, 'count': counts.get(k, 0)} for k, v in Article.CATEGORIES],
         })
 
@@ -426,7 +429,9 @@ class ArticleDetailView(APIView):
         article = live().filter(slug=slug).first()
         if not article:
             return Response({'detail': 'Artikel tidak ditemukan.'}, status=404)
-        return Response({**full(article, request), 'related': [card(a, request) for a in related(article)]})
+        threshold = BlogSettings.current().public_views_threshold
+        return Response({**full(article, request, threshold),
+                         'related': [card(a, request, threshold) for a in related(article)]})
 
 
 # ---- writing (the backoffice, staff_views.py) ----
@@ -517,7 +522,7 @@ def staff_row(article, request=None):
         'updated_at': article.updated_at.isoformat() if article.updated_at else None,
         'author_name': article.author_name, 'excerpt': article.excerpt, 'description': description(article),
         'cover': _abs(request, article.cover), 'reading_minutes': reading_minutes(article.body),
-        'words': len(plain_text(article.body).split()),
+        'words': len(plain_text(article.body).split()), 'views': article.views,
     }
 
 

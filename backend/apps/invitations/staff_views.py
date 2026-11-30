@@ -22,8 +22,8 @@ from rest_framework_simplejwt.tokens import RefreshToken
 
 from apps.auth_api.cookies import set_session
 
-from . import backoffice, blog, staff_actions, themes, vouchers
-from .models import AbuseReport, Article, ArticleImage, Coupon, Invitation, Payment, RSVP
+from . import backoffice, blog, blog_views, staff_actions, themes, vouchers
+from .models import AbuseReport, Article, ArticleImage, BlogSettings, Coupon, Invitation, Payment, RSVP
 from .uploads import validate_image_upload
 from .throttling import client_ip
 
@@ -328,8 +328,8 @@ class VoucherCodeView(StaffView):
 # ---- blog articles ----
 
 def _article(article, request):
-    """An article for the editor, with the choices its form needs."""
-    return {**blog.staff_detail(article, request), 'options': {
+    """An article for the editor, with the choices its form needs and its readers."""
+    return {**blog.staff_detail(article, request), 'stats': blog_views.article_stats(article), 'options': {
         'categories': [{'key': k, 'label': v} for k, v in Article.CATEGORIES],
         'themes': [{'id': t, 'name': name} for t, name in themes.choices(include_hidden=False)],
         'can_delete': request.user.has_perm('invitations.delete_article'),
@@ -457,3 +457,38 @@ class ArticlePreviewView(StaffView):
         body = str(request.data.get('body') or '')
         return Response({'html': blog.render(body), 'toc': blog.headings(body),
                          'reading_minutes': blog.reading_minutes(body), 'words': len(blog.plain_text(body).split())})
+
+
+class BlogAnalyticsView(StaffView):
+    """GET ?days=7|30|90: the blog's readers per day, per source, top articles,
+    and the public threshold."""
+
+    def get(self, request):
+        try:
+            days = int(request.GET.get('days', 30))
+        except ValueError:
+            days = 30
+        data = blog_views.analytics(days if days in (7, 30, 90) else 30)
+        data['can_change_settings'] = request.user.has_perm('invitations.change_blogsettings')
+        return Response(data)
+
+
+class BlogSettingsView(StaffView):
+    """PATCH {public_views_threshold}: from how many readers the public sees
+    an article's count (owner: change_blogsettings)."""
+
+    def patch(self, request):
+        if not request.user.has_perm('invitations.change_blogsettings'):
+            return Response({'detail': 'Hanya pemilik yang bisa mengubah pengaturan blog.'}, status=status.HTTP_403_FORBIDDEN)
+        try:
+            value = int(request.data.get('public_views_threshold'))
+            if not 1 <= value <= 1_000_000:
+                raise ValueError
+        except (TypeError, ValueError):
+            return Response({'public_views_threshold': 'Isi angka 1 atau lebih.'}, status=status.HTTP_400_BAD_REQUEST)
+        row = BlogSettings.current()
+        before = row.public_views_threshold
+        row.public_views_threshold = value
+        row.save(update_fields=['public_views_threshold', 'updated_at'])
+        staff_actions.record(request.user, row, f'Ambang jumlah pembaca publik: {before} → {value}')
+        return Response({'public_views_threshold': value})

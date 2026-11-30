@@ -44,6 +44,7 @@ OWNERSHIP = {
     # The blog: live articles only (test_blog.py checks drafts stay hidden).
     'api/blog/': 'public',
     'api/blog/<slug:slug>/': 'public',
+    'api/blog/<slug:slug>/view/': 'public',   # counts a reader; no data back (test_blog.ViewCountTests)
     r'^blog/?$': 'public',
     'blog/rss.xml': 'public',
     r'^blog/(?P<slug>[-a-z0-9]+)/?$': 'public',

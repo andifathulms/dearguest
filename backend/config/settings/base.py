@@ -106,6 +106,7 @@ REST_FRAMEWORK = {
         'guest_open': '120/hour',
         'funnel': '30/hour',
         'coupon': '30/hour',
+        'blog_view': '120/hour',
         'csp': '120/hour',
     },
 }

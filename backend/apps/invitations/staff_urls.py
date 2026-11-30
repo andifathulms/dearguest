@@ -30,6 +30,8 @@ urlpatterns = [
     path('vouchers/<int:pk>/', v.VoucherDetailView.as_view()),
     path('articles/', v.ArticleListView.as_view()),
     path('articles/preview/', v.ArticlePreviewView.as_view()),
+    path('articles/analytics/', v.BlogAnalyticsView.as_view()),
+    path('blog-settings/', v.BlogSettingsView.as_view()),
     path('articles/images/', v.ArticleImageView.as_view()),
     path('articles/<int:pk>/', v.ArticleDetailView.as_view()),
     path('articles/<int:pk>/cover/', v.ArticleCoverView.as_view()),

@@ -756,6 +756,8 @@ class Article(models.Model):
     created_by = models.ForeignKey('auth.User', on_delete=models.SET_NULL, null=True, blank=True, related_name='+')
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+    # All-time readers (blog_views.py); ArticleViewDay has them per day and source.
+    views = models.PositiveIntegerField(default=0, editable=False)
 
     class Meta:
         ordering = ['-published_at', '-created_at']
@@ -772,3 +774,39 @@ class ArticleImage(models.Model):
     image = SafeImageField(upload_to='blog/', validators=[validate_image_upload])
     created_by = models.ForeignKey('auth.User', on_delete=models.SET_NULL, null=True, blank=True, related_name='+')
     created_at = models.DateTimeField(auto_now_add=True)
+
+
+class ArticleViewDay(models.Model):
+    """Readers of an article on one day (WIB) from one kind of source. Only
+    counts: no address, page or person (blog_views.py)."""
+    SOURCES = [
+        ('search', 'Mesin pencari'),
+        ('social', 'Media sosial & chat'),
+        ('internal', 'Dari situs Vowvella'),
+        ('direct', 'Langsung'),
+        ('other', 'Situs lain'),
+    ]
+    article = models.ForeignKey(Article, on_delete=models.CASCADE, related_name='view_days')
+    day = models.DateField()
+    source = models.CharField(max_length=10, choices=SOURCES)
+    views = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=['article', 'day', 'source'], name='one_row_per_article_day_source')]
+        indexes = [models.Index(fields=['day'])]
+
+
+class BlogSettings(models.Model):
+    """The blog's settings: one row (pk 1), changed by the owner in the
+    backoffice."""
+    public_views_threshold = models.PositiveIntegerField(
+        default=20, help_text='Jumlah pembaca tampil di publik setelah mencapai angka ini.')
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = 'Pengaturan blog'
+        verbose_name_plural = 'Pengaturan blog'
+
+    @classmethod
+    def current(cls):
+        return cls.objects.get_or_create(pk=1)[0]

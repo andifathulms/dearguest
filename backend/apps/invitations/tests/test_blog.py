@@ -186,3 +186,104 @@ class StaffBlogTests(APITestBase):
         for client in (APIClient(), couple):
             self.assertIn(client.get('/api/staff/articles/').status_code, (401, 403))
             self.assertIn(client.post('/api/staff/articles/', {'title': 'x'}, format='json').status_code, (401, 403))
+
+
+@override_settings(FRONTEND_URL='https://vowvella.id', ALLOWED_HOSTS=['vowvella.id', 'testserver'])
+class ViewCountTests(APITestBase):
+    def setUp(self):
+        super().setUp()
+        self.article = Article.objects.create(title='Etiket WhatsApp', slug='etiket-whatsapp', body='## A\n\nIsi.',
+                                              status='published', published_at=timezone.now() - timedelta(hours=1))
+        self.url = '/api/blog/etiket-whatsapp/view/'
+
+    def view(self, referrer='', ip='10.0.0.1', ua='Mozilla/5.0'):
+        return self.client.post(self.url, {'referrer': referrer}, format='json', REMOTE_ADDR=ip, HTTP_USER_AGENT=ua)
+
+    def test_sources(self):
+        from apps.invitations.blog_views import source_of
+        cases = {
+            '': 'direct', 'https://www.google.co.id/': 'search', 'https://www.bing.com/search?q=x': 'search',
+            'https://l.facebook.com/l.php?u=x': 'social', 'https://t.co/abc': 'social', 'https://wa.me/': 'social',
+            'https://www.instagram.com/': 'social', 'https://vowvella.id/blog': 'internal',
+            'https://www.vowvella.id/': 'internal', 'https://blog.contoh.id/post': 'other', 'bukan url': 'direct',
+        }
+        for referrer, source in cases.items():
+            with self.subTest(referrer=referrer):
+                self.assertEqual(source_of(referrer), source)
+
+    def test_one_count_per_address_per_half_hour_and_no_crawlers(self):
+        from apps.invitations.models import ArticleViewDay
+        before = self.article.updated_at
+        self.assertEqual(self.view('https://www.google.com/').status_code, 204)
+        self.view('https://www.google.com/')                      # the same reader again
+        self.view('https://wa.me/', ip='10.0.0.2')
+        self.view(ua='Mozilla/5.0 (compatible; Googlebot/2.1)', ip='10.0.0.3')
+        self.article.refresh_from_db()
+        self.assertEqual(self.article.views, 2)
+        self.assertEqual(self.article.updated_at, before)         # a read isn't an edit
+        self.assertEqual(dict(ArticleViewDay.objects.values_list('source', 'views')), {'search': 1, 'social': 1})
+
+    def test_drafts_are_not_counted(self):
+        Article.objects.filter(pk=self.article.pk).update(status='draft')
+        self.assertEqual(self.view().status_code, 204)
+        self.article.refresh_from_db()
+        self.assertEqual(self.article.views, 0)
+
+    def test_the_public_sees_the_count_from_the_threshold(self):
+        from apps.invitations.models import BlogSettings
+        Article.objects.filter(pk=self.article.pk).update(views=19)
+        self.assertIsNone(self.client.get('/api/blog/etiket-whatsapp/').data['views'])
+        Article.objects.filter(pk=self.article.pk).update(views=20)
+        self.assertEqual(self.client.get('/api/blog/etiket-whatsapp/').data['views'], 20)
+        self.assertEqual(self.client.get('/api/blog/').data['results'][0]['views'], 20)
+        BlogSettings.objects.update_or_create(pk=1, defaults={'public_views_threshold': 50})
+        self.assertIsNone(self.client.get('/api/blog/etiket-whatsapp/').data['views'])
+
+
+class BlogAnalyticsTests(APITestBase):
+    def setUp(self):
+        super().setUp()
+        from apps.invitations.blog_views import count
+        self.owner = User.objects.create_user('pemilik', password=PASSWORD, is_staff=True, is_superuser=True)
+        self.helper = User.objects.create_user('bantu', password=PASSWORD, is_staff=True)
+        self.helper.groups.add(Group.objects.get(name='Staf'))
+        now = timezone.now()
+        self.a = Article.objects.create(title='Satu', slug='satu', body='x', status='published', published_at=now)
+        b = Article.objects.create(title='Dua', slug='dua', body='x', status='published', published_at=now)
+        today = timezone.localdate()
+        for _ in range(3):
+            count(self.a, 'search')
+        count(self.a, 'social', today - timedelta(days=2))
+        count(b, 'direct')
+        count(b, 'direct', today - timedelta(days=60))   # outside 30 days
+
+    def login(self, user):
+        self.client = APIClient()
+        with override_settings(ADMIN_REQUIRE_OTP=False):
+            self.client.post('/api/staff/login/', {'username': user.username, 'password': PASSWORD}, format='json')
+
+    def test_analytics(self):
+        self.login(self.helper)
+        d = self.client.get('/api/staff/articles/analytics/').data
+        self.assertEqual((d['days'], d['total_period'], d['total_all_time'], len(d['daily'])), (30, 5, 6, 30))
+        self.assertEqual(d['daily'][-1]['views'], 4)
+        self.assertEqual({s['key']: s['views'] for s in d['by_source']}['search'], 3)
+        self.assertEqual([(t['slug'], t['views_period']) for t in d['top']], [('satu', 4), ('dua', 1)])
+        self.assertEqual((d['public_views_threshold'], d['can_change_settings']), (20, False))
+        self.assertEqual(self.client.get('/api/staff/articles/analytics/', {'days': 90}).data['total_period'], 6)
+
+    def test_editor_and_list_show_readers(self):
+        self.login(self.helper)
+        stats = self.client.get(f'/api/staff/articles/{self.a.pk}/').data['stats']
+        self.assertEqual((stats['views'], stats['views_period'], len(stats['daily'])), (4, 4, 30))
+        rows = {r['slug']: r['views'] for r in self.client.get('/api/staff/articles/').data['results']}
+        self.assertEqual(rows, {'satu': 4, 'dua': 2})
+
+    def test_only_the_owner_changes_the_threshold(self):
+        self.login(self.helper)
+        self.assertEqual(self.client.patch('/api/staff/blog-settings/', {'public_views_threshold': 5}, format='json').status_code, 403)
+        self.login(self.owner)
+        self.assertEqual(self.client.patch('/api/staff/blog-settings/', {'public_views_threshold': 0}, format='json').status_code, 400)
+        res = self.client.patch('/api/staff/blog-settings/', {'public_views_threshold': 3}, format='json')
+        self.assertEqual(res.data, {'public_views_threshold': 3})
+        self.assertEqual(self.client.get('/api/blog/satu/').data['views'], 4)
