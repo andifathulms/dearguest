@@ -174,6 +174,13 @@ Vowvella's own operator app. It is separate from the Django admin, which stays t
     reduced to that kind and dropped.
   - The public API shows a count only from `BlogSettings.public_views_threshold` (default 20, set by the owner in
     the backoffice). Staff see every count in the Artikel analytics and the editor.
+- **Sharing:**
+  - Articles carry share buttons (byline, table of contents, end): WhatsApp, Facebook, X, Telegram, copy link, and
+    the phone's share sheet where the browser has one.
+  - A press posts `/api/blog/<slug>/share/` and is counted per channel in `ArticleShareDay` and `Article.shares`,
+    once per address, article and channel per 10 minutes.
+  - Shared links carry `utm_source=<channel>&utm_medium=share`, so readers who arrive through them count as social.
+    The article page sends the tag with the reading, then removes it from the address bar.
 
 ### Production: the VPS
 The generic procedure (rollback, restore, rotating secrets, incidents) is in `RUNBOOK.md`. This VPS:
