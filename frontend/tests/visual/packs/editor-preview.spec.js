@@ -46,3 +46,30 @@ test('live preview follows theme and photo-filter changes', async ({ page }) => 
   await expect(preview.locator('.pk-root')).toHaveAttribute('data-pack', 'sage')
   await expect.poll(() => state.theme).toBe('sage')
 })
+
+// A step in the rail lands the form and the preview on that section with one
+// click (the preview used to scroll the editor page too, cutting its scroll
+// short), and an event's map link reaches the preview before it's saved.
+test('a step click lands both sides; an unsaved map link shows in the preview', async ({ page }) => {
+  test.skip(!(page.viewportSize().width >= 1200), 'the step rail is for wide screens')
+  await stubEditor(page)
+  await page.goto(`/dashboard/${SLUG}/edit`)
+  const preview = page.frameLocator('iframe[title="Pratinjau undangan"]')
+  await expect(preview.locator('.pk-root')).toBeVisible({ timeout: 15_000 })
+
+  await page.locator('.ed-rail-steps').getByRole('link', { name: 'Galeri' }).click()
+  const topH = await page.evaluate(() => parseFloat(getComputedStyle(document.querySelector('.ed')).getPropertyValue('--ed-top-h')))
+  await expect.poll(() => page.locator('#sec-galeri').evaluate(el => Math.round(el.getBoundingClientRect().top)), { timeout: 5000 })
+    .toBeLessThanOrEqual(topH + 40)
+  await expect.poll(() => page.locator('#sec-galeri').evaluate(el => Math.round(el.getBoundingClientRect().top)))
+    .toBeGreaterThanOrEqual(topH - 40)
+  await expect(page.locator('.ed-rail-steps [aria-current="true"]')).toHaveText('Galeri')
+  await expect.poll(() => preview.locator('.gallery-section').evaluate(el => Math.round(el.getBoundingClientRect().top)), { timeout: 5000 })
+    .toBeLessThan(80)
+
+  await page.locator('.ed-rail-steps').getByRole('link', { name: 'Acara' }).click()
+  await page.locator('#sec-acara .ed-item-toggle').first().click()
+  await page.fill('#evt-0-maps', 'Gedung Graha https://maps.app.goo.gl/AbCdEf123')
+  await expect(page.locator('#sec-acara')).toContainText('Link Google Maps terbaca')
+  await expect(preview.locator('a.event-maps-link[href="https://maps.app.goo.gl/AbCdEf123"]').first()).toBeAttached()
+})
