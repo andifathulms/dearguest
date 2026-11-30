@@ -250,6 +250,32 @@
 .ed-gallery-caption:focus { outline: none; border-color: var(--dg-prada-deep); background: #fff; }
 @media (min-width: 721px) { .ed-gallery-caption { font-size: 0.85rem; } }
 
+/* Theme picker (editor/ThemePicker.jsx) */
+.ed-chips { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 0.75rem; }
+.ed-chips button {
+  border: 1px solid var(--dg-line); background: #fff; border-radius: 999px; padding: 0.4rem 0.85rem; min-height: 36px; cursor: pointer;
+  font: 500 0.84rem/1 var(--dg-f-ui); color: var(--dg-ink-soft);
+}
+.ed-chips button[aria-pressed="true"] { background: var(--dg-ink); border-color: var(--dg-ink); color: #fff; }
+.ed-themes { display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 0.75rem; }
+@media (max-width: 420px) { .ed-themes { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.ed-theme { display: grid; gap: 0.45rem; border: 0; background: none; padding: 0; cursor: pointer; text-align: left; font: inherit; color: inherit; min-width: 0; }
+.ed-theme-img {
+  position: relative; display: block; aspect-ratio: 3 / 4; border-radius: 12px; overflow: hidden;
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,0.06); transition: box-shadow 0.18s, transform 0.18s;
+}
+.ed-theme-img img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+.ed-theme:hover .ed-theme-img { transform: translateY(-2px); }
+.ed-theme[aria-checked="true"] .ed-theme-img { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--dg-ink); }
+.ed-theme:focus-visible { outline: none; }
+.ed-theme:focus-visible .ed-theme-img { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--dg-prada-deep); }
+.ed-theme-check { position: absolute; top: 8px; right: 8px; width: 26px; height: 26px; border-radius: 50%; background: var(--dg-ink); color: #fff; display: grid; place-items: center; }
+.ed-theme-check svg { width: 14px; height: 14px; }
+.ed-theme-name { display: grid; font-size: 0.9rem; font-weight: 600; line-height: 1.25; }
+.ed-theme-name small { font-size: 0.76rem; font-weight: 400; color: var(--dg-muted); }
+.ed-theme.retired .ed-theme-img { background: var(--dg-paper); }
+.ed-themes-more { margin-top: 0.75rem; }
+
 /* File pickers (editor/media.jsx) */
 .ed-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .ed-drop {

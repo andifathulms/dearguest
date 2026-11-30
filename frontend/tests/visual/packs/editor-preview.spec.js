@@ -33,9 +33,14 @@ test('live preview follows theme and photo-filter changes', async ({ page }) => 
   await expect(preview.locator('.pk-hero-portrait .profile-photo')).toHaveCSS('filter', /grayscale\(1\)/)
 
   // Theme: switch to another pack and back; the preview re-renders each time.
-  await edit(() => page.selectOption('#set-theme', 'floral'))
+  // Themes are picked from the preview grid (filtered by category: floral sits past the folded first rows).
+  const pickTheme = async name => {
+    await page.getByRole('group', { name: 'Kategori tema' }).getByRole('button', { name: 'Taman & Bunga' }).click()
+    await page.getByRole('radio', { name, exact: true }).click()
+  }
+  await edit(() => pickTheme('Merah Anggur'))
   await expect(preview.locator('.pk-root')).toHaveAttribute('data-pack', 'floral')
 
-  await edit(() => page.selectOption('#set-theme', 'sage'))
+  await edit(() => pickTheme('Taman Sage'))
   await expect(preview.locator('.pk-root')).toHaveAttribute('data-pack', 'sage')
 })

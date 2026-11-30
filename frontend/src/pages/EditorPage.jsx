@@ -3,7 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 import api from '../api/client.js'
 import { logout as logoutSession } from '../api/session.js'
 import { invitationUrl } from '../utils/publicUrl.js'
-import { getTheme, selectableThemes, themeName } from '../themes/registry.js'
+import { getTheme } from '../themes/registry.js'
 import { makeT, variantOptions, variantMeta } from '../copy/copy.js'
 import { EVENT_TIMEZONES, TZ_LABEL, fromLocalInput, toLocalInputValue } from '../utils/dates.js'
 import scriptureData from '../copy/scripture.json'
@@ -26,6 +26,7 @@ import './Editor.css'
 import { copyText } from '../utils/clipboard.js'
 import { Icon } from '../brand/icons.jsx'
 import EditorHeader from './editor/Header.jsx'
+import ThemePicker from './editor/ThemePicker.jsx'
 import PublishCard, { StatusStrip } from './editor/PublishCard.jsx'
 import { StepTabs, StepRail, useActiveSection } from './editor/StepNav.jsx'
 import { checksFor, SECTIONS, goTo } from './editor/progress.js'
@@ -87,16 +88,7 @@ function ThemeSection({ inv, reload, notify }) {
     <div className="ed-card">
       <h2>Tema &amp; tampilan</h2>
       <p className="ed-card-sub">Tema lukisan, filter foto, foto sampul, dan musik latar.</p>
-      <div className="ed-field">
-        <label htmlFor="set-theme">Tema</label>
-        <select id="set-theme" className="ed-select" value={f.theme} onChange={e => set('theme', e.target.value)}>
-          {/* A theme that's since been retired stays selected (and kept on save) but isn't offered to switch back to. */}
-          {!selectableThemes().some(t => t.id === inv.theme) && (
-            <option value={inv.theme}>{themeName(inv.theme)} (tema lama)</option>
-          )}
-          {selectableThemes().map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
-        </select>
-      </div>
+      <ThemePicker value={f.theme} original={inv.theme} onChange={id => set('theme', id)} />
       {photoFiltersFor(f.theme).length > 0 && (
         <div className="ed-field">
           <label htmlFor="set-filter">Filter foto</label>
