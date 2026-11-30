@@ -28,6 +28,8 @@ import './Editor.css'
 import { copyText } from '../utils/clipboard.js'
 import { Icon } from '../brand/icons.jsx'
 import EditorHeader from './editor/Header.jsx'
+import { StepTabs, StepRail, useActiveSection } from './editor/StepNav.jsx'
+import { checksFor } from './editor/progress.js'
 
 const ADMIN_WA = import.meta.env.VITE_ADMIN_WHATSAPP_NUMBER || '628123456789'
 
@@ -689,32 +691,6 @@ function TierBanner({ inv }) {
   )
 }
 
-/* ---------------- Completion checklist ---------------- */
-function ChecklistCard({ inv }) {
-  const c = inv.couple || {}
-  const items = [
-    { ok: !!(c.bride_name && c.groom_name), label: 'Nama kedua mempelai' },
-    { ok: (inv.events || []).some(e => e.is_primary && e.start), label: 'Acara utama & tanggalnya' },
-    { ok: (inv.events || []).length > 0 && inv.events.every(e => e.venue_name), label: 'Tempat setiap acara' },
-    { ok: !!(c.bride_photo || c.groom_photo), label: 'Foto mempelai' },
-    { ok: (inv.photos || []).length > 0, label: 'Foto galeri' },
-    { ok: (inv.bank_accounts || []).length > 0 || !!inv.wishlist_url, label: 'Amplop digital / wishlist' },
-  ]
-  const done = items.filter(i => i.ok).length
-  if (done === items.length) return null
-  return (
-    <div className="ed-card">
-      <h2>Kelengkapan Undangan</h2>
-      <p className="ed-card-sub">{done}/{items.length} bagian utama sudah terisi. Lengkapi sisanya sebelum aktivasi.</p>
-      <ul className="ed-checklist">
-        {items.map(i => (
-          <li key={i.label} className={i.ok ? 'done' : ''}>{i.ok ? '✓' : '○'} {i.label}</li>
-        ))}
-      </ul>
-    </div>
-  )
-}
-
 /* ---------------- Publish / activation ---------------- */
 // A voucher code the couple pastes before paying: it holds their place in the
 // voucher's quota and shows the prices after it (backend vouchers.py).
@@ -1042,11 +1018,13 @@ export default function EditorPage() {
     load()
   }, [load, navigate])
 
+  const active = useActiveSection(status === 'ok')
   const logout = () => logoutSession(navigate)
   function copyLink() {
     copyText(invitationUrl(inv.slug)).then(() => notify('Link undangan disalin'))
   }
 
+  const checks = inv ? checksFor(inv) : []
   if (status === 'loading') return <div className="dg ed" style={{ display: 'grid', placeItems: 'center' }}><p style={{ color: '#8a7f74', padding: '4rem' }}>Memuat editor…</p></div>
   if (status === 'error') return <div className="dg ed" style={{ display: 'grid', placeItems: 'center' }}><p style={{ color: '#8a7f74', padding: '4rem' }}>Gagal memuat. Coba muat ulang.</p></div>
 
@@ -1063,22 +1041,13 @@ export default function EditorPage() {
         onLogout={e => { guardNav(e); if (!e.defaultPrevented) logout() }}
       />
 
-      <nav className="ed-nav">
-        <a href="#sec-tema">Tema</a>
-        <a href="#sec-mempelai">Mempelai</a>
-        <a href="#sec-acara">Acara</a>
-        <a href="#sec-teks">Teks &amp; ayat</a>
-        <a href="#sec-kisah">Kisah</a>
-        <a href="#sec-galeri">Galeri</a>
-        <a href="#sec-amplop">Amplop &amp; kado</a>
-      </nav>
+      <StepTabs inv={inv} checks={checks} active={active} />
       </header>
 
       <div className={`ed-main ${showPreview ? 'with-preview' : ''}`} onChange={() => setDirty(true)}>
+      <StepRail inv={inv} checks={checks} active={active} />
       <div className="ed-body">
-        <div className="ed-anchor" id="sec-publikasi"><PublishCard inv={inv} reload={load} notify={notify} /></div>
         <TierBanner inv={inv} />
-        <ChecklistCard inv={inv} />
         <section className="ed-anchor" id="sec-tema"><ThemeSection inv={inv} reload={load} notify={notify} /></section>
         <section className="ed-anchor" id="sec-mempelai"><CoupleSection inv={inv} reload={load} notify={notify} /></section>
         <section className="ed-anchor" id="sec-acara">
@@ -1092,6 +1061,7 @@ export default function EditorPage() {
           <GiftsSection inv={inv} reload={load} notify={notify} />
           <GiftExtrasCard inv={inv} reload={load} notify={notify} />
         </section>
+        <section className="ed-anchor" id="sec-publikasi"><PublishCard inv={inv} reload={load} notify={notify} /></section>
       </div>
 
       {showPreview && (
