@@ -15,7 +15,7 @@ test('live preview follows theme and photo-filter changes', async ({ page }) => 
     const close = page.locator('.ed-preview-close')
     if (await close.isVisible()) await close.click()
     await change()
-    await page.getByRole('button', { name: 'Simpan Pengaturan' }).click()
+    await page.getByRole('button', { name: 'Simpan tampilan' }).click()
     if (await page.getByRole('button', { name: 'Pratinjau', exact: true }).isVisible()) await showPreview()
   }
 

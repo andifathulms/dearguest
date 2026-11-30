@@ -32,27 +32,42 @@ import EditorHeader from './editor/Header.jsx'
 const ADMIN_WA = import.meta.env.VITE_ADMIN_WHATSAPP_NUMBER || '628123456789'
 
 
-/* ---------------- Settings ---------------- */
-function SettingsSection({ inv, reload, notify }) {
-  const [f, setF] = useState({
-    theme: inv.theme, wedding_date: inv.wedding_date || '',
-    opening_text: inv.opening_text || '', closing_text: inv.closing_text || '',
-    dress_code: inv.dress_code || '', livestream_url: inv.livestream_url || '',
-    wishlist_url: inv.wishlist_url || '', photo_filter: inv.photo_filter || 'none',
-    copy_variant: inv.copy_variant || 'umum', scripture_mode: inv.scripture_mode || 'default',
-    scripture_ref: inv.scripture_ref || '', scripture_text: inv.scripture_text || '',
-    gift_recipient: inv.gift_recipient || '', gift_address: inv.gift_address || '', gift_phone: inv.gift_phone || '',
-    gift_confirm: inv.gift_confirm ?? true,
-  })
-  // Placeholders show what guests see when a field is left empty: the variant's defaults.
-  const tv = makeT(f.copy_variant)
-  const defaultVerse = scriptureData.entries.find(e => e.id === variantMeta(f.copy_variant)._scripture)
+/* ---------------- Invitation fields ---------------- */
+// Each card edits a few invitation fields and saves only those (PATCH is partial).
+function useInvForm(inv, keys, { reload, notify, done }) {
+  const [f, setF] = useState(() => Object.fromEntries(keys.map(([k, fallback]) => [k, inv[k] ?? fallback])))
+  const [saving, setSaving] = useState(false)
+  const set = (k, v) => setF(s => ({ ...s, [k]: v }))
+  async function save(extra = {}) {
+    setSaving(true)
+    try {
+      const fd = new FormData()
+      Object.entries(f).forEach(([k, v]) => fd.append(k, v))
+      for (const [k, v] of Object.entries(extra)) if (v) fd.append(k, v)
+      await api.patch(`/my/invitations/${inv.slug}/`, fd)
+      notify(done)
+      reload()
+      return true
+    } catch { notify('Gagal menyimpan'); return false } finally { setSaving(false) }
+  }
+  return { f, set, save, saving }
+}
+
+function SaveRow({ onClick, saving, label }) {
+  return (
+    <div className="ed-save-row">
+      <button className="ed-btn" onClick={onClick} disabled={saving}>{saving ? 'Menyimpan…' : label}</button>
+    </div>
+  )
+}
+
+/* Tema & tampilan: theme, photo filter, hero photo, music. */
+function ThemeSection({ inv, reload, notify }) {
+  const { f, set, save, saving } = useInvForm(inv, [['theme', ''], ['photo_filter', 'none']], { reload, notify, done: 'Tampilan tersimpan' })
   const [music, setMusic] = useState(null)
   const [heroPhoto, setHeroPhoto] = useState(null)
   const [presets, setPresets] = useState([])
   const [presetId, setPresetId] = useState(inv.music_preset || '')
-  const [saving, setSaving] = useState(false)
-  const set = (k, v) => setF(s => ({ ...s, [k]: v }))
 
   useEffect(() => { api.get('/music-presets/').then(res => setPresets(res.data)).catch(() => {}) }, [])
 
@@ -61,24 +76,15 @@ function SettingsSection({ inv, reload, notify }) {
     try { await api.post(`/my/invitations/${inv.slug}/music-preset/`, { preset_id: id || null }); notify(id ? 'Musik dipilih' : 'Musik preset dilepas'); reload() }
     catch { notify('Gagal memilih musik') }
   }
-
-  async function save() {
-    setSaving(true)
-    try {
-      const fd = new FormData()
-      Object.entries(f).forEach(([k, v]) => fd.append(k, v))
-      if (music) fd.append('music_file', music)
-      if (heroPhoto) fd.append('hero_photo', await compressImage(heroPhoto, 1800, 0.82))
-      await api.patch(`/my/invitations/${inv.slug}/`, fd)
-      notify('Pengaturan tersimpan')
-      reload()
-    } catch { notify('Gagal menyimpan') } finally { setSaving(false) }
+  async function onSave() {
+    const ok = await save({ music_file: music, hero_photo: heroPhoto && await compressImage(heroPhoto, 1800, 0.82) })
+    if (ok) { setMusic(null); setHeroPhoto(null) }
   }
 
   return (
     <div className="ed-card">
-      <h2>Pengaturan Undangan</h2>
-      <p className="ed-card-sub">Tema, tanggal, sambutan, musik, dan live streaming.</p>
+      <h2>Tema &amp; tampilan</h2>
+      <p className="ed-card-sub">Tema lukisan, filter foto, foto sampul, dan musik latar.</p>
       <div className="ed-field">
         <label htmlFor="set-theme">Tema</label>
         <select id="set-theme" className="ed-select" value={f.theme} onChange={e => set('theme', e.target.value)}>
@@ -91,29 +97,65 @@ function SettingsSection({ inv, reload, notify }) {
       </div>
       {photoFiltersFor(f.theme).length > 0 && (
         <div className="ed-field">
-          <label htmlFor="set-filter">Filter foto (berlaku untuk semua foto)</label>
+          <label htmlFor="set-filter">Filter foto</label>
           <select id="set-filter" className="ed-select" value={f.photo_filter} onChange={e => set('photo_filter', e.target.value)}>
             {photoFiltersFor(f.theme).map(v => <option key={v} value={v}>{FILTER_LABELS[v] || v}</option>)}
+          </select>
+          <p className="ed-hint">Berlaku untuk semua foto di undangan.</p>
+        </div>
+      )}
+      <div className="ed-field">
+        <label htmlFor="set-hero">Foto hero {inv.hero_photo && <a href={inv.hero_photo} target="_blank" rel="noopener noreferrer" className="ed-label-link">(foto saat ini)</a>}</label>
+        <input id="set-hero" className="ed-file" type="file" accept="image/*" onChange={e => setHeroPhoto(e.target.files[0] || null)} />
+        <p className="ed-hint">Tampil penuh di awal undangan, setelah sampul dibuka.</p>
+      </div>
+      {presets.length > 0 && (
+        <div className="ed-field">
+          <label htmlFor="set-preset">Musik latar</label>
+          <select id="set-preset" className="ed-select" value={presetId} onChange={e => pickPreset(e.target.value)}>
+            <option value="">Tidak ada / pakai file unggahan</option>
+            {presets.map(p => <option key={p.id} value={p.id}>{p.title}</option>)}
           </select>
         </div>
       )}
       <div className="ed-field">
-        <label htmlFor="set-date">Tanggal pernikahan</label>
-        <input id="set-date" className="ed-input" type="date" value={f.wedding_date} onChange={e => set('wedding_date', e.target.value)} />
+        <label htmlFor="set-music">{presets.length > 0 ? 'Atau unggah musik sendiri' : 'Musik latar'} {inv.music_file && <a href={inv.music_file} target="_blank" rel="noopener noreferrer" className="ed-label-link">(file saat ini)</a>}</label>
+        <input id="set-music" className="ed-file" type="file" accept="audio/*" onChange={e => setMusic(e.target.files[0] || null)} />
       </div>
+      <SaveRow onClick={onSave} saving={saving} label="Simpan tampilan" />
+    </div>
+  )
+}
+
+/* Teks & ayat: language style, opening and closing texts, the verse. */
+function TextSection({ inv, reload, notify }) {
+  const { f, set, save, saving } = useInvForm(inv, [
+    ['copy_variant', 'umum'], ['opening_text', ''], ['closing_text', ''],
+    ['scripture_mode', 'default'], ['scripture_ref', ''], ['scripture_text', ''],
+  ], { reload, notify, done: 'Teks tersimpan' })
+  // Placeholders show what guests see when a field is left empty: the variant's defaults.
+  const tv = makeT(f.copy_variant)
+  const defaultVerse = scriptureData.entries.find(e => e.id === variantMeta(f.copy_variant)._scripture)
+  return (
+    <div className="ed-card">
+      <h2>Teks &amp; ayat</h2>
+      <p className="ed-card-sub">Gaya bahasa, salam pembuka dan penutup, serta ayat atau kutipan.</p>
       <div className="ed-field">
         <label htmlFor="set-variant">Gaya bahasa undangan</label>
         <select id="set-variant" className="ed-select" value={f.copy_variant} onChange={e => set('copy_variant', e.target.value)}>
           {variantOptions().map(v => <option key={v.id} value={v.id}>{v.label}</option>)}
         </select>
+        <p className="ed-hint">Mengatur salam, nama acara, dan ayat bawaan.</p>
       </div>
       <div className="ed-field">
-        <label htmlFor="set-opening">Teks pembuka (kosongkan untuk memakai teks bawaan)</label>
+        <label htmlFor="set-opening">Teks pembuka</label>
         <textarea id="set-opening" className="ed-textarea" value={f.opening_text} onChange={e => set('opening_text', e.target.value)} placeholder={tv('greeting.default')} />
+        <p className="ed-hint">Kosongkan untuk memakai teks bawaan.</p>
       </div>
       <div className="ed-field">
-        <label htmlFor="set-closing">Teks penutup (kosongkan untuk memakai teks bawaan)</label>
+        <label htmlFor="set-closing">Teks penutup</label>
         <textarea id="set-closing" className="ed-textarea" value={f.closing_text} onChange={e => set('closing_text', e.target.value)} placeholder={tv('closing.default')} />
+        <p className="ed-hint">Kosongkan untuk memakai teks bawaan.</p>
       </div>
       <div className="ed-field">
         <label htmlFor="set-scripture">Ayat / kutipan</label>
@@ -126,8 +168,8 @@ function SettingsSection({ inv, reload, notify }) {
       {f.scripture_mode === 'custom' && (
         <>
           <div className="ed-field">
-            <label htmlFor="set-scripture-ref">Sumber (mis. "Kolose 3:14")</label>
-            <input id="set-scripture-ref" className="ed-input" value={f.scripture_ref} onChange={e => set('scripture_ref', e.target.value)} />
+            <label htmlFor="set-scripture-ref">Sumber</label>
+            <input id="set-scripture-ref" className="ed-input" value={f.scripture_ref} onChange={e => set('scripture_ref', e.target.value)} placeholder="mis. Kolose 3:14" />
           </div>
           <div className="ed-field">
             <label htmlFor="set-scripture-text">Teks ayat / kutipan</label>
@@ -135,28 +177,59 @@ function SettingsSection({ inv, reload, notify }) {
           </div>
         </>
       )}
-      <div className="ed-field">
-        <label htmlFor="set-hero">Foto hero (tampil penuh di awal undangan) {inv.hero_photo && <a href={inv.hero_photo} target="_blank" rel="noopener noreferrer" style={{ color: '#b8924e' }}>(foto saat ini)</a>}</label>
-        <input id="set-hero" className="ed-file" type="file" accept="image/*" onChange={e => setHeroPhoto(e.target.files[0] || null)} />
+      <SaveRow onClick={() => save()} saving={saving} label="Simpan teks" />
+    </div>
+  )
+}
+
+/* Info untuk tamu (under Acara): the date, dress code and live stream. */
+function GuestInfoCard({ inv, reload, notify }) {
+  const { f, set, save, saving } = useInvForm(inv, [['wedding_date', ''], ['dress_code', ''], ['livestream_url', '']],
+    { reload, notify, done: 'Info acara tersimpan' })
+  return (
+    <div className="ed-card">
+      <h2>Info untuk tamu</h2>
+      <p className="ed-card-sub">Tanggal di sampul, dress code, dan siaran langsung.</p>
+      <div className="ed-row2">
+        <div className="ed-field">
+          <label htmlFor="set-date">Tanggal pernikahan</label>
+          <input id="set-date" className="ed-input" type="date" value={f.wedding_date} onChange={e => set('wedding_date', e.target.value)} />
+          <p className="ed-hint">Tampil di sampul. Masa aktif undangan dihitung dari tanggal ini.</p>
+        </div>
+        <div className="ed-field">
+          <label htmlFor="set-dress">Dress code</label>
+          <input id="set-dress" className="ed-input" value={f.dress_code} onChange={e => set('dress_code', e.target.value)} placeholder="mis. Batik / Earth tone / Formal" />
+          <p className="ed-hint">Untuk semua acara. Dress code per acara diisi di atas.</p>
+        </div>
       </div>
       <div className="ed-field">
-        <label htmlFor="set-dress">Dress code (opsional)</label>
-        <input id="set-dress" className="ed-input" value={f.dress_code} onChange={e => set('dress_code', e.target.value)} placeholder="mis. Batik / Earth tone / Formal" />
+        <label htmlFor="set-live">Link live streaming</label>
+        <input id="set-live" className="ed-input" type="url" inputMode="url" value={f.livestream_url} onChange={e => set('livestream_url', e.target.value)} placeholder="https://youtube.com/watch?v=…" />
       </div>
+      <SaveRow onClick={() => save()} saving={saving} label="Simpan info" />
+    </div>
+  )
+}
+
+/* Kado (under Amplop): wishlist, the address for gifts, gift confirmations. */
+function GiftExtrasCard({ inv, reload, notify }) {
+  const { f, set, save, saving } = useInvForm(inv, [
+    ['wishlist_url', ''], ['gift_recipient', ''], ['gift_address', ''], ['gift_phone', ''], ['gift_confirm', true],
+  ], { reload, notify, done: 'Info kado tersimpan' })
+  return (
+    <div className="ed-card">
+      <h2>Kado</h2>
+      <p className="ed-card-sub">Wishlist, alamat kirim hadiah, dan konfirmasi kado dari tamu.</p>
       <div className="ed-field">
-        <label htmlFor="set-live">Link live streaming (opsional — YouTube, dll.)</label>
-        <input id="set-live" className="ed-input" value={f.livestream_url} onChange={e => set('livestream_url', e.target.value)} placeholder="https://youtube.com/watch?v=…" />
-      </div>
-      <div className="ed-field">
-        <label htmlFor="set-wishlist">Link wishlist / gift registry (opsional)</label>
-        <input id="set-wishlist" className="ed-input" value={f.wishlist_url} onChange={e => set('wishlist_url', e.target.value)} placeholder="https://tokopedia.link/… atau registry kalian" />
+        <label htmlFor="set-wishlist">Link wishlist / gift registry</label>
+        <input id="set-wishlist" className="ed-input" type="url" inputMode="url" value={f.wishlist_url} onChange={e => set('wishlist_url', e.target.value)} placeholder="https://tokopedia.link/… atau registry kalian" />
       </div>
       <div className="ed-field ed-stack">
-        <label htmlFor="set-gift-address">Alamat kirim hadiah (opsional)</label>
-        <p className="ed-hint">Alamat ini akan terlihat oleh semua tamu.</p>
+        <label htmlFor="set-gift-address">Alamat kirim hadiah</label>
         <input id="set-gift-recipient" className="ed-input" aria-label="Nama penerima" value={f.gift_recipient} onChange={e => set('gift_recipient', e.target.value)} placeholder="Nama penerima" />
         <textarea id="set-gift-address" className="ed-textarea" value={f.gift_address} onChange={e => set('gift_address', e.target.value)} placeholder="Jalan, nomor, RT/RW, kelurahan, kota, kode pos" />
-        <input id="set-gift-phone" className="ed-input" aria-label="Nomor HP penerima" value={f.gift_phone} onChange={e => set('gift_phone', e.target.value)} placeholder="Nomor HP penerima (opsional)" />
+        <input id="set-gift-phone" className="ed-input" type="tel" inputMode="tel" aria-label="Nomor HP penerima" value={f.gift_phone} onChange={e => set('gift_phone', e.target.value)} placeholder="Nomor HP penerima" />
+        <p className="ed-hint">Alamat ini terlihat oleh semua tamu.</p>
       </div>
       <div className="ed-field">
         <label className="ed-check" htmlFor="set-gift-confirm">
@@ -165,22 +238,7 @@ function SettingsSection({ inv, reload, notify }) {
         </label>
         <p className="ed-hint">Muncul di bawah amplop digital. Daftarnya ada di tab "Kado" pada halaman Tamu &amp; RSVP.</p>
       </div>
-      {presets.length > 0 && (
-        <div className="ed-field">
-          <label htmlFor="set-preset">Pilih dari pustaka musik</label>
-          <select id="set-preset" className="ed-select" value={presetId} onChange={e => pickPreset(e.target.value)}>
-            <option value="">— Tidak ada / pakai file unggahan —</option>
-            {presets.map(p => <option key={p.id} value={p.id}>{p.title}</option>)}
-          </select>
-        </div>
-      )}
-      <div className="ed-field">
-        <label htmlFor="set-music">Atau unggah musik sendiri {inv.music_file && <a href={inv.music_file} target="_blank" rel="noopener noreferrer" style={{ color: '#b8924e' }}>(file saat ini)</a>}</label>
-        <input id="set-music" className="ed-file" type="file" accept="audio/*" onChange={e => setMusic(e.target.files[0] || null)} />
-      </div>
-      <div className="ed-save-row">
-        <button className="ed-btn" onClick={save} disabled={saving}>{saving ? 'Menyimpan…' : 'Simpan Pengaturan'}</button>
-      </div>
+      <SaveRow onClick={() => save()} saving={saving} label="Simpan info kado" />
     </div>
   )
 }
@@ -587,8 +645,8 @@ function GiftsSection({ inv, reload, notify }) {
 
   return (
     <div className="ed-card">
-      <h2>Amplop Digital</h2>
-      <p className="ed-card-sub">Rekening bank, e-wallet, atau QRIS.</p>
+      <h2>Amplop digital</h2>
+      <p className="ed-card-sub">Rekening bank, e-wallet, atau QRIS untuk tamu yang ingin memberi.</p>
       {items.length === 0 && <p className="ed-empty">Belum ada rekening.</p>}
       {items.map((it, i) => (
         <div className="ed-item" key={it.id || `new-${i}`}>
@@ -1006,12 +1064,13 @@ export default function EditorPage() {
       />
 
       <nav className="ed-nav">
-        <a href="#sec-pengaturan">Pengaturan</a>
+        <a href="#sec-tema">Tema</a>
         <a href="#sec-mempelai">Mempelai</a>
         <a href="#sec-acara">Acara</a>
+        <a href="#sec-teks">Teks &amp; ayat</a>
         <a href="#sec-kisah">Kisah</a>
         <a href="#sec-galeri">Galeri</a>
-        <a href="#sec-amplop">Amplop</a>
+        <a href="#sec-amplop">Amplop &amp; kado</a>
       </nav>
       </header>
 
@@ -1020,12 +1079,19 @@ export default function EditorPage() {
         <div className="ed-anchor" id="sec-publikasi"><PublishCard inv={inv} reload={load} notify={notify} /></div>
         <TierBanner inv={inv} />
         <ChecklistCard inv={inv} />
-        <div className="ed-anchor" id="sec-pengaturan"><SettingsSection inv={inv} reload={load} notify={notify} /></div>
-        <div className="ed-anchor" id="sec-mempelai"><CoupleSection inv={inv} reload={load} notify={notify} /></div>
-        <div className="ed-anchor" id="sec-acara"><EventsSection inv={inv} reload={load} notify={notify} /></div>
-        <div className="ed-anchor" id="sec-kisah"><StoriesSection inv={inv} reload={load} notify={notify} /></div>
-        <div className="ed-anchor" id="sec-galeri"><GallerySection inv={inv} reload={load} notify={notify} /></div>
-        <div className="ed-anchor" id="sec-amplop"><GiftsSection inv={inv} reload={load} notify={notify} /></div>
+        <section className="ed-anchor" id="sec-tema"><ThemeSection inv={inv} reload={load} notify={notify} /></section>
+        <section className="ed-anchor" id="sec-mempelai"><CoupleSection inv={inv} reload={load} notify={notify} /></section>
+        <section className="ed-anchor" id="sec-acara">
+          <EventsSection inv={inv} reload={load} notify={notify} />
+          <GuestInfoCard inv={inv} reload={load} notify={notify} />
+        </section>
+        <section className="ed-anchor" id="sec-teks"><TextSection inv={inv} reload={load} notify={notify} /></section>
+        <section className="ed-anchor" id="sec-kisah"><StoriesSection inv={inv} reload={load} notify={notify} /></section>
+        <section className="ed-anchor" id="sec-galeri"><GallerySection inv={inv} reload={load} notify={notify} /></section>
+        <section className="ed-anchor" id="sec-amplop">
+          <GiftsSection inv={inv} reload={load} notify={notify} />
+          <GiftExtrasCard inv={inv} reload={load} notify={notify} />
+        </section>
       </div>
 
       {showPreview && (

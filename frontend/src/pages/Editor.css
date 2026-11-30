@@ -309,3 +309,4 @@
   .ed-preview-toggle { width: 40px; padding: 0; border-color: transparent; font-size: 0; gap: 0; }
   .ed-preview-toggle svg { width: 20px; height: 20px; }
 }
+.ed-label-link { color: var(--dg-prada-deep); font-weight: 400; }
