@@ -54,7 +54,7 @@ export async function stubInvitation(page, overrides = {}, { rsvp, guests = {} }
 }
 
 // A tiny stateful editor backend: PATCH updates what the next GET returns,
-// so the editor's save → reload → live-preview loop runs for real.
+// so the editor's autosave → live-preview loop runs for real.
 export async function stubEditor(page) {
   const state = {
     ...readJson('invitation.json'),
@@ -68,11 +68,14 @@ export async function stubEditor(page) {
     if (path.endsWith('/music-presets/')) return route.fulfill({ json: [] })
     if (path.endsWith(`/my/invitations/${SLUG}/`)) {
       if (req.method() === 'PATCH') {
-        // The editor sends multipart FormData; pull out the fields it changed.
+        // Field cards autosave as JSON; uploads send multipart FormData.
         const body = req.postDataBuffer()?.toString('utf8') || ''
-        for (const field of ['theme', 'photo_filter']) {
-          const m = body.match(new RegExp(`name="${field}"\\r\\n\\r\\n([^\\r]*)`))
-          if (m) state[field] = m[1]
+        if ((req.headers()['content-type'] || '').includes('application/json')) Object.assign(state, JSON.parse(body))
+        else {
+          for (const field of ['theme', 'photo_filter']) {
+            const m = body.match(new RegExp(`name="${field}"\\r\\n\\r\\n([^\\r]*)`))
+            if (m) state[field] = m[1]
+          }
         }
       }
       return route.fulfill({ json: state })

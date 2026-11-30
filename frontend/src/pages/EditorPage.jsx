@@ -30,45 +30,32 @@ import ThemePicker from './editor/ThemePicker.jsx'
 import PublishCard, { StatusStrip } from './editor/PublishCard.jsx'
 import { StepTabs, StepRail, useActiveSection } from './editor/StepNav.jsx'
 import { checksFor, SECTIONS, goTo } from './editor/progress.js'
+import { EditorProvider, useEditor, useEditorState, useAutosaveForm, useMergedInvitation, SaveStatus, errorText } from './editor/autosave.jsx'
+import { DRAFT, FOCUS, READY, postToPreview } from '../utils/previewChannel.js'
 import { PhotoDrop, PhotosDrop, AudioPick } from './editor/media.jsx'
 import { Item, useOpenItems, whenLabel, dateLabel } from './editor/Item.jsx'
 
 
 
 /* ---------------- Invitation fields ---------------- */
-// Each card edits a few invitation fields and saves only those (PATCH is partial).
-function useInvForm(inv, keys, { reload, notify, done }) {
-  const [f, setF] = useState(() => Object.fromEntries(keys.map(([k, fallback]) => [k, inv[k] ?? fallback])))
-  const [saving, setSaving] = useState(false)
-  const set = (k, v) => setF(s => ({ ...s, [k]: v }))
-  async function save(extra = {}) {
-    setSaving(true)
-    try {
-      const fd = new FormData()
-      Object.entries(f).forEach(([k, v]) => fd.append(k, v))
-      for (const [k, v] of Object.entries(extra)) if (v) fd.append(k, v)
-      await api.patch(`/my/invitations/${inv.slug}/`, fd)
-      notify(done)
-      reload()
-      return true
-    } catch { notify('Gagal menyimpan'); return false } finally { setSaving(false) }
-  }
-  return { f, set, save, saving }
-}
-
-function SaveRow({ onClick, saving, label }) {
-  return (
-    <div className="ed-save-row">
-      <button className="ed-btn" onClick={onClick} disabled={saving}>{saving ? 'Menyimpan…' : label}</button>
-    </div>
-  )
+// Each card autosaves a few invitation fields (the PATCH is partial) and
+// merges the server's answer for just those fields.
+const NULL_WHEN_EMPTY = new Set(['wedding_date'])
+function useInvFields(inv, key, keys, patchInv) {
+  const initial = Object.fromEntries(keys.map(([k, fallback]) => [k, inv[k] ?? fallback]))
+  return useAutosaveForm(key, initial, {
+    save: changed => api.patch(`/my/invitations/${inv.slug}/`,
+      Object.fromEntries(Object.entries(changed).map(([k, v]) => [k, NULL_WHEN_EMPTY.has(k) && v === '' ? null : v])))
+      .then(r => r.data),
+    onSaved: (data, changed) => patchInv(Object.fromEntries(Object.keys(changed).map(k => [k, data[k]]))),
+  })
 }
 
 /* Tema & tampilan: theme, photo filter, hero photo, music. */
-function ThemeSection({ inv, reload, notify }) {
-  const { f, set, save, saving } = useInvForm(inv, [['theme', ''], ['photo_filter', 'none']], { reload, notify, done: 'Tampilan tersimpan' })
-  const [music, setMusic] = useState(null)
-  const [heroPhoto, setHeroPhoto] = useState(null)
+function ThemeSection({ inv, patchInv, notify }) {
+  const { f, set } = useInvFields(inv, 'tema', [['theme', ''], ['photo_filter', 'none']], patchInv)
+  const { track } = useEditor()
+  const [uploading, setUploading] = useState({})   // field → File, while it uploads
   const [presets, setPresets] = useState([])
   const [presetId, setPresetId] = useState(inv.music_preset || '')
 
@@ -76,12 +63,23 @@ function ThemeSection({ inv, reload, notify }) {
 
   async function pickPreset(id) {
     setPresetId(id)
-    try { await api.post(`/my/invitations/${inv.slug}/music-preset/`, { preset_id: id || null }); notify(id ? 'Musik dipilih' : 'Musik preset dilepas'); reload() }
-    catch { notify('Gagal memilih musik') }
+    try {
+      await track(api.post(`/my/invitations/${inv.slug}/music-preset/`, { preset_id: id || null }))
+      patchInv({ music_preset: id ? Number(id) : null })
+      notify(id ? 'Musik dipilih' : 'Musik preset dilepas')
+    } catch { notify('Gagal memilih musik') }
   }
-  async function onSave() {
-    const ok = await save({ music_file: music, hero_photo: heroPhoto && await compressImage(heroPhoto, 1800, 0.82) })
-    if (ok) { setMusic(null); setHeroPhoto(null) }
+  // Photos and music upload as soon as they're picked.
+  async function upload(field, file) {
+    setUploading(u => ({ ...u, [field]: file }))
+    try {
+      const fd = new FormData()
+      fd.append(field, field === 'hero_photo' ? await compressImage(file, 1800, 0.82) : file)
+      const { data } = await track(api.patch(`/my/invitations/${inv.slug}/`, fd))
+      patchInv({ hero_photo: data.hero_photo, hero_photo_meta: data.hero_photo_meta, music_file: data.music_file, music_preset: data.music_preset })
+      if (field === 'music_file') setPresetId('')
+      notify(field === 'hero_photo' ? 'Foto hero tersimpan' : 'Musik tersimpan')
+    } catch (e) { notify(errorText(e)) } finally { setUploading(u => ({ ...u, [field]: null })) }
   }
 
   return (
@@ -98,7 +96,7 @@ function ThemeSection({ inv, reload, notify }) {
           <p className="ed-hint">Berlaku untuk semua foto di undangan.</p>
         </div>
       )}
-      <PhotoDrop id="set-hero" label="Foto hero" shape="wide" current={inv.hero_photo} pending={heroPhoto} onFile={setHeroPhoto}
+      <PhotoDrop id="set-hero" label="Foto hero" shape="wide" current={inv.hero_photo} pending={uploading.hero_photo} pendingNote="Mengunggah…" onFile={file => upload('hero_photo', file)}
         hint="Tampil penuh di awal undangan, setelah sampul dibuka." />
       {presets.length > 0 && (
         <div className="ed-field">
@@ -109,18 +107,17 @@ function ThemeSection({ inv, reload, notify }) {
           </select>
         </div>
       )}
-      <AudioPick id="set-music" label={presets.length > 0 ? 'Atau unggah musik sendiri' : 'Musik latar'} current={inv.music_file} pending={music} onFile={setMusic} />
-      <SaveRow onClick={onSave} saving={saving} label="Simpan tampilan" />
+      <AudioPick id="set-music" label={presets.length > 0 ? 'Atau unggah musik sendiri' : 'Musik latar'} current={inv.music_file} pending={uploading.music_file} pendingNote="Mengunggah…" onFile={file => upload('music_file', file)} />
     </div>
   )
 }
 
 /* Teks & ayat: language style, opening and closing texts, the verse. */
-function TextSection({ inv, reload, notify }) {
-  const { f, set, save, saving } = useInvForm(inv, [
+function TextSection({ inv, patchInv }) {
+  const { f, set } = useInvFields(inv, 'teks', [
     ['copy_variant', 'umum'], ['opening_text', ''], ['closing_text', ''],
     ['scripture_mode', 'default'], ['scripture_ref', ''], ['scripture_text', ''],
-  ], { reload, notify, done: 'Teks tersimpan' })
+  ], patchInv)
   // Placeholders show what guests see when a field is left empty: the variant's defaults.
   const tv = makeT(f.copy_variant)
   const defaultVerse = scriptureData.entries.find(e => e.id === variantMeta(f.copy_variant)._scripture)
@@ -165,15 +162,13 @@ function TextSection({ inv, reload, notify }) {
           </div>
         </>
       )}
-      <SaveRow onClick={() => save()} saving={saving} label="Simpan teks" />
     </div>
   )
 }
 
 /* Info untuk tamu (under Acara): the date, dress code and live stream. */
-function GuestInfoCard({ inv, reload, notify }) {
-  const { f, set, save, saving } = useInvForm(inv, [['wedding_date', ''], ['dress_code', ''], ['livestream_url', '']],
-    { reload, notify, done: 'Info acara tersimpan' })
+function GuestInfoCard({ inv, patchInv }) {
+  const { f, set } = useInvFields(inv, 'info', [['wedding_date', ''], ['dress_code', ''], ['livestream_url', '']], patchInv)
   return (
     <div className="ed-card">
       <h2>Info untuk tamu</h2>
@@ -194,16 +189,15 @@ function GuestInfoCard({ inv, reload, notify }) {
         <label htmlFor="set-live">Link live streaming</label>
         <input id="set-live" className="ed-input" type="url" inputMode="url" value={f.livestream_url} onChange={e => set('livestream_url', e.target.value)} placeholder="https://youtube.com/watch?v=…" />
       </div>
-      <SaveRow onClick={() => save()} saving={saving} label="Simpan info" />
     </div>
   )
 }
 
 /* Kado (under Amplop): wishlist, the address for gifts, gift confirmations. */
-function GiftExtrasCard({ inv, reload, notify }) {
-  const { f, set, save, saving } = useInvForm(inv, [
+function GiftExtrasCard({ inv, patchInv }) {
+  const { f, set } = useInvFields(inv, 'kado', [
     ['wishlist_url', ''], ['gift_recipient', ''], ['gift_address', ''], ['gift_phone', ''], ['gift_confirm', true],
-  ], { reload, notify, done: 'Info kado tersimpan' })
+  ], patchInv)
   return (
     <div className="ed-card">
       <h2>Kado</h2>
@@ -226,7 +220,6 @@ function GiftExtrasCard({ inv, reload, notify }) {
         </label>
         <p className="ed-hint">Muncul di bawah amplop digital. Daftarnya ada di tab "Kado" pada halaman Tamu &amp; RSVP.</p>
       </div>
-      <SaveRow onClick={() => save()} saving={saving} label="Simpan info kado" />
     </div>
   )
 }
@@ -253,34 +246,32 @@ function PersonFields({ person, label, f, set, photo, pendingPhoto, onPhoto }) {
       )}
       <div className="ed-field"><label htmlFor={id('ig')}>Instagram (opsional)</label><input id={id('ig')} className="ed-input" value={v('instagram')} onChange={on('instagram')} placeholder="@username" /></div>
       <div className="ed-field"><label htmlFor={id('bio')}>Bio (opsional)</label><textarea id={id('bio')} className="ed-textarea" value={v('bio')} onChange={on('bio')} /></div>
-      <PhotoDrop id={id('photo')} label={`Foto ${label}`} shape="round" current={photo} pending={pendingPhoto} onFile={onPhoto} />
+      <PhotoDrop id={id('photo')} label={`Foto ${label}`} shape="round" current={photo} pending={pendingPhoto} pendingNote="Mengunggah…" onFile={onPhoto} />
     </div>
   )
 }
 
-function CoupleSection({ inv, reload, notify }) {
+function CoupleSection({ inv, patchInv, notify }) {
   const c = inv.couple || {}
-  const [f, setF] = useState(() => Object.fromEntries(['bride', 'groom'].flatMap(person =>
-    PERSON_KEYS.map(k => [`${person}_${k}`, c[`${person}_${k}`] ?? (k.endsWith('deceased') ? false : '')]))))
-  const [photos, setPhotos] = useState({ bride_photo: null, groom_photo: null })
+  const { track } = useEditor()
+  const { f, set } = useAutosaveForm('couple', Object.fromEntries(['bride', 'groom'].flatMap(person =>
+    PERSON_KEYS.map(k => [`${person}_${k}`, c[`${person}_${k}`] ?? (k.endsWith('deceased') ? false : '')]))), {
+    save: changed => api.put(`/my/invitations/${inv.slug}/couple/`, changed).then(r => r.data),
+    onSaved: data => patchInv(prev => ({ couple: { ...(prev.couple || {}), ...data } })),
+  })
+  const [photos, setPhotos] = useState({ bride_photo: null, groom_photo: null })   // uploading
   const [cropping, setCropping] = useState(null)
-  const [saving, setSaving] = useState(false)
-  const set = (k, v) => setF(s => ({ ...s, [k]: v }))
 
-  async function save() {
-    setSaving(true)
+  // A cropped portrait uploads straight away.
+  async function uploadPhoto(field, file) {
+    setPhotos(p => ({ ...p, [field]: file }))
     try {
       const fd = new FormData()
-      Object.entries(f).forEach(([k, v]) => fd.append(k, v))
-      if (photos.bride_photo) fd.append('bride_photo', photos.bride_photo)
-      if (photos.groom_photo) fd.append('groom_photo', photos.groom_photo)
-      await api.put(`/my/invitations/${inv.slug}/couple/`, fd)
-      setPhotos({ bride_photo: null, groom_photo: null })
-      notify('Data mempelai tersimpan')
-      reload()
-    } catch (e) {
-      notify(Object.values(e.response?.data || {}).flat()[0] || 'Gagal menyimpan')
-    } finally { setSaving(false) }
+      fd.append(field, file)
+      const { data } = await track(api.put(`/my/invitations/${inv.slug}/couple/`, fd))
+      patchInv(prev => ({ couple: { ...(prev.couple || {}), [field]: data[field] } }))
+      notify('Foto tersimpan')
+    } catch (e) { notify(errorText(e)) } finally { setPhotos(p => ({ ...p, [field]: null })) }
   }
 
   return (
@@ -291,14 +282,13 @@ function CoupleSection({ inv, reload, notify }) {
         <PersonFields person="bride" label="mempelai wanita" f={f} set={set} photo={c.bride_photo} pendingPhoto={photos.bride_photo} onPhoto={file => setCropping({ field: 'bride_photo', file })} />
         <PersonFields person="groom" label="mempelai pria" f={f} set={set} photo={c.groom_photo} pendingPhoto={photos.groom_photo} onPhoto={file => setCropping({ field: 'groom_photo', file })} />
       </div>
-      <div className="ed-save-row"><button className="ed-btn" onClick={save} disabled={saving}>{saving ? 'Menyimpan…' : 'Simpan Mempelai'}</button></div>
 
       {cropping && (
         <ImageCropper
           file={cropping.file}
           onCancel={() => setCropping(null)}
           onDone={cropped => {
-            setPhotos(p => ({ ...p, [cropping.field]: cropped }))
+            uploadPhoto(cropping.field, cropped)
             setCropping(null)
           }}
         />
@@ -359,7 +349,7 @@ function EventsSection({ inv, reload, notify }) {
   const t = makeT(inv.copy_variant)
   const [items, setItems] = useState(inv.events.map(toDraft))
   const items_ = useOpenItems()
-  useEffect(() => { setItems(inv.events.map(toDraft)) }, [inv])
+  useEffect(() => { setItems(inv.events.map(toDraft)) }, [inv.events])
   const [guestGroups, setGuestGroups] = useState([])
   useEffect(() => {
     api.get(`/invitations/${inv.slug}/guests/`)
@@ -480,7 +470,7 @@ function EventsSection({ inv, reload, notify }) {
 function StoriesSection({ inv, reload, notify }) {
   const [items, setItems] = useState(inv.stories)
   const items_ = useOpenItems()
-  useEffect(() => setItems(inv.stories), [inv])
+  useEffect(() => setItems(inv.stories), [inv.stories])
   const update = (i, k, v) => setItems(arr => arr.map((it, j) => j === i ? { ...it, [k]: v } : it))
   const addDraft = () => setItems(arr => [...arr, { title: '', description: '', date: '', order: arr.length }])
 
@@ -616,7 +606,7 @@ function GiftsSection({ inv, reload, notify }) {
   const [items, setItems] = useState(inv.bank_accounts)
   const items_ = useOpenItems()
   const [qris, setQris] = useState({})
-  useEffect(() => setItems(inv.bank_accounts), [inv])
+  useEffect(() => setItems(inv.bank_accounts), [inv.bank_accounts])
   const update = (i, k, v) => setItems(arr => arr.map((it, j) => j === i ? { ...it, [k]: v } : it))
   const addDraft = () => setItems(arr => [...arr, { account_type: 'bank', bank_name: '', account_number: '', account_name: '', order: arr.length }])
 
@@ -700,8 +690,10 @@ export default function EditorPage() {
   const [toast, setToast] = useState('')
   // Wide screens show the live preview beside the form from the start.
   const [showPreview, setShowPreview] = useState(() => !!window.matchMedia?.('(min-width: 1025px)').matches)
-  const [previewKey, setPreviewKey] = useState(0)
-  const [dirty, setDirty] = useState(false)
+  // Unsaved edits in a list entry (events, stories, accounts save by button).
+  const [listDirty, setListDirty] = useState(false)
+  const editor = useEditorState()
+  const unsaved = listDirty || editor.dirty.size > 0 || editor.status.pending > 0
 
   const notify = useCallback(msg => { setToast(msg); setTimeout(() => setToast(''), 2200) }, [])
   // The sticky header wraps on narrow screens; its real height places the
@@ -718,50 +710,89 @@ export default function EditorPage() {
 
   // Warn before leaving with unsaved edits.
   useEffect(() => {
-    function onBeforeUnload(e) { if (dirty) { e.preventDefault(); e.returnValue = '' } }
+    function onBeforeUnload(e) { if (unsaved) { e.preventDefault(); e.returnValue = '' } }
     window.addEventListener('beforeunload', onBeforeUnload)
     return () => window.removeEventListener('beforeunload', onBeforeUnload)
-  }, [dirty])
+  }, [unsaved])
 
   function guardNav(e) {
-    if (dirty && !window.confirm('Ada perubahan yang belum disimpan. Tetap tinggalkan halaman?')) {
+    if (unsaved && !window.confirm('Ada perubahan yang belum tersimpan. Tetap tinggalkan halaman?')) {
       e.preventDefault()
     }
   }
 
   const load = useCallback(() => {
     api.get(`/my/invitations/${slug}/`)
-      .then(res => { setInv(res.data); setStatus('ok'); setPreviewKey(k => k + 1); setDirty(false) })
+      .then(res => { setInv(res.data); setStatus('ok'); setListDirty(false) })
       .catch(err => {
         if (err.response?.status === 404) navigate('/my')
         else if (err.response?.status === 401) navigate('/dashboard')
         else setStatus('error')
       })
   }, [navigate, slug])
+  useEffect(() => { load() }, [load])
 
-  useEffect(() => {
-    load()
-  }, [load, navigate])
+  // Merge saved fields into the invitation without refetching it, so other
+  // cards' unsaved list entries stay as they are.
+  const patchInv = useCallback(p => setInv(prev => ({ ...prev, ...(typeof p === 'function' ? p(prev) : p) })), [])
+  // After a list saves: refetch, but take only that list from the answer.
+  const refresh = useCallback(keys => api.get(`/my/invitations/${slug}/`)
+    .then(({ data }) => { patchInv(Object.fromEntries(keys.map(k => [k, data[k]]))); setListDirty(false) })
+    .catch(() => notify('Gagal memuat ulang')), [slug, patchInv, notify])
+  const reloadEvents = useCallback(() => refresh(['events', 'wedding_date']), [refresh])
+  const reloadStories = useCallback(() => refresh(['stories']), [refresh])
+  const reloadPhotos = useCallback(() => refresh(['photos']), [refresh])
+  const reloadAccounts = useCallback(() => refresh(['bank_accounts']), [refresh])
 
   const active = useActiveSection(status === 'ok')
+
+  // Live preview: the draft goes to the iframe as the couple types, and the
+  // preview scrolls to the section being edited.
+  const iframeRef = useRef(null)
+  const merged = useMergedInvitation(inv, editor.drafts)
+  const latest = useRef({ merged, active })
+  latest.current = { merged, active }
+  useEffect(() => {
+    if (!merged) return
+    const t = setTimeout(() => postToPreview(iframeRef.current, { type: DRAFT, invitation: latest.current.merged }), 120)
+    return () => clearTimeout(t)
+  }, [merged])
+  useEffect(() => {
+    if (!showPreview) return
+    const t = setTimeout(() => postToPreview(iframeRef.current, { type: FOCUS, section: latest.current.active }), 350)
+    return () => clearTimeout(t)
+  }, [active, showPreview])
+  useEffect(() => {
+    function onMessage(e) {
+      if (e.origin !== window.location.origin || e.source !== iframeRef.current?.contentWindow || e.data?.type !== READY) return
+      postToPreview(iframeRef.current, { type: DRAFT, invitation: latest.current.merged })
+      postToPreview(iframeRef.current, { type: FOCUS, section: latest.current.active })
+    }
+    window.addEventListener('message', onMessage)
+    return () => window.removeEventListener('message', onMessage)
+  }, [])
+
   const logout = () => logoutSession(navigate)
   function copyLink() {
     copyText(invitationUrl(inv.slug)).then(() => notify('Link undangan disalin'))
   }
 
   const checks = inv ? checksFor(inv) : []
-  if (status === 'loading') return <div className="dg ed" style={{ display: 'grid', placeItems: 'center' }}><p style={{ color: '#8a7f74', padding: '4rem' }}>Memuat editor…</p></div>
-  if (status === 'error') return <div className="dg ed" style={{ display: 'grid', placeItems: 'center' }}><p style={{ color: '#8a7f74', padding: '4rem' }}>Gagal memuat. Coba muat ulang.</p></div>
+  if (status === 'loading') return <div className="dg ed ed-state"><p>Memuat editor…</p></div>
+  if (status === 'error') return <div className="dg ed ed-state"><p>Gagal memuat. Coba muat ulang.</p></div>
 
+  const cardProps = { inv, patchInv, notify }
   return (
+    <EditorProvider value={editor.ctx}>
     <div className="dg ed" ref={rootRef}>
       <header className="ed-top" ref={topRef}>
       <EditorHeader
         inv={inv}
+        saveStatus={<SaveStatus status={editor.status} unsaved={editor.dirty.size > 0} onRetry={editor.retry} />}
         showPreview={showPreview}
         onTogglePreview={() => setShowPreview(v => !v)}
         onCopyLink={copyLink}
-        onPublish={() => document.getElementById('sec-publikasi')?.scrollIntoView({ behavior: 'smooth' })}
+        onPublish={() => goTo('sec-publikasi')}
         guardNav={guardNav}
         onLogout={e => { guardNav(e); if (!e.defaultPrevented) logout() }}
       />
@@ -769,22 +800,22 @@ export default function EditorPage() {
       <StepTabs inv={inv} checks={checks} active={active} />
       </header>
 
-      <div className={`ed-main ${showPreview ? 'with-preview' : ''}`} onChange={() => setDirty(true)}>
+      <div className={`ed-main ${showPreview ? 'with-preview' : ''}`}>
       <StepRail inv={inv} checks={checks} active={active} />
-      <div className="ed-body">
+      <div className="ed-body" onChange={e => { if (e.target.closest('[data-list]')) setListDirty(true) }}>
         <StatusStrip inv={inv} checks={checks} />
-        <section className="ed-anchor" id="sec-tema"><ThemeSection inv={inv} reload={load} notify={notify} /></section>
-        <section className="ed-anchor" id="sec-mempelai"><CoupleSection inv={inv} reload={load} notify={notify} /></section>
+        <section className="ed-anchor" id="sec-tema"><ThemeSection {...cardProps} /></section>
+        <section className="ed-anchor" id="sec-mempelai"><CoupleSection {...cardProps} /></section>
         <section className="ed-anchor" id="sec-acara">
-          <EventsSection inv={inv} reload={load} notify={notify} />
-          <GuestInfoCard inv={inv} reload={load} notify={notify} />
+          <div data-list><EventsSection inv={inv} reload={reloadEvents} notify={notify} /></div>
+          <GuestInfoCard {...cardProps} />
         </section>
-        <section className="ed-anchor" id="sec-teks"><TextSection inv={inv} reload={load} notify={notify} /></section>
-        <section className="ed-anchor" id="sec-kisah"><StoriesSection inv={inv} reload={load} notify={notify} /></section>
-        <section className="ed-anchor" id="sec-galeri"><GallerySection inv={inv} reload={load} notify={notify} /></section>
+        <section className="ed-anchor" id="sec-teks"><TextSection {...cardProps} /></section>
+        <section className="ed-anchor" id="sec-kisah" data-list><StoriesSection inv={inv} reload={reloadStories} notify={notify} /></section>
+        <section className="ed-anchor" id="sec-galeri"><GallerySection inv={inv} reload={reloadPhotos} notify={notify} /></section>
         <section className="ed-anchor" id="sec-amplop">
-          <GiftsSection inv={inv} reload={load} notify={notify} />
-          <GiftExtrasCard inv={inv} reload={load} notify={notify} />
+          <div data-list><GiftsSection inv={inv} reload={reloadAccounts} notify={notify} /></div>
+          <GiftExtrasCard {...cardProps} />
         </section>
         <section className="ed-anchor" id="sec-publikasi"><PublishCard inv={inv} checks={checks} reload={load} notify={notify} /></section>
       </div>
@@ -796,7 +827,7 @@ export default function EditorPage() {
             <a className="ed-icon-btn" href={`/${inv.slug}`} target="_blank" rel="noopener noreferrer" aria-label="Buka di tab baru" title="Buka di tab baru">{Icon.external}</a>
             <button type="button" className="ed-icon-btn ed-preview-close" onClick={() => setShowPreview(false)} aria-label="Tutup pratinjau" title="Tutup pratinjau">{Icon.close}</button>
           </div>
-          <iframe key={previewKey} title="Pratinjau undangan" src={`/${inv.slug}?preview=1`} />
+          <iframe ref={iframeRef} title="Pratinjau undangan" src={`/${inv.slug}?preview=1`} />
         </div>
       )}
       </div>
@@ -804,5 +835,6 @@ export default function EditorPage() {
       <BottomBar inv={inv} active={active} showPreview={showPreview} setShowPreview={setShowPreview} />
       {toast && <div className="ed-toast" role="status">{toast}</div>}
     </div>
+    </EditorProvider>
   )
 }

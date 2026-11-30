@@ -73,7 +73,7 @@ const fileName = url => {
 }
 
 // The couple's own music file: its name, a play control, "Ganti file".
-export function AudioPick({ id, label, current, pending, onFile }) {
+export function AudioPick({ id, label, current, pending, onFile, pendingNote = 'Belum disimpan' }) {
   const pendingUrl = useObjectUrl(pending)
   const src = pendingUrl || current
   return (
@@ -82,7 +82,7 @@ export function AudioPick({ id, label, current, pending, onFile }) {
       <div className="ed-audio">
         <span className="ed-audio-icon">{EdIcon.music}</span>
         <span className="ed-audio-name">
-          {pending ? <><b>{pending.name}</b><small>Belum disimpan</small></>
+          {pending ? <><b>{pending.name}</b><small>{pendingNote}</small></>
             : current ? <><b>{fileName(current)}</b><small>File saat ini</small></>
               : <><b>Belum ada file</b><small>MP3 atau M4A</small></>}
         </span>

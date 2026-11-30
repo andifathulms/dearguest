@@ -481,3 +481,19 @@
   font: 500 0.86rem/1 var(--dg-f-ui); color: var(--dg-ink-soft);
 }
 .ed-seg button[aria-pressed="true"] { background: #fff; color: var(--dg-ink); box-shadow: 0 1px 3px rgba(28, 23, 18, 0.12); }
+
+/* Save status in the header (editor/autosave.jsx) */
+.ed-save-wrap { display: inline-flex; align-items: center; }
+.ed-save { font-size: 0.8rem; color: var(--dg-muted); white-space: nowrap; display: inline-flex; align-items: center; gap: 0.35rem; }
+.ed-save.ok::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--dg-good); }
+.ed-save.saving::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #c9a65a; animation: ed-pulse 1s ease-in-out infinite; }
+.ed-save.error { color: var(--dg-bad); }
+.ed-save.error button { border: 0; background: none; padding: 0; font: inherit; color: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; font-weight: 600; }
+@keyframes ed-pulse { 50% { opacity: 0.3; } }
+@media (prefers-reduced-motion: reduce) { .ed-save.saving::before { animation: none; } }
+@media (max-width: 720px) {
+  .ed-save-wrap { max-width: 7.5rem; }
+  .ed-save { font-size: 0.75rem; overflow: hidden; text-overflow: ellipsis; }
+}
+.ed-state { display: grid; place-items: center; }
+.ed-state p { color: var(--dg-muted); padding: 4rem; }

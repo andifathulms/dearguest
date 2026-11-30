@@ -1,9 +1,10 @@
-import { useState, useEffect, lazy, Suspense } from 'react'
+import { useState, useEffect, useRef, lazy, Suspense } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import api from '../api/client.js'
 import ThemeRenderer from '../themes/ThemeRenderer.jsx'
 import { GuestProvider } from '../copy/GuestContext.jsx'
 import { catalogThemes } from '../themes/registry.js'
+import { listenToEditor, scrollPreviewTo } from '../utils/previewChannel.js'
 
 // "Pakai tema ini" bar for theme demos opened from /tema/:id (see DemoBar).
 const DemoBar = lazy(() => import('../components/ui/DemoBar.jsx'))
@@ -24,6 +25,16 @@ export default function InvitationPage() {
   const [guest, setGuest] = useState(null)
   const [status, setStatus] = useState('loading')
   const [errorMessage, setErrorMessage] = useState('')
+  // In the editor's live preview, the editor sends the draft as the couple
+  // types; once one has arrived, the page's own (older) fetch must not win.
+  const gotDraft = useRef(false)
+  useEffect(() => {
+    if (!preview) return
+    return listenToEditor({
+      onDraft: draft => { gotDraft.current = true; setInvitation(draft); setStatus('ok') },
+      onFocus: scrollPreviewTo,
+    })
+  }, [preview])
 
   // A legacy ?g= link becomes the clean /<slug>/<code> (same page, no reload).
   useEffect(() => {
@@ -60,6 +71,7 @@ export default function InvitationPage() {
     const params = preview ? undefined : { ...(variant && { variant }), ...(code && { g: code }) }
     api.get(preview ? `/my/invitations/${slug}/` : `/invitations/${slug}/`, { params })
       .then(res => {
+        if (gotDraft.current) return
         setInvitation(res.data)
         setStatus('ok')
       })
