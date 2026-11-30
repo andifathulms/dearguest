@@ -99,3 +99,4 @@
 .bl-cta-inner { display: grid; gap: 16px; justify-items: center; text-align: center; }
 .bl-cta .bl-theme-actions { justify-content: center; }
 .bl-related { display: grid; gap: 28px; padding-block: 64px 96px; }
+.bl-readers { white-space: nowrap; }

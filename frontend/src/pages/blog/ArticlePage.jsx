@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import api from '../../api/client.js'
 import { SiteFooter, SiteNav } from '../../brand/SiteChrome.jsx'
 import { trackVisit } from '../../utils/funnel.js'
-import { ArticleCard, articleDate, usePageMeta } from './blogShared.jsx'
+import { ArticleCard, articleDate, countView, readers, usePageMeta } from './blogShared.jsx'
 import '../../brand/brand.css'
 import './Blog.css'
 
@@ -20,7 +20,11 @@ export default function ArticlePage() {
     setArticle(undefined)
     window.scrollTo(0, 0)
     api.get(`/blog/${slug}/`)
-      .then(res => live && setArticle(res.data))
+      .then(res => {
+        if (!live) return
+        setArticle(res.data)
+        countView(api, slug)
+      })
       .catch(() => live && setArticle(null))
     return () => { live = false }
   }, [slug])
@@ -88,7 +92,10 @@ function Article({ a }) {
           <p className="dg-eyebrow"><Link to={`/blog?kategori=${a.category}`}>{a.category_label}</Link></p>
           <h1 className="bl-title">{a.title}</h1>
           {a.excerpt && <p className="dg-lead bl-standfirst">{a.excerpt}</p>}
-          <p className="bl-meta">{a.author_name} · {articleDate(a.published_at)} · {a.reading_minutes} menit baca</p>
+          <p className="bl-meta">
+            {a.author_name} · {articleDate(a.published_at)} · {a.reading_minutes} menit baca
+            {a.views != null && <> · <span className="bl-readers">{readers(a.views)}</span></>}
+          </p>
         </header>
         {a.cover && (
           <figure className="dg-container bl-cover"><img src={a.cover} alt={a.cover_alt || ''} /></figure>
