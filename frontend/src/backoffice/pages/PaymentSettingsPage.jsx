@@ -160,7 +160,67 @@ function Prices({ title, rows, path, canChange, reload, addon }) {
       <div className="bo-pay-list">
         {rows.map(r => <PriceRow key={r.id} r={r} path={path} canChange={canChange} reload={reload} addon={addon} />)}
       </div>
+      {addon && canChange && <NewAddon reload={reload} />}
     </Card>
+  )
+}
+
+// What each built-in add-on does in the app; any other one is a service.
+const ADDON_EFFECT = {
+  'buku-tamu': 'Membuka link penerima tamu.',
+  'undangan-kedua': 'Menambah satu undangan di akun pasangan.',
+  'aktif-1-tahun': 'Undangan aktif sampai 1 tahun setelah pernikahan.',
+}
+
+function NewAddon({ reload }) {
+  const [form, setForm] = useState(null)
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+  const set = patch => setForm(f => ({ ...f, ...patch }))
+  if (!form) {
+    return (
+      <div className="bo-row">
+        <button type="button" className="dg-btn dg-btn-line dg-btn-sm" onClick={() => setForm({ name: '', price: '', description: '' })}>+ Tambah tambahan</button>
+      </div>
+    )
+  }
+  async function submit(e) {
+    e.preventDefault()
+    setBusy(true)
+    setError('')
+    try {
+      await api.post('/staff/addons/', { ...form, price: Number(form.price), is_active: true })
+      setForm(null)
+      reload()
+    } catch (err) {
+      setError(errorText(err))
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <form className="bo-form bo-pay-form" onSubmit={submit}>
+      <p className="bo-quiet">Tambahan baru adalah layanan yang dikerjakan staf (seperti Kami Bantu Isi). Setelah pembayaran dikonfirmasi, kerjakan secara manual.</p>
+      <div className="bo-form-grid">
+        <div className="dg-field">
+          <label className="dg-label" htmlFor="bo-addon-new-name">Nama</label>
+          <input id="bo-addon-new-name" className="dg-input" required maxLength={60} value={form.name} onChange={e => set({ name: e.target.value })} />
+        </div>
+        <div className="dg-field">
+          <label className="dg-label" htmlFor="bo-addon-new-price">Harga (Rp)</label>
+          <input id="bo-addon-new-price" className="dg-input" required inputMode="numeric" value={form.price} onChange={e => set({ price: e.target.value.replace(/\D/g, '') })} />
+        </div>
+        <div className="dg-field bo-span">
+          <label className="dg-label" htmlFor="bo-addon-new-desc">Keterangan</label>
+          <input id="bo-addon-new-desc" className="dg-input" maxLength={200} value={form.description} onChange={e => set({ description: e.target.value })} />
+        </div>
+      </div>
+      {error && <p className="bo-action-error" role="alert">{error}</p>}
+      <div className="bo-row">
+        <button type="submit" className="dg-btn dg-btn-ink dg-btn-sm" disabled={busy}>{busy ? 'Menyimpan…' : 'Tambah'}</button>
+        <button type="button" className="dg-btn dg-btn-line dg-btn-sm" onClick={() => setForm(null)}>Batal</button>
+      </div>
+    </form>
   )
 }
 
@@ -193,6 +253,19 @@ function PriceRow({ r, path, canChange, reload, addon }) {
   }
   const set = patch => setForm(f => ({ ...f, ...patch }))
   const digits = v => v.replace(/\D/g, '')
+  // Add-ons go on and off sale in one click.
+  async function toggleSale() {
+    setBusy(true)
+    setError('')
+    try {
+      await api.patch(`/staff/${path}/${r.id}/`, { is_active: !r.is_active })
+      reload()
+    } catch (err) {
+      setError(errorText(err))
+    } finally {
+      setBusy(false)
+    }
+  }
 
   if (!editing) {
     return (
@@ -203,8 +276,19 @@ function PriceRow({ r, path, canChange, reload, addon }) {
           {addon && <> <Badge tone={r.is_active ? 'good' : 'muted'}>{r.is_active ? 'Dijual' : 'Disembunyikan'}</Badge></>}
           {!addon && r.badge && <> <Badge>{r.badge}</Badge></>}
           {addon && r.description && <p className="bo-quiet">{r.description}</p>}
+          {addon && <p className="bo-quiet">{ADDON_EFFECT[r.slug] || 'Layanan, dikerjakan staf.'}</p>}
+          {error && <p className="bo-action-error" role="alert">{error}</p>}
         </div>
-        {canChange && <button type="button" className="dg-btn dg-btn-line dg-btn-sm" onClick={start}>Ubah</button>}
+        {canChange && (
+          <div className="bo-row">
+            {addon && (
+              <button type="button" className="dg-btn dg-btn-line dg-btn-sm" disabled={busy} onClick={toggleSale}>
+                {r.is_active ? 'Sembunyikan' : 'Jual lagi'}
+              </button>
+            )}
+            <button type="button" className="dg-btn dg-btn-line dg-btn-sm" onClick={start}>Ubah</button>
+          </div>
+        )}
       </div>
     )
   }

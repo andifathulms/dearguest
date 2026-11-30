@@ -13,6 +13,7 @@ from django.core.cache import cache
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
+from django.utils.text import slugify
 from django_otp import match_token
 from rest_framework import status
 from rest_framework.permissions import AllowAny, BasePermission
@@ -668,6 +669,31 @@ class PlanPriceView(StaffView):
             return Response(errors, status=status.HTTP_400_BAD_REQUEST)
         staff_actions.update_priced(request.user, plan, changes)
         return Response(_plan(plan))
+
+
+class AddOnListView(StaffView):
+    """POST {name, price, description?, is_active?}: a new add-on (a service
+    staff deliver by hand; see staff_actions.create_addon)."""
+
+    def post(self, request):
+        denied = _forbidden(request, 'add_addon')
+        if denied:
+            return denied
+        data, errors = request.data, {}
+        name = str(data.get('name') or '').strip()[:60]
+        if not name:
+            errors['name'] = 'Isi nama tambahan.'
+        price = _rupiah(data.get('price'), 'price', errors)
+        base = slugify(name)[:24] or 'tambahan'
+        slug, n = base, 2
+        while AddOn.objects.filter(slug=slug).exists():
+            slug, n = f'{base}-{n}', n + 1
+        if errors:
+            return Response(errors, status=status.HTTP_400_BAD_REQUEST)
+        addon = AddOn(slug=slug, name=name, price=price, description=str(data.get('description') or '').strip()[:200],
+                      is_active=_flag(data.get('is_active', True)), order=AddOn.objects.count())
+        staff_actions.create_addon(request.user, addon)
+        return Response(_addon(addon), status=status.HTTP_201_CREATED)
 
 
 class AddOnPriceView(StaffView):

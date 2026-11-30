@@ -207,6 +207,14 @@ def delete_payment_method(user, method):
     method.delete()
 
 
+def create_addon(user, addon):
+    """A new add-on. Only the slugs in AddOn's docstring unlock anything in
+    code; any other one is a service staff deliver by hand, like bantu-isi."""
+    addon.full_clean()
+    addon.save()
+    record(user, addon, f'Tambahan ditambah: {addon}')
+
+
 def update_priced(user, obj, changes):
     """A Plan or AddOn: name, price and their copy. The audit line says the
     prices before and after, so a price change can be traced."""

@@ -20,6 +20,7 @@ urlpatterns = [
     path('payment-methods/', v.PaymentMethodListView.as_view()),
     path('payment-methods/<int:pk>/', v.PaymentMethodDetailView.as_view()),
     path('plans/<int:pk>/', v.PlanPriceView.as_view()),
+    path('addons/', v.AddOnListView.as_view()),
     path('addons/<int:pk>/', v.AddOnPriceView.as_view()),
     path('couples/', v.CoupleListView.as_view()),
     path('couples/<int:pk>/allow-two/', v.CoupleAllowTwoView.as_view()),

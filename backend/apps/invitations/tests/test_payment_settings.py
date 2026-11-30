@@ -71,3 +71,26 @@ class PaymentSettingsTests(StaffBase):
         self.client.patch(f'/api/staff/addons/{addon.pk}/', {'price': 75000, 'is_active': False}, format='json')
         self.assertNotIn('bantu-isi', [a['slug'] for a in public()['addons']])
         self.assertEqual(AddOn.objects.get(pk=addon.pk).price, 75000)
+
+
+class AddOnCatalogueTests(StaffBase):
+    def test_owner_hides_an_addon_and_adds_a_service(self):
+        self.as_owner()
+        second = AddOn.objects.get(slug='undangan-kedua')
+        self.client.patch(f'/api/staff/addons/{second.pk}/', {'is_active': False}, format='json')
+        self.assertNotIn('undangan-kedua', [a['slug'] for a in public()['addons']])
+        res = self.client.post('/api/staff/addons/', {'name': 'Video Undangan', 'price': '150000',
+                                                      'description': 'Video 30 detik untuk Story.'}, format='json')
+        self.assertEqual(res.status_code, 201, res.data)
+        self.assertEqual((res.data['slug'], res.data['price'], res.data['is_active']), ('video-undangan', 150000, True))
+        self.assertIn('video-undangan', [a['slug'] for a in public()['addons']])
+        # Same name again: a slug of its own.
+        again = self.client.post('/api/staff/addons/', {'name': 'Video Undangan', 'price': 1}, format='json')
+        self.assertEqual(again.data['slug'], 'video-undangan-2')
+        bad = self.client.post('/api/staff/addons/', {'name': '', 'price': 'x'}, format='json')
+        self.assertEqual((bad.status_code, sorted(bad.data)), (400, ['name', 'price']))
+
+    def test_helpers_cannot_add(self):
+        self.as_helper()
+        self.assertEqual(self.client.post('/api/staff/addons/', {'name': 'X', 'price': 1}, format='json').status_code, 403)
+        self.assertFalse(AddOn.objects.filter(slug='x').exists())
