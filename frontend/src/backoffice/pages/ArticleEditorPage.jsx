@@ -3,8 +3,9 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import api from '../../api/client.js'
 import { fromLocalInput, toLocalInputValue } from '../../utils/dates.js'
 import { publicUrl } from '../../utils/publicUrl.js'
-import { Badge, Data, dateTime, errorText, staffPost, useStaff, useTitle } from '../ui.jsx'
+import { Badge, Data, dateTime, errorText, num, staffPost, useStaff, useTitle } from '../ui.jsx'
 import { ARTICLE_STATE } from './ArticlesPage.jsx'
+import { DailyBars, Sources } from './BlogReaders.jsx'
 
 const TZ = 'Asia/Jakarta'
 const FIELDS = ['title', 'slug', 'category', 'excerpt', 'body', 'cover_alt', 'theme', 'author_name', 'seo_title']
@@ -255,6 +256,18 @@ function Editor({ initial, options }) {
               <button type="button" className="dg-btn dg-btn-line dg-btn-sm" disabled={!!busy} onClick={unpublish}>Jadikan draf</button>
             )}
           </section>
+
+          {saved.state !== 'draft' && initial.stats && (
+            <section className="bo-card">
+              <h2 className="bo-side-title">Pembaca</h2>
+              <div className="bo-readers-totals">
+                <div><span className="bo-stat-label">Sejak terbit</span><span className="bo-readers-big dg-num">{num(initial.stats.views)}</span></div>
+                <div><span className="bo-stat-label">{initial.stats.days} hari</span><span className="bo-readers-big dg-num">{num(initial.stats.views_period)}</span></div>
+              </div>
+              <DailyBars daily={initial.stats.daily} small />
+              <Sources rows={initial.stats.by_source} />
+            </section>
+          )}
 
           <section className="bo-card">
             <h2 className="bo-side-title">Sampul</h2>

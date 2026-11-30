@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import {
   Badge, Card, Chips, Data, Empty, PageHead, Search, dateTime, errorText, num, staffPost, useStaff, useTitle,
 } from '../ui.jsx'
+import BlogReaders from './BlogReaders.jsx'
 
 export const ARTICLE_STATE = { draft: ['Draf', 'muted'], scheduled: ['Terjadwal', 'warn'], live: ['Terbit', 'good'] }
 
@@ -30,6 +31,7 @@ export default function ArticlesPage() {
     <>
       <PageHead eyebrow="Bisnis" title="Artikel"
         lead="Tulisan untuk blog di /blog: inspirasi, adat, dan panduan persiapan pernikahan. Artikel yang terbit dibaca mesin pencari, masuk sitemap dan RSS, dan muncul di halaman depan." />
+      <BlogReaders />
       <Card>
         <form className="bo-inline" onSubmit={start}>
           <input className="dg-input" aria-label="Judul artikel baru" value={title} maxLength={140}
@@ -55,6 +57,7 @@ export default function ArticlesPage() {
                   <span className="bo-article-title">{a.title}</span>
                   <span className="bo-quiet">
                     {a.category_label} · {num(a.words)} kata · {a.reading_minutes} menit baca · /blog/{a.slug}
+                    {a.state !== 'draft' && <> · <b className="dg-num">{num(a.views)}</b> pembaca</>}
                   </span>
                   <span className="bo-quiet">
                     {a.state === 'draft' ? `Diubah ${dateTime(a.updated_at)}`
