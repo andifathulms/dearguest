@@ -45,6 +45,7 @@
 @media (min-width: 1100px) {
   .bl-body-wrap:has(.bl-toc) { grid-template-columns: 220px minmax(0, 680px); justify-content: center; align-items: start; }
 }
+.bl-prose-wrap { width: 100%; max-width: 680px; display: grid; gap: 48px; }
 .bl-toc { position: sticky; top: calc(88px + env(safe-area-inset-top, 0px)); display: grid; gap: 12px; width: 100%; }
 .bl-toc ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; border-left: 1px solid var(--dg-line); font-size: 14px; }
 .bl-toc li { position: relative; }
@@ -100,3 +101,29 @@
 .bl-cta .bl-theme-actions { justify-content: center; }
 .bl-related { display: grid; gap: 28px; padding-block: 64px 96px; }
 .bl-readers { white-space: nowrap; }
+
+/* ---- sharing ---- */
+.bl-share { display: grid; gap: 10px; justify-items: inherit; }
+.bl-share-label { font: 600 11px/1.2 var(--dg-f-ui); letter-spacing: .16em; text-transform: uppercase; color: var(--dg-prada-deep); }
+.bl-share-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+.bl-share-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer;
+  width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--dg-line); background: var(--dg-white);
+  color: var(--dg-ink-soft); text-decoration: none; font: 600 14px/1 var(--dg-f-ui);
+  transition: color .2s, border-color .2s, background-color .2s, transform .2s var(--dg-ease);
+}
+.bl-share-btn svg { width: 17px; height: 17px; flex: none; }
+.bl-share-btn:hover { transform: translateY(-1px); border-color: var(--dg-ink-soft); color: var(--dg-ink); }
+.bl-share-btn.whatsapp:hover { color: var(--dg-wa); border-color: rgba(31, 157, 85, .45); }
+.bl-share-note { min-height: 1em; font-size: 12.5px; color: var(--dg-good); }
+.bl-article-head .bl-share { justify-items: center; margin-top: 4px; }
+.bl-toc .bl-share { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--dg-line); }
+.bl-toc .bl-share-btn { width: 34px; height: 34px; }
+.bl-toc .bl-share-btn svg { width: 15px; height: 15px; }
+
+.bl-share-end { display: grid; gap: 14px; padding: 24px 0 0; border-top: 1px solid var(--dg-line); }
+.bl-share-ask { margin: 0; font: italic 400 22px/1.35 var(--dg-f-display); color: var(--dg-ink); }
+.bl-share.block .bl-share-btn { width: auto; height: auto; padding: 11px 16px; border-radius: var(--dg-pill); }
+.bl-share.block .bl-share-btn.whatsapp { background: var(--dg-wa); border-color: var(--dg-wa); color: #fff; }
+.bl-share.block .bl-share-btn.whatsapp:hover { background: #188a4a; color: #fff; }
+@media (prefers-reduced-motion: reduce) { .bl-share-btn { transition: none; } .bl-share-btn:hover { transform: none; } }

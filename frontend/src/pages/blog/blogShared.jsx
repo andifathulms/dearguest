@@ -27,13 +27,24 @@ const COMPACT = new Intl.NumberFormat('id-ID', { notation: 'compact', maximumFra
 export const readers = n => (n == null ? '' : `${n < 1000 ? n.toLocaleString('id-ID') : COMPACT.format(n)} pembaca`)
 
 // Count a reading once per browser session; the server also ignores repeats.
+// A link from the share buttons carries utm_medium=share: sent along (so the
+// reader counts as coming from a share), then dropped from the address bar so
+// a reader who copies the address doesn't pass the tag on.
 export function countView(api, slug) {
+  const params = new URLSearchParams(window.location.search)
+  const medium = params.get('utm_medium') || ''
+  if (params.has('utm_source') || params.has('utm_medium')) {
+    params.delete('utm_source')
+    params.delete('utm_medium')
+    const rest = params.toString()
+    window.history.replaceState(window.history.state, '', `${window.location.pathname}${rest ? `?${rest}` : ''}${window.location.hash}`)
+  }
   const key = `bl-viewed:${slug}`
   try {
     if (sessionStorage.getItem(key)) return
     sessionStorage.setItem(key, '1')
   } catch { /* private mode: the server's own check still applies */ }
-  api.post(`/blog/${slug}/view/`, { referrer: document.referrer || '' }).catch(() => {})
+  api.post(`/blog/${slug}/view/`, { referrer: document.referrer || '', utm_medium: medium }).catch(() => {})
 }
 
 // One article as a card: cover, category, title, excerpt, date and reading time.

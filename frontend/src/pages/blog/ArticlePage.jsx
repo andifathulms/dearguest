@@ -4,6 +4,7 @@ import api from '../../api/client.js'
 import { SiteFooter, SiteNav } from '../../brand/SiteChrome.jsx'
 import { trackVisit } from '../../utils/funnel.js'
 import { ArticleCard, articleDate, countView, readers, usePageMeta } from './blogShared.jsx'
+import ShareButtons from './ShareButtons.jsx'
 import '../../brand/brand.css'
 import './Blog.css'
 
@@ -96,6 +97,7 @@ function Article({ a }) {
             {a.author_name} · {articleDate(a.published_at)} · {a.reading_minutes} menit baca
             {a.views != null && <> · <span className="bl-readers">{readers(a.views)}</span></>}
           </p>
+          <ShareButtons article={a} label="" />
         </header>
         {a.cover && (
           <figure className="dg-container bl-cover"><img src={a.cover} alt={a.cover_alt || ''} /></figure>
@@ -111,10 +113,17 @@ function Article({ a }) {
                   </li>
                 ))}
               </ol>
+              <ShareButtons article={a} />
             </nav>
           )}
           {/* Safe: rendered and escaped by the server (blog.render), never raw input. */}
-          <div className="bl-prose" dangerouslySetInnerHTML={{ __html: a.html }} />
+          <div className="bl-prose-wrap">
+            <div className="bl-prose" dangerouslySetInnerHTML={{ __html: a.html }} />
+            <div className="bl-share-end">
+              <p className="bl-share-ask">Bermanfaat? Bagikan ke pasangan, keluarga, atau teman yang sedang menyiapkan pernikahan.</p>
+              <ShareButtons article={a} variant="block" label="" />
+            </div>
+          </div>
         </div>
       </article>
 
