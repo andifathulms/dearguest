@@ -119,8 +119,21 @@ server {
     }
 }
 
+# Any other name (www., the bare server IP): one redirect to the canonical
+# domain, so links and cookies only ever live on ${DOMAIN}.
 server {
     listen 443 ssl default_server;
+    http2 on;
+    server_name _;
+    include /etc/nginx/snippets/tls.conf;
+
+    location / {
+        return 301 https://${DOMAIN}$request_uri;
+    }
+}
+
+server {
+    listen 443 ssl;
     http2 on;
     server_name ${DOMAIN};
     include /etc/nginx/snippets/tls.conf;
