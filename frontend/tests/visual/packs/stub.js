@@ -96,6 +96,9 @@ export async function settle(page, scope = 'body') {
   await page.waitForFunction(sel => [...document.querySelector(sel).querySelectorAll('img')]
     .filter(i => i.getClientRects().length > 0)
     .filter(i => i.loading !== 'lazy' || Math.abs(i.getBoundingClientRect().top) < innerHeight * 2)
+    // WebKit can also leave a lazy image just off screen unstarted (the profile
+    // photo above the events): ask for it outright, so the wait can finish.
+    .map(i => { if (!i.complete && i.loading === 'lazy') i.loading = 'eager'; return i })
     .every(i => i.complete), scope)
 }
 
