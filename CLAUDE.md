@@ -170,8 +170,10 @@ Vowvella's own operator app. It is separate from the Django admin, which stays t
 
 ### Production: the VPS
 The generic procedure (rollback, restore, rotating secrets, incidents) is in `RUNBOOK.md`. This VPS:
-- Tencent Cloud Lighthouse 2C4G, Jakarta, Ubuntu 24.04, prepaid until 2027-11-24. No domain yet, so the
-  site is `https://149.41.196.147` with a self-signed certificate (`DOMAIN` in `.env` is the IP).
+- Tencent Cloud Lighthouse 2C4G, Jakarta, Ubuntu 24.04, prepaid until 2027-11-24. The site is
+  `https://vowvella.id` (registered at Hostinger, DNS there: `A @ → 149.41.196.147`, `CNAME www → vowvella.id`).
+  nginx redirects `www.` and the bare IP to it. The Let's Encrypt certificate covers both names and the
+  `certbot` service renews it; re-issue by hand only if a name is added. vowvella.com is not owned yet.
 - SSH: `ssh ubuntu@149.41.196.147`, key only (`~/.ssh/id_ed25519` on the dev Mac). The repo and the
   `.env` (mode 600) are in `/srv/dearguest`. Never print the `.env`; the admin path is in it.
 - Two firewalls: ufw on the box and the Lighthouse console firewall (22/80/443). A port that times out
@@ -190,7 +192,7 @@ The generic procedure (rollback, restore, rotating secrets, incidents) is in `RU
 3. Wait with `pgrep -f "scripts/deploy.s[h]"` (the bracket keeps pgrep from matching its own command
    line), then `tail /tmp/deploy.log`. Success ends with `OK: <sha> is live`; failed smoke checks roll
    back on their own. Never `pkill -f` a pattern that is also in your own ssh command.
-4. Check the change itself on the live site (`curl -k`), and tell the user the live SHA.
+4. Check the change itself on the live site (`curl https://vowvella.id/...`), and tell the user the live SHA.
 
 ### Standing rules
 - Don't commit `docker-compose.yml` (the user's local port remap: web 5190, api 8020, db 5440), or
