@@ -27,6 +27,7 @@ import '../brand/brand.css'
 import './Editor.css'
 import { copyText } from '../utils/clipboard.js'
 import { Icon } from '../brand/icons.jsx'
+import EditorHeader from './editor/Header.jsx'
 
 const ADMIN_WA = import.meta.env.VITE_ADMIN_WHATSAPP_NUMBER || '628123456789'
 
@@ -994,18 +995,15 @@ export default function EditorPage() {
   return (
     <div className="dg ed" ref={rootRef}>
       <header className="ed-top" ref={topRef}>
-      <div className="ed-bar">
-        <div className="ed-bar-title">Editor Undangan<small>{inv.slug}</small></div>
-        <div className="ed-bar-actions">
-          <span className={`ed-badge ${inv.is_active ? 'active' : 'draft'}`}>{inv.is_active ? 'Aktif' : 'Draft'}</span>
-          <a className="ed-link" href="/my" onClick={guardNav}>← Undangan Saya</a>
-          <button className={`ed-link ${showPreview ? 'active' : ''}`} onClick={() => setShowPreview(s => !s)}>{showPreview ? 'Tutup Pratinjau' : 'Pratinjau Langsung'}</button>
-          <button className="ed-link" onClick={copyLink}>Salin Link</button>
-          <a className="ed-link" href={`/${inv.slug}`} target="_blank" rel="noopener noreferrer">Pratinjau ↗</a>
-          <a className="ed-link" href={`/dashboard/${slug}`} onClick={guardNav}>RSVP</a>
-          <button className="ed-mini dark" onClick={e => { guardNav(e); if (!e.defaultPrevented) logout() }}>Keluar</button>
-        </div>
-      </div>
+      <EditorHeader
+        inv={inv}
+        showPreview={showPreview}
+        onTogglePreview={() => setShowPreview(v => !v)}
+        onCopyLink={copyLink}
+        onPublish={() => document.getElementById('sec-publikasi')?.scrollIntoView({ behavior: 'smooth' })}
+        guardNav={guardNav}
+        onLogout={e => { guardNav(e); if (!e.defaultPrevented) logout() }}
+      />
 
       <nav className="ed-nav">
         <a href="#sec-pengaturan">Pengaturan</a>
@@ -1019,7 +1017,7 @@ export default function EditorPage() {
 
       <div className={`ed-main ${showPreview ? 'with-preview' : ''}`} onChange={() => setDirty(true)}>
       <div className="ed-body">
-        <PublishCard inv={inv} reload={load} notify={notify} />
+        <div className="ed-anchor" id="sec-publikasi"><PublishCard inv={inv} reload={load} notify={notify} /></div>
         <TierBanner inv={inv} />
         <ChecklistCard inv={inv} />
         <div className="ed-anchor" id="sec-pengaturan"><SettingsSection inv={inv} reload={load} notify={notify} /></div>
@@ -1032,7 +1030,11 @@ export default function EditorPage() {
 
       {showPreview && (
         <div className="ed-preview">
-          <button className="ed-preview-close" onClick={() => setShowPreview(false)}>Tutup ✕</button>
+          <div className="ed-preview-head">
+            <span>Pratinjau</span>
+            <a className="ed-icon-btn" href={`/${inv.slug}`} target="_blank" rel="noopener noreferrer" aria-label="Buka di tab baru" title="Buka di tab baru">{Icon.external}</a>
+            <button type="button" className="ed-icon-btn ed-preview-close" onClick={() => setShowPreview(false)} aria-label="Tutup pratinjau" title="Tutup pratinjau">{Icon.close}</button>
+          </div>
           <iframe key={previewKey} title="Pratinjau undangan" src={`/${inv.slug}?preview=1`} />
         </div>
       )}

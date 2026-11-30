@@ -15,18 +15,44 @@
   border-bottom: 1px solid var(--dg-line);
 }
 .ed-bar {
-  display: flex; align-items: center; justify-content: space-between;
-  padding: 0.75rem 1.5rem; gap: 1rem; flex-wrap: wrap;
+  display: flex; align-items: center; gap: 0.75rem;
+  padding: 0.65rem max(1.25rem, env(safe-area-inset-right, 0px)) 0.65rem max(1rem, env(safe-area-inset-left, 0px));
 }
-.ed-bar-title { font-family: var(--dg-f-display); font-size: 1.25rem; line-height: 1.2; }
-.ed-bar-title small { display: block; font-family: var(--dg-f-ui); font-size: 0.75rem; color: var(--dg-muted); letter-spacing: 0.02em; }
-.ed-bar-actions { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
+.ed-bar-title { min-width: 0; flex: 1; display: grid; gap: 0.15rem; }
+.ed-bar-names { font-family: var(--dg-f-display); font-size: 1.35rem; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ed-bar-title small { display: flex; align-items: center; gap: 0.5rem; font-size: 0.78rem; color: var(--dg-muted); min-width: 0; }
+.ed-bar-url { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ed-bar-actions { display: flex; gap: 0.5rem; align-items: center; flex: none; }
 .ed-badge {
-  font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase;
-  padding: 0.3rem 0.7rem; border-radius: 999px; font-weight: 600;
+  font-size: 0.68rem; letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap;
+  padding: 0.2rem 0.55rem; border-radius: 999px; font-weight: 600;
 }
-.ed-badge.draft { background: #fbeede; color: #8a5f1c; }
+.ed-badge.draft { background: #fbeede; color: #7a5416; }
 .ed-badge.active { background: #e6f4ea; color: var(--dg-good); }
+
+.ed-icon-btn {
+  display: inline-grid; place-items: center; width: 40px; height: 40px; flex: none; box-sizing: border-box;
+  border-radius: 999px; border: 1px solid transparent; background: transparent; color: var(--dg-ink);
+  cursor: pointer; text-decoration: none; transition: background 0.18s, border-color 0.18s;
+}
+.ed-icon-btn:hover { background: var(--dg-paper); }
+.ed-icon-btn svg { width: 20px; height: 20px; }
+.ed-preview-toggle.on { background: var(--dg-paper); }
+
+.ed-menu { position: relative; }
+.ed-menu-list {
+  position: absolute; right: 0; top: calc(100% + 6px); z-index: 40; min-width: 230px;
+  background: #fff; border: 1px solid var(--dg-line); border-radius: 14px; padding: 0.35rem;
+  box-shadow: 0 16px 40px rgba(28, 23, 18, 0.14); display: grid;
+}
+.ed-menu-list a, .ed-menu-list button {
+  display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
+  padding: 0.65rem 0.8rem; border-radius: 9px; border: 0; background: none; cursor: pointer;
+  font: 400 0.92rem/1.3 var(--dg-f-ui); color: var(--dg-ink); text-decoration: none; text-align: left;
+}
+.ed-menu-list a:hover, .ed-menu-list button:hover, .ed-menu-list :focus-visible { background: var(--dg-paper); outline: none; }
+.ed-menu-list svg { width: 15px; height: 15px; color: var(--dg-muted); }
+.ed-menu-list .danger { color: var(--dg-bad); border-top: 1px solid var(--dg-line); border-radius: 0 0 9px 9px; margin-top: 0.25rem; }
 
 .ed-link, .ed-mini {
   display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem;
@@ -62,19 +88,16 @@
 /* Live preview panel */
 .ed-preview { position: sticky; top: var(--ed-top-h, 104px); flex: 0 0 400px; padding-top: 1.75rem; }
 .ed-preview iframe {
-  width: 100%; height: calc(100vh - var(--ed-top-h, 104px) - 2.5rem); border: 1px solid var(--dg-line);
+  width: 100%; height: calc(100vh - var(--ed-top-h, 104px) - 5.5rem); border: 1px solid var(--dg-line);
   border-radius: 14px; background: #fff; box-shadow: 0 12px 32px rgba(28,23,18,0.08);
 }
-.ed-preview-close { display: none; }
-/* On phones the preview becomes a full-screen overlay with a close button. */
+.ed-preview-head { display: flex; align-items: center; gap: 0.25rem; margin-bottom: 0.5rem; padding-left: 0.25rem; }
+.ed-preview-head span { flex: 1; font-size: 0.8rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dg-muted); }
+/* On phones the preview becomes a full-screen overlay with its own bar. */
 @media (max-width: 1024px) {
-  .ed-preview { position: fixed; inset: 0; z-index: 60; flex: none; padding: 0; background: #fff; }
-  .ed-preview iframe { height: 100vh; border: none; border-radius: 0; box-shadow: none; }
-  .ed-preview-close {
-    display: inline-flex; position: fixed; top: 0.75rem; right: 0.75rem; z-index: 61;
-    border: none; cursor: pointer; background: var(--dg-ink); color: #fff;
-    border-radius: 999px; padding: 0.5rem 1rem; font-size: 0.8rem; box-shadow: 0 6px 18px rgba(0,0,0,0.25);
-  }
+  .ed-preview { position: fixed; inset: 0; z-index: 60; flex: none; padding: 0; background: #fff; display: flex; flex-direction: column; }
+  .ed-preview-head { margin: 0; padding: calc(0.4rem + env(safe-area-inset-top, 0px)) 0.5rem 0.4rem 1rem; border-bottom: 1px solid var(--dg-line); }
+  .ed-preview iframe { flex: 1; height: auto; border: none; border-radius: 0; box-shadow: none; }
   .ed-main.with-preview .ed-body { max-width: 760px; margin: 0 auto; }
 }
 .ed-note {
@@ -274,4 +297,15 @@
   .ed-gallery-move button { width: 36px; height: 36px; font-size: 1.1rem; }
   .ed-gallery-cell img { height: 120px; }
   .ed-link, .ed-mini { min-height: 40px; }
+}
+
+/* Phone header: back, names, preview, menu. Publish and copy move to the menu
+   and the bottom bar. (Last in the file so it wins over .ed-link/.ed-btn.) */
+@media (max-width: 720px) {
+  .ed-hide-sm { display: none; }
+  .ed-bar { gap: 0.4rem; padding-left: max(0.5rem, env(safe-area-inset-left, 0px)); padding-right: max(0.5rem, env(safe-area-inset-right, 0px)); }
+  .ed-bar-names { font-size: 1.15rem; }
+  .ed-bar-url { display: none; }
+  .ed-preview-toggle { width: 40px; padding: 0; border-color: transparent; font-size: 0; gap: 0; }
+  .ed-preview-toggle svg { width: 20px; height: 20px; }
 }

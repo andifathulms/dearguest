@@ -7,7 +7,7 @@ test('live preview follows theme and photo-filter changes', async ({ page }) => 
   const state = await stubEditor(page)
   await page.goto(`/dashboard/${SLUG}/edit`)
   const preview = page.frameLocator('iframe[title="Pratinjau undangan"]')
-  const showPreview = () => page.getByRole('button', { name: 'Pratinjau Langsung' }).click()
+  const showPreview = () => page.getByRole('button', { name: 'Pratinjau', exact: true }).click()
 
   // On phones the preview is a full-screen overlay over the form, so a couple
   // closes it to edit and reopens it to look; on desktop it sits alongside.
@@ -16,12 +16,12 @@ test('live preview follows theme and photo-filter changes', async ({ page }) => 
     if (await close.isVisible()) await close.click()
     await change()
     await page.getByRole('button', { name: 'Simpan Pengaturan' }).click()
-    if (await page.getByRole('button', { name: 'Pratinjau Langsung' }).isVisible()) await showPreview()
+    if (await page.getByRole('button', { name: 'Pratinjau', exact: true }).isVisible()) await showPreview()
   }
 
   // Wide screens open the preview by default; phones open it on demand.
   await expect(page.locator('.ed-bar')).toBeVisible()
-  if (await page.getByRole('button', { name: 'Pratinjau Langsung' }).isVisible()) await showPreview()
+  if (await page.getByRole('button', { name: 'Pratinjau', exact: true }).isVisible()) await showPreview()
   // The pack renders in the preview, without the opening gate.
   await expect(preview.locator('.pk-root')).toHaveAttribute('data-photo-filter', 'none')
   await expect(preview.locator('.pk-opening')).toHaveCount(0)
