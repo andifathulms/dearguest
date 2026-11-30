@@ -235,15 +235,16 @@
 .ed-saved { font-size: 0.8rem; color: var(--dg-good); }
 
 
-/* Tier banner */
-.ed-tier {
-  display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap;
-  background: #fff; border: 1px solid var(--dg-line); border-radius: 12px;
-  padding: 0.85rem 1.1rem; margin-bottom: 1.25rem; font-size: 0.84rem; color: var(--dg-ink-soft);
+/* Status strip: where the invitation stands, at the top of the form. */
+.ed-strip {
+  display: flex; align-items: center; justify-content: space-between; gap: 0.75rem 1rem; flex-wrap: wrap;
+  background: #fff; border: 1px solid var(--dg-line); border-radius: 14px;
+  padding: 0.8rem 0.9rem 0.8rem 1.1rem; margin-bottom: 1.25rem; font-size: 0.9rem; line-height: 1.5; color: var(--dg-ink-soft);
 }
-.ed-tier.paid { background: #f1f8f3; border-color: #cbe6d2; color: var(--dg-good); }
-.ed-tier strong { color: var(--dg-ink); }
-.ed-tier.paid strong { color: var(--dg-good); }
+.ed-strip p { margin: 0; flex: 1 1 18rem; }
+.ed-strip b { color: var(--dg-ink); }
+.ed-strip.live { background: #f1f8f3; border-color: #cbe6d2; }
+.ed-strip.live b { color: var(--dg-good); }
 
 /* Publish / activation card */
 .ed-publish { border-color: #f0dcb8; background: linear-gradient(180deg, #fffdf9, #fdf6ea); }
@@ -260,13 +261,6 @@
 .ed-pub-base s, .ed-pub-base small { color: var(--dg-muted); }
 .ed-pub-owned { color: var(--dg-good); font-size: 0.82rem; margin: 0.8rem 0 0; }
 .ed-more { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #e3eee6; display: grid; gap: 0.6rem; }
-.ed-addons { display: grid; gap: 0.45rem; margin: 0.6rem 0; }
-.ed-addon { display: grid; grid-template-columns: 18px 1fr; gap: 0.7rem; align-items: start; padding: 0.8rem 0.9rem; border: 1px solid #eadfcd; border-radius: 12px; background: #fff; cursor: pointer; font-size: 0.84rem; color: var(--dg-ink-soft); }
-.ed-addon input { width: 18px; height: 18px; margin: 0.15rem 0 0; accent-color: var(--dg-ink); }
-.ed-addon b { color: var(--dg-ink); }
-.ed-addon small { display: block; color: var(--dg-muted); margin-top: 2px; line-height: 1.45; }
-.ed-addon.on { border-color: var(--dg-ink); }
-.ed-addon-price { color: var(--dg-prada-deep); font-weight: 600; }
 .ed-pub-note { display: block; color: var(--dg-muted); font-size: 0.76rem; margin-bottom: 0.4rem; }
 .ed-pay { margin: 0.8rem 0; padding: 0.85rem; border-radius: 12px; background: #fff; border: 1px solid #eadfcd; display: grid; gap: 0.7rem; }
 .ed-pay-total { margin: 0; }
@@ -292,6 +286,34 @@
 .ed-addons-title { margin: 0.25rem 0 -0.25rem; }
 .ed-code { max-width: 200px; text-transform: uppercase; letter-spacing: 0.12em; font-variant-numeric: tabular-nums; }
 .ed-pay-num { font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
+/* Add-ons: checkbox, what it is, price on the right. */
+.ed-addons { border: 0; margin: 0; padding: 0; display: grid; gap: 0.5rem; min-width: 0; }
+.ed-addons legend { padding: 0; margin-bottom: 0.5rem; }
+.ed-opt { font-weight: 400; color: var(--dg-muted); font-size: 0.8rem; margin-left: 0.25rem; }
+.ed-addon {
+  display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; gap: 0.75rem; align-items: start;
+  padding: 0.8rem 0.95rem; border: 1px solid #eadfcd; border-radius: 12px; background: #fff; cursor: pointer;
+  font-size: 0.9rem; color: var(--dg-ink-soft); transition: border-color 0.18s, box-shadow 0.18s;
+}
+.ed-addon input { width: 18px; height: 18px; margin: 0.1rem 0 0; accent-color: var(--dg-ink); }
+.ed-addon b { color: var(--dg-ink); font-weight: 600; }
+.ed-addon small { display: block; color: var(--dg-muted); margin-top: 2px; line-height: 1.45; font-size: 0.82rem; }
+.ed-addon.on { border-color: var(--dg-ink); box-shadow: 0 0 0 1px var(--dg-ink); }
+.ed-addon-price { color: var(--dg-prada-deep); font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+/* Receipt */
+.ed-receipt { margin: 0; padding: 0.9rem 1rem; border-radius: 12px; background: #fff; border: 1px solid #eadfcd; display: grid; gap: 0.45rem; font-variant-numeric: tabular-nums; justify-self: stretch; }
+.ed-receipt > div { display: flex; justify-content: space-between; gap: 1rem; font-size: 0.92rem; color: var(--dg-ink-soft); }
+.ed-receipt dt, .ed-receipt dd { margin: 0; }
+.ed-receipt dd { white-space: nowrap; }
+.ed-receipt .minus { color: var(--dg-good); }
+.ed-receipt .total { border-top: 1px dashed #e0d4c0; padding-top: 0.55rem; margin-top: 0.15rem; font-size: 1.05rem; font-weight: 600; color: var(--dg-ink); }
+.ed-pub-missing { justify-self: stretch; background: #fbf6ee; border-radius: 10px; padding: 0.75rem 0.9rem; font-size: 0.88rem; color: var(--dg-ink-soft); }
+.ed-pub-missing p { margin: 0; }
+.ed-pub-missing p + p { margin-top: 0.25rem; color: var(--dg-muted); }
+.ed-pub-missing button { border: 0; background: none; padding: 0; font: inherit; color: var(--dg-prada-deep); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.ed-pub-step > .ed-addons, .ed-pub-step > .ed-voucher.on { justify-self: stretch; }
+
 /* WhatsApp hand-off: a deep green so white text passes 4.5:1. */
 .ed-btn-wa { background: #0F6E3A; color: #fff; }
 .ed-btn-wa:hover:not(:disabled) { background: #0B5A2F; color: #fff; }
@@ -340,6 +362,9 @@
   .ed-gallery-cell img { height: 120px; }
   .ed-link, .ed-mini { min-height: 40px; }
 }
+
+/* Shown only where the header's own button is hidden. */
+@media (min-width: 721px) { .ed-show-sm { display: none; } }
 
 /* Phone header: back, names, preview, menu. Publish and copy move to the menu
    and the bottom bar. (Last in the file so it wins over .ed-link/.ed-btn.) */
