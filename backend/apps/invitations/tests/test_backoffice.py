@@ -482,3 +482,41 @@ class EventPresetTests(StaffBase):
         pk = EventPreset.objects.first().pk
         self.assertEqual(self.client.patch(f'/api/staff/event-presets/{pk}/', {'name': 'X'}, format='json').status_code, 403)
         self.assertEqual(self.client.delete(f'/api/staff/event-presets/{pk}/').status_code, 403)
+
+
+class MusicPresetStaffTests(StaffBase):
+    """Backoffice → Musik: songs couples pick in the editor."""
+
+    def test_owner_uploads_renames_and_deletes_an_unused_song(self):
+        from apps.invitations.models import MusicPreset
+        from .base import mp3_upload
+        self.as_owner()
+        res = self.client.post('/api/staff/music/', {'title': 'Akad Instrumental', 'audio': mp3_upload()}, format='multipart')
+        self.assertEqual(res.status_code, 201, res.data)
+        pk = res.data['id']
+        self.assertEqual(self.client.get('/api/music-presets/').data[0]['title'], 'Akad Instrumental')   # the editor sees it
+        self.assertEqual(self.client.patch(f'/api/staff/music/{pk}/', {'title': 'Akad (piano)'}, format='json').data['title'], 'Akad (piano)')
+        self.assertEqual(self.client.delete(f'/api/staff/music/{pk}/').status_code, 204)
+        self.assertFalse(MusicPreset.objects.filter(pk=pk).exists())
+
+    def test_a_song_in_use_is_not_deleted(self):
+        from apps.invitations.models import MusicPreset
+        from .base import mp3_upload
+        self.as_owner()
+        pk = self.client.post('/api/staff/music/', {'title': 'Lagu', 'audio': mp3_upload()}, format='multipart').data['id']
+        inv = self.make_invitation()
+        inv.music_preset_id = pk
+        inv.save()
+        self.assertEqual(self.client.get('/api/staff/music/').data['results'][0]['used_by'], 1)
+        self.assertEqual(self.client.delete(f'/api/staff/music/{pk}/').status_code, 409)
+        self.assertTrue(MusicPreset.objects.filter(pk=pk).exists())
+
+    def test_not_audio_is_refused_and_helpers_cannot_upload(self):
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        self.as_owner()
+        bad = SimpleUploadedFile('x.mp3', b'<html>', content_type='audio/mpeg')
+        self.assertEqual(self.client.post('/api/staff/music/', {'title': 'X', 'audio': bad}, format='multipart').status_code, 400)
+        self.as_helper()
+        from .base import mp3_upload
+        self.assertEqual(self.client.post('/api/staff/music/', {'title': 'X', 'audio': mp3_upload()}, format='multipart').status_code, 403)
+        self.assertEqual(self.client.get('/api/staff/music/').data['can_change'], False)

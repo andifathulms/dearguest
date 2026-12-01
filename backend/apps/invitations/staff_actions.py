@@ -238,3 +238,20 @@ def delete_event_preset(user, preset):
     """Events picked from it keep their name: the editor saved it as their title."""
     record(user, preset, f'Jenis acara dihapus: {preset}')
     preset.delete()
+
+
+def save_music_preset(user, preset, audio=None):
+    """A song couples can pick in the editor (MusicPreset): uploaded, renamed or reordered."""
+    created = preset.pk is None
+    if audio is not None:
+        preset.audio = audio
+    preset.full_clean()   # validate_audio_upload: content-checked, size-capped
+    preset.save()
+    record(user, preset, f'Lagu {"ditambah" if created else "diubah"}: {preset}')
+
+
+def delete_music_preset(user, preset):
+    """Only a song no invitation plays (the view checks): its file goes too."""
+    record(user, preset, f'Lagu dihapus: {preset}')
+    preset.audio.delete(save=False)
+    preset.delete()

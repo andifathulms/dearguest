@@ -11,6 +11,7 @@ from django.contrib.auth import authenticate
 from django.contrib.auth.models import User
 from django.core.cache import cache
 from django.core.exceptions import ValidationError as DjangoValidationError
+from django.db.models import Count
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from django.utils.text import slugify
@@ -25,7 +26,8 @@ from apps.auth_api.cookies import set_session
 
 from . import backoffice, blog, blog_views, staff_actions, themes, vouchers
 from .models import (
-    AbuseReport, AddOn, Article, ArticleImage, BlogSettings, Coupon, EventPreset, Invitation, Payment, PaymentMethod, Plan,
+    AbuseReport, AddOn, Article, ArticleImage, BlogSettings, Coupon, EventPreset, Invitation, MusicPreset, Payment,
+    PaymentMethod, Plan,
     RSVP,
 )
 from .uploads import validate_image_upload
@@ -778,4 +780,88 @@ class EventPresetDetailView(StaffView):
         if not request.user.has_perm('invitations.delete_eventpreset'):
             return Response({'detail': 'Hanya pemilik yang bisa menghapus jenis acara.'}, status=status.HTTP_403_FORBIDDEN)
         staff_actions.delete_event_preset(request.user, get_object_or_404(EventPreset, pk=pk))
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+def _music_uses(pk=None):
+    """{preset id: invitations playing it}."""
+    qs = Invitation.objects.filter(music_preset__isnull=False)
+    if pk is not None:
+        qs = qs.filter(music_preset_id=pk)
+    return dict(qs.values_list('music_preset').annotate(n=Count('id')).values_list('music_preset', 'n'))
+
+
+def _music_preset(pk):
+    preset = get_object_or_404(MusicPreset, pk=pk)
+    preset.used_by = _music_uses(pk).get(preset.pk, 0)
+    return preset
+
+
+def _music(p, request):
+    return {'id': p.pk, 'title': p.title, 'order': p.order,
+            'audio': request.build_absolute_uri(p.audio.url) if p.audio else None,
+            'used_by': p.used_by}
+
+
+class MusicPresetStaffListView(StaffView):
+    """GET the songs couples can pick in the editor, with how many invitations play
+    each; POST (multipart) {title, audio}: a new one (the owner)."""
+
+    def get(self, request):
+        uses = _music_uses()
+        presets = list(MusicPreset.objects.all())
+        for p in presets:
+            p.used_by = uses.get(p.pk, 0)
+        return Response({'results': [_music(p, request) for p in presets],
+                         'can_change': request.user.has_perm('invitations.change_musicpreset')})
+
+    def post(self, request):
+        if not request.user.has_perm('invitations.add_musicpreset'):
+            return Response({'detail': 'Hanya pemilik yang bisa menambah lagu.'}, status=status.HTTP_403_FORBIDDEN)
+        title = ' '.join(str(request.data.get('title') or '').split())[:120]
+        audio = request.FILES.get('audio')
+        errors = {}
+        if not title:
+            errors['title'] = 'Isi judul lagu.'
+        if not audio:
+            errors['audio'] = 'Pilih file lagu (mp3, m4a, ogg).'
+        if errors:
+            return Response(errors, status=status.HTTP_400_BAD_REQUEST)
+        preset = MusicPreset(title=title, order=MusicPreset.objects.count())
+        try:
+            staff_actions.save_music_preset(request.user, preset, audio)
+        except DjangoValidationError as exc:
+            return Response(exc.message_dict, status=status.HTTP_400_BAD_REQUEST)
+        preset.used_by = 0
+        return Response(_music(preset, request), status=status.HTTP_201_CREATED)
+
+
+class MusicPresetStaffDetailView(StaffView):
+    """PATCH {title?, order?} or DELETE one song (the owner). A song that an
+    invitation plays can't be deleted: that invitation would fall silent."""
+
+    def patch(self, request, pk):
+        if not request.user.has_perm('invitations.change_musicpreset'):
+            return Response({'detail': 'Hanya pemilik yang bisa mengubah lagu.'}, status=status.HTTP_403_FORBIDDEN)
+        preset = _music_preset(pk)
+        if 'title' in request.data:
+            preset.title = ' '.join(str(request.data['title'] or '').split())[:120]
+            if not preset.title:
+                return Response({'title': 'Isi judul lagu.'}, status=status.HTTP_400_BAD_REQUEST)
+        if 'order' in request.data:
+            try:
+                preset.order = max(0, int(request.data['order']))
+            except (TypeError, ValueError):
+                return Response({'order': 'Urutan tidak valid.'}, status=status.HTTP_400_BAD_REQUEST)
+        staff_actions.save_music_preset(request.user, preset)
+        return Response(_music(preset, request))
+
+    def delete(self, request, pk):
+        if not request.user.has_perm('invitations.delete_musicpreset'):
+            return Response({'detail': 'Hanya pemilik yang bisa menghapus lagu.'}, status=status.HTTP_403_FORBIDDEN)
+        preset = _music_preset(pk)
+        if preset.used_by:
+            return Response({'detail': f'Lagu ini dipakai {preset.used_by} undangan. Undangan itu akan jadi tanpa musik.'},
+                            status=status.HTTP_409_CONFLICT)
+        staff_actions.delete_music_preset(request.user, preset)
         return Response(status=status.HTTP_204_NO_CONTENT)
