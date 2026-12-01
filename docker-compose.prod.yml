@@ -5,6 +5,14 @@
 # deploy/local-prod.env).
 
 # Every service: rotated json-file logs (max 50 MB each).
+#
+# Memory: every service has a hard limit (mem_limit), so another app on the
+# same VPS (nginx/extra/README.md) can never starve this one, and this one
+# can't run away either. Measured at rest (Nov 2026): backend ~310 MB with 5
+# gunicorn workers, db ~40 MB, scheduler ~60 MB, nginx ~7 MB, redis ~2 MB; the
+# limits leave room for a wedding-morning burst. db and backend have the
+# lowest oom_score_adj: if the host itself runs out, the kernel kills anything
+# else first. Raise a limit here, never remove it.
 x-logging: &logging
   driver: json-file
   options:
@@ -20,6 +28,9 @@ services:
       POSTGRES_DB: ${DB_NAME:-undangan_db}
       POSTGRES_USER: ${DB_USER:-undangan_user}
       POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+    mem_limit: 640m
+    mem_reservation: 256m
+    oom_score_adj: -500
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -32,6 +43,9 @@ services:
     image: redis:7-alpine
     restart: unless-stopped
     logging: *logging
+    # Cache only (rate limits, payload cache): evict rather than grow past the limit.
+    command: redis-server --maxmemory 96mb --maxmemory-policy allkeys-lru
+    mem_limit: 128m
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
@@ -49,6 +63,9 @@ services:
     restart: unless-stopped
     logging: *logging
     command: gunicorn -c gunicorn.conf.py config.wsgi:application
+    mem_limit: 900m
+    mem_reservation: 400m
+    oom_score_adj: -300
     volumes:
       - media_data:/app/media
       - static_data:/app/staticfiles
@@ -74,6 +91,7 @@ services:
     restart: unless-stopped
     logging: *logging
     command: python manage.py run_scheduler
+    mem_limit: 384m   # the nightly backup streams pg_dump and the media archive
     volumes:
       - media_data:/app/media
     env_file: ${ENV_FILE:-.env}
@@ -103,6 +121,7 @@ services:
       secrets: [sentry_auth_token]
     restart: unless-stopped
     logging: *logging
+    mem_limit: 128m
     ports:
       - "${HTTP_PORT:-80}:80"
       - "${HTTPS_PORT:-443}:443"
@@ -134,6 +153,7 @@ services:
     image: certbot/certbot:v2.11.0
     restart: unless-stopped
     logging: *logging
+    mem_limit: 128m
     volumes:
       - letsencrypt:/etc/letsencrypt
       - certbot_www:/var/www/certbot
