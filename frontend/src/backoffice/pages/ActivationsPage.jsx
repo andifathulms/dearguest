@@ -69,7 +69,9 @@ function Who({ r, children }) {
 }
 
 // A live invitation that bought add-ons: record the payment, they apply at once.
-function AddonRequest({ r, onDone }) {
+// `inline` (the invitation's own page, "Beri tambahan"): any add-on, asked for or
+// not, under its own heading; 0 records it as given free.
+export function AddonRequest({ r, onDone, inline = false }) {
   const [picked, setPicked] = useState(r.requested_addons || [])
   const [amount, setAmount] = useState(String(addonTotal(r, r.requested_addons || [])))
   const [channel, setChannel] = useState('qris')
@@ -96,8 +98,10 @@ function AddonRequest({ r, onDone }) {
     }
   }
   return (
-    <Card className="bo-request">
-      <Who r={r}><p className="bo-quiet">Undangan sudah aktif · membeli tambahan</p></Who>
+    <Card className="bo-request" title={inline ? 'Beri tambahan' : undefined}>
+      {inline
+        ? <p className="bo-quiet">Untuk pasangan yang membayar lewat WhatsApp atau mendapat tambahan gratis (isi 0). Langsung aktif dan tercatat.</p>
+        : <Who r={r}><p className="bo-quiet">Undangan sudah aktif · membeli tambahan</p></Who>}
       {done ? (
         <div className="bo-code">
           <p className="bo-quiet">Tambahan dicatat dan aktif: {addonNames(r, done).join(', ')}</p>

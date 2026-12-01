@@ -557,3 +557,21 @@ class PaymentBadgeTests(StaffBase):
         self.as_helper()
         res = self.client.post('/api/staff/payment-badges/', {'name': 'BCA', 'logo': png_upload()}, format='multipart')
         self.assertEqual(res.status_code, 403)
+
+
+class GrantAddonsAnyInvitationTests(StaffBase):
+    """"Beri tambahan" on an invitation's page: no request from the couple needed."""
+
+    def test_buku_tamu_given_free_to_a_live_invitation(self):
+        from apps.invitations.models import Payment
+        inv = self.make_invitation(active=True)
+        self.as_helper()   # Staf record payments too
+        detail = self.client.get(f'/api/staff/invitations/{inv.pk}/').data
+        self.assertTrue(detail['can_record_payment'])
+        self.assertIn('buku-tamu', [a['slug'] for a in detail['addon_catalogue']])
+        res = self.client.post(f'/api/staff/activations/{inv.pk}/addons/',
+                               {'addons': ['buku-tamu'], 'amount': 0, 'channel': 'other'}, format='json')
+        self.assertEqual(res.status_code, 200, res.data)
+        inv.refresh_from_db()
+        self.assertIn('buku-tamu', inv.addons)
+        self.assertEqual(Payment.objects.get(invitation=inv).amount, 0)

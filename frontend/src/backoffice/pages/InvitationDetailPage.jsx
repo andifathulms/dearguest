@@ -6,6 +6,7 @@ import {
   staffPost, useMe, useStaff, useTitle, waLink,
 } from '../ui.jsx'
 import { FeedList } from './ActivityPage.jsx'
+import { AddonRequest } from './ActivationsPage.jsx'
 
 export default function InvitationDetailPage() {
   const { id } = useParams()
@@ -118,6 +119,9 @@ function Detail({ d, reload }) {
             )}
             <p className="bo-quiet bo-note">Setiap tindakan dicatat atas nama kamu di Aktivitas.</p>
           </Card>
+          {d.can_record_payment && d.addon_catalogue?.some(a => !d.addons.includes(a.slug)) && (
+            <AddonRequest key={d.addons.join()} r={d} onDone={reload} inline />
+          )}
           {d.status === 'requested' && (
             <Card><p className="bo-note-strong">Pasangan ini minta aktivasi. Catat pembayarannya di <Link to="/backoffice/aktivasi" className="dg-link">Aktivasi</Link>.</p></Card>
           )}

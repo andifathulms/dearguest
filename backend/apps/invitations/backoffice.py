@@ -16,7 +16,7 @@ from django.db.models.functions import Coalesce, TruncMonth
 from django.utils import timezone
 
 from . import health, ops, retention, themes
-from .models import AbuseReport, ActivityEvent, Coupon, FunnelEvent, Guest, Invitation, Payment, Photo, Plan, RSVP, Event
+from .models import AbuseReport, ActivityEvent, AddOn, Coupon, FunnelEvent, Guest, Invitation, Payment, Photo, Plan, RSVP, Event
 
 WATCH_DAYS_OVERVIEW = 7
 WATCH_DAYS = 14
@@ -168,6 +168,9 @@ def invitation_detail(inv, user):
         'usher_enabled': inv.usher_enabled,
         'reports': [report_row(r) for r in inv.reports.all()[:10]],
         'feed': feed_rows(ActivityEvent.objects.filter(invitation=inv).select_related('invitation', 'user')[:20]),
+        # for "Beri tambahan": any add-on, asked for or not, granted like a paid one
+        'addon_catalogue': [{'slug': a.slug, 'name': a.name, 'price': a.price} for a in AddOn.objects.filter(is_active=True)],
+        'can_record_payment': user.has_perm('invitations.add_payment'),
     }
     if can_see_revenue(user):
         detail['payments'] = [payment_row(p) for p in inv.payments.select_related('coupon', 'recorded_by')]
