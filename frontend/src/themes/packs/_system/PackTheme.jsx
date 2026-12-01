@@ -21,7 +21,6 @@ import MapsSection from '../../../components/sections/MapsSection.jsx'
 import LiveStreamSection from '../../../components/sections/LiveStreamSection.jsx'
 import MusicPlayer from '../../../components/ui/MusicPlayer.jsx'
 import FloatingRSVP from '../../../components/ui/FloatingRSVP.jsx'
-import WhatsAppShare from '../../../components/ui/WhatsAppShare.jsx'
 import { PackContext } from './ThemeContext.jsx'
 import ThemeAsset from './ThemeAsset.jsx'
 import Particles from './Particles.jsx'
@@ -119,7 +118,7 @@ export default function PackTheme({ entry, pack, invitation, guestName, preview 
             </Fragment>
           ))}
 
-          <WhatsAppShare slug={invitation.slug} brideName={couple.bride_name} groomName={couple.groom_name} />
+          {/* No "share via WhatsApp" for guests: the couple sends the links (Kirim). */}
 
           {invitation.closing_text && (
             <PackSection>
