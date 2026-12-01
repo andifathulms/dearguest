@@ -46,7 +46,10 @@ PACKS = {
             ('corner-tl', 'corner-tl.jpg', (57, 14, 23), 720, (22, 58), 4, True),
             # Section art (prompts/sections), painted on cobalt, not cut from the wine
             # ground like the pieces above: blue despill for these only (despill_for).
-            # The card corner came back as another crescent, not an L: unused.
+            # The first card corner came back as a crescent (card-corner-unused.jpg); the retry
+            # (scene prompt S4b) is a true L, with the previous painting's wine ground leaking in
+            # below ~47 %: cropped off. Its arms reach ~81 % across and ~45 % down.
+            ('card-corner', 'card-corner.jpg', (15, 78, 157), 360, (26, 64), 2, False, (0, 0, 0.85, 0.47)),
             ('section-edge', 'section-edge.jpg', (36, 73, 190), 720, (26, 64), 2, False, (0, 0.01, 0.6, 0.995)),
             ('section-garland', 'section-garland.jpg', (35, 72, 188), 1200, (26, 64), 2, False, (0, 0.22, 1, 0.76)),
             ('monogram-wreath', 'monogram-wreath.jpg', (35, 72, 186), 640, (26, 64), 2, False),
@@ -54,7 +57,18 @@ PACKS = {
             ('parallax-back', 'parallax-back.jpg', (37, 71, 186), 1080, (26, 64), 2, False, (0, 0.57, 1, 1)),
             ('parallax-front', 'parallax-front.jpg', (37, 73, 185), 1080, (26, 64), 2, False, (0, 0, 1, 0.7)),
         ],
-        'despill_for': ('section-edge', 'section-garland', 'monogram-wreath', 'parallax-back', 'parallax-front'),
+        'despill_for': ('section-edge', 'section-garland', 'monogram-wreath', 'parallax-back', 'parallax-front',
+                        'card-corner', 'prop-1', 'prop-2', 'prop-3', 'prop-4'),
+        # Scene art (prompts/scenes/PROMPT-FLORAL-SCENES.md). The arch's open centre is
+        # ~28-72 % wide, 34-84 % high (a misty garden, lighter than the page); the candlelit
+        # closing's ~24-78 %, 35-60 %. Both grounds are darker than the page: their edges fade.
+        'scenes': [
+            # its velvet is darker than the page's (a box showed): lifted out, so the page shows through
+            ('scene-interlude', 'scene-interlude.jpg', 1080, (0.06, 0.04, 0.06, 0.04), (40, 12, 18)),
+            ('closing-scene', 'closing-scene.jpg', 1080, (0.07, 0.04, 0.05, 0.04)),
+        ],
+        # candle, tied letters / gift box, sealed envelope and quill
+        'props': ('props-sheet.jpg', (12, 78, 163), 360, (26, 64), 2, ('prop-1', 'prop-2', 'prop-3', 'prop-4')),
         # petals-sheet: a grid of separate sprites, each cut and keyed on its own.
         # Closing strength per sprite (reading order): solid petals need a strong
         # one; the star-shaped jasmine and the orchid need a light one, or the
@@ -809,7 +823,7 @@ def build(pack):
             # 'clear' boxes (fractions of the quarter): a neighbour's edge reaching across the midline
             for x0, y0, x1, y1 in cfg.get('clear', {}).get(name, []):
                 quarter.paste(tuple(bg), (round(x0 * hw), round(y0 * hh), round(x1 * hw), round(y1 * hh)))
-            prop = trim(key(quarter, bg, ramp, close, False, cfg.get('despill', False)))
+            prop = trim(key(quarter, bg, ramp, close, False, cfg.get('despill', False) or name in cfg.get('despill_for', ())))
             written += save_all(resize_w(prop, width), out, name, ('avif', 'webp'))
 
     if 'sprites' in cfg:

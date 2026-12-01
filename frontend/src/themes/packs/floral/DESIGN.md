@@ -37,7 +37,7 @@ the pack suits every copy variant.
 
 **Section art.** The section pieces were painted on cobalt, unlike the older cut-outs (keyed from the
 wine ground), so the recipe despills them only (`despill_for`). The card corner came back as a crescent,
-not an L, so the pack has no `card-corner` yet; the master is kept as `card-corner-unused.jpg`.
+not an L (kept as `card-corner-unused.jpg`); the retry from the scene prompt is a true L.
 
 ## Relief (efek timbul)
 A reviewer asked for more *efek timbul*. Everything after the cover reads as a pressed, foil-stamped card
@@ -45,3 +45,11 @@ A reviewer asked for more *efek timbul*. Everything after the cover reads as a p
 and a shadow below; cards and countdown tiles are pressed panels with an inner gold rule; the painted
 cut-outs and gallery photos cast soft shadows on the velvet; the gold buttons are bevelled. The cover is left
 as it was (its names type in letter by letter). Scene art for more depth: `prompts/scenes/PROMPT-FLORAL-SCENES.md`.
+
+## Scene art
+From `prompts/scenes/PROMPT-FLORAL-SCENES.md`: a layered flower arch behind the countdown (its dark velvet keyed
+out so the page shows through), four props (candle, tied letters, gift box, sealed envelope), and the cover's
+flowers by candlelight at the closing, where the wreath shrinks to the calm band between the hanging greenery
+and the candles. No attire pair: the pack serves every faith and isn't tied to one culture's dress. The
+reviewer questions at the end of the prompt (candles for Muslim families; letters and gift box vs seserahan)
+are still open.

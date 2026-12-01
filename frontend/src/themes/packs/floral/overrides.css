@@ -135,6 +135,9 @@
 .pk-root[data-pack='floral'] :is(.rsvp-input, .rsvp-textarea)::placeholder { color: var(--dg-ink-faint); }
 .pk-root[data-pack='floral'] :is(.profile-name, .map-event-label) { font-family: var(--dg-font-script); font-weight: 400; font-size: clamp(2.4rem, 10vw, 3rem); }
 
-/* Closing: the corner spray frames the last words. */
-.pk-root[data-pack='floral'] .pk-closing { padding-block: clamp(9rem, 40vw, 13rem); overflow: hidden; }
-.pk-root[data-pack='floral'] .pk-closing .pk-corner { width: min(52vw, 240px); }
+/* Closing: the cover's flowers by candlelight (closing-scene); the page deepens into its night wine.
+   Scene art also brings the card corner (the L on the event and gift cards) and four props. */
+.pk-root[data-pack='floral'] { --pk-closing-bg: #1f0a0d; }
+/* the candles leave a shallow calm band: the wreath fits it on a small phone */
+.pk-root[data-pack='floral'] .pk-closing[data-scene] .pk-scene-calm { container-type: size; }
+.pk-root[data-pack='floral'] .pk-closing[data-scene] .pk-monogram--wreath { width: min(100cqw, 100cqh, 216px); }

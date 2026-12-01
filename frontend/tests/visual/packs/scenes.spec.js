@@ -9,7 +9,8 @@ import { NOW, SLUG, settle, stubInvitation, waitRevealed } from './stub.js'
 const PAGE = `/${SLUG}?to=Budi+Santoso`
 const SECTION_CSS = new URL('./sections.css', import.meta.url).pathname
 const fixture = JSON.parse(fs.readFileSync(new URL('./fixtures/invitation.json', import.meta.url), 'utf8'))
-const PILOTS = [['minang', 3], ['javanese', 4], ['betawi', 4], ['arch', 4]]   // pack, number of props
+const PILOTS = [['minang', 3], ['javanese', 4], ['betawi', 4], ['arch', 4], ['floral', 4]]   // pack, number of props
+const NO_ATTIRE = ['floral']   // not tied to one culture's dress: no headpieces (PROMPT-FLORAL-SCENES.md)
 
 async function open(page, overrides) {
   await page.clock.setFixedTime(NOW)
@@ -38,7 +39,7 @@ for (const [theme, props] of PILOTS) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true)
   })
 
-  test(`${theme}: without photos, the attire pair stands in for the portraits`, async ({ page }) => {
+  if (!NO_ATTIRE.includes(theme)) test(`${theme}: without photos, the attire pair stands in for the portraits`, async ({ page }) => {
     await open(page, { theme, couple: { ...fixture.couple, bride_photo: null, groom_photo: null } })
     const wrap = page.locator('.pk-section-wrap', { has: page.locator('.profile-section') })
     await waitRevealed(page, wrap)
