@@ -53,7 +53,8 @@
   color: var(--dg-on-accent);
   font-family: var(--dg-font-label);
   letter-spacing: 0.14em;
-  box-shadow: var(--dg-shadow-float);
+  /* a bevelled gold bar: lit top edge, darker lip, lifted off the navy */
+  box-shadow: inset 0 1px 0 rgba(255, 250, 228, 0.65), inset 0 -2px 0 rgba(110, 82, 30, 0.45), 0 2px 3px rgba(4, 9, 20, 0.45), var(--dg-shadow-float);
 }
 .pk-root[data-pack='navy'] :is(.pk-open-btn, .rsvp-submit, .wa-share-btn):hover { background: #f0dca8; color: var(--dg-on-accent); }
 .pk-root[data-pack='navy'] :is(.bank-copy-btn, .map-load, .rsvp-toggle-btn) { border-color: var(--dg-line-strong); color: var(--dg-ink); }
@@ -110,33 +111,38 @@
   color: var(--dg-ink);
 }
 
-/* Cards: translucent over the navy, with a gold hairline. */
-.pk-root[data-pack='navy'] :is(.event-card, .bank-card, .wish-card, .rsvp-success) {
-  background: var(--dg-surface);
+/* Relief ("efek timbul"), as on a pressed, foil-stamped card: the painted roses cast a
+   shadow on the navy, titles, names and numbers are raised gold foil (lit edge above,
+   shadow below), cards and countdown tiles are pressed panels with an inner gold rule. */
+.pk-root[data-pack='navy'] :is(.pk-section-edge, .pk-slot-section-garland, .pk-monogram-wreath, .pk-photo-ring, .pk-corner, .pk-section-prop) img {
+  filter: drop-shadow(0 1px 1px rgba(4, 9, 20, 0.6)) drop-shadow(0 8px 10px rgba(4, 9, 20, 0.55));
+}
+.pk-root[data-pack='navy'] :is(.section-title, .profile-name, .event-type, .map-event-label, .pk-monogram-initials, .countdown-value, .hero-bride, .hero-groom) {
+  background: linear-gradient(176deg, #f7e9c0 10%, #dcc07e 42%, #a5823f 62%, #ead39a 90%);
+  -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none;
+  filter: drop-shadow(0 -1px 0 rgba(255, 246, 220, 0.4)) drop-shadow(0 2px 1px rgba(4, 9, 20, 0.85)) drop-shadow(0 6px 10px rgba(4, 9, 20, 0.5));
+}
+.pk-root[data-pack='navy'] :is(.event-card, .bank-card, .wish-card, .rsvp-success, .countdown-unit) {
+  background: linear-gradient(180deg, rgba(243, 239, 230, 0.09), rgba(243, 239, 230, 0.025) 55%, rgba(4, 9, 20, 0.16));
   border: 1px solid var(--dg-line-strong);
   border-radius: var(--dg-radius-card);
-  box-shadow: var(--dg-shadow-card);
+  outline: 1px solid rgba(212, 182, 114, 0.28); outline-offset: -7px;
+  box-shadow: inset 0 1px 0 rgba(255, 246, 220, 0.2), inset 0 -2px 0 rgba(4, 9, 20, 0.45), 0 2px 3px rgba(4, 9, 20, 0.4), 0 16px 34px rgba(4, 9, 20, 0.55);
 }
+.pk-root[data-pack='navy'] .countdown-unit { outline-offset: -4px; }
+.pk-root[data-pack='navy'] .gallery-section img { box-shadow: 0 2px 3px rgba(4, 9, 20, 0.45), 0 14px 28px rgba(4, 9, 20, 0.55); }
 .pk-root[data-pack='navy'] :is(.event-type, .profile-name, .map-event-label) {
   font-family: var(--dg-font-script);
   font-weight: 400;
   font-size: clamp(2.6rem, 11vw, 3.3rem);
-  color: var(--dg-ink);
 }
-.pk-root[data-pack='navy'] .countdown-unit {
-  border: 1px solid var(--dg-line-strong);
-  border-radius: var(--dg-radius-card);
-  background: var(--dg-surface);
-}
-.pk-root[data-pack='navy'] .countdown-value { font-family: var(--dg-font-display); color: var(--dg-ink); }
+.pk-root[data-pack='navy'] .countdown-value { font-family: var(--dg-font-display); }
 .pk-root[data-pack='navy'] :is(.rsvp-input, .rsvp-textarea) { background: rgba(0, 0, 0, 0.25); border-color: var(--dg-line-strong); color: var(--dg-ink); }
 .pk-root[data-pack='navy'] :is(.rsvp-input, .rsvp-textarea)::placeholder { color: var(--dg-ink-faint); }
 
-/* Closing: the rose sprays lean over the last words as a lintel (the blooms must hang
-   down, so the second corner is mirrored, not rotated). */
-.pk-root[data-pack='navy'] .pk-closing { padding-block: clamp(13rem, 56vw, 17rem) clamp(5rem, 16vw, 8rem); overflow: hidden; }
-.pk-root[data-pack='navy'] .pk-closing .pk-corner { width: min(50vw, 230px); }
-.pk-root[data-pack='navy'] .pk-closing .pk-corner-br.pk-slot-mirrored { top: 0; bottom: auto; transform: scaleX(-1); }
+/* Closing: the cover's roses later in the night, by lantern light (closing-scene); the
+   page deepens into its midnight navy. */
+.pk-root[data-pack='navy'] { --pk-closing-bg: #10172a; }
 
 /* Section sprays, phones: smaller than the default, as the white roses would swallow the
    cream letters of the wide spaced titles they sit beside. */

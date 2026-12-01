@@ -439,6 +439,18 @@ PACKS = {
         # the sheet's lower third is a painted haze, a sixth time: the sprites end ~63 %
         'sprites': ('petals-sheet.jpg', (200, 31, 134), 'petal', 96, (26, 64), (2, 2, 2, 2, 2, 2), False),
         'sprites_crop': (0, 0, 1, 0.7),
+        # Scene art (prompts/scenes/PROMPT-NAVY-SCENES.md). The arch's calm centre is ~30-70 %
+        # wide, 24-86 % high (the misty garden is lighter than the page); the closing's ~18-74 %,
+        # 20-58 %, between the top garland and the lanterns. Both grounds are near the page's navy.
+        'scenes': [
+            ('scene-interlude', 'scene-interlude.jpg', 1080, (0.05, 0.04, 0.05, 0.04)),
+            ('closing-scene', 'closing-scene.jpg', 1080, (0.06, 0.04, 0.05, 0.04)),
+        ],
+        # lantern, rings / gift box, open envelope and pen. The lantern's glass shows the magenta
+        # through it and edge_fill blotched it and the gold rings: the plain key, then demagenta.
+        'props': ('props-sheet.jpg', (196, 38, 129), 360, (26, 64), 2, ('prop-1', 'prop-2', 'prop-3', 'prop-4')),
+        'props_key': {'edge_fill': False, 'spill': (14, 40)},
+        'props_demagenta': True,
         'texture': ('texture.jpg', 512, 70),
         'texture_tint': (30, 43, 66),
     },
@@ -636,6 +648,19 @@ def resize_w(img, width):
     return img.resize((width, round(img.height * width / img.width)), Image.LANCZOS)
 
 
+def demagenta(img):
+    """Magenta despill for a cut-out keyed off magenta with the plain key: where red
+    and blue both exceed green (the key showing through glass, or fringing an edge),
+    both are pulled back to green's level, so pink glass reads as clear warm glass.
+    Gold, cream and blue-grey (blue at or under green) are untouched."""
+    a = np.asarray(img.convert('RGBA')).astype(np.int16)
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    excess = np.clip(np.minimum(r, b) - g, 0, None)
+    a[..., 0] = r - excess
+    a[..., 2] = b - excess
+    return Image.fromarray(a.clip(0, 255).astype(np.uint8), 'RGBA')
+
+
 def key(img, bg, ramp, close, fill=False, despill=False, edge_fill=False, spill=(14, 40)):
     """RGBA cut-out of `img` from a flat background colour `bg`. `despill`
     (blue-screen art): cap blue at max(red, green), removing the background's
@@ -823,7 +848,13 @@ def build(pack):
             # 'clear' boxes (fractions of the quarter): a neighbour's edge reaching across the midline
             for x0, y0, x1, y1 in cfg.get('clear', {}).get(name, []):
                 quarter.paste(tuple(bg), (round(x0 * hw), round(y0 * hh), round(x1 * hw), round(y1 * hh)))
-            prop = trim(key(quarter, bg, ramp, close, False, cfg.get('despill', False) or name in cfg.get('despill_for', ())))
+            # 'props_key' overrides the pack's key settings for the props; 'props_demagenta'
+            # cleans a magenta key's tint out of glass and edges (demagenta)
+            pk = {'edge_fill': cfg.get('edge_fill', False), 'spill': cfg.get('spill', (14, 40)), **cfg.get('props_key', {})}
+            prop = trim(key(quarter, bg, ramp, close, False, cfg.get('despill', False) or name in cfg.get('despill_for', ()),
+                            pk['edge_fill'], pk['spill']))
+            if cfg.get('props_demagenta'):
+                prop = demagenta(prop)
             written += save_all(resize_w(prop, width), out, name, ('avif', 'webp'))
 
     if 'sprites' in cfg:

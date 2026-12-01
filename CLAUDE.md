@@ -114,7 +114,9 @@ add the pack to `PILOTS` in `tests/visual/packs/scenes.spec.js`. The shared layo
 (docs/theme-packs.md §4, §9); a pack without the slots renders exactly as before. The ceremonial
 objects need the reviewer's answers listed at the end of each prompt file. Live: Gonjong Songket
 (three props: the marawa read as a national flag and was left out), Gebyok Sogan, Kembang Kelapa,
-Lengkung Pasir, Merah Anggur (no attire: the pack isn't tied to one culture's dress).
+Lengkung Pasir, Merah Anggur and Mawar Malam (no attire: neither pack is tied to one culture's dress).
+Relief ("efek timbul": gold-foil titles, pressed cards, shadowed cut-outs) is in Merah Anggur, Mawar Malam and
+Gebyok Sogan's `overrides.css`; copy that block for the next pack.
 
 ### Editor (`/dashboard/<slug>/edit`)
 - **Code:** `pages/EditorPage.jsx` (the sections) and `pages/editor/`:

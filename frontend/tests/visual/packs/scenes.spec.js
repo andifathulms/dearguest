@@ -9,8 +9,8 @@ import { NOW, SLUG, settle, stubInvitation, waitRevealed } from './stub.js'
 const PAGE = `/${SLUG}?to=Budi+Santoso`
 const SECTION_CSS = new URL('./sections.css', import.meta.url).pathname
 const fixture = JSON.parse(fs.readFileSync(new URL('./fixtures/invitation.json', import.meta.url), 'utf8'))
-const PILOTS = [['minang', 3], ['javanese', 4], ['betawi', 4], ['arch', 4], ['floral', 4]]   // pack, number of props
-const NO_ATTIRE = ['floral']   // not tied to one culture's dress: no headpieces (PROMPT-FLORAL-SCENES.md)
+const PILOTS = [['minang', 3], ['javanese', 4], ['betawi', 4], ['arch', 4], ['floral', 4], ['navy', 4]]   // pack, number of props
+const NO_ATTIRE = ['floral', 'navy']   // not tied to one culture's dress: no headpieces (PROMPT-FLORAL/NAVY-SCENES.md)
 
 async function open(page, overrides) {
   await page.clock.setFixedTime(NOW)
