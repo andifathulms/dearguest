@@ -72,8 +72,10 @@ export function date(iso, opts = { day: 'numeric', month: 'short', year: 'numeri
   return new Intl.DateTimeFormat('id-ID', { timeZone: TZ, ...opts }).format(d)
 }
 
-export const dateTime = iso => date(iso, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
-export const clock = iso => date(iso, { hour: '2-digit', minute: '2-digit' })
+// Clock times say their zone: the backoffice shows WIB wherever the viewer is.
+const wib = s => (s === '—' ? s : `${s} WIB`)
+export const dateTime = iso => wib(date(iso, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }))
+export const clock = iso => wib(date(iso, { hour: '2-digit', minute: '2-digit' }))
 // The clock for today, the day and clock before that.
 export const when = iso => (date(iso) === date(new Date().toISOString()) ? clock(iso) : dateTime(iso))
 

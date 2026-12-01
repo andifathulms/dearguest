@@ -165,7 +165,7 @@ function Editor({ initial, options }) {
           <Badge tone={ARTICLE_STATE[saved.state][1]}>{ARTICLE_STATE[saved.state][0]}</Badge>
           <span className="bo-quiet">
             {saved.state === 'draft' ? 'Belum tampil di blog.'
-              : saved.state === 'scheduled' ? `Terbit otomatis ${dateTime(saved.published_at)} WIB.`
+              : saved.state === 'scheduled' ? `Terbit otomatis ${dateTime(saved.published_at)}.`
                 : `Terbit ${dateTime(saved.published_at)}.`}
             {dirty ? ' Ada perubahan belum disimpan.' : ''}
           </span>
