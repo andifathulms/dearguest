@@ -57,6 +57,9 @@
 .pk-root[data-gallery='editorial'] .gallery-item:nth-child(5n + 4) img { aspect-ratio: 4 / 3; }
 .pk-root[data-gallery='editorial'] .gallery-item:nth-child(5n) { grid-column: span 2; align-self: end; }
 .pk-root[data-gallery='editorial'] .gallery-item:nth-child(5n) img { aspect-ratio: 3 / 4; }
+/* A portrait photo in a wide frame (the first, and every fifth after it) would lose the
+   couple's heads or bodies: those frames turn upright for it. */
+.pk-root[data-gallery='editorial'] .gallery-item[data-shape='portrait']:is(:nth-child(5n + 1), :nth-child(5n + 4)) img { aspect-ratio: 4 / 5; }
 
 @media (min-width: 900px) {
   .pk-root .profile-grid { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; }

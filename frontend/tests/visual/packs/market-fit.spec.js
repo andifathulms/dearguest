@@ -166,3 +166,15 @@ test('profiles with Alm./Almh. and Instagram; gift address card', async ({ page 
   await expect(gift.locator('.gift-address-card')).toContainText('Yogyakarta 55224')
   await expect(gift).toHaveScreenshot('gift-address.png', { stylePath: SECTION_CSS })
 })
+
+test('a portrait photo keeps its heads: the wide gallery frame turns upright', async ({ page }) => {
+  const photos = FIXTURE.photos.map((p, i) => (i === 0
+    ? { ...p, image: 'http://fixtures.test/hero.jpg', image_meta: { width: 820, height: 1400, srcset: 'http://fixtures.test/hero.jpg 820w', fallback: 'http://fixtures.test/hero.jpg' } }
+    : p))
+  await stubInvitation(page, { theme: 'floral', photos })   // an editorial-gallery pack
+  await open(page)
+  const [first, fourth] = await page.locator('.gallery-item img').evaluateAll(imgs =>
+    [imgs[0], imgs[3]].map(i => i.getBoundingClientRect()).map(r => r.height / r.width))
+  expect(first).toBeCloseTo(5 / 4, 1)    // a portrait in the wide frame: upright 4:5, not 3:2
+  expect(fourth).toBeCloseTo(3 / 4, 1)   // a landscape photo keeps the layout's own 4:3
+})

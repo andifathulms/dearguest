@@ -16,6 +16,13 @@ const container = {
 
 const SWIPE_PX = 50
 
+// A photo taller than it is wide: a layout's wide frames keep it upright instead
+// of cutting the couple off at the chest (variants.css, editorial).
+const shape = photo => {
+  const m = photo.image_meta
+  return m && m.height > m.width * 1.1 ? 'portrait' : undefined
+}
+
 // Full-screen viewer: swipe, arrow keys, Escape, and the phone's back button
 // (opening pushes a history entry) all work. Neighbours are preloaded.
 function Lightbox({ photos, index, setIndex, returnFocus }) {
@@ -129,7 +136,7 @@ export default function GallerySection({ photos }) {
         viewport={{ once: true }}
       >
         {photos.map((photo, i) => (
-          <motion.div key={photo.id} className="gallery-item" variants={item}>
+          <motion.div key={photo.id} className="gallery-item" variants={item} data-shape={shape(photo)}>
             <ResponsiveImg
               src={photo.image}
               meta={photo.image_meta}
@@ -140,6 +147,10 @@ export default function GallerySection({ photos }) {
               tabIndex={0}
               role="button"
               style={{ cursor: 'zoom-in' }}
+              onLoad={e => {   // an unprocessed upload has no size in the API: read it off the image
+                const img = e.currentTarget
+                if (!photo.image_meta && img.naturalHeight > img.naturalWidth * 1.1) img.parentElement.dataset.shape = 'portrait'
+              }}
               onClick={e => { opener.current = e.currentTarget; setIndex(i) }}
               onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); opener.current = e.currentTarget; setIndex(i) } }}
             />
