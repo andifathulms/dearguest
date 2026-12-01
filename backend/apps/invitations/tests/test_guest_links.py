@@ -84,3 +84,37 @@ class GuestLookupApiTests(APITestBase):
                                {'guest_name': 'x', 'attending': True, 'pax': 2, 'guest_code': 'k7mpq2'}, format='json')
         self.assertEqual(res.status_code, 201, res.data)
         self.assertEqual(RSVP.objects.get().guest, self.guest)
+
+
+class DefaultPaxLimitTests(APITestBase):
+    """Without a guest limit of their own, an RSVP brings up to the couple's default (2)."""
+
+    def setUp(self):
+        super().setUp()
+        self.inv = self.make_invitation(active=True)
+
+    def rsvp(self, pax):
+        return self.client.post(f'/api/invitations/{self.inv.slug}/rsvp/',
+                                {'guest_name': f'Tamu {pax}', 'attending': True, 'pax': pax}, format='json')
+
+    def test_the_default_is_two(self):
+        self.assertEqual(self.rsvp(2).status_code, 201)
+        self.assertEqual(self.rsvp(3).status_code, 400)
+
+    def test_the_couple_can_raise_it_and_a_guest_limit_wins(self):
+        self.inv.default_max_pax = 5
+        self.inv.save()
+        self.assertEqual(self.rsvp(5).status_code, 201)
+        guest = Guest.objects.create(invitation=self.inv, name='Ahmad', max_pax=1, code='K7MPQ2')
+        res = self.client.post(f'/api/invitations/{self.inv.slug}/rsvp/',
+                               {'guest_name': 'Ahmad', 'attending': True, 'pax': 2, 'guest_code': guest.code}, format='json')
+        self.assertEqual(res.status_code, 400)
+
+    def test_the_setting_stays_within_bounds(self):
+        owner = self.make_user()
+        self.inv.couple_user = owner
+        self.inv.save()
+        self.login(owner)
+        url = f'/api/my/invitations/{self.inv.slug}/'
+        self.assertEqual(self.client.patch(url, {'default_max_pax': 11}, format='json').status_code, 400)
+        self.assertEqual(self.client.patch(url, {'default_max_pax': 4}, format='json').data['default_max_pax'], 4)

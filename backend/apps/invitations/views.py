@@ -152,7 +152,7 @@ class RSVPCreateView(generics.CreateAPIView):
         if guest_code:
             guest = find_guest(invitation, guest_code)
 
-        limit = (guest.max_pax if guest else None) or MAX_PAX
+        limit = (guest.max_pax if guest else None) or invitation.default_max_pax or MAX_PAX
         if data['attending'] and data.get('pax', 1) > limit:
             return Response({'pax': [f'Undangan ini untuk {limit} orang.']}, status=status.HTTP_400_BAD_REQUEST)
 
@@ -216,7 +216,7 @@ class PublicGuestView(APIView):
         guest = find_guest(invitation, code)
         if not guest:
             return Response({'detail': 'Tidak ditemukan.'}, status=status.HTTP_404_NOT_FOUND)
-        return Response({'code': guest.code, 'name': guest.name, 'max_pax': guest.max_pax or MAX_PAX})
+        return Response({'code': guest.code, 'name': guest.name, 'max_pax': guest.max_pax or invitation.default_max_pax or MAX_PAX})
 
 
 OPEN_REPEAT_SECONDS = 30 * 60

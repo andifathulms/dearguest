@@ -192,7 +192,7 @@ function TextSection({ inv, patchInv }) {
 
 /* Info untuk tamu (under Acara): the date, dress code and live stream. */
 function GuestInfoCard({ inv, patchInv }) {
-  const { f, set } = useInvFields(inv, 'info', [['wedding_date', ''], ['dress_code', ''], ['livestream_url', '']], patchInv)
+  const { f, set } = useInvFields(inv, 'info', [['wedding_date', ''], ['dress_code', ''], ['livestream_url', ''], ['default_max_pax', 2]], patchInv)
   return (
     <div className="ed-card">
       <h2>Info untuk tamu</h2>
@@ -208,6 +208,13 @@ function GuestInfoCard({ inv, patchInv }) {
           <input id="set-dress" className="ed-input" value={f.dress_code} onChange={e => set('dress_code', e.target.value)} placeholder="mis. Batik / Earth tone / Formal" />
           <p className="ed-hint">Untuk semua acara. Dress code per acara diisi di atas.</p>
         </div>
+      </div>
+      <div className="ed-field">
+        <label htmlFor="set-max-pax">Jumlah tamu per undangan</label>
+        <select id="set-max-pax" className="ed-select" value={f.default_max_pax} onChange={e => set('default_max_pax', Number(e.target.value))}>
+          {Array.from({ length: 10 }, (_, i) => <option key={i + 1} value={i + 1}>Maksimal {i + 1} orang</option>)}
+        </select>
+        <p className="ed-hint">Batas di formulir RSVP. Tamu di daftar kalian bisa diberi batas sendiri.</p>
       </div>
       <div className="ed-field">
         <label htmlFor="set-live">Link live streaming</label>

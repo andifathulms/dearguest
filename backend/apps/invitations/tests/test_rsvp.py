@@ -43,10 +43,10 @@ class UpsertTests(RsvpBase):
         self.assertFalse(RSVP.objects.get().attending)
 
     def test_same_whatsapp_in_another_format_updates_the_answer(self):
-        self.answer(whatsapp='0812-3456-7890', pax=2)
-        res = self.answer(whatsapp='+62 812 3456 7890', pax=3, guest_name='Budi S.')
+        self.answer(whatsapp='0812-3456-7890', pax=1)
+        res = self.answer(whatsapp='+62 812 3456 7890', pax=2, guest_name='Budi S.')
         self.assertTrue(res.data['updated'])
-        self.assertEqual(list(RSVP.objects.values_list('guest_name', 'pax')), [('Budi S.', 3)])
+        self.assertEqual(list(RSVP.objects.values_list('guest_name', 'pax')), [('Budi S.', 2)])
 
     def test_an_empty_wish_on_a_new_answer_keeps_the_earlier_wish(self):
         self.answer(whatsapp='08123456789', wishes='Selamat!')
@@ -87,6 +87,9 @@ class PaxLimitTests(RsvpBase):
         self.assertEqual(self.answer(guest_code=guest.code, attending=False, pax=3).status_code, 201)
 
     def test_without_a_guest_the_invitation_wide_limit_applies(self):
+        self.assertEqual(self.answer(pax=3).status_code, 400)   # the default: 2
+        self.inv.default_max_pax = 10
+        self.inv.save()
         self.assertEqual(self.answer(pax=11).status_code, 400)
         self.assertEqual(self.answer(pax=10).status_code, 201)
 

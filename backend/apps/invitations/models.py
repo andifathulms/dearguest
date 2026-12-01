@@ -96,6 +96,9 @@ class Invitation(models.Model):
     wishlist_url = models.URLField(blank=True)  # gift registry / wishlist link
     # "Saya sudah kirim hadiah" form under the gift cards (gifts.py).
     gift_confirm = models.BooleanField(default=True)
+    # How many people one RSVP may bring when the guest has no limit of their own
+    # (Guest.max_pax, set per guest by the couple). 1..MAX_PAX.
+    default_max_pax = models.PositiveSmallIntegerField(default=2)
     # Mode Penerima Tamu (usher.py): the ushers' link works while enabled and
     # only around the wedding days; rotating the token cuts old links off.
     usher_enabled = models.BooleanField(default=False)

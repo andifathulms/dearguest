@@ -18,11 +18,12 @@ export default function RSVPForm({ slug }) {
     wishes: '',
   })
   const [result, setResult] = useState(null)   // { updated, wish_status } once sent
-  const { t } = useCopy()
+  const { t, invitation } = useCopy()
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   // A personal link may cap how many people the invitation is for.
-  const maxPax = guest?.maxPax || 10
+  // The guest's own limit (personal link), else the couple's default (2 unless changed).
+  const maxPax = guest?.maxPax || invitation?.default_max_pax || 2
   const guestCode = guest?.code || ''
 
   useEffect(() => {
@@ -124,16 +125,16 @@ export default function RSVPForm({ slug }) {
         {form.attending && (
           <div className="rsvp-pax">
             <label className="rsvp-pax-label">{t('rsvp.pax')}</label>
-            <input
+            {/* A list, not a number box: a guest can't type past the limit. */}
+            <select
               className="rsvp-input"
-              type="number"
               name="pax"
-              min="1"
-              max={maxPax}
               aria-label="Jumlah tamu"
               value={form.pax}
               onChange={handleChange}
-            />
+            >
+              {Array.from({ length: maxPax }, (_, i) => <option key={i + 1} value={i + 1}>{i + 1}</option>)}
+            </select>
             {maxPax < 10 && <p className="rsvp-pax-limit">{t('rsvp.paxLimit', { max: maxPax })}</p>}
           </div>
         )}

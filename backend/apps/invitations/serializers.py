@@ -234,7 +234,7 @@ class InvitationPublicSerializer(serializers.ModelSerializer):
         fields = [
             'slug', 'theme', 'wedding_date', 'expires_at',
             'opening_text', 'closing_text', 'dress_code', 'photo_filter', 'watermark', 'music_file',
-            'hero_photo', 'hero_photo_meta', 'livestream_url', 'wishlist_url', 'gift_confirm',
+            'hero_photo', 'hero_photo_meta', 'livestream_url', 'wishlist_url', 'gift_confirm', 'default_max_pax',
             'copy_variant', 'scripture_mode', 'scripture_ref', 'scripture_text',
             'gift_recipient', 'gift_address', 'gift_phone',
             'couple', 'events', 'stories', 'photos', 'bank_accounts',
@@ -380,10 +380,15 @@ class InvitationSettingsSerializer(serializers.ModelSerializer):
             'slug', 'theme', 'wedding_date', 'opening_text', 'closing_text', 'dress_code', 'photo_filter',
             'copy_variant', 'scripture_mode', 'scripture_ref', 'scripture_text',
             'gift_recipient', 'gift_address', 'gift_phone', 'wishes_require_approval', 'wish_blocklist',
-            'music_file', 'hero_photo', 'livestream_url', 'wishlist_url', 'gift_confirm', 'is_active', 'watermark', 'expires_at',
+            'music_file', 'hero_photo', 'livestream_url', 'wishlist_url', 'gift_confirm', 'default_max_pax', 'is_active', 'watermark', 'expires_at',
             'wa_templates',
         ]
         read_only_fields = ['slug', 'is_active', 'watermark', 'expires_at']
+
+    def validate_default_max_pax(self, value):
+        if not 1 <= value <= MAX_PAX:
+            raise serializers.ValidationError(f'Antara 1 dan {MAX_PAX} orang.')
+        return value
 
     def validate_theme(self, value):
         # A couple keeps a theme that has since been hidden, but can't switch to one.
@@ -493,7 +498,7 @@ class EditorInvitationSerializer(serializers.ModelSerializer):
             'copy_variant', 'scripture_mode', 'scripture_ref', 'scripture_text',
             'gift_recipient', 'gift_address', 'gift_phone', 'wishes_require_approval', 'wish_blocklist',
             'activation_requested', 'has_activation_code', 'addons', 'requested_addons',
-            'music_file', 'music_preset', 'hero_photo', 'livestream_url', 'wishlist_url', 'gift_confirm',
+            'music_file', 'music_preset', 'hero_photo', 'livestream_url', 'wishlist_url', 'gift_confirm', 'default_max_pax',
             'couple', 'events', 'stories', 'photos', 'bank_accounts', 'wa_templates', 'features',
         ]
 
