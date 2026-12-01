@@ -7,7 +7,7 @@ import '../_base/openings.css'
 import '../_base/motion.css'
 import HeroSection from '../../../components/sections/HeroSection.jsx'
 import GuestGreeting from '../../../components/ui/GuestGreeting.jsx'
-import ScriptureSection, { QuranCreditFooter } from '../../../components/sections/ScriptureSection.jsx'
+import ScriptureSection from '../../../components/sections/ScriptureSection.jsx'
 import { scriptureFor } from '../../../copy/copy.js'
 import CountdownTimer from '../../../components/sections/CountdownTimer.jsx'
 import EventsSection from '../../../components/sections/EventsSection.jsx'
@@ -32,6 +32,7 @@ import Opening from './openings/Opening.jsx'
 import Cover from './layout/Cover.jsx'
 import { primaryEvent } from '../../../utils/events.js'
 import { orderedNames } from '../../../utils/coupleOrder.js'
+import PageFooter from './PageFooter.jsx'
 
 // Every pack renders through this one layout. The sections are the shared
 // components (same content for every theme); the pack supplies tokens, art,
@@ -133,13 +134,7 @@ export default function PackTheme({ entry, pack, invitation, guestName, preview 
             </PackSection>
           )}
 
-          <QuranCreditFooter />
-
-          {invitation.watermark && (
-            <div className="watermark-footer">
-              Dibuat dengan <a href={watermarkHref(invitation.slug)}>Vowvella</a>
-            </div>
-          )}
+          <PageFooter watermark={invitation.watermark} href={watermarkHref(invitation.slug)} />
 
           <MusicPlayer musicUrl={invitation.music_file} />
           <FloatingRSVP />

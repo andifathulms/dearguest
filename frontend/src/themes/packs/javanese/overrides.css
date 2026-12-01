@@ -131,5 +131,3 @@
    painting's dark sogan, and the last words turn to lamplit ivory. */
 .pk-root[data-pack='javanese'] { --pk-closing-bg: #1b120b; }
 .pk-root[data-pack='javanese'] .pk-closing[data-scene] { --dg-ink: #f6ead2; --dg-ink-muted: #e3d2b3; --dg-accent: #d2ad62; color: var(--dg-ink); }
-.pk-root[data-pack='javanese']:has(.pk-closing[data-scene]) .watermark-footer,
-.pk-root[data-pack='javanese']:has(.pk-closing[data-scene]) .watermark-footer a { color: #b9a384; }

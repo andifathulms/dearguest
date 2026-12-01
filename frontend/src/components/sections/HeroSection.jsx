@@ -105,7 +105,7 @@ function HeroContent({ brideName, groomName, formatted, portrait }) {
   const { t, variant } = useCopy()
   // The blessing line is the variant's (islam: the Bismillah, verbatim from
   // Tanzil); other variants have none. Its Tanzil credit is at the end of the
-  // page (QuranCreditFooter).
+  // page (PageFooter).
   const blessing = blessingFor(variant)
   return (
     <>

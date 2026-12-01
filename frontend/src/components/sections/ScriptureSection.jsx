@@ -7,7 +7,7 @@ import { blessingFor, scriptureFor } from '../../copy/copy.js'
 export default function ScriptureSection() {
   const { invitation } = useCopy()
   const scripture = scriptureFor(invitation)
-  // No verse: nothing here. The Tanzil credit is at the end of the page (QuranCreditFooter).
+  // No verse: nothing here. The Tanzil credit is in the page's last strip (PageFooter).
   if (!scripture) return null
   return (
     <section className="scripture-section">
@@ -19,14 +19,7 @@ export default function ScriptureSection() {
 }
 
 // Tanzil's terms (shared/copy/SOURCES.md): wherever Quran text appears, credit and
-// link tanzil.net. One quiet line at the very end of the invitation covers the
-// hero's Bismillah and the verse, instead of a link under each.
-export function QuranCreditFooter() {
-  const { t, invitation, variant } = useCopy()
-  if (!(blessingFor(variant) || scriptureFor(invitation)?.quran)) return null
-  return <QuranCredit t={t} className="quran-credit-footer" />
-}
-
+// link tanzil.net. Shown once, in the page's last strip (PageFooter).
 export function QuranCredit({ t, className }) {
   return (
     <p className={className}>

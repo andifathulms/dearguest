@@ -145,4 +145,3 @@
    the painting's dusk, and the last words turn to candlelit sand. */
 .pk-root[data-pack='arch'] { --pk-closing-bg: #2b2420; }
 .pk-root[data-pack='arch'] .pk-closing[data-scene] { --dg-ink: #f4ece0; --dg-ink-muted: #dccfbd; --dg-accent: #d9a27c; color: var(--dg-ink); }
-.pk-root[data-pack='arch']:has(.pk-closing[data-scene]) :is(.watermark-footer, .watermark-footer a) { color: #b8a690; }
