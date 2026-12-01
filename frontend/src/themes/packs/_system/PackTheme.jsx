@@ -7,7 +7,7 @@ import '../_base/openings.css'
 import '../_base/motion.css'
 import HeroSection from '../../../components/sections/HeroSection.jsx'
 import GuestGreeting from '../../../components/ui/GuestGreeting.jsx'
-import ScriptureSection from '../../../components/sections/ScriptureSection.jsx'
+import ScriptureSection, { QuranCreditFooter } from '../../../components/sections/ScriptureSection.jsx'
 import { scriptureFor } from '../../../copy/copy.js'
 import CountdownTimer from '../../../components/sections/CountdownTimer.jsx'
 import EventsSection from '../../../components/sections/EventsSection.jsx'
@@ -132,6 +132,8 @@ export default function PackTheme({ entry, pack, invitation, guestName, preview 
               </section>
             </PackSection>
           )}
+
+          <QuranCreditFooter />
 
           {invitation.watermark && (
             <div className="watermark-footer">

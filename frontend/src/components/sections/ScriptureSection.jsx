@@ -5,22 +5,26 @@ import { blessingFor, scriptureFor } from '../../copy/copy.js'
 // text only ever comes from scripture.json (verbatim from its named source) or
 // from the couple's own wording, rendered as text.
 export default function ScriptureSection() {
-  const { t, invitation, variant } = useCopy()
+  const { invitation } = useCopy()
   const scripture = scriptureFor(invitation)
-  // No verse: nothing here. (With only the hero Bismillah, the Tanzil credit
-  // sits under it in HeroSection instead.)
+  // No verse: nothing here. The Tanzil credit is at the end of the page (QuranCreditFooter).
   if (!scripture) return null
-  // Tanzil's terms: wherever Quran text appears, credit and link tanzil.net.
-  const quranShown = scripture.quran || Boolean(blessingFor(variant))
-  const attribution = quranShown && <QuranCredit t={t} className="scripture-source" />
   return (
     <section className="scripture-section">
       {scripture.arabic && <p className="scripture-arabic" lang="ar" dir="rtl">{scripture.arabic}</p>}
       {scripture.text && <blockquote className="scripture-text">{scripture.text}</blockquote>}
       {scripture.ref && <p className="scripture-ref">{scripture.ref}</p>}
-      {attribution}
     </section>
   )
+}
+
+// Tanzil's terms (shared/copy/SOURCES.md): wherever Quran text appears, credit and
+// link tanzil.net. One quiet line at the very end of the invitation covers the
+// hero's Bismillah and the verse, instead of a link under each.
+export function QuranCreditFooter() {
+  const { t, invitation, variant } = useCopy()
+  if (!(blessingFor(variant) || scriptureFor(invitation)?.quran)) return null
+  return <QuranCredit t={t} className="quran-credit-footer" />
 }
 
 export function QuranCredit({ t, className }) {

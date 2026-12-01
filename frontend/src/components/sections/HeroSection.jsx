@@ -5,8 +5,7 @@ import { usePack } from '../../themes/packs/_system/ThemeContext.jsx'
 import ThemeAsset from '../../themes/packs/_system/ThemeAsset.jsx'
 import { ParallaxLayer, useHeroScroll } from '../../themes/packs/_system/HeroMotion.jsx'
 import { useCopy } from '../../copy/CopyContext.jsx'
-import { blessingFor, scriptureFor } from '../../copy/copy.js'
-import { QuranCredit } from './ScriptureSection.jsx'
+import { blessingFor } from '../../copy/copy.js'
 
 // In a theme pack the photo is a real <img fetchpriority="high"> (the hero is
 // the LCP element) with the pack's art slots around it; the photo and the
@@ -103,12 +102,11 @@ export default function HeroSection({ brideName, groomName, weddingDate, heroPho
 }
 
 function HeroContent({ brideName, groomName, formatted, portrait }) {
-  const { t, variant, invitation } = useCopy()
+  const { t, variant } = useCopy()
   // The blessing line is the variant's (islam: the Bismillah, verbatim from
-  // Tanzil); other variants have none. Its Tanzil credit goes right under it,
-  // unless a verse section further down already carries the credit.
+  // Tanzil); other variants have none. Its Tanzil credit is at the end of the
+  // page (QuranCreditFooter).
   const blessing = blessingFor(variant)
-  const creditHere = blessing && !scriptureFor(invitation)
   return (
     <>
       <motion.div
@@ -119,7 +117,6 @@ function HeroContent({ brideName, groomName, formatted, portrait }) {
       >
         {portrait}
         {blessing && <p className="hero-bismillah" lang="ar" dir="rtl">{blessing.arabic}</p>}
-        {creditHere && <QuranCredit t={t} className="hero-quran-credit" />}
         <p className="hero-label">{t('hero.label')}</p>
         <span className="hero-ornament" aria-hidden="true" />
         <motion.h1

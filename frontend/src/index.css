@@ -1,3 +1,17 @@
+/* Arabic (bismillah, Quran verses): Amiri Quran, self-hosted (OFL, public/fonts/amiri-quran/),
+   under the name the font lists below already ask for first. Phones' own Arabic fonts lack
+   Uthmani marks such as the small high rounded zero and small yeh, which showed as boxes. */
+@font-face {
+  font-family: 'Amiri';
+  src: url('/fonts/amiri-quran/amiri-quran-arabic-400.woff2') format('woff2');
+  font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200F, U+25CC;
+}
+[lang='ar'] { font-family: 'Amiri', 'Scheherazade New', 'Noto Naskh Arabic', 'Geeza Pro', serif; }
+/* The Tanzil credit (QuranCreditFooter): one quiet line at the end of the invitation. */
+.quran-credit-footer { margin: 0; padding: 1.25rem 1rem 0.5rem; text-align: center; font-size: 0.7rem; letter-spacing: 0.04em; opacity: 0.55; }
+.quran-credit-footer a { color: inherit; text-decoration: none; }
+
 /* ===== Global base — shared across landing page, dashboard, and all invitation themes ===== */
 
 *,

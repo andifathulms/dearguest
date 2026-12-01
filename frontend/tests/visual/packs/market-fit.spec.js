@@ -50,9 +50,12 @@ for (const variant of ['islam', 'kristen', 'katolik', 'umum']) {
     if (variant === 'islam') {
       await expect(page.locator('.hero-bismillah[lang=ar]')).toHaveCount(1)
       await expect(page.locator('.scripture-ref')).toHaveText('QS. Ar-Rum: 21')
-      await expect(page.locator('.scripture-source')).toContainText('Tanzil')
+      // Tanzil's terms: the credit stays on the page, once, at its end
+      await expect(page.locator('.quran-credit-footer a[href="https://tanzil.net"]')).toHaveCount(1)
+      await expect(page.locator('.scripture-source')).toHaveCount(0)
     } else {
       await expect(page.locator('[lang=ar]')).toHaveCount(0)
+      await expect(page.locator('.quran-credit-footer')).toHaveCount(0)
       expect(text).not.toMatch(/Assalamualaikum|Bismillah|Alhamdulillah|Jazakumullah|Insya Allah/i)
     }
     if (variant === 'kristen') await expect(page.locator('.scripture-ref')).toHaveText('Kejadian 2:24')
