@@ -90,3 +90,17 @@ class ActivationWallTests(APITestBase):
         self.assertEqual(self.client.get(url).status_code, 404)
         self.assertEqual(self.client.patch(url, {'theme': 'floral'}, format='json').status_code, 404)
         self.assertEqual(self.client.post(f'{url}activate/', {'code': 'X'}, format='json').status_code, 404)
+
+
+class CacheReleaseTests(APITestBase):
+    """A deploy never serves a payload the previous code built: keys carry the release."""
+
+    def test_payload_keys_change_with_the_release(self):
+        from django.test import override_settings
+        from apps.invitations import payload_cache
+        with override_settings(RELEASE='aaaaaaaaaaaa1111'):
+            before = payload_cache.payload_key(1, 'vowvella.id', None)
+            wishes = payload_cache.wishes_key(1, 1)
+        with override_settings(RELEASE='bbbbbbbbbbbb2222'):
+            self.assertNotEqual(payload_cache.payload_key(1, 'vowvella.id', None), before)
+            self.assertNotEqual(payload_cache.wishes_key(1, 1), wishes)

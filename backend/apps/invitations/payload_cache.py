@@ -11,7 +11,10 @@ hundreds open the same invitation (Phase 5 load test).
   page for WISHES_TTL under the invitation's RSVP version, bumped by any
   RSVP change (a new wish, moderation).
 The is-it-public check runs before the cache on every request, so expiry and
-deactivation take effect immediately."""
+deactivation take effect immediately. Every key carries the running release
+(settings.RELEASE, the git SHA deploy.sh sets), so a deploy or a rollback never
+serves a payload the previous code built."""
+from django.conf import settings
 from django.core.cache import cache
 from django.db.models.signals import post_delete, post_save
 
@@ -30,13 +33,17 @@ def _bump(key):
         cache.set(key, 1, timeout=None)
 
 
+def _release():
+    return (getattr(settings, 'RELEASE', '') or 'dev')[:12]
+
+
 def payload_key(invitation_id, host, variant):
-    return (f'inv:payload:{invitation_id}:{_version(f"inv:ver:{invitation_id}")}:{_version("inv:ver:all")}'
+    return (f'inv:payload:{_release()}:{invitation_id}:{_version(f"inv:ver:{invitation_id}")}:{_version("inv:ver:all")}'
             f':{host}:{variant or "-"}')
 
 
 def wishes_key(invitation_id, page):
-    return f'inv:wishes:{invitation_id}:{_version(f"inv:rsvp:{invitation_id}")}:{page or 1}'
+    return f'inv:wishes:{_release()}:{invitation_id}:{_version(f"inv:rsvp:{invitation_id}")}:{page or 1}'
 
 
 def _on_invitation_change(sender, instance, **kwargs):
