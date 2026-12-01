@@ -59,6 +59,7 @@ OWNERSHIP = {
     'api/site/marketing/': 'public',
     'api/coupons/validate/': 'public',
     'api/music-presets/': 'public',
+    'api/event-presets/': 'public',
     r'^media/(?P<path>.*)$': 'debug-only',   # Django serves media only with DEBUG; nginx in prod
     'api/auth/login/': 'public',
     'api/auth/refresh/': 'public',
