@@ -11,6 +11,7 @@ from rest_framework.pagination import PageNumberPagination
 from rest_framework.permissions import IsAuthenticated, AllowAny
 
 from rest_framework.views import APIView
+from .admin_access import is_admin
 from .models import MAX_PAX, Invitation, RSVP, Guest, Coupon, EventPreset, MusicPreset, find_guest, normalise_whatsapp
 from .serializers import MusicPresetSerializer
 from . import activity, audience, copy, csv_export, guest_import, ics, maps, moderation, payload_cache, themes, vouchers
@@ -32,7 +33,7 @@ def _owner_or_error(request, slug):
         invitation = Invitation.objects.get(slug=slug)
     except Invitation.DoesNotExist:
         return None, Response({'detail': 'Undangan tidak ditemukan.'}, status=status.HTTP_404_NOT_FOUND)
-    if invitation.couple_user != request.user and not request.user.is_staff:
+    if invitation.couple_user != request.user and not is_admin(request):
         return None, Response({'detail': 'Akses ditolak.'}, status=status.HTTP_403_FORBIDDEN)
     return invitation, None
 
@@ -57,14 +58,14 @@ def is_public(invitation):
     return invitation.is_active and date.today() <= invitation.expires_at
 
 
-def _public_or_404(slug, user=None):
+def _public_or_404(slug, request=None):
     """Invitation for guest-facing endpoints. Drafts and expired invitations
-    look exactly like missing ones (404), except to their owner or staff, so
+    look exactly like missing ones (404), except to their owner or the admin, so
     the editor's live preview still works."""
     invitation = Invitation.objects.filter(slug=slug).first()
     if invitation and (is_public(invitation) or (
-        user is not None and user.is_authenticated
-        and (user.is_staff or invitation.couple_user_id == user.id)
+        request is not None and request.user.is_authenticated
+        and (is_admin(request) or invitation.couple_user_id == request.user.id)
     )):
         return invitation, None
     return None, Response({'detail': 'Undangan tidak ditemukan.'}, status=status.HTTP_404_NOT_FOUND)
@@ -209,7 +210,7 @@ class PublicGuestView(APIView):
         cache.add(key, 0, timeout=3600)
         if cache.incr(key) > GUEST_LOOKUPS_PER_SLUG_PER_HOUR:
             return Response({'detail': 'Terlalu banyak permintaan.'}, status=status.HTTP_429_TOO_MANY_REQUESTS)
-        invitation, error = _public_or_404(slug, request.user)
+        invitation, error = _public_or_404(slug, request)
         if error:
             return error
         guest = find_guest(invitation, code)
@@ -236,7 +237,7 @@ class GuestOpenView(APIView):
         if not guest:
             return Response({'detail': 'Tidak ditemukan.'}, status=status.HTTP_404_NOT_FOUND)
         user = request.user
-        own = user.is_authenticated and (user.is_staff or invitation.couple_user_id == user.id)
+        own = user.is_authenticated and (is_admin(request) or invitation.couple_user_id == user.id)
         if own or is_crawler(request.META.get('HTTP_USER_AGENT')) or not has_feature(invitation, 'open_tracking'):
             return Response(status=status.HTTP_204_NO_CONTENT)
         # Keyed on the guest only (no IP): a repeat within the window is the same open.
@@ -293,7 +294,7 @@ class WishesListView(generics.ListAPIView):
     pagination_class = WishesPagination
 
     def list(self, request, *args, **kwargs):
-        self.invitation, error = _public_or_404(self.kwargs['slug'], request.user)
+        self.invitation, error = _public_or_404(self.kwargs['slug'], request)
         if error:
             return error
         key = payload_cache.wishes_key(self.invitation.pk, request.query_params.get('page'))
@@ -312,12 +313,12 @@ class EventCalendarView(APIView):
     permission_classes = [AllowAny]
 
     def get(self, request, slug, pk):
-        invitation, error = _public_or_404(slug, request.user)
+        invitation, error = _public_or_404(slug, request)
         if error:
             return error
         event = invitation.events.filter(pk=pk).first()
         user = request.user
-        own = user.is_authenticated and (user.is_staff or invitation.couple_user_id == user.id)
+        own = user.is_authenticated and (is_admin(request) or invitation.couple_user_id == user.id)
         if event and not own and not audience.sees(event.groups, find_guest(invitation, request.query_params.get('g'))):
             event = None   # an event for other groups looks like a missing one
         if not event:
@@ -435,6 +436,6 @@ class GuestDetailView(generics.RetrieveUpdateDestroyAPIView):
     def get_queryset(self):
         qs = Guest.objects.filter(invitation__slug=self.kwargs['slug'])
         user = self.request.user
-        if not user.is_staff:
+        if not is_admin(self.request):
             qs = qs.filter(invitation__couple_user=user)
         return qs

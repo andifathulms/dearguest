@@ -93,7 +93,7 @@ class MyGiftList(_OwnInvitationOnly, generics.ListAPIView):
     pagination_class = None
 
     def get_queryset(self):
-        return _owned(self.request.user, self.kwargs['slug']).gift_confirmations.select_related('guest')
+        return _owned(self.request, self.kwargs['slug']).gift_confirmations.select_related('guest')
 
     def list(self, request, *args, **kwargs):
         qs = self.get_queryset()
@@ -115,4 +115,4 @@ class MyGiftDetail(_OwnInvitationOnly, generics.UpdateAPIView, generics.DestroyA
     http_method_names = ['patch', 'delete']
 
     def get_queryset(self):
-        return _owned(self.request.user, self.kwargs['slug']).gift_confirmations.all()
+        return _owned(self.request, self.kwargs['slug']).gift_confirmations.all()

@@ -11,10 +11,12 @@ from django.utils import timezone
 from rest_framework import generics, status
 from rest_framework.views import APIView
 from rest_framework.response import Response
+from django.core.cache import cache
 from django.db import transaction
 from rest_framework.exceptions import NotFound, PermissionDenied, ValidationError
 from rest_framework.permissions import IsAuthenticated
 
+from .admin_access import is_admin
 from .models import Invitation, Couple, Event, Story, Photo, BankAccount, CoupleProfile, MusicPreset, Plan, RSVP, AddOn
 from .serializers import (
     EditorInvitationSerializer,
@@ -30,12 +32,19 @@ from .serializers import (
 )
 
 
-def _owned(user, slug):
-    """The invitation with this slug if the user owns it (or is staff), else None."""
+def _owned(request, slug):
+    """The invitation with this slug if the user owns it, else None. The owner of
+    Vowvella, signed in through the backoffice, may open any (admin_access); a
+    change they make to a couple's invitation is recorded in the activity feed."""
     qs = Invitation.objects.filter(slug=slug)
-    if not user.is_staff:
-        qs = qs.filter(couple_user=user)
-    return qs.first()
+    admin = is_admin(request)
+    if not admin:
+        qs = qs.filter(couple_user=request.user)
+    inv = qs.first()
+    if (inv and admin and inv.couple_user_id != request.user.id and request.method not in ('GET', 'HEAD', 'OPTIONS')
+            and cache.add(f'admin_edit_{request.user.pk}_{inv.pk}', 1, timeout=30 * 60)):   # once per sitting, not per autosave
+        activity.record('staff_action', inv, request.user, actor='staff', action='Admin mengubah undangan pasangan')
+    return inv
 
 
 class MyInvitationsView(APIView):
@@ -44,7 +53,7 @@ class MyInvitationsView(APIView):
 
     def get(self, request):
         profile, _ = CoupleProfile.objects.get_or_create(user=request.user)
-        if request.user.is_staff:
+        if is_admin(request):
             qs = Invitation.objects.all()
             max_invitations = max(qs.count(), 1)
         else:
@@ -55,7 +64,7 @@ class MyInvitationsView(APIView):
 
     def post(self, request):
         profile, _ = CoupleProfile.objects.get_or_create(user=request.user)
-        if not request.user.is_staff and request.user.invitations.count() >= profile.max_invitations:
+        if not is_admin(request) and request.user.invitations.count() >= profile.max_invitations:
             return Response(
                 {'detail': f'Batas undangan tercapai ({profile.max_invitations}). Upgrade ke paket Bisnis untuk membuat 2 undangan.'},
                 status=status.HTTP_403_FORBIDDEN,
@@ -77,13 +86,13 @@ class MyInvitationDetailView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request, slug):
-        inv = _owned(request.user, slug)
+        inv = _owned(request, slug)
         if not inv:
             return Response({'detail': 'Undangan tidak ditemukan.'}, status=status.HTTP_404_NOT_FOUND)
         return Response(EditorInvitationSerializer(inv, context={'request': request}).data)
 
     def patch(self, request, slug):
-        inv = _owned(request.user, slug)
+        inv = _owned(request, slug)
         if not inv:
             return Response({'detail': 'Undangan tidak ditemukan.'}, status=status.HTTP_404_NOT_FOUND)
         serializer = InvitationSettingsSerializer(inv, data=request.data, partial=True, context={'request': request})
@@ -99,7 +108,7 @@ class MyInvitationDetailView(APIView):
         return Response(EditorInvitationSerializer(inv, context={'request': request}).data)
 
     def delete(self, request, slug):
-        inv = _owned(request.user, slug)
+        inv = _owned(request, slug)
         if not inv:
             return Response({'detail': 'Undangan tidak ditemukan.'}, status=status.HTTP_404_NOT_FOUND)
         # Live or paid-for invitations can only be removed by staff in the admin,
@@ -118,7 +127,7 @@ class MusicPresetSelectView(APIView):
     permission_classes = [IsAuthenticated]
 
     def post(self, request, slug):
-        inv = _owned(request.user, slug)
+        inv = _owned(request, slug)
         if not inv:
             return Response({'detail': 'Undangan tidak ditemukan.'}, status=status.HTTP_404_NOT_FOUND)
         preset_id = request.data.get('preset_id')
@@ -135,7 +144,7 @@ class MusicPresetSelectView(APIView):
 
     def delete(self, request, slug):
         """Remove all background music: the chosen preset and any uploaded track."""
-        inv = _owned(request.user, slug)
+        inv = _owned(request, slug)
         if not inv:
             return Response({'detail': 'Undangan tidak ditemukan.'}, status=status.HTTP_404_NOT_FOUND)
         inv.music_preset = None
@@ -183,7 +192,7 @@ class RequestActivationView(APIView):
     permission_classes = [IsAuthenticated]
 
     def post(self, request, slug):
-        inv = _owned(request.user, slug)
+        inv = _owned(request, slug)
         if not inv:
             return Response({'detail': 'Undangan tidak ditemukan.'}, status=status.HTTP_404_NOT_FOUND)
         if inv.is_active:
@@ -213,7 +222,7 @@ class RequestAddonsView(APIView):
     permission_classes = [IsAuthenticated]
 
     def post(self, request, slug):
-        inv = _owned(request.user, slug)
+        inv = _owned(request, slug)
         if not inv:
             return Response({'detail': 'Undangan tidak ditemukan.'}, status=status.HTTP_404_NOT_FOUND)
         if not inv.is_active:
@@ -246,7 +255,7 @@ class MyVoucherView(APIView):
         return super().get_throttles() if self.request.method == 'POST' else []
 
     def _inv(self, request, slug):
-        inv = _owned(request.user, slug)
+        inv = _owned(request, slug)
         if not inv:
             raise NotFound('Undangan tidak ditemukan.')
         return inv
@@ -277,7 +286,7 @@ class ActivateView(APIView):
     throttle_scope = 'activate'
 
     def post(self, request, slug):
-        inv = _owned(request.user, slug)
+        inv = _owned(request, slug)
         if not inv:
             return Response({'detail': 'Undangan tidak ditemukan.'}, status=status.HTTP_404_NOT_FOUND)
         if inv.is_active:
@@ -306,14 +315,14 @@ class MyCoupleView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request, slug):
-        inv = _owned(request.user, slug)
+        inv = _owned(request, slug)
         if not inv:
             return Response({'detail': 'Undangan tidak ditemukan.'}, status=status.HTTP_404_NOT_FOUND)
         couple, _ = Couple.objects.get_or_create(invitation=inv)
         return Response(CoupleWriteSerializer(couple, context={'request': request}).data)
 
     def put(self, request, slug):
-        inv = _owned(request.user, slug)
+        inv = _owned(request, slug)
         if not inv:
             return Response({'detail': 'Undangan tidak ditemukan.'}, status=status.HTTP_404_NOT_FOUND)
         couple, _ = Couple.objects.get_or_create(invitation=inv)
@@ -329,7 +338,7 @@ class _OwnInvitationOnly:
 
     def initial(self, request, *args, **kwargs):
         super().initial(request, *args, **kwargs)
-        if not _owned(request.user, kwargs['slug']):
+        if not _owned(request, kwargs['slug']):
             raise NotFound('Undangan tidak ditemukan.')
 
 
@@ -339,7 +348,7 @@ class _OwnedChildList(_OwnInvitationOnly, generics.ListCreateAPIView):
     related_name = None
 
     def _inv(self):
-        return _owned(self.request.user, self.kwargs['slug'])
+        return _owned(self.request, self.kwargs['slug'])
 
     def get_queryset(self):
         inv = self._inv()
@@ -359,7 +368,7 @@ class _OwnedChildDetail(_OwnInvitationOnly, generics.RetrieveUpdateDestroyAPIVie
     model = None
 
     def get_queryset(self):
-        inv = _owned(self.request.user, self.kwargs['slug'])
+        inv = _owned(self.request, self.kwargs['slug'])
         if not inv:
             return self.model.objects.none()
         return self.model.objects.filter(invitation=inv)
@@ -448,7 +457,7 @@ class MyWishList(_OwnInvitationOnly, generics.ListAPIView):
     pagination_class = None
 
     def get_queryset(self):
-        inv = _owned(self.request.user, self.kwargs['slug'])
+        inv = _owned(self.request, self.kwargs['slug'])
         if not inv:
             return RSVP.objects.none()
         return inv.rsvps.exclude(wishes='').order_by('-submitted_at', '-id')
@@ -462,7 +471,7 @@ class MyWishDetail(_OwnInvitationOnly, generics.UpdateAPIView, generics.DestroyA
     http_method_names = ['patch', 'delete']
 
     def get_queryset(self):
-        inv = _owned(self.request.user, self.kwargs['slug'])
+        inv = _owned(self.request, self.kwargs['slug'])
         return inv.rsvps.exclude(wishes='') if inv else RSVP.objects.none()
 
     def perform_update(self, serializer):
@@ -482,7 +491,7 @@ class ExportView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request, slug):
-        inv = _owned(request.user, slug)
+        inv = _owned(request, slug)
         if not inv:
             return Response({'detail': 'Undangan tidak ditemukan.'}, status=status.HTTP_404_NOT_FOUND)
         if not recently_authenticated(request):

@@ -96,7 +96,9 @@ class PreviewTests(PublicStatusBase):
         self.assertEqual(res.status_code, 200)
         self.assertEqual(res.data['slug'], 'draft')
 
-    def test_staff_can_read_any_draft_wishes(self):
-        staff = User.objects.create_user('staff', password='x-Strong-pass-91', is_staff=True)
-        self.login(staff)
+    def test_only_the_admin_reads_any_draft_wishes(self):
+        # Staff through the couples' login (no TOTP) is just a stranger here.
+        self.login(User.objects.create_user('staff', password='x-Strong-pass-91', is_staff=True))
+        self.assertEqual(self.client.get('/api/invitations/draft/wishes/').status_code, 404)
+        self.login_admin()
         self.assertEqual(self.client.get('/api/invitations/draft/wishes/').status_code, 200)

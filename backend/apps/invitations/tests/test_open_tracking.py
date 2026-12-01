@@ -37,12 +37,12 @@ class OpenTrackingTests(APITestBase):
         self.assertEqual(self.guest.first_opened_at, first)
         self.assertGreaterEqual(self.guest.last_opened_at, first)
 
-    def test_crawlers_and_the_couple_are_ignored(self):
+    def test_crawlers_the_couple_and_the_admin_are_ignored(self):
         for ua in ('WhatsApp/2.23.20.0 A', 'facebookexternalhit/1.1', 'TelegramBot (like TwitterBot)'):
             self.assertEqual(self.open(ua).status_code, 204)
         self.login(self.owner)
         self.open()
-        self.login(User.objects.create_user('staff', password='x-Strong-pass-91', is_staff=True))
+        self.login_admin()
         self.open()
         self.guest.refresh_from_db()
         self.assertEqual(self.guest.open_count, 0)

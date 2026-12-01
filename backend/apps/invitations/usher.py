@@ -30,6 +30,7 @@ from . import audience, csv_export
 from .copy import event_label
 from .editor_views import _owned
 from .headcount import _latest_answers, summarise
+from .admin_access import is_admin
 from .models import Guest, Invitation, find_guest
 from .throttling import ClientIPScopedRateThrottle
 from .views import _owner_or_error
@@ -86,7 +87,7 @@ class _UsherView(APIView):
         if inv is None:
             return Response({'detail': 'Link penerima tamu tidak ditemukan atau sudah dimatikan.'}, status=status.HTTP_404_NOT_FOUND)
         user = request.user
-        own = user.is_authenticated and (user.is_staff or inv.couple_user_id == user.id)
+        own = user.is_authenticated and (is_admin(request) or inv.couple_user_id == user.id)
         if not own and not has_feature(inv, 'guest_book'):
             # The couple can set up and rehearse; the ushers' link works once
             # the Buku Tamu Digital add-on is paid.
@@ -292,13 +293,13 @@ class MyUsherView(APIView):
                 'paid': has_feature(inv, 'guest_book')}
 
     def get(self, request, slug):
-        inv = _owned(request.user, slug)
+        inv = _owned(request, slug)
         if not inv:
             return Response({'detail': 'Undangan tidak ditemukan.'}, status=status.HTTP_404_NOT_FOUND)
         return Response(self._body(inv))
 
     def patch(self, request, slug):
-        inv = _owned(request.user, slug)
+        inv = _owned(request, slug)
         if not inv:
             return Response({'detail': 'Undangan tidak ditemukan.'}, status=status.HTTP_404_NOT_FOUND)
         data = request.data

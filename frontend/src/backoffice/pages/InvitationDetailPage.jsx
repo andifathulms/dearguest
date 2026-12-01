@@ -3,7 +3,7 @@ import { getTheme } from '../../themes/registry.js'
 import { invitationUrl } from '../../utils/publicUrl.js'
 import {
   ActionButton, Badge, Card, CopyButton, Data, Empty, PageHead, StatusBadge, TIER, date, dateTime, num, rupiah,
-  staffPost, useStaff, useTitle, waLink,
+  staffPost, useMe, useStaff, useTitle, waLink,
 } from '../ui.jsx'
 import { FeedList } from './ActivityPage.jsx'
 
@@ -16,6 +16,8 @@ export default function InvitationDetailPage() {
 
 function Detail({ d, reload }) {
   const act = action => () => staffPost(`invitations/${d.id}/action/`, { action })
+  // Only the owner may open a couple's editor, with this backoffice session (admin_access.py).
+  const owner = useMe()?.role === 'owner'
   const cover = getTheme(d.theme)?.previewImage
   return (
     <>
@@ -23,6 +25,12 @@ function Detail({ d, reload }) {
       <PageHead eyebrow={d.slug} title={d.names || d.slug}
         lead={`${d.theme_name} · ${TIER[d.tier]} · menikah ${date(d.wedding_date)}`}>
         <a className="dg-btn dg-btn-line dg-btn-sm" href={invitationUrl(d.slug)} target="_blank" rel="noopener noreferrer">Buka halaman ↗</a>
+        {owner && (
+          <a className="dg-btn dg-btn-primary dg-btn-sm" href={`/dashboard/${d.slug}/edit`} target="_blank" rel="noopener noreferrer"
+            title="Buka editor pasangan untuk membantu mengisi. Perubahan tercatat di Aktivitas.">
+            Edit undangan ↗
+          </a>
+        )}
         {d.whatsapp && (
           <a className="dg-btn dg-btn-wa dg-btn-sm" href={waLink(d.whatsapp.intl)} target="_blank" rel="noopener noreferrer">
             WhatsApp {d.whatsapp.number}

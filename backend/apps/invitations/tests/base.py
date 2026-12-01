@@ -63,3 +63,16 @@ class APITestBase(TestCase):
 
     def login(self, user):
         self.client.force_authenticate(user)
+
+    def login_admin(self, username='pemilik'):
+        """The owner (a superuser) signed in through the backoffice's staff login, the
+        only session that may open any couple's invitation (admin_access)."""
+        from django.contrib.auth.models import User
+        from django.test import override_settings
+        from rest_framework.test import APIClient
+        user = User.objects.create_user(username, password='x-Strong-pass-91', is_staff=True, is_superuser=True)
+        self.client = APIClient()
+        with override_settings(ADMIN_REQUIRE_OTP=False):
+            res = self.client.post('/api/staff/login/', {'username': username, 'password': 'x-Strong-pass-91'}, format='json')
+        assert res.status_code == 200, res.content
+        return user

@@ -150,6 +150,10 @@ Vowvella's own operator app. It is separate from the Django admin, which stays t
 - **Roles:** the owner is a superuser and sees revenue (`invitations.view_payment`), payments and reset links.
   Helpers get `is_staff` plus the **Staf** group (migrations 0054/0055), which can record a payment but never see
   amounts.
+- **Editing a couple's invitation:** only the owner, signed in through the backoffice (`admin_access.is_admin`:
+  a superuser with the `staff_otp` claim). The invitation page's "Edit undangan" opens `/dashboard/<slug>/edit`
+  with the same session; edits are recorded in Aktivitas (once per sitting). Helpers, and staff through the
+  couples' login, get no access to couples' invitations (it used to be any `is_staff`).
 - **Activity:** `ActivityEvent` holds ids and small facts only, never guest names, numbers or wish text. Record new
   events with `activity.record()`.
 - **Jenis acara** (`EventPreset`, migration 0065): names the editor offers after the built-in event types
