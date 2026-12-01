@@ -127,6 +127,7 @@ class Invitation(models.Model):
     def from_db(cls, db, field_names, values):
         inv = super().from_db(db, field_names, values)
         inv._loaded_wedding_date = inv.wedding_date  # to spot date changes in save()
+        inv._loaded_is_active = inv.is_active        # to spot a switch-off in save()
         return inv
 
     def save(self, *args, **kwargs):
@@ -142,13 +143,23 @@ class Invitation(models.Model):
             from django.utils import timezone
             self.activated_at = timezone.now()
 
+        # Switched off (backoffice, admin action or list): the activation code is void,
+        # so the couple can't put it back up by typing the old code (ActivateView).
+        # Going live again takes staff: a new code, or Aktifkan.
+        voids_code = getattr(self, '_loaded_is_active', False) and not self.is_active and bool(self.activation_code)
+        if voids_code:
+            self.activation_code = ''
+
         update_fields = kwargs.get('update_fields')
+        if update_fields is not None and voids_code:
+            kwargs['update_fields'] = update_fields = {*update_fields, 'activation_code'}
         if update_fields is not None and 'wedding_date' in update_fields:
             kwargs['update_fields'] = update_fields = {*update_fields, 'expires_at'}
         if update_fields is not None and stamp_activation:
             kwargs['update_fields'] = {*update_fields, 'activated_at'}
         super().save(*args, **kwargs)
         self._loaded_wedding_date = self.wedding_date
+        self._loaded_is_active = self.is_active
 
     def __str__(self):
         return self.slug
