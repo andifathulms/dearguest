@@ -1,8 +1,11 @@
 // The editor's live preview follows theme and photo-filter changes: the
 // preview re-renders from the draft at once, and the change autosaves.
 // Uses a stateful stub backend (stub.js): PATCH updates what the next GET returns.
+import fs from 'fs'
 import { test, expect } from '@playwright/test'
 import { SLUG, stubEditor } from './stub.js'
+
+const FIXTURE = JSON.parse(fs.readFileSync(new URL('./fixtures/invitation.json', import.meta.url), 'utf8'))
 
 test('live preview follows theme and photo-filter changes', async ({ page }) => {
   const state = await stubEditor(page)
@@ -72,4 +75,26 @@ test('a step click lands both sides; an unsaved map link shows in the preview', 
   await page.fill('#evt-0-maps', 'Gedung Graha https://maps.app.goo.gl/AbCdEf123')
   await expect(page.locator('#sec-acara')).toContainText('Link Google Maps terbaca')
   await expect(preview.locator('a.event-maps-link[href="https://maps.app.goo.gl/AbCdEf123"]').first()).toBeAttached()
+})
+
+test('photos added while the preview shows the gallery appear at once', async ({ page }) => {
+  await stubEditor(page)
+  await page.goto(`/dashboard/${SLUG}/edit`)
+  const preview = page.frameLocator('iframe[title="Pratinjau undangan"]')
+  await expect(page.locator('.ed-bar')).toBeVisible()
+  test.skip(await page.locator('.ed-bottom').isVisible(), 'desktop: the preview sits beside the form')
+  // The reveal state is framer-motion logic, the same in every engine; headless WebKit's
+  // in-view check inside an iframe is unreliable here (it fires in some runs, not others).
+  test.skip(test.info().project.name.startsWith('webkit'), 'Chromium covers the logic')
+  await expect(preview.locator('.pk-root')).toBeVisible({ timeout: 15_000 })
+  const post = msg => page.evaluate(m => document.querySelector('iframe[title="Pratinjau undangan"]')
+    .contentWindow.postMessage(m, location.origin), msg)
+  // One photo, revealed in view; then the couple adds four more.
+  await post({ type: 'vv:draft', invitation: { ...FIXTURE, theme: 'floral', photos: FIXTURE.photos.slice(0, 1) } })
+  await post({ type: 'vv:focus', section: 'galeri' })
+  // the section fades in first, then its photos (WebKit takes ~3 s here)
+  await expect(preview.locator('.gallery-item').first()).toHaveCSS('opacity', '1', { timeout: 15_000 })
+  await post({ type: 'vv:draft', invitation: { ...FIXTURE, theme: 'floral', photos: FIXTURE.photos } })
+  await expect(preview.locator('.gallery-item')).toHaveCount(FIXTURE.photos.length)
+  for (const item of await preview.locator('.gallery-item').all()) await expect(item).toHaveCSS('opacity', '1')
 })

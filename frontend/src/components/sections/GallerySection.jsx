@@ -16,6 +16,12 @@ const container = {
 
 const SWIPE_PX = 50
 
+// Rendered widths in the editorial layout (variants.css): the first of every five
+// is full width, the fourth two thirds, the rest half or less. Other layouts show
+// two across, so the wide guesses only make those photos sharper.
+const SIZES = ['(min-width: 900px) 720px, 100vw', '(min-width: 900px) 33vw, 50vw', '(min-width: 900px) 33vw, 50vw',
+  '(min-width: 900px) 480px, 67vw', '(min-width: 900px) 33vw, 50vw']
+
 // A photo taller than it is wide: a layout's wide frames keep it upright instead
 // of cutting the couple off at the chest (variants.css, editorial).
 const shape = photo => {
@@ -123,6 +129,10 @@ export default function GallerySection({ photos }) {
   const item = photoReveal(useReducedMotion())
   const [index, setIndex] = useState(null)
   const opener = useRef(null)
+  // Revealed once, then held: a photo added later (the editor's live preview)
+  // mounts straight into the shown state instead of waiting for an in-view
+  // check that has already fired.
+  const [seen, setSeen] = useState(false)
 
   if (!photos || photos.length === 0) return null
   return (
@@ -132,7 +142,8 @@ export default function GallerySection({ photos }) {
         className="gallery-grid"
         variants={container}
         initial="hidden"
-        whileInView="show"
+        animate={seen ? 'show' : 'hidden'}
+        onViewportEnter={() => setSeen(true)}
         viewport={{ once: true }}
       >
         {photos.map((photo, i) => (
@@ -140,7 +151,7 @@ export default function GallerySection({ photos }) {
             <ResponsiveImg
               src={photo.image}
               meta={photo.image_meta}
-              sizes="(min-width: 900px) 33vw, 50vw"
+              sizes={SIZES[i % 5]}
               alt={photo.caption || t('gallery.photo')}
               loading="lazy"
               decoding="async"
