@@ -1,3 +1,4 @@
+import { Fragment } from 'react'
 import { formatDateOnly } from '../../../../utils/dates.js'
 import ThemeAsset from '../ThemeAsset.jsx'
 import Monogram from '../Monogram.jsx'
@@ -6,13 +7,24 @@ import { useCopy } from '../../../../copy/CopyContext.jsx'
 
 // A name split into per-letter spans so `css` openings can type it on.
 // The visible text stays a single readable string for assistive tech.
+// Letters are grouped into words that never break inside: a long name wraps
+// between its words ("Dewanti Giant / Tiana"), not mid-word ("Ti / ana").
+const WORD = { display: 'inline-block', whiteSpace: 'nowrap' }
+
 function TypedName({ text, offset, step }) {
+  let i = offset
+  const char = ch => (
+    <span key={i} className="pk-char" aria-hidden="true" style={{ '--i': i++ }}>
+      {ch === ' ' ? '\u00a0' : ch}
+    </span>
+  )
   return (
     <span className="pk-typed" aria-label={text} style={{ '--char-step': step }}>
-      {[...text].map((ch, i) => (
-        <span key={i} className="pk-char" aria-hidden="true" style={{ '--i': offset + i }}>
-          {ch === ' ' ? ' ' : ch}
-        </span>
+      {text.split(' ').map((word, w) => (
+        <Fragment key={w}>
+          {w > 0 && char(' ')}
+          <span style={WORD}>{[...word].map(char)}</span>
+        </Fragment>
       ))}
     </span>
   )
