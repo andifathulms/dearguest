@@ -231,6 +231,18 @@ class Couple(models.Model):
     groom_mother = models.CharField(max_length=150, blank=True)
     groom_mother_deceased = models.BooleanField(default=False)
     groom_instagram = models.CharField(max_length=30, blank=True, validators=[validate_instagram])
+    # The name fields above are what the cover, hero and monogram show (short, e.g.
+    # "Dewanti"); the full name, when given, is printed under the profile photo.
+    bride_full_name = models.CharField(max_length=200, blank=True)
+    groom_full_name = models.CharField(max_length=200, blank=True)
+    # The groom's name and photo come first everywhere (cover, hero, profiles), for
+    # families who write it that way. Default: the bride first.
+    groom_first = models.BooleanField(default=False)
+
+    def ordered_names(self):
+        """(first, second): the two names as the invitation prints them."""
+        pair = (self.bride_name, self.groom_name)
+        return pair[::-1] if self.groom_first else pair
 
     def __str__(self):
         return f"{self.bride_name} & {self.groom_name}"

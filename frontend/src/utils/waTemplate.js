@@ -3,6 +3,7 @@
 // variables filled in per guest. Pure, so it runs under `node --test`; the
 // caller passes `t` (makeT(variant)).
 import { formatEventDate, formatEventTime } from './dates.js'
+import { orderedNames } from './coupleOrder.js'
 
 export const VARIABLES = [
   { key: 'nama', label: 'nama tamu' },
@@ -34,7 +35,7 @@ export function renderMessage(text, vars) {
 
 // Variables shared by every guest of an invitation. `event` is the primary event.
 export function invitationVars({ couple, event, t, eventLabel }) {
-  const names = [couple?.bride_name, couple?.groom_name].filter(Boolean).join(' & ')
+  const names = orderedNames(couple).filter(Boolean).join(' & ')
   return {
     pasangan: names,
     acara: event ? eventLabel(event, t) : '',

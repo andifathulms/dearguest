@@ -122,8 +122,8 @@ def preview(inv, guest=None):
     data = og.preview_data(inv, guest)
     variant = inv.copy_variant
     couple = _couple(inv)
-    names = {'bride': (couple.bride_name if couple else '') or '',
-             'groom': (couple.groom_name if couple else '') or ''}
+    first, second = couple.ordered_names() if couple else ('', '')
+    names = {'bride': first or '', 'groom': second or ''}   # in print order (Couple.groom_first)
     if not (names['bride'] and names['groom']):
         title = t('og.label', variant)
     elif guest:

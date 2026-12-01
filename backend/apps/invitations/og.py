@@ -76,8 +76,9 @@ def preview_data(invitation, guest=None):
         'art': _pack_fingerprint(invitation.theme),
         'variant': variant,
         'label': t('og.label', variant),
-        'bride': (couple.bride_name if couple else '').strip(),
-        'groom': (couple.groom_name if couple else '').strip(),
+        # 'bride' and 'groom' are the first and second name as printed (Couple.groom_first)
+        'bride': (couple.ordered_names()[0] if couple else '').strip(),
+        'groom': (couple.ordered_names()[1] if couple else '').strip(),
         'date': date_text(event) if event else '',
         'event': event_line(event, variant) if event else '',
         'to': t('og.to', variant) if guest else '',

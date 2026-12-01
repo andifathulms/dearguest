@@ -5,6 +5,7 @@ import ThemeAsset from '../../themes/packs/_system/ThemeAsset.jsx'
 import Monogram from '../../themes/packs/_system/Monogram.jsx'
 import { useCopy } from '../../copy/CopyContext.jsx'
 import ResponsiveImg from '../ui/ResponsiveImg.jsx'
+import { people } from '../../utils/coupleOrder.js'
 
 // "Bapak Suryadi (Alm.) & Ibu Lestari (Almh.)" from the structured fields,
 // else the couple's own free-text line.
@@ -54,7 +55,8 @@ function PersonCard({ couple, person, delay }) {
       ))}
       {/* Without a photo, a pack's painted attire (prompts/scenes) stands in for the portrait. */}
       {!photo && attire && <ThemeAsset slot={`attire-${person}`} className="pk-attire" />}
-      <h3 className="profile-name">{name}</h3>
+      {/* The full name, when given, under the photo; the short one is the cover's. */}
+      <h3 className="profile-name">{couple[`${person}_full_name`] || name}</h3>
       {parents && parents !== '-' && <p className="profile-parents">{childOf}<br />{parents}</p>}
       {instagram && (
         <a className="profile-instagram" href={`https://www.instagram.com/${encodeURIComponent(instagram)}/`} target="_blank" rel="noopener noreferrer">
@@ -70,14 +72,15 @@ export default function ProfileSection({ couple }) {
   const pack = usePack()
   const { t } = useCopy()
   if (!couple) return null
+  const [first, second] = people(couple)
   return (
     <section className="profile-section">
       <SectionTitle>{t('profile.title')}</SectionTitle>
       <div className="profile-grid">
-        <PersonCard couple={couple} person="bride" delay={0} />
+        <PersonCard couple={couple} person={first} delay={0} />
         {/* Packs show the monogram; legacy themes get no ornament (was an emoji). */}
         <div className="profile-divider" aria-hidden="true">{pack && <Monogram couple={couple} />}</div>
-        <PersonCard couple={couple} person="groom" delay={0.2} />
+        <PersonCard couple={couple} person={second} delay={0.2} />
       </div>
     </section>
   )

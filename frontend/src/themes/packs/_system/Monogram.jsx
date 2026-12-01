@@ -1,5 +1,6 @@
 import ThemeAsset from './ThemeAsset.jsx'
 import { usePack } from './ThemeContext.jsx'
+import { orderedNames } from '../../../utils/coupleOrder.js'
 
 const initial = name => (name || '').trim().charAt(0).toUpperCase()
 
@@ -8,8 +9,7 @@ const initial = name => (name || '').trim().charAt(0).toUpperCase()
 // takes the frame's place. Without either the initials stand alone.
 export default function Monogram({ couple, className = '' }) {
   const wreath = Boolean(usePack()?.pack.manifest.slots?.['monogram-wreath'])
-  const a = initial(couple?.bride_name)
-  const b = initial(couple?.groom_name)
+  const [a, b] = orderedNames(couple).map(initial)
   if (!a && !b) return null
   return (
     <div className={`pk-monogram${wreath ? ' pk-monogram--wreath' : ''} ${className}`.trim()} aria-hidden="true">

@@ -249,7 +249,7 @@ function GiftExtrasCard({ inv, patchInv }) {
 }
 
 /* ---------------- Couple ---------------- */
-const PERSON_KEYS = ['name', 'parents', 'bio', 'child_order', 'father', 'father_deceased', 'mother', 'mother_deceased', 'instagram']
+const PERSON_KEYS = ['name', 'full_name', 'parents', 'bio', 'child_order', 'father', 'father_deceased', 'mother', 'mother_deceased', 'instagram']
 
 function PersonFields({ person, label, f, set, photo, pendingPhoto, onPhoto }) {
   const id = k => `cpl-${person}-${k}`
@@ -257,7 +257,12 @@ function PersonFields({ person, label, f, set, photo, pendingPhoto, onPhoto }) {
   const on = k => e => set(`${person}_${k}`, e.target.type === 'checkbox' ? e.target.checked : e.target.value)
   return (
     <div>
-      <div className="ed-field"><label htmlFor={id('name')}>Nama {label}</label><input id={id('name')} className="ed-input" value={v('name')} onChange={on('name')} /></div>
+      <div className="ed-field"><label htmlFor={id('name')}>Nama panggilan {label}</label><input id={id('name')} className="ed-input" value={v('name')} onChange={on('name')} placeholder={person === 'bride' ? 'mis. Dewanti' : 'mis. Refka'} />
+        <p className="ed-hint">Di sampul, hero, dan inisial.</p>
+      </div>
+      <div className="ed-field"><label htmlFor={id('full')}>Nama lengkap (opsional)</label><input id={id('full')} className="ed-input" value={v('full_name')} onChange={on('full_name')} placeholder="beserta gelar, jika ada" />
+        <p className="ed-hint">Di bawah foto. Kosongkan untuk memakai nama panggilan.</p>
+      </div>
       <div className="ed-field"><label htmlFor={id('order')}>Anak ke- (opsional)</label><input id={id('order')} className="ed-input" value={v('child_order')} onChange={on('child_order')} placeholder="pertama, kedua, bungsu" /></div>
       <div className="ed-field"><label htmlFor={id('father')}>Nama ayah</label><input id={id('father')} className="ed-input" value={v('father')} onChange={on('father')} placeholder="tanpa &quot;Bapak&quot;" />
         <label className="ed-check"><input type="checkbox" checked={Boolean(v('father_deceased'))} onChange={on('father_deceased')} /> Sudah wafat (Alm.)</label>
@@ -278,8 +283,8 @@ function PersonFields({ person, label, f, set, photo, pendingPhoto, onPhoto }) {
 function CoupleSection({ inv, patchInv, notify }) {
   const c = inv.couple || {}
   const { track } = useEditor()
-  const { f, set } = useAutosaveForm('couple', Object.fromEntries(['bride', 'groom'].flatMap(person =>
-    PERSON_KEYS.map(k => [`${person}_${k}`, c[`${person}_${k}`] ?? (k.endsWith('deceased') ? false : '')]))), {
+  const { f, set } = useAutosaveForm('couple', Object.fromEntries([['groom_first', Boolean(c.groom_first)], ...['bride', 'groom'].flatMap(person =>
+    PERSON_KEYS.map(k => [`${person}_${k}`, c[`${person}_${k}`] ?? (k.endsWith('deceased') ? false : '')]))]), {
     save: changed => api.put(`/my/invitations/${inv.slug}/couple/`, changed).then(r => r.data),
     onSaved: data => patchInv(prev => ({ couple: { ...(prev.couple || {}), ...data } })),
   })
@@ -302,6 +307,13 @@ function CoupleSection({ inv, patchInv, notify }) {
     <div className="ed-card">
       <h2>Mempelai</h2>
       <p className="ed-card-sub">Nama, orang tua, bio, dan foto kedua mempelai.</p>
+      <div className="ed-field">
+        <label className="ed-check" htmlFor="cpl-groom-first">
+          <input id="cpl-groom-first" type="checkbox" checked={f.groom_first} onChange={e => set('groom_first', e.target.checked)} />
+          Mempelai pria disebut lebih dulu
+        </label>
+        <p className="ed-hint">Nama dan foto pria tampil pertama di sampul, hero, dan profil. Biasanya wanita lebih dulu.</p>
+      </div>
       <div className="ed-row2">
         <PersonFields person="bride" label="mempelai wanita" f={f} set={set} photo={c.bride_photo} pendingPhoto={photos.bride_photo} onPhoto={file => setCropping({ field: 'bride_photo', file })} />
         <PersonFields person="groom" label="mempelai pria" f={f} set={set} photo={c.groom_photo} pendingPhoto={photos.groom_photo} onPhoto={file => setCropping({ field: 'groom_photo', file })} />

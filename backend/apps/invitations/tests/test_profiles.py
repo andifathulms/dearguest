@@ -18,6 +18,26 @@ class CoupleProfileApiTests(APITestBase):
         body = {'bride_name': 'Andini', 'bride_parents': '', 'groom_name': 'Bagus', 'groom_parents': '', **kw}
         return self.client.put(self.url, body, format='multipart')
 
+    def test_full_names_and_groom_first_round_trip(self):
+        res = self.client.put(self.url, {'bride_full_name': 'Dewanti Giant Tiana', 'groom_first': True}, format='json')
+        self.assertEqual(res.status_code, 200, res.data)
+        couple = self.client.get(f'/api/invitations/{self.inv.slug}/').data['couple']
+        self.assertEqual(couple['bride_full_name'], 'Dewanti Giant Tiana')
+        self.assertEqual(couple['groom_full_name'], '')
+        self.assertTrue(couple['groom_first'])
+
+    def test_groom_first_orders_the_names_in_the_link_preview_and_calendar(self):
+        from apps.invitations import ics, og
+        couple = self.inv.couple
+        couple.bride_name, couple.groom_name, couple.groom_first = 'Dewanti', 'Refka', True
+        couple.save()
+        self.assertEqual(couple.ordered_names(), ('Refka', 'Dewanti'))
+        data = og.preview_data(self.inv, None)
+        self.assertEqual(og.names_text(data), 'Refka & Dewanti')
+        event = self.inv.events.first()
+        if event:
+            self.assertIn('Refka & Dewanti', ics.event_ics(event, self.inv, host='example.com', maps_url=''))
+
     def test_structured_parents_and_flags_round_trip_to_the_public_api(self):
         res = self.put(bride_father='Suryadi', bride_father_deceased='true', bride_mother='Lestari',
                        bride_child_order='pertama', groom_mother='Wulandari', groom_mother_deceased='true')

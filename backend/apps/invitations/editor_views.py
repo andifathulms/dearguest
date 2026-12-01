@@ -156,7 +156,7 @@ def _requested_addons(request, inv):
 def _tell_admin(request, inv, subject, lines):
     """Email the admin a request; the backoffice Aktivasi page has it too."""
     couple = getattr(inv, 'couple', None)
-    names = f"{couple.bride_name} & {couple.groom_name}" if couple else inv.slug
+    names = ' & '.join(couple.ordered_names()) if couple else inv.slug
     profile = getattr(request.user, 'profile', None)
     wa = profile.whatsapp if profile else ''
     send_mail(

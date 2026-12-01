@@ -40,7 +40,7 @@ def _utc(dt):
 
 def event_ics(event, invitation, host='vowvella', maps_url=''):
     couple = getattr(invitation, 'couple', None)
-    names = f'{couple.bride_name} & {couple.groom_name}' if couple else invitation.slug
+    names = ' & '.join(couple.ordered_names()) if couple else invitation.slug
     label = copy.event_label(event.event_type, invitation.copy_variant, event.title)
     end = event.end or (event.start + DEFAULT_DURATION)
     location = ', '.join(p for p in (event.venue_name, event.address) if p)

@@ -4,6 +4,7 @@ import ThemeAsset from '../ThemeAsset.jsx'
 import Monogram from '../Monogram.jsx'
 import { usePack } from '../ThemeContext.jsx'
 import { useCopy } from '../../../../copy/CopyContext.jsx'
+import { orderedNames } from '../../../../utils/coupleOrder.js'
 
 // A name split into per-letter spans so `css` openings can type it on.
 // The visible text stays a single readable string for assistive tech.
@@ -35,8 +36,7 @@ function TypedName({ text, offset, step }) {
 function CoverContent({ invitation, guestName, openButton }) {
   const { t } = useCopy()
   const couple = invitation.couple || {}
-  const bride = couple.bride_name || ''
-  const groom = couple.groom_name || ''
+  const [bride, groom] = orderedNames(couple)   // first and second as printed
   // Spread the typing over ~55 % of the opening, however long the names are.
   const step = `calc(var(--op-dur) * 0.55 / ${Math.max(bride.length + groom.length + 1, 1)})`
   const date = invitation.wedding_date

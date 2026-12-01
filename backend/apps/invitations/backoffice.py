@@ -42,7 +42,7 @@ def theme_name(theme_id):
 def names(inv):
     couple = getattr(inv, 'couple', None)
     if couple and (couple.bride_name or couple.groom_name):
-        return f'{couple.bride_name} & {couple.groom_name}'
+        return ' & '.join(couple.ordered_names())
     return ''
 
 

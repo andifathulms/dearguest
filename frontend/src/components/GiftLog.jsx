@@ -3,12 +3,13 @@ import { format } from 'date-fns'
 import { id } from 'date-fns/locale'
 import api from '../api/client.js'
 import { waLink } from '../utils/whatsapp.js'
+import { orderedNames } from '../utils/coupleOrder.js'
 
 const FILTERS = [['all', 'Semua'], ['todo', 'Belum berterima kasih'], ['done', 'Sudah']]
 const rupiah = n => `Rp${Number(n).toLocaleString('id-ID')}`
 
 function thankYou(name, couple) {
-  const names = [couple?.bride_name, couple?.groom_name].filter(Boolean).join(' & ')
+  const names = orderedNames(couple).filter(Boolean).join(' & ')
   return `Halo ${name},\n\nTerima kasih banyak atas hadiah dan doa restunya untuk pernikahan kami. Kami sangat menghargainya.\n\n${names}`
 }
 

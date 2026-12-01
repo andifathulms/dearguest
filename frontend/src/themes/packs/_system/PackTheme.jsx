@@ -31,6 +31,7 @@ import SceneFrame from './SceneFrame.jsx'
 import Opening from './openings/Opening.jsx'
 import Cover from './layout/Cover.jsx'
 import { primaryEvent } from '../../../utils/events.js'
+import { orderedNames } from '../../../utils/coupleOrder.js'
 
 // Every pack renders through this one layout. The sections are the shared
 // components (same content for every theme); the pack supplies tokens, art,
@@ -105,8 +106,8 @@ export default function PackTheme({ entry, pack, invitation, guestName, preview 
           {!preview && <Opening Cover={Cover} invitation={invitation} guestName={guestName} />}
 
           <HeroSection
-            brideName={couple.bride_name}
-            groomName={couple.groom_name}
+            brideName={orderedNames(couple)[0]}
+            groomName={orderedNames(couple)[1]}
             weddingDate={invitation.wedding_date}
             heroPhoto={invitation.hero_photo}
           />

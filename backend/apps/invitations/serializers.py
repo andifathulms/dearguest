@@ -95,8 +95,8 @@ class GuestSerializer(serializers.ModelSerializer):
 
 FAMILY_FIELDS = [
     f'{person}_{key}' for person in ('bride', 'groom')
-    for key in ('child_order', 'father', 'father_deceased', 'mother', 'mother_deceased', 'instagram')
-]
+    for key in ('child_order', 'father', 'father_deceased', 'mother', 'mother_deceased', 'instagram', 'full_name')
+] + ['groom_first']
 
 
 def instagram_handle(value):
