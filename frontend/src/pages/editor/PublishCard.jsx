@@ -190,9 +190,13 @@ function AddonCard({ inv, shop, reload, notify }) {
   return (
     <div className="ed-card ed-publish active">
       <h2>Undangan kalian sudah aktif</h2>
-      <p className="ed-card-sub">Undangan sudah bisa dibagikan ke tamu.</p>
+      <p className="ed-card-sub">Undangan sudah bisa dibagikan ke tamu. Masukkan daftar tamu, lalu kirim link pribadi tiap tamu lewat WhatsApp: nama mereka tampil di sampul dan terisi di RSVP.</p>
       <div className="ed-pub-step">
-        <a className="ed-btn" href={`/${inv.slug}`} target="_blank" rel="noopener noreferrer">Lihat undangan{Icon.external}</a>
+        <div className="ed-row-actions">
+          {/* The next step after going live: the guest list and the send queue (Tamu & RSVP). */}
+          <a className="ed-btn" href={`/dashboard/${inv.slug}`}>Tambah tamu &amp; kirim undangan →</a>
+          <a className="ed-btn ed-btn-ghost" href={`/${inv.slug}`} target="_blank" rel="noopener noreferrer">Lihat undangan{Icon.external}</a>
+        </div>
         {owned.length > 0 && <p className="ed-pub-owned">Tambahan aktif: {namesOf(shop.addons, owned)}</p>}
         {waiting.length > 0 && <p className="ed-pub-wait">Menunggu konfirmasi admin: {namesOf(shop.addons, waiting)}.</p>}
         <AddonPicker addons={shop.addons} picked={picked} owned={owned} onToggle={slug => setPicked(p => toggle(p, slug))} />

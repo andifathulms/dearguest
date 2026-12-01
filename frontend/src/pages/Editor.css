@@ -510,3 +510,6 @@
 .ed-state { display: grid; place-items: center; }
 .ed-state p { color: var(--dg-muted); padding: 4rem; }
 .ed-preview[hidden] { display: none; }
+
+/* The live publish card: next step (guests) beside "Lihat undangan". */
+.ed-row-actions { display: flex; flex-wrap: wrap; gap: 10px; }
