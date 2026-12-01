@@ -64,3 +64,17 @@
 @media (min-width: 900px) {
   .pk-root .profile-grid { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; }
 }
+
+/* ---- gift cards: the bank's name is the card's highlight (no brand-colour logo badge) ---- */
+.pk-root .bank-card .bank-name { font-size: calc(var(--dg-fs-label) * 1.25); font-weight: 600; color: var(--dg-accent); }
+
+/* ---- a painted garland is the break between two sections: their own padding either side
+   of it is halved, so the next heading sits near it instead of a screen's gap away ---- */
+.pk-section-wrap:has(+ .pk-divider.pk-slot-section-garland) > section:not(.pk-closing) { padding-bottom: calc(var(--dg-section-pad-y) * 0.5); }
+.pk-divider.pk-slot-section-garland + .pk-section-wrap > section:not(.pk-closing) { padding-top: calc(var(--dg-section-pad-y) * 0.5); }
+
+/* ---- phones: the side spray stays beside its heading. Taller (52vw), it hung over the
+   first lines below (a story's date, gold on painted flowers, could not be read) ---- */
+@media (max-aspect-ratio: 1/1) {
+  .pk-section-edge { height: 36vw; }
+}

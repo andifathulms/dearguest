@@ -140,7 +140,7 @@
 
 /* Closing: the cover's flowers by candlelight (closing-scene); the page deepens into its night wine.
    Scene art also brings the card corner (the L on the event and gift cards) and four props. */
-.pk-root[data-pack='floral'] { --pk-closing-bg: #1f0a0d; }
+.pk-root[data-pack='floral'] { --pk-closing-bg: #1f0a0d; --pk-wreath-dy: -0.75em; }   /* the wreath's opening centres at 38 % of its height */
 /* the candles leave a shallow calm band: the wreath fits it on a small phone */
 .pk-root[data-pack='floral'] .pk-closing[data-scene] .pk-scene-calm { container-type: size; }
 .pk-root[data-pack='floral'] .pk-closing[data-scene] .pk-monogram--wreath { width: min(100cqw, 100cqh, 216px); }

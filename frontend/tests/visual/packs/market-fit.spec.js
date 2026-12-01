@@ -100,15 +100,16 @@ test.describe('a guest west of UTC', () => {
   })
 })
 
-test('maps load only when asked; "Buka Peta" is always there', async ({ page }) => {
+test('maps load as their card comes into view, lazily; "Buka Peta" is always there', async ({ page }) => {
   await stubInvitation(page)
   await open(page)
-  const maps = await reveal(page, '.map-load')   // (the livestream block reuses .maps-section)
-  await expect(maps.locator('iframe')).toHaveCount(0)
-  await expect(maps.locator('.map-open').first()).toHaveAttribute('href', /query=-7\.803820,110\.362392/)
-  await maps.locator('.map-load').first().click()
+  // not with the page: nothing of Google's loads before the guest scrolls down
+  await expect(page.locator('.map-iframe')).toHaveCount(0)
+  const maps = page.locator('.pk-section-wrap').filter({ has: page.locator('.map-item') })
+  await waitRevealed(page, maps)
   await expect(maps.locator('iframe').first()).toHaveAttribute('src', /^https:\/\/www\.google\.com\/maps\?q=-7\.803820/)
-  await expect(maps).toHaveScreenshot('maps-one-loaded.png', { stylePath: SECTION_CSS })
+  await expect(maps.locator('iframe').first()).toHaveAttribute('loading', 'lazy')
+  await expect(maps.locator('.map-open').first()).toHaveAttribute('href', /query=-7\.803820,110\.362392/)
 })
 
 test('lightbox: counter, keys, swipe, back button', async ({ page }) => {

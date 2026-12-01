@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { motion } from 'framer-motion'
-import PaymentLogo from '../ui/PaymentLogo.jsx'
 import SectionTitle from './SectionTitle.jsx'
 import GiftConfirm from './GiftConfirm.jsx'
 import { useCopy } from '../../copy/CopyContext.jsx'
@@ -32,7 +31,8 @@ function BankCard({ account }) {
       viewport={{ once: true }}
       transition={{ duration: 0.5 }}
     >
-      <div className="bank-logo-wrap"><PaymentLogo name={account.bank_name} /></div>
+      {/* No brand logo: on a painted invitation its colour block fought the theme and
+          repeated the name below it. The name itself is the highlight (variants.css). */}
       <p className="bank-name">{account.bank_name || typeLabel(account, t)}</p>
 
       {isQris ? (

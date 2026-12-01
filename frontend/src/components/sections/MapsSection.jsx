@@ -4,9 +4,11 @@ import SectionTitle from './SectionTitle.jsx'
 import { useCopy } from '../../copy/CopyContext.jsx'
 import { eventLabel } from '../../copy/copy.js'
 
-// "Buka Peta" is always there. The embedded map is a full Google Maps app
-// (~40 requests), so it loads only when the guest asks for it. Its URL is built
-// by the server from the venue (apps/invitations/maps.py), never pasted by a user.
+// "Buka Peta" is always there. The embedded map (a full Google Maps app, ~40
+// requests) loads as its card scrolls into view, not with the page, so guests
+// who never reach the venues don't pay for it. The button stays as a fallback.
+// Its URL is built by the server from the venue (apps/invitations/maps.py), never
+// pasted by a user.
 function MapCard({ event }) {
   const { t } = useCopy()
   const [shown, setShown] = useState(false)
@@ -16,6 +18,7 @@ function MapCard({ event }) {
       initial={{ opacity: 0, y: 30 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
+      onViewportEnter={() => setShown(true)}
       transition={{ duration: 0.6 }}
     >
       <h3 className="map-event-label">{eventLabel(event, t)}</h3>
@@ -25,6 +28,7 @@ function MapCard({ event }) {
           className="map-iframe"
           src={event.embed_url}
           allowFullScreen
+          loading="lazy"
           referrerPolicy="no-referrer-when-downgrade"
           title={t('maps.frameTitle', { venue: event.venue_name })}
         />
