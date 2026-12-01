@@ -480,7 +480,10 @@ def payment_row(p):
 def revenue():
     """Owner only (callers check): the last 12 months of recorded payments."""
     now = timezone.localtime()
-    since = (now.replace(day=1, hour=0, minute=0, second=0, microsecond=0) - timedelta(days=335)).replace(day=1)
+    # The first day of the month 11 months back, so this month makes 12 (day
+    # arithmetic gave 13 months on some 1sts, e.g. 2026-12-01).
+    year, month = (now.year, now.month - 11) if now.month > 11 else (now.year - 1, now.month + 1)
+    since = now.replace(year=year, month=month, day=1, hour=0, minute=0, second=0, microsecond=0)
     payments = Payment.objects.filter(created_at__gte=since)
     by_month = {r['m'].date(): r for r in payments.annotate(m=TruncMonth('created_at'))
                 .values('m').annotate(total=Sum('amount'), n=Count('id'))}

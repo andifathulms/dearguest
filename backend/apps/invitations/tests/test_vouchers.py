@@ -255,9 +255,11 @@ class StaffVoucherApiTests(VoucherBase):
 
     def test_owner_makes_percent_and_nominal_vouchers(self):
         self.login(self.owner)
+        # Starts a month from today, so it is "scheduled" whatever day the suite runs.
+        start_day = timezone.localdate() + timedelta(days=30)
         res = self.create(code='nikah 2027', discount_type='percent', discount_percent=15, max_discount=20000,
-                          plans=['premium', 'bisnis'], quota=50, starts_at='2026-12-01T00:00',
-                          ends_at='2027-01-31T23:59', description='Promo akhir tahun')
+                          plans=['premium', 'bisnis'], quota=50, starts_at=f'{start_day:%Y-%m-%d}T00:00',
+                          ends_at=f'{start_day + timedelta(days=60):%Y-%m-%d}T23:59', description='Promo akhir tahun')
         self.assertEqual(res.status_code, 201, res.data)
         self.assertEqual((res.data['code'], res.data['label'], res.data['plans'], res.data['left']),
                          ('NIKAH2027', '15%', [], 50))
