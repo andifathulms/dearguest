@@ -221,3 +221,9 @@ server {
         include /etc/nginx/snippets/proxy.conf;
     }
 }
+
+# Other sites on this server (another app sharing the VPS): one file per site
+# in the host folder NGINX_EXTRA_DIR (docker-compose.prod.yml), each with its
+# own server_name and certificate. An empty folder adds nothing. nginx/extra/
+# README.md has the template and the steps.
+include /etc/nginx/extra/*.conf;

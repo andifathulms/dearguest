@@ -34,3 +34,4 @@ frontend/blob-report/
 loadtest/codes.json
 /.deploy/
 .lighthouseci/
+/nginx/extra/*.conf

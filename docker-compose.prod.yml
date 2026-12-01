@@ -123,6 +123,8 @@ services:
       - letsencrypt:/etc/letsencrypt:ro
       - certbot_www:/var/www/certbot:ro
       - ./nginx/certs:/etc/nginx/certs:ro  # optional manually-provided certs (gitignored)
+      # Other sites sharing this server: one <site>.conf each (nginx/extra/README.md).
+      - ${NGINX_EXTRA_DIR:-./nginx/extra}:/etc/nginx/extra:ro
     depends_on:
       - backend
 
