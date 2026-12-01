@@ -25,7 +25,9 @@ function brandFor(name) {
   return BRANDS.find(b => b.keys.some(k => n.includes(k)))
 }
 
-export default function PaymentLogo({ name }) {
+export default function PaymentLogo({ name, logo }) {
+  // The owner's official logo for this bank (backoffice → Pembayaran → Logo bank) wins.
+  if (logo) return <img className="pay-logo-img" src={logo} alt={name || ''} loading="lazy" decoding="async" />
   const b = brandFor(name)
   if (b) {
     return (

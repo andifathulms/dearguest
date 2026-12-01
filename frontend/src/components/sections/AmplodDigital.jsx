@@ -32,7 +32,7 @@ function BankCard({ account }) {
       viewport={{ once: true }}
       transition={{ duration: 0.5 }}
     >
-      <div className="bank-logo-wrap"><PaymentLogo name={account.bank_name} /></div>
+      <div className="bank-logo-wrap"><PaymentLogo name={account.bank_name} logo={account.logo} /></div>
       <p className="bank-name">{account.bank_name || typeLabel(account, t)}</p>
 
       {isQris ? (

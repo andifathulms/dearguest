@@ -177,6 +177,10 @@ Vowvella's own operator app. It is separate from the Django admin, which stays t
   Couples ask through the publish card (`request-activation` / `request-addons`).
 - **Vouchers** apply to the plan, not to add-ons.
 - **Where to pay, the price and the add-ons** are edited in **backoffice → Pembayaran** (owner only; Staf read): `PaymentMethod`, `Plan`, `AddOn`. They show on the publish card and the landing page with no deploy.
+- **Official bank logos** (`PaymentBadge`, migration 0068) are uploaded on the same page (Logo bank): a gift card
+  whose bank name matches the name or a keyword (whole words) shows it; other banks keep the drawn badge.
+- **Songs** couples pick in the editor (`MusicPreset`) are uploaded in **backoffice → Musik**; a song an invitation
+  plays can't be deleted.
 
 ### Vouchers
 - **Model:** the `Coupon` model, shown as "Voucher". The rules are in `vouchers.py`, the browser copy of the maths in

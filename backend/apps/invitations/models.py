@@ -417,6 +417,29 @@ class EventPreset(models.Model):
         return self.name
 
 
+class PaymentBadge(models.Model):
+    """An official logo for a bank or e-wallet, uploaded by the owner (backoffice →
+    Pembayaran → Logo bank). A gift card whose bank name matches shows it; without
+    one, the card keeps its drawn badge (PaymentLogo.jsx)."""
+    name = models.CharField(max_length=60, unique=True)
+    keywords = models.CharField(max_length=200, blank=True,
+                                help_text='Nama lain, dipisah koma, mis. "bank central asia, klikbca".')
+    logo = SafeImageField(upload_to='payment-badges/', responsive=False, validators=[validate_image_upload])
+    order = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ['order', 'name']
+
+    def __str__(self):
+        return self.name
+
+    def matches(self, bank_name):
+        """A whole-word match of the name or a keyword in the account's bank name."""
+        words = [self.name, *self.keywords.split(',')]
+        text = (bank_name or '').casefold()
+        return any(re.search(rf'(?<!\w){re.escape(w.strip().casefold())}(?!\w)', text) for w in words if w.strip())
+
+
 class Coupon(models.Model):
     """A voucher: a code a couple pastes (landing page, editor) for money off a
     paid plan. Created in the backoffice; the rules live in vouchers.py.

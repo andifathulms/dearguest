@@ -27,7 +27,7 @@ from apps.auth_api.cookies import set_session
 from . import backoffice, blog, blog_views, staff_actions, themes, vouchers
 from .models import (
     AbuseReport, AddOn, Article, ArticleImage, BlogSettings, Coupon, EventPreset, Invitation, MusicPreset, Payment,
-    PaymentMethod, Plan,
+    PaymentBadge, PaymentMethod, Plan,
     RSVP,
 )
 from .uploads import validate_image_upload
@@ -864,4 +864,67 @@ class MusicPresetStaffDetailView(StaffView):
             return Response({'detail': f'Lagu ini dipakai {preset.used_by} undangan. Undangan itu akan jadi tanpa musik.'},
                             status=status.HTTP_409_CONFLICT)
         staff_actions.delete_music_preset(request.user, preset)
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+def _badge(b, request):
+    return {'id': b.pk, 'name': b.name, 'keywords': b.keywords,
+            'logo': request.build_absolute_uri(b.logo.url) if b.logo else None}
+
+
+def _save_badge(request, badge, ok_status):
+    data, errors = request.data, {}
+    if 'name' in data or badge.pk is None:
+        badge.name = ' '.join(str(data.get('name') or '').split())[:60]
+        if not badge.name:
+            errors['name'] = 'Isi nama bank, mis. "Mandiri".'
+        elif PaymentBadge.objects.filter(name__iexact=badge.name).exclude(pk=badge.pk).exists():
+            errors['name'] = 'Logo untuk nama ini sudah ada.'
+    if 'keywords' in data:
+        badge.keywords = ', '.join(w.strip() for w in str(data['keywords'] or '').split(',') if w.strip())[:200]
+    logo = None
+    if request.FILES.get('logo'):
+        logo, error = _image_or_error(request, 'logo')
+        if error:
+            return error
+    elif badge.pk is None:
+        errors['logo'] = 'Pilih gambar logo.'
+    if errors:
+        return Response(errors, status=status.HTTP_400_BAD_REQUEST)
+    try:
+        staff_actions.save_payment_badge(request.user, badge, logo)
+    except DjangoValidationError as exc:
+        return Response(exc.message_dict, status=status.HTTP_400_BAD_REQUEST)
+    return Response(_badge(badge, request), status=ok_status)
+
+
+class PaymentBadgeListView(StaffView):
+    """GET the official bank logos (everyone in the backoffice); POST (multipart)
+    {name, keywords?, logo}: a new one (the owner)."""
+
+    def get(self, request):
+        return Response({'results': [_badge(b, request) for b in PaymentBadge.objects.all()],
+                         'can_change': request.user.has_perm('invitations.change_paymentbadge')})
+
+    def post(self, request):
+        denied = _forbidden(request, 'add_paymentbadge')
+        if denied:
+            return denied
+        return _save_badge(request, PaymentBadge(order=PaymentBadge.objects.count()), status.HTTP_201_CREATED)
+
+
+class PaymentBadgeDetailView(StaffView):
+    """PATCH (multipart or JSON) {name?, keywords?, logo?} or DELETE one logo (the owner)."""
+
+    def patch(self, request, pk):
+        denied = _forbidden(request, 'change_paymentbadge')
+        if denied:
+            return denied
+        return _save_badge(request, get_object_or_404(PaymentBadge, pk=pk), status.HTTP_200_OK)
+
+    def delete(self, request, pk):
+        denied = _forbidden(request, 'delete_paymentbadge')
+        if denied:
+            return denied
+        staff_actions.delete_payment_badge(request.user, get_object_or_404(PaymentBadge, pk=pk))
         return Response(status=status.HTTP_204_NO_CONTENT)

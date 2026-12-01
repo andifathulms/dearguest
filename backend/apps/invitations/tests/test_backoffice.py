@@ -520,3 +520,40 @@ class MusicPresetStaffTests(StaffBase):
         from .base import mp3_upload
         self.assertEqual(self.client.post('/api/staff/music/', {'title': 'X', 'audio': mp3_upload()}, format='multipart').status_code, 403)
         self.assertEqual(self.client.get('/api/staff/music/').data['can_change'], False)
+
+
+class PaymentBadgeTests(StaffBase):
+    """Backoffice → Pembayaran → Logo bank: official logos shown on gift cards."""
+
+    def test_owner_uploads_a_logo_and_matching_gift_cards_show_it(self):
+        from apps.invitations.models import BankAccount
+        from .base import png_upload
+        self.as_owner()
+        res = self.client.post('/api/staff/payment-badges/', {'name': 'Mandiri', 'keywords': 'livin, bank mandiri ', 'logo': png_upload()},
+                               format='multipart')
+        self.assertEqual(res.status_code, 201, res.data)
+        self.assertEqual(res.data['keywords'], 'livin, bank mandiri')
+        inv = self.make_invitation(active=True)
+        BankAccount.objects.create(invitation=inv, bank_name='Bank Mandiri', account_number='1', account_name='A')
+        BankAccount.objects.create(invitation=inv, bank_name='BCA', account_number='2', account_name='B')
+        accounts = self.client.get(f'/api/invitations/{inv.slug}/').data['bank_accounts']
+        logos = {a['bank_name']: a['logo'] for a in accounts}
+        self.assertIn('/payment-badges/', logos['Bank Mandiri'])
+        self.assertIsNone(logos['BCA'])   # no upload: the card draws its own badge
+        pk = res.data['id']
+        self.assertEqual(self.client.delete(f'/api/staff/payment-badges/{pk}/').status_code, 204)
+        accounts = self.client.get(f'/api/invitations/{inv.slug}/').data['bank_accounts']
+        self.assertIsNone(next(a for a in accounts if a['bank_name'] == 'Bank Mandiri')['logo'])   # the cache was bumped
+
+    def test_matching_is_whole_words(self):
+        from apps.invitations.models import PaymentBadge
+        bri = PaymentBadge(name='BRI', keywords='bank rakyat')
+        self.assertTrue(bri.matches('Bank BRI'))
+        self.assertTrue(bri.matches('bank rakyat indonesia'))
+        self.assertFalse(bri.matches('Fabrizio'))
+
+    def test_helpers_cannot_upload(self):
+        from .base import png_upload
+        self.as_helper()
+        res = self.client.post('/api/staff/payment-badges/', {'name': 'BCA', 'logo': png_upload()}, format='multipart')
+        self.assertEqual(res.status_code, 403)

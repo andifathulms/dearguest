@@ -136,6 +136,7 @@ body.cover-open {
   font-family: 'Inter', sans-serif; font-weight: 700; font-size: 0.82rem; letter-spacing: 0.01em;
   box-shadow: 0 2px 8px rgba(0,0,0,0.18);
 }
+.pay-logo-img { display: inline-block; height: 32px; width: auto; max-width: 120px; object-fit: contain; vertical-align: middle; }
 .pay-logo-generic { background: #fff; color: #6b5f50; border: 1px solid var(--border, #e0e0dc); box-shadow: none; }
 .pay-logo-generic svg { width: 18px; height: 18px; }
 

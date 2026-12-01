@@ -5,7 +5,7 @@ from django.utils import timezone
 from django.utils.dateparse import parse_datetime
 from rest_framework import serializers
 from . import entitlements, maps
-from .models import MAX_PAX, Invitation, Couple, Event, Story, Photo, BankAccount, RSVP, Guest, MusicPreset, ProcessedImage
+from .models import MAX_PAX, Invitation, Couple, Event, Story, Photo, BankAccount, RSVP, Guest, MusicPreset, PaymentBadge, ProcessedImage
 
 
 class MusicPresetSerializer(serializers.ModelSerializer):
@@ -206,10 +206,23 @@ class PhotoSerializer(serializers.ModelSerializer):
 
 class BankAccountSerializer(serializers.ModelSerializer):
     qris_image = serializers.SerializerMethodField()
+    logo = serializers.SerializerMethodField()
 
     class Meta:
         model = BankAccount
-        fields = ['id', 'account_type', 'bank_name', 'account_number', 'account_name', 'qris_image', 'order']
+        fields = ['id', 'account_type', 'bank_name', 'account_number', 'account_name', 'qris_image', 'logo', 'order']
+
+    def get_logo(self, obj):
+        """The owner's official badge for this bank (PaymentBadge), else None: the
+        card draws its own."""
+        badges = self.context.setdefault('payment_badges', None)
+        if badges is None:
+            badges = self.context['payment_badges'] = list(PaymentBadge.objects.all())
+        badge = next((b for b in badges if b.matches(obj.bank_name)), None)
+        request = self.context.get('request')
+        if badge and badge.logo:
+            return request.build_absolute_uri(badge.logo.url) if request else badge.logo.url
+        return None
 
     def get_qris_image(self, obj):
         request = self.context.get('request')

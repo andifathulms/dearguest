@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import api from '../../api/client.js'
 import { Badge, Card, Data, Empty, PageHead, errorText, rupiah, useStaff, useTitle } from '../ui.jsx'
+import PaymentBadges from './PaymentBadges.jsx'
 
 // Where couples pay (QRIS and accounts on the editor's publish card), the
 // invitation's price and the add-ons. Everyone in the backoffice reads it;
@@ -24,6 +25,7 @@ export default function PaymentSettingsPage() {
             <Methods d={d} reload={state.reload} />
             <Prices title="Harga undangan" rows={d.plans} path="plans" canChange={d.can_change} reload={state.reload} />
             <Prices title="Tambahan" rows={d.addons} path="addons" canChange={d.can_change} reload={state.reload} addon />
+            <PaymentBadges />
           </div>
         )}
       </Data>

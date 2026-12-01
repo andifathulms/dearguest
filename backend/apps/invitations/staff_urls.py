@@ -26,6 +26,8 @@ urlpatterns = [
     path('event-presets/<int:pk>/', v.EventPresetDetailView.as_view()),
     path('music/', v.MusicPresetStaffListView.as_view()),
     path('music/<int:pk>/', v.MusicPresetStaffDetailView.as_view()),
+    path('payment-badges/', v.PaymentBadgeListView.as_view()),
+    path('payment-badges/<int:pk>/', v.PaymentBadgeDetailView.as_view()),
     path('couples/', v.CoupleListView.as_view()),
     path('couples/<int:pk>/allow-two/', v.CoupleAllowTwoView.as_view()),
     path('couples/<int:pk>/reset-link/', v.CoupleResetLinkView.as_view()),

@@ -6,7 +6,7 @@ hundreds open the same invitation (Phase 5 load test).
   Saving or deleting the invitation or anything shown on it (couple,
   events, story, photos, bank accounts) bumps that invitation's version, so
   an edit shows on the very next request; music presets and image
-  renditions bump a global version.
+  renditions and payment badges bump a global version.
 - The wishes wall (polled every 30 s by every open invitation) is cached per
   page for WISHES_TTL under the invitation's RSVP version, bumped by any
   RSVP change (a new wish, moderation).
@@ -57,13 +57,13 @@ def _on_rsvp_change(sender, instance, **kwargs):
 
 
 def connect():
-    from .models import (ActivationRequest, BankAccount, Couple, Event, Invitation, MusicPreset, Photo,
+    from .models import (ActivationRequest, BankAccount, Couple, Event, Invitation, MusicPreset, PaymentBadge, Photo,
                          ProcessedImage, RSVP, Story)
     for signal in (post_save, post_delete):
         for model in (Invitation, ActivationRequest):
             signal.connect(_on_invitation_change, sender=model, dispatch_uid=f'payload-{model.__name__}-{signal}')
         for model in (Couple, Event, Story, Photo, BankAccount):
             signal.connect(_on_child_change, sender=model, dispatch_uid=f'payload-{model.__name__}-{signal}')
-        for model in (MusicPreset, ProcessedImage):
+        for model in (MusicPreset, PaymentBadge, ProcessedImage):
             signal.connect(_on_shared_change, sender=model, dispatch_uid=f'payload-{model.__name__}-{signal}')
         signal.connect(_on_rsvp_change, sender=RSVP, dispatch_uid=f'payload-rsvp-{signal}')

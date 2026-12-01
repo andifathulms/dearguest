@@ -255,3 +255,22 @@ def delete_music_preset(user, preset):
     record(user, preset, f'Lagu dihapus: {preset}')
     preset.audio.delete(save=False)
     preset.delete()
+
+
+def save_payment_badge(user, badge, logo=None):
+    """An official bank / e-wallet logo for gift cards (PaymentBadge); a new image replaces the old."""
+    created = badge.pk is None
+    if logo is not None:
+        if badge.logo:
+            badge.logo.delete(save=False)
+        badge.logo = logo
+    badge.full_clean()
+    badge.save()
+    record(user, badge, f'Logo bank {"ditambah" if created else "diubah"}: {badge}')
+
+
+def delete_payment_badge(user, badge):
+    """Cards for that bank fall back to their drawn badge."""
+    record(user, badge, f'Logo bank dihapus: {badge}')
+    badge.logo.delete(save=False)
+    badge.delete()
