@@ -226,12 +226,19 @@ The generic procedure (rollback, restore, rotating secrets, incidents) is in `RU
   `.env` (mode 600) are in `/srv/dearguest`. Never print the `.env`; the admin path is in it.
 - Two firewalls: ufw on the box and the Lighthouse console firewall (22/80/443). A port that times out
   from outside but works on the box is the console one; only the user can change it.
-- No `IMAGE_PREFIX` yet, so the server builds the images itself (~10 min). No email, R2 backups,
-  Sentry or alerts are configured yet.
+- **Images come from CI, never built on the server.** `IMAGE_PREFIX=ghcr.io/andifathulms/dearguest` in `.env`.
+  CI's `images` job pushes `dearguest-{backend,scheduler,nginx}:<sha>` once backend, frontend and audit pass. It
+  needs the repo variables `VITE_PUBLIC_ORIGIN` and `ADMIN_WHATSAPP_NUMBER`, because the SPA bakes them in. The
+  visual and Lighthouse jobs don't block it.
+- **Shared host.** Every service has a `mem_limit` (`docker-compose.prod.yml`), and db and backend have the lowest
+  `oom_score_adj`. Another app on the VPS (familylineage) gets its domain through `/srv/proxy-extra/<site>.conf`
+  (`NGINX_EXTRA_DIR`, `nginx/extra/README.md`) and joins the `dearguest_default` network.
+- **Email:** Brevo SMTP. Still missing: R2 backups, Sentry and alerts.
 
 **"Deploy" means:** the user has pushed (or approved pushing) `main`, then:
 1. Check what ships: `git fetch && git log --oneline <live sha>..origin/main` (the live SHA is
-   `git log -1` in `/srv/dearguest`), and look for migrations. `deploy.sh` refuses destructive ones
+   `git log -1` in `/srv/dearguest`), and look for migrations. Wait for that commit's CI `images` job
+   (`gh run list --branch main`); without its images, `deploy.sh` stops and changes nothing. `deploy.sh` refuses destructive ones
    unless `--allow-destructive`; the two-step rule in `RUNBOOK.md` §1 applies.
 2. Start it detached, because it outlives a tool call's timeout:
    `ssh ubuntu@149.41.196.147 'cd /srv/dearguest && (nohup sh scripts/deploy.sh > /tmp/deploy.log 2>&1 &)'`.
