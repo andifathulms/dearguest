@@ -38,3 +38,10 @@ the pack suits every copy variant.
 **Section art.** The section pieces were painted on cobalt, unlike the older cut-outs (keyed from the
 wine ground), so the recipe despills them only (`despill_for`). The card corner came back as a crescent,
 not an L, so the pack has no `card-corner` yet; the master is kept as `card-corner-unused.jpg`.
+
+## Relief (efek timbul)
+A reviewer asked for more *efek timbul*. Everything after the cover reads as a pressed, foil-stamped card
+(`overrides.css`, "Relief"): the script titles, names and numbers are a gold-foil gradient with a lit top edge
+and a shadow below; cards and countdown tiles are pressed panels with an inner gold rule; the painted
+cut-outs and gallery photos cast soft shadows on the velvet; the gold buttons are bevelled. The cover is left
+as it was (its names type in letter by letter). Scene art for more depth: `prompts/scenes/PROMPT-FLORAL-SCENES.md`.
