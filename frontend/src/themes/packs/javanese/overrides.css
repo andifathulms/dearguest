@@ -52,7 +52,8 @@
   color: var(--dg-on-accent);
   font-family: var(--dg-font-label);
   font-weight: 600;
-  box-shadow: var(--dg-shadow-float);
+  /* a bevelled sogan bar: lit top edge, darker lip */
+  box-shadow: inset 0 1px 0 rgba(255, 236, 200, 0.35), inset 0 -2px 0 rgba(20, 10, 4, 0.4), 0 2px 3px rgba(59, 36, 22, 0.25), var(--dg-shadow-float);
 }
 .pk-root[data-pack='javanese'] :is(.pk-open-btn, .rsvp-submit, .wa-share-btn):hover { background: #3b2416; color: #f3dfb0; }
 .pk-root[data-pack='javanese'] :is(.bank-copy-btn, .map-load, .rsvp-toggle-btn) { border-color: var(--dg-line-strong); color: var(--dg-ink); }
@@ -106,25 +107,33 @@
   color: var(--dg-ink);
 }
 
-/* Cards: ivory paper with a sogan hairline. */
-.pk-root[data-pack='javanese'] :is(.event-card, .bank-card, .wish-card, .rsvp-success) {
-  background: var(--dg-surface);
+/* Relief ("efek timbul"), as on a pressed card with gold prada: the carved and painted
+   pieces cast a soft shadow on the parchment, titles, names and numbers are raised antique
+   gold (lit edge above, sogan shadow below), cards and tiles are pressed paper panels with
+   an inner sogan rule. On ivory the shadows are warm and light, never grey. */
+.pk-root[data-pack='javanese'] :is(.pk-section-edge, .pk-slot-section-garland, .pk-monogram-wreath, .pk-photo-ring, .pk-corner, .pk-section-prop) img {
+  filter: drop-shadow(0 1px 1px rgba(59, 36, 22, 0.35)) drop-shadow(0 7px 9px rgba(59, 36, 22, 0.22));
+}
+.pk-root[data-pack='javanese'] :is(.section-title, .profile-name, .event-type, .map-event-label, .pk-monogram-initials, .countdown-value, .hero-bride, .hero-groom) {
+  background: linear-gradient(176deg, #c99d47 8%, #8f6721 45%, #6b4a17 62%, #b18a3d 92%);
+  -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none;
+  filter: drop-shadow(0 -1px 0 rgba(255, 250, 238, 0.9)) drop-shadow(0 1px 1px rgba(59, 36, 22, 0.45)) drop-shadow(0 4px 6px rgba(59, 36, 22, 0.2));
+}
+.pk-root[data-pack='javanese'] :is(.event-card, .bank-card, .wish-card, .rsvp-success, .countdown-unit) {
+  background: linear-gradient(180deg, #fffaf1, var(--dg-surface) 60%, #f5e6cc);
   border: 1px solid var(--dg-line-strong);
   border-radius: var(--dg-radius-card);
-  box-shadow: var(--dg-shadow-card);
+  outline: 1px solid rgba(107, 68, 38, 0.22); outline-offset: -7px;
+  box-shadow: inset 0 1px 0 #fff, inset 0 -2px 0 rgba(107, 68, 38, 0.12), 0 2px 3px rgba(59, 36, 22, 0.12), 0 14px 30px rgba(59, 36, 22, 0.16);
 }
+.pk-root[data-pack='javanese'] .countdown-unit { outline-offset: -4px; }
+.pk-root[data-pack='javanese'] .pk-closing[data-scene] .pk-monogram-initials { background-image: linear-gradient(176deg, #f6e2b0 10%, #d6b066 50%, #a98236 66%, #ecd08e 92%); }   /* lamplit gold on the night gebyok */
 .pk-root[data-pack='javanese'] :is(.event-type, .profile-name, .map-event-label) {
   font-family: var(--dg-font-script);
   font-weight: 400;
   font-size: clamp(2.3rem, 9.5vw, 2.9rem);
-  color: var(--dg-ink);
 }
-.pk-root[data-pack='javanese'] .countdown-unit {
-  border: 1px solid var(--dg-line-strong);
-  border-radius: var(--dg-radius-card);
-  background: var(--dg-surface);
-}
-.pk-root[data-pack='javanese'] .countdown-value { font-family: var(--dg-font-display); color: var(--dg-ink); }
+.pk-root[data-pack='javanese'] .countdown-value { font-family: var(--dg-font-display); }
 .pk-root[data-pack='javanese'] :is(.rsvp-input, .rsvp-textarea) { background: #fffaf1; border-color: var(--dg-line-strong); color: var(--dg-ink); }
 
 /* Closing: the gebyok at night (closing-scene). The page deepens into the
