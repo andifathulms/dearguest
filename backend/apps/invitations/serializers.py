@@ -295,8 +295,10 @@ class CoupleWriteSerializer(serializers.ModelSerializer):
 
     def to_internal_value(self, data):
         # Accept '@handle' or a profile URL; store the bare handle.
-        if hasattr(data, 'copy'):
-            data = data.copy()
+        if any(key in data for key in ('bride_instagram', 'groom_instagram')):
+            # A shallow copy: QueryDict.copy() deep-copies, and a large upload (over
+            # FILE_UPLOAD_MAX_MEMORY_SIZE, kept in a temporary file) can't be copied (a 500).
+            data = {key: data.get(key) for key in data}
             for key in ('bride_instagram', 'groom_instagram'):
                 if isinstance(data.get(key), str):
                     data[key] = instagram_handle(data[key])

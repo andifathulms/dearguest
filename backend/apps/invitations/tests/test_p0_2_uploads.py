@@ -111,6 +111,19 @@ class ImageUploadTests(APITestBase):
         self.assertEqual(res.status_code, 400)
 
 
+    @override_settings(FILE_UPLOAD_MAX_MEMORY_SIZE=0)
+    def test_large_couple_photo_is_saved(self):
+        # A photo past the in-memory limit is a temporary file on disk, which the
+        # serializer once tried to deep-copy: a 500 ("cannot pickle BufferedRandom").
+        for extra in ({}, {'bride_instagram': '@dewi'}):
+            res = self.client.put(
+                f'/api/my/invitations/{self.inv.slug}/couple/',
+                {'bride_photo': upload('b.png', png_bytes(), 'image/png'), **extra}, format='multipart',
+            )
+            self.assertEqual(res.status_code, 200, res.content)
+            self.assertTrue(Invitation.objects.get(pk=self.inv.pk).couple.bride_photo)
+
+
 class MediaOriginTests(APITestBase):
     @override_settings(MEDIA_URL='https://media.example.com/media/')
     def test_api_media_urls_use_the_media_origin(self):
