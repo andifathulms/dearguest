@@ -225,3 +225,16 @@ def update_priced(user, obj, changes):
     price = f', harga Rp{before:,} → Rp{obj.price:,}'.replace(',', '.') if obj.price != before else ''
     kind = 'Tambahan' if isinstance(obj, AddOn) else 'Paket'
     record(user, obj, f'{kind} {obj.name} diubah: {", ".join(sorted(changes))}{price}')
+
+
+def save_event_preset(user, preset, created):
+    """An event name for the editor's list (EventPreset): added, renamed, hidden or reordered."""
+    preset.full_clean()
+    preset.save()
+    record(user, preset, f'Jenis acara {"ditambah" if created else "diubah"}: {preset}')
+
+
+def delete_event_preset(user, preset):
+    """Events picked from it keep their name: the editor saved it as their title."""
+    record(user, preset, f'Jenis acara dihapus: {preset}')
+    preset.delete()

@@ -152,6 +152,9 @@ Vowvella's own operator app. It is separate from the Django admin, which stays t
   amounts.
 - **Activity:** `ActivityEvent` holds ids and small facts only, never guest names, numbers or wish text. Record new
   events with `activity.record()`.
+- **Jenis acara** (`EventPreset`, migration 0065): names the editor offers after the built-in event types
+  (Pengajian, Siraman, …). Picking one saves the event as `lainnya` with that name as its title, so a new one
+  needs no code, copy or theme change. The owner edits the list; Staf read it.
 - Demo invitations are left out of every count.
 - Gateway orders and partner commissions wait for STRATEGY-REVIEW B4/B7.
 

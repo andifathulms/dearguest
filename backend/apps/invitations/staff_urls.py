@@ -22,6 +22,8 @@ urlpatterns = [
     path('plans/<int:pk>/', v.PlanPriceView.as_view()),
     path('addons/', v.AddOnListView.as_view()),
     path('addons/<int:pk>/', v.AddOnPriceView.as_view()),
+    path('event-presets/', v.EventPresetListView.as_view()),
+    path('event-presets/<int:pk>/', v.EventPresetDetailView.as_view()),
     path('couples/', v.CoupleListView.as_view()),
     path('couples/<int:pk>/allow-two/', v.CoupleAllowTwoView.as_view()),
     path('couples/<int:pk>/reset-link/', v.CoupleResetLinkView.as_view()),

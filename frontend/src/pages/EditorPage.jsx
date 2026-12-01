@@ -415,6 +415,17 @@ function EventsSection({ inv, reload, notify }) {
   }, [inv.slug])
 
   const update = (i, k, v) => setItems(arr => arr.map((it, j) => j === i ? { ...it, [k]: v } : it))
+  // Names the owner offers after the built-in types (backoffice → Jenis acara).
+  // Picking one saves an "Acara" (lainnya) under that name, so a new one needs no code.
+  const [presets, setPresets] = useState([])
+  useEffect(() => { api.get('/event-presets/').then(res => setPresets(res.data || [])).catch(() => {}) }, [])
+  const typeValue = it => (it.event_type === 'lainnya' && presets.includes(it.title) ? `preset:${it.title}` : it.event_type)
+  const pickType = (i, value) => setItems(arr => arr.map((it, j) => {
+    if (j !== i) return it
+    if (value.startsWith('preset:')) return { ...it, event_type: 'lainnya', title: value.slice(7) }
+    // leaving a preset: its name was only the type, so it goes too
+    return { ...it, event_type: value, title: presets.includes(it.title) ? '' : it.title }
+  }))
   const addDraft = (type = 'resepsi') => setItems(arr => [...arr, {
     event_type: type, title: '', startLocal: '', endLocal: '', timezone: arr.at(-1)?.timezone || lastTz(),
     venue_name: '', address: '', maps_link: '', dress_code: '', is_primary: arr.length === 0,
@@ -485,8 +496,14 @@ function EventsSection({ inv, reload, notify }) {
             </>}>
           <div className="ed-row2">
             <div className="ed-field"><label htmlFor={`evt-${i}-type`}>Jenis acara</label>
-              <select id={`evt-${i}-type`} className="ed-select" value={it.event_type} onChange={e => update(i, 'event_type', e.target.value)}>
-                {EVENT_TYPES.map(type => <option key={type} value={type}>{t(`events.type.${type}`)}</option>)}
+              <select id={`evt-${i}-type`} className="ed-select" value={typeValue(it)} onChange={e => pickType(i, e.target.value)}>
+                {EVENT_TYPES.filter(type => type !== 'lainnya').map(type => <option key={type} value={type}>{t(`events.type.${type}`)}</option>)}
+                {presets.length > 0 && (
+                  <optgroup label="Acara lain">
+                    {presets.map(name => <option key={name} value={`preset:${name}`}>{name}</option>)}
+                  </optgroup>
+                )}
+                <option value="lainnya">Acara lain (tulis namanya)</option>
               </select>
             </div>
             <div className="ed-field"><label htmlFor={`evt-${i}-title`}>Nama sendiri (opsional)</label>

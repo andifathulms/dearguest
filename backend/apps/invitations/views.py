@@ -11,7 +11,7 @@ from rest_framework.pagination import PageNumberPagination
 from rest_framework.permissions import IsAuthenticated, AllowAny
 
 from rest_framework.views import APIView
-from .models import MAX_PAX, Invitation, RSVP, Guest, Coupon, MusicPreset, find_guest, normalise_whatsapp
+from .models import MAX_PAX, Invitation, RSVP, Guest, Coupon, EventPreset, MusicPreset, find_guest, normalise_whatsapp
 from .serializers import MusicPresetSerializer
 from . import activity, audience, copy, csv_export, guest_import, ics, maps, moderation, payload_cache, themes, vouchers
 from .crawlers import is_crawler
@@ -333,6 +333,14 @@ class MusicPresetListView(generics.ListAPIView):
     serializer_class = MusicPresetSerializer
     permission_classes = [AllowAny]
     queryset = MusicPreset.objects.all()
+
+
+class EventPresetListView(APIView):
+    """Public: the event names the editor offers after the built-in types."""
+    permission_classes = [AllowAny]
+
+    def get(self, request):
+        return Response([p.name for p in EventPreset.objects.filter(is_active=True)])
 
 
 class CouponValidateView(APIView):

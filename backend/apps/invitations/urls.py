@@ -23,6 +23,7 @@ from .views import (
     GuestOpenView,
     CouponValidateView,
     EventCalendarView,
+    EventPresetListView,
     MusicPresetListView,
 )
 from .editor_views import (
@@ -75,6 +76,7 @@ urlpatterns = [
     path('blog/<slug:slug>/view/', blog_views.ArticleViewView.as_view()),
     path('blog/<slug:slug>/share/', blog_views.ArticleShareView.as_view()),
     path('music-presets/', MusicPresetListView.as_view()),
+    path('event-presets/', EventPresetListView.as_view()),
     path('invitations/<slug:slug>/guests/', GuestListCreateView.as_view()),
     path('invitations/<slug:slug>/guests/import/', GuestImportView.as_view()),
     path('invitations/<slug:slug>/guests/<int:pk>/', GuestDetailView.as_view()),

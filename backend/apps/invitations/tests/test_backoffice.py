@@ -446,3 +446,39 @@ class ActivatedAtBackfillTests(MigrationTestCase):
         Invitation = self.apps.get_model('invitations', 'Invitation')
         self.assertIsNotNone(Invitation.objects.get(slug='sudah-aktif').activated_at)
         self.assertIsNone(Invitation.objects.get(slug='masih-draf').activated_at)
+
+
+class EventPresetTests(StaffBase):
+    """Backoffice → Jenis acara: the names the editor offers after the built-in types."""
+
+    def test_public_list_shows_the_active_ones_in_order(self):
+        from apps.invitations.models import EventPreset
+        self.assertEqual(self.client.get('/api/event-presets/').data[0], 'Pengajian')   # seeded by 0065
+        EventPreset.objects.filter(name='Siraman').update(is_active=False)
+        self.assertNotIn('Siraman', self.client.get('/api/event-presets/').data)
+
+    def test_owner_adds_renames_hides_and_deletes(self):
+        from apps.invitations.models import EventPreset
+        self.as_owner()
+        res = self.client.post('/api/staff/event-presets/', {'name': '  Mappacci '}, format='json')
+        self.assertEqual(res.status_code, 201, res.data)
+        self.assertEqual(res.data['name'], 'Mappacci')
+        self.assertEqual(self.client.post('/api/staff/event-presets/', {'name': 'mappacci'}, format='json').status_code, 400)
+        pk = res.data['id']
+        self.assertEqual(self.client.patch(f'/api/staff/event-presets/{pk}/', {'name': 'Mappaci', 'is_active': False},
+                                           format='json').data['is_active'], False)
+        self.assertNotIn('Mappaci', self.client.get('/api/event-presets/').data)
+        self.assertEqual(self.client.delete(f'/api/staff/event-presets/{pk}/').status_code, 204)
+        self.assertFalse(EventPreset.objects.filter(pk=pk).exists())
+        self.assertTrue(LogEntry.objects.filter(change_message__startswith='Jenis acara').exists())
+
+    def test_helpers_read_but_cannot_change(self):
+        from apps.invitations.models import EventPreset
+        self.as_helper()
+        res = self.client.get('/api/staff/event-presets/')
+        self.assertEqual(res.status_code, 200)
+        self.assertFalse(res.data['can_change'])
+        self.assertEqual(self.client.post('/api/staff/event-presets/', {'name': 'X'}, format='json').status_code, 403)
+        pk = EventPreset.objects.first().pk
+        self.assertEqual(self.client.patch(f'/api/staff/event-presets/{pk}/', {'name': 'X'}, format='json').status_code, 403)
+        self.assertEqual(self.client.delete(f'/api/staff/event-presets/{pk}/').status_code, 403)

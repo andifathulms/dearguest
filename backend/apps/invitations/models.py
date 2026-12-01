@@ -387,6 +387,21 @@ class MusicPreset(models.Model):
         return self.title
 
 
+class EventPreset(models.Model):
+    """A name offered in the editor's "Jenis acara" list after the built-in types
+    (Pengajian, Siraman, …). Picking one saves the event as 'lainnya' with this
+    name as its title, so a new one needs no code or copy. Backoffice → Jenis acara."""
+    name = models.CharField(max_length=60, unique=True)
+    order = models.PositiveIntegerField(default=0)
+    is_active = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ['order', 'name']
+
+    def __str__(self):
+        return self.name
+
+
 class Coupon(models.Model):
     """A voucher: a code a couple pastes (landing page, editor) for money off a
     paid plan. Created in the backoffice; the rules live in vouchers.py.

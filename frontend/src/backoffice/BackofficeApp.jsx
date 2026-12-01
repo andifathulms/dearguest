@@ -23,6 +23,7 @@ import VoucherDetailPage from './pages/VoucherDetailPage.jsx'
 import ArticlesPage from './pages/ArticlesPage.jsx'
 import ArticleEditorPage from './pages/ArticleEditorPage.jsx'
 import PaymentSettingsPage from './pages/PaymentSettingsPage.jsx'
+import EventPresetsPage from './pages/EventPresetsPage.jsx'
 import '../brand/brand.css'
 import '../pages/Auth.css'
 import '../pages/blog/Blog.css'
@@ -53,6 +54,7 @@ const NAV = [
     { to: '/backoffice/voucher', label: 'Voucher' },
     { to: '/backoffice/artikel', label: 'Artikel' },
     { to: '/backoffice/tema', label: 'Tema' },
+    { to: '/backoffice/jenis-acara', label: 'Jenis acara' },
     { to: '/backoffice/pertumbuhan', label: 'Pertumbuhan' },
     { to: '/backoffice/pendapatan', label: 'Pendapatan', owner: true },
     { to: '/backoffice/sistem', label: 'Sistem' },
@@ -201,6 +203,7 @@ function Shell() {
             <Route path="artikel" element={<ArticlesPage />} />
             <Route path="artikel/:id" element={<ArticleEditorPage />} />
             <Route path="tema" element={<ThemesPage />} />
+            <Route path="jenis-acara" element={<EventPresetsPage />} />
             <Route path="pertumbuhan" element={<GrowthPage />} />
             <Route path="pendapatan" element={owner ? <RevenuePage /> : <Navigate to="/backoffice" replace />} />
             <Route path="sistem" element={<SystemPage />} />

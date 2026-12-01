@@ -25,7 +25,8 @@ from apps.auth_api.cookies import set_session
 
 from . import backoffice, blog, blog_views, staff_actions, themes, vouchers
 from .models import (
-    AbuseReport, AddOn, Article, ArticleImage, BlogSettings, Coupon, Invitation, Payment, PaymentMethod, Plan, RSVP,
+    AbuseReport, AddOn, Article, ArticleImage, BlogSettings, Coupon, EventPreset, Invitation, Payment, PaymentMethod, Plan,
+    RSVP,
 )
 from .uploads import validate_image_upload
 from .throttling import client_ip
@@ -718,3 +719,63 @@ class AddOnPriceView(StaffView):
             return Response(errors, status=status.HTTP_400_BAD_REQUEST)
         staff_actions.update_priced(request.user, addon, changes)
         return Response(_addon(addon))
+
+
+def _event_preset(p):
+    return {'id': p.pk, 'name': p.name, 'order': p.order, 'is_active': p.is_active}
+
+
+def _event_preset_fields(data, preset, errors):
+    if 'name' in data or preset.pk is None:
+        name = ' '.join(str(data.get('name') or '').split())[:60]
+        if not name:
+            errors['name'] = 'Isi nama acara.'
+        elif EventPreset.objects.filter(name__iexact=name).exclude(pk=preset.pk).exists():
+            errors['name'] = 'Nama ini sudah ada.'
+        preset.name = name
+    if 'is_active' in data:
+        preset.is_active = _flag(data['is_active'])
+    if 'order' in data:
+        try:
+            preset.order = max(0, int(data['order']))
+        except (TypeError, ValueError):
+            errors['order'] = 'Urutan tidak valid.'
+
+
+class EventPresetListView(StaffView):
+    """GET the event names the editor offers after the built-in types (everyone
+    in the backoffice reads them); POST {name}: a new one (the owner)."""
+
+    def get(self, request):
+        return Response({'results': [_event_preset(p) for p in EventPreset.objects.all()],
+                         'can_change': request.user.has_perm('invitations.change_eventpreset')})
+
+    def post(self, request):
+        if not request.user.has_perm('invitations.add_eventpreset'):
+            return Response({'detail': 'Hanya pemilik yang bisa menambah jenis acara.'}, status=status.HTTP_403_FORBIDDEN)
+        preset, errors = EventPreset(order=EventPreset.objects.count()), {}
+        _event_preset_fields(request.data, preset, errors)
+        if errors:
+            return Response(errors, status=status.HTTP_400_BAD_REQUEST)
+        staff_actions.save_event_preset(request.user, preset, created=True)
+        return Response(_event_preset(preset), status=status.HTTP_201_CREATED)
+
+
+class EventPresetDetailView(StaffView):
+    """PATCH {name?, is_active?, order?} or DELETE one event name (the owner)."""
+
+    def patch(self, request, pk):
+        if not request.user.has_perm('invitations.change_eventpreset'):
+            return Response({'detail': 'Hanya pemilik yang bisa mengubah jenis acara.'}, status=status.HTTP_403_FORBIDDEN)
+        preset, errors = get_object_or_404(EventPreset, pk=pk), {}
+        _event_preset_fields(request.data, preset, errors)
+        if errors:
+            return Response(errors, status=status.HTTP_400_BAD_REQUEST)
+        staff_actions.save_event_preset(request.user, preset, created=False)
+        return Response(_event_preset(preset))
+
+    def delete(self, request, pk):
+        if not request.user.has_perm('invitations.delete_eventpreset'):
+            return Response({'detail': 'Hanya pemilik yang bisa menghapus jenis acara.'}, status=status.HTTP_403_FORBIDDEN)
+        staff_actions.delete_event_preset(request.user, get_object_or_404(EventPreset, pk=pk))
+        return Response(status=status.HTTP_204_NO_CONTENT)

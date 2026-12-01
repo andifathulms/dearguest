@@ -12,7 +12,7 @@ from django.utils.html import format_html
 from . import staff_actions, themes, vouchers
 from .models import (
     Invitation, Couple, Event, Story, Photo, BankAccount, RSVP, Guest,
-    CoupleProfile, ActivationRequest, Coupon, MusicPreset, FunnelEvent,
+    CoupleProfile, ActivationRequest, Coupon, EventPreset, MusicPreset, FunnelEvent,
     Plan, AddOn, PaymentMethod, Testimonial, Payment, AbuseReport, VoucherRedemption, Article,
 )
 
@@ -258,6 +258,12 @@ class CoupleProfileAdmin(AuditedDeletes, admin.ModelAdmin):
     list_display = ['user', 'whatsapp', 'max_invitations']
     list_editable = ['whatsapp', 'max_invitations']
     search_fields = ['user__username', 'whatsapp']
+
+
+@admin.register(EventPreset)
+class EventPresetAdmin(admin.ModelAdmin):
+    list_display = ['name', 'order', 'is_active']
+    list_editable = ['order', 'is_active']
 
 
 @admin.register(MusicPreset)
