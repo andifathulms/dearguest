@@ -116,3 +116,16 @@
 .pk-root[data-pack='bugis'] .pk-closing { padding-block: clamp(12rem, 52vw, 16rem) clamp(5rem, 16vw, 8rem); overflow: hidden; }
 .pk-root[data-pack='bugis'] .pk-closing .pk-corner { width: min(50vw, 230px); }
 .pk-root[data-pack='bugis'] .pk-closing .pk-corner-br.pk-slot-mirrored { top: 0; bottom: auto; transform: scaleX(-1); }
+
+/* Relief ("efek timbul", as on Merah Anggur): raised foil titles, names and numbers; pressed
+   card panels with an inner rule; painted cut-outs and props casting a soft shadow. */
+.pk-root[data-pack='bugis'] :is(.pk-section-edge, .pk-slot-section-garland, .pk-monogram-wreath, .pk-photo-ring, .pk-corner, .pk-section-prop) img { filter: drop-shadow(0 1px 1px rgba(3, 20, 13, 0.6)) drop-shadow(0 8px 10px rgba(3, 20, 13, 0.5)); }
+.pk-root[data-pack='bugis'] :is(.section-title, .profile-name, .event-type, .map-event-label, .pk-monogram-initials, .countdown-value, .hero-bride, .hero-groom) {
+  background: linear-gradient(176deg, #f6e3a8 10%, #d9b562 42%, #a07a2e 62%, #e9cc85 90%); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none;
+  filter: drop-shadow(0 -1px 0 rgba(255, 244, 210, 0.4)) drop-shadow(0 2px 1px rgba(3, 20, 13, 0.85)) drop-shadow(0 6px 10px rgba(3, 20, 13, 0.5));
+}
+.pk-root[data-pack='bugis'] :is(.event-card, .bank-card, .wish-card, .rsvp-success, .countdown-unit) {
+  background: linear-gradient(180deg, rgba(246, 235, 211, 0.1), rgba(246, 235, 211, 0.025) 55%, rgba(3, 20, 13, 0.18)); border: 1px solid var(--dg-line-strong); border-radius: var(--dg-radius-card);
+  outline: 1px solid rgba(212, 176, 96, 0.3); outline-offset: -7px; box-shadow: inset 0 1px 0 rgba(255, 240, 200, 0.2), inset 0 -2px 0 rgba(3, 20, 13, 0.45), 0 2px 3px rgba(3, 20, 13, 0.4), 0 16px 34px rgba(3, 20, 13, 0.5);
+}
+.pk-root[data-pack='bugis'] .countdown-unit { outline-offset: -4px; }
