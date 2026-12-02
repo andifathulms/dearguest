@@ -61,3 +61,14 @@
   --dg-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --dg-stagger: 90ms;
 }
+
+/* Relief ("efek timbul"; _base/variants.css, on with "relief": true in theme.json). */
+.pk-root[data-pack='arch'] {
+  --pk-relief-foil: linear-gradient(176deg, #c08566 8%, #94573a 45%, #6e3e28 62%, #b0765a 92%);
+  --pk-relief-foil-shadow: drop-shadow(0 -1px 0 rgba(255, 252, 244, 0.9)) drop-shadow(0 1px 1px rgba(46, 42, 37, 0.42)) drop-shadow(0 4px 6px rgba(46, 42, 37, 0.18));
+  --pk-relief-night: linear-gradient(176deg, #f6e3d4 10%, #dcae8f 50%, #b5805f 66%, #efd2bd 92%);
+  --pk-relief-panel: linear-gradient(180deg, #fffaf3, var(--dg-surface) 60%, #efe6d8);
+  --pk-relief-panel-shadow: inset 0 1px 0 #fff, inset 0 -2px 0 rgba(46, 42, 37, 0.1), 0 2px 3px rgba(46, 42, 37, 0.1), 0 14px 30px rgba(46, 42, 37, 0.14);
+  --pk-relief-rule: rgba(148, 87, 58, 0.22);
+  --pk-relief-cut: drop-shadow(0 1px 1px rgba(46, 42, 37, 0.32)) drop-shadow(0 7px 9px rgba(46, 42, 37, 0.18));
+}

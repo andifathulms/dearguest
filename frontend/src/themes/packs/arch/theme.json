@@ -8,6 +8,7 @@
     "preset": "painted-bloom",
     "durationMs": 2200
   },
+  "relief": true,
   "motion": {
     "exit": "bloom",
     "signature": [
