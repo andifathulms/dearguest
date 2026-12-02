@@ -4,7 +4,7 @@ from zoneinfo import ZoneInfo
 from django.utils import timezone
 from django.utils.dateparse import parse_datetime
 from rest_framework import serializers
-from . import entitlements, maps
+from . import audience, entitlements, maps
 from .models import MAX_PAX, Invitation, Couple, Event, Story, Photo, BankAccount, RSVP, Guest, MusicPreset, PaymentBadge, ProcessedImage
 
 
@@ -28,15 +28,21 @@ class RSVPSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = RSVP
-        fields = ['id', 'guest_name', 'whatsapp', 'attending', 'pax', 'wishes', 'wish_status',
+        fields = ['id', 'guest_name', 'whatsapp', 'attending', 'pax', 'event_ids', 'wishes', 'wish_status',
                   'guest_code', 'guest_group', 'submitted_at', 'updated_at']
-        read_only_fields = ['submitted_at', 'updated_at', 'wish_status']
+        read_only_fields = ['submitted_at', 'updated_at', 'wish_status', 'event_ids']
 
 
 class RSVPCreateSerializer(serializers.ModelSerializer):
     class Meta:
         model = RSVP
-        fields = ['guest_name', 'whatsapp', 'attending', 'pax', 'wishes']
+        fields = ['guest_name', 'whatsapp', 'attending', 'pax', 'wishes', 'event_ids']
+
+    def validate_event_ids(self, value):
+        # Checked against the guest's own events in the view (RSVPCreateView).
+        if value is not None and (not isinstance(value, list) or not all(isinstance(i, int) for i in value)):
+            raise serializers.ValidationError('Pilihan acara tidak valid.')
+        return value
 
     def validate_pax(self, value):
         if value < 1 or value > MAX_PAX:
@@ -59,18 +65,61 @@ class OwnerWishSerializer(serializers.ModelSerializer):
 
 
 class GuestSerializer(serializers.ModelSerializer):
+    """The couple's view of a guest. `event_ids` is what the couple picked
+    (null = the events' own settings); `seen_event_ids` is what the guest
+    actually sees (audience.py). Pass the invitation's events in the context
+    as `events` to save a query per guest."""
     responded = serializers.SerializerMethodField()
     attending = serializers.SerializerMethodField()
+    rsvp_pax = serializers.SerializerMethodField()
+    rsvp_event_ids = serializers.SerializerMethodField()
+    seen_event_ids = serializers.SerializerMethodField()
 
     class Meta:
         model = Guest
-        fields = ['id', 'name', 'whatsapp', 'group', 'table', 'max_pax', 'code', 'checked_in', 'checked_in_at',
-                  'arrived_pax', 'envelope_no', 'souvenir_given', 'is_walk_in',
-                  'sent_at', 'reminded_at', 'first_opened_at', 'last_opened_at', 'open_count', 'responded', 'attending', 'created_at']
+        fields = ['id', 'name', 'whatsapp', 'group', 'table', 'max_pax', 'event_ids', 'seen_event_ids', 'code',
+                  'checked_in', 'checked_in_at', 'arrived_pax', 'envelope_no', 'souvenir_given', 'is_walk_in',
+                  'sent_at', 'reminded_at', 'first_opened_at', 'last_opened_at', 'open_count',
+                  'responded', 'attending', 'rsvp_pax', 'rsvp_event_ids', 'created_at']
         read_only_fields = ['code', 'checked_in_at', 'first_opened_at', 'last_opened_at', 'open_count', 'created_at']
+
+    def _events(self, invitation=None):
+        events = self.context.get('events')
+        if events is None:
+            invitation = invitation or (self.instance.invitation if isinstance(self.instance, Guest) else self.context.get('invitation'))
+            events = list(invitation.events.all()) if invitation else []
+            self.context['events'] = events
+        return events
+
+    def _rsvp(self, obj):
+        cache = self.context.setdefault('_rsvp', {})
+        if obj.pk not in cache:
+            cache[obj.pk] = obj.rsvps.first()  # RSVP default ordering is newest-first
+        return cache[obj.pk]
+
+    def validate_name(self, value):
+        value = ' '.join(value.split())
+        if not value:
+            raise serializers.ValidationError('Isi nama tamu.')
+        return value
 
     def validate_table(self, value):
         return ' '.join(value.split())
+
+    def validate(self, attrs):
+        # Picked events: ids of this invitation's events, at least one. Stored
+        # as None when they match what the guest's group already gives.
+        if 'event_ids' in attrs and attrs['event_ids'] is not None:
+            ids = attrs['event_ids']
+            if not isinstance(ids, list) or not all(isinstance(i, int) for i in ids):
+                raise serializers.ValidationError({'event_ids': 'Pilihan acara tidak valid.'})
+            events = self._events()
+            known = {e.id for e in events}
+            if not set(ids) & known:
+                raise serializers.ValidationError({'event_ids': 'Undang tamu ini ke minimal satu acara.'})
+            probe = Guest(group=attrs.get('group', getattr(self.instance, 'group', '')))
+            attrs['event_ids'] = audience.normalise_choice([i for i in ids if i in known], events, probe)
+        return attrs
 
     def validate_max_pax(self, value):
         if value is not None and not 1 <= value <= MAX_PAX:
@@ -78,11 +127,22 @@ class GuestSerializer(serializers.ModelSerializer):
         return value
 
     def get_responded(self, obj):
-        return obj.rsvps.exists()
+        return self._rsvp(obj) is not None
 
     def get_attending(self, obj):
-        rsvp = obj.rsvps.first()  # RSVP default ordering is newest-first
+        rsvp = self._rsvp(obj)
         return rsvp.attending if rsvp else None
+
+    def get_rsvp_pax(self, obj):
+        rsvp = self._rsvp(obj)
+        return rsvp.pax if rsvp and rsvp.attending else None
+
+    def get_rsvp_event_ids(self, obj):
+        rsvp = self._rsvp(obj)
+        return rsvp.event_ids if rsvp and rsvp.attending else None
+
+    def get_seen_event_ids(self, obj):
+        return [e.id for e in audience.visible_events(self._events(obj.invitation), obj)]
 
     def update(self, instance, validated_data):
         if 'checked_in' in validated_data:
@@ -169,9 +229,10 @@ class EventSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Event
-        # `groups` is used by the view to filter per guest, then removed (audience.for_guest).
+        # `groups` and `invited_only` are used by the view to filter per guest,
+        # then removed (audience.for_guest).
         fields = ['id', 'event_type', 'title', 'start', 'end', 'timezone', 'venue_name', 'address',
-                  'maps_url', 'embed_url', 'dress_code', 'is_primary', 'order', 'groups']
+                  'maps_url', 'embed_url', 'dress_code', 'is_primary', 'order', 'invited_only', 'groups']
 
     def get_maps_url(self, obj):
         return maps.open_url(obj)
@@ -322,7 +383,7 @@ class EventWriteSerializer(serializers.ModelSerializer):
     class Meta:
         model = Event
         fields = ['id', 'event_type', 'title', 'start', 'end', 'timezone', 'venue_name', 'address',
-                  'maps_link', 'dress_code', 'is_primary', 'order', 'groups']
+                  'maps_link', 'dress_code', 'is_primary', 'order', 'invited_only', 'groups']
 
     def validate_groups(self, value):
         if not isinstance(value, list) or not all(isinstance(g, str) for g in value):
@@ -338,6 +399,14 @@ class EventWriteSerializer(serializers.ModelSerializer):
         return cleaned
 
     def validate(self, attrs):
+        # Groups make an event "invited only"; an event for everyone has none.
+        # (An older editor sends only `groups`.)
+        if attrs.get('groups'):
+            attrs['invited_only'] = True
+        elif attrs.get('invited_only') is False:
+            attrs['groups'] = []
+        elif 'groups' in attrs and 'invited_only' not in attrs:
+            attrs['invited_only'] = False
         # A time sent without an offset is wall-clock time in the event's own
         # zone, not the server's. (The editor sends offsets; this is the safety net.)
         tz = ZoneInfo(attrs.get('timezone') or getattr(self.instance, 'timezone', None) or 'Asia/Jakarta')

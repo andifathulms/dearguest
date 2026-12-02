@@ -295,7 +295,11 @@ class Event(models.Model):
     lat = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True)
     lng = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True)
     dress_code = models.CharField(max_length=200, blank=True)
-    # Guest groups that see this event; empty = everyone (audience.py).
+    # Who sees it (audience.py): everyone, or only guests invited to it
+    # ("Hanya tamu yang diundang"): its `groups`, plus guests the couple picked
+    # one by one (Guest.event_ids). Groups imply invited_only (the serializer
+    # keeps the two in step).
+    invited_only = models.BooleanField(default=False)
     groups = models.JSONField(default=list, blank=True)
     is_primary = models.BooleanField(default=False)  # the countdown's target; exactly one per invitation (API-enforced)
     order = models.PositiveIntegerField(default=0)
@@ -381,6 +385,9 @@ class RSVP(models.Model):
     whatsapp_norm = models.CharField(max_length=20, blank=True, db_index=True, editable=False)
     attending = models.BooleanField()
     pax = models.PositiveIntegerField(default=1)
+    # Which of the guest's events they come to; null = all they see (and every
+    # answer from before per-event RSVP). Only kept when they picked a subset.
+    event_ids = models.JSONField(null=True, blank=True)
     wishes = models.TextField(blank=True)
     wish_status = models.CharField(max_length=10, choices=WISH_STATUSES, default='visible')
     submitted_at = models.DateTimeField(auto_now_add=True)
@@ -689,6 +696,9 @@ class Guest(models.Model):
     table = models.CharField(max_length=40, blank=True)
     # How many people this invitation is for; null means the invitation-wide limit.
     max_pax = models.PositiveSmallIntegerField(null=True, blank=True)
+    # The events this guest is invited to, picked by the couple; null = each
+    # event's own setting (everyone, or their group). See audience.py.
+    event_ids = models.JSONField(null=True, blank=True)
     # Unique per invitation (the link carries the slug). Pre-Oct-2026 codes are
     # 8 lower-case hex chars and keep working; new ones use GUEST_CODE_ALPHABET.
     code = models.CharField(max_length=12, blank=True)
@@ -968,3 +978,18 @@ class BlogSettings(models.Model):
     @classmethod
     def current(cls):
         return cls.objects.get_or_create(pk=1)[0]
+
+
+def _forget_deleted_event(sender, instance, **kwargs):
+    """A deleted event leaves the guests' picked events and the RSVPs' chosen
+    ones. A guest left with none goes back to the events' own settings; an
+    answer left with none comes to none of the remaining events."""
+    event_id = instance.pk
+    for model in (Guest, RSVP):
+        for row in model.objects.filter(invitation_id=instance.invitation_id, event_ids__contains=[event_id]):
+            remaining = [i for i in row.event_ids if i != event_id]
+            row.event_ids = remaining or (None if model is Guest else [])
+            row.save(update_fields=['event_ids'])
+
+
+models.signals.post_delete.connect(_forget_deleted_event, sender=Event, dispatch_uid='forget-deleted-event')

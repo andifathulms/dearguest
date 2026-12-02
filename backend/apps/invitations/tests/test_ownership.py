@@ -89,6 +89,7 @@ OWNERSHIP = {
         ('post', '/api/invitations/{slug}/guests/'),
     ]),
     'api/invitations/<slug:slug>/guests/import/': ('owner', [('post', '/api/invitations/{slug}/guests/import/')]),
+    'api/invitations/<slug:slug>/guests/bulk/': ('owner', [('post', '/api/invitations/{slug}/guests/bulk/')]),
     'api/invitations/<slug:slug>/guests/<int:pk>/': ('owner', [
         ('get', '/api/invitations/{slug}/guests/{guest}/'),
         ('patch', '/api/invitations/{slug}/guests/{guest}/'),

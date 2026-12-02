@@ -26,9 +26,12 @@ def _pax(value):
     return n if 1 <= n <= MAX_PAX else None
 
 
-def import_guests(invitation, rows):
-    """Create guests from `rows` ([{name, whatsapp, group, table, max_pax}]).
+def import_guests(invitation, rows, event_ids=None):
+    """Create guests from `rows` ([{name, whatsapp, group, table, max_pax}]),
+    each invited to `event_ids` when given (else their events' own settings).
     Returns (created guests, [{row, name, reason}] for skipped rows)."""
+    from . import audience
+    events = list(invitation.events.all()) if event_ids else []
     numbers = {normalise_whatsapp(w) for w in invitation.guests.values_list('whatsapp', flat=True)} - {''}
     names = {n.casefold() for n in invitation.guests.values_list('name', flat=True)}
     to_create, skipped = [], []
@@ -57,6 +60,9 @@ def import_guests(invitation, rows):
             invitation=invitation, name=name, whatsapp=number,
             group=_clean(row.get('group'), 100), table=_clean(row.get('table'), 40), max_pax=_pax(row.get('max_pax')),
         ))
+    if event_ids:
+        for guest in to_create:
+            guest.event_ids = audience.normalise_choice(event_ids, events, guest)
     with transaction.atomic():
         for guest in to_create:
             guest.save()   # save() assigns the per-invitation code

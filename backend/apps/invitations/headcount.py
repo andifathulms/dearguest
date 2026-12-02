@@ -1,8 +1,8 @@
 """Headcount for the caterer and the WO: per event (session) and per guest group.
 
-An RSVP answers for the whole invitation, so a guest who said "hadir" counts
-for every event they see (audience.py). Answers from a general link have no
-group and only count for events that are for everyone.
+A guest counts for the events they see (audience.py). A "hadir" counts for
+the events their answer ticked (all of them unless they picked some). Answers
+from a general link count only for events that are for everyone.
 
 For each row:
 - invited: guests on the list who see it;
@@ -30,7 +30,12 @@ def _latest_answers(invitation):
     return by_guest, general
 
 
-def summarise(guests, answers, general=()):
+def summarise(guests, answers, general=(), event=None):
+    """Counts for these guests; with `event`, a "hadir" counts only if the
+    answer includes that event (else it's a "tidak hadir" for it)."""
+    def coming(rsvp):
+        return audience.attends(rsvp, event) if event is not None else rsvp.attending
+
     row = {'invited': len(guests), 'attending': 0, 'attending_pax': 0, 'declined': 0,
            'awaiting': 0, 'awaiting_pax': 0, 'general_pax': 0}
     for guest in guests:
@@ -38,13 +43,13 @@ def summarise(guests, answers, general=()):
         if rsvp is None:
             row['awaiting'] += 1
             row['awaiting_pax'] += guest.max_pax or 1
-        elif rsvp.attending:
+        elif coming(rsvp):
             row['attending'] += 1
             row['attending_pax'] += rsvp.pax
         else:
             row['declined'] += 1
     for rsvp in general:
-        if rsvp.attending:
+        if coming(rsvp):
             row['general_pax'] += rsvp.pax
     row['attending_pax'] += row['general_pax']
     row['estimate_max'] = row['attending_pax'] + row['awaiting_pax']
@@ -57,11 +62,12 @@ def headcount(invitation):
 
     events = []
     for event in invitation.events.all():
-        seen_by = [g for g in guests if audience.sees(event.groups, g)]
+        seen_by = [g for g in guests if audience.sees(event, g)]
         events.append({
             'id': event.id, 'event_type': event.event_type, 'title': event.title,
             'start': event.start, 'timezone': event.timezone, 'groups': event.groups,
-            **summarise(seen_by, answers, () if event.groups else general),
+            'invited_only': audience.restricted(event),
+            **summarise(seen_by, answers, () if audience.restricted(event) else general, event),
         })
 
     groups = {}

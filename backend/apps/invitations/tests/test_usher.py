@@ -32,10 +32,15 @@ class UsherTests(APITestBase):
         self.addCleanup(self.on_the_day.stop)
 
     def test_home_lists_guests_without_phone_numbers(self):
+        Event.objects.create(invitation=self.inv, event_type='resepsi', venue_name='Gedung', address='-',
+                             start=datetime(self.day.year, self.day.month, self.day.day, 4, tzinfo=dt_tz.utc))
         res = self.client.get(self.base)
         self.assertEqual(res.status_code, 200)
         budi = next(g for g in res.data['guests'] if g['name'] == 'Budi')
-        self.assertEqual((budi['rsvp'], budi['sessions']), ({'attending': True, 'pax': 2}, ['Akad Nikah']))
+        siti = next(g for g in res.data['guests'] if g['name'] == 'Siti')
+        # Events are listed only for a guest who isn't invited to all of them.
+        self.assertEqual((budi['rsvp'], budi['sessions']), ({'attending': True, 'pax': 2}, []))
+        self.assertEqual(siti['sessions'], ['Resepsi'])
         self.assertNotIn('6281200000001', str(res.content))
         self.assertEqual(res.data['stats']['expected_pax'], 2 + 1)
 

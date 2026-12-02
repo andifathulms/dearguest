@@ -19,7 +19,7 @@ from .views import (
     WishesListView,
     GuestListCreateView,
     GuestDetailView,
-    GuestImportView,
+    GuestImportView, GuestBulkView,
     GuestOpenView,
     CouponValidateView,
     EventCalendarView,
@@ -79,6 +79,7 @@ urlpatterns = [
     path('event-presets/', EventPresetListView.as_view()),
     path('invitations/<slug:slug>/guests/', GuestListCreateView.as_view()),
     path('invitations/<slug:slug>/guests/import/', GuestImportView.as_view()),
+    path('invitations/<slug:slug>/guests/bulk/', GuestBulkView.as_view()),
     path('invitations/<slug:slug>/guests/<int:pk>/', GuestDetailView.as_view()),
 
     # ===== Editor (authenticated, owner-scoped, multi-invitation) =====

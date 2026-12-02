@@ -155,6 +155,7 @@ class RSVPCreateView(generics.CreateAPIView):
         limit = (guest.max_pax if guest else None) or invitation.default_max_pax or MAX_PAX
         if data['attending'] and data.get('pax', 1) > limit:
             return Response({'pax': [f'Undangan ini untuk {limit} orang.']}, status=status.HTTP_400_BAD_REQUEST)
+        data = {**data, **_event_choice(invitation, guest, data)}
 
         try:
             with transaction.atomic():
@@ -192,6 +193,20 @@ class RSVPCreateView(generics.CreateAPIView):
             return existing, True
         rsvp = RSVP.objects.create(invitation=invitation, guest=guest, wish_status=moderation.status_for(invitation, wishes), **data)
         return rsvp, False
+
+
+def _event_choice(invitation, guest, data):
+    """The RSVP's `attending` and `event_ids` from the events the guest ticked:
+    only events they see count; all of them is stored as null; none of them
+    is a "tidak hadir"."""
+    chosen = data.get('event_ids')
+    if not data['attending'] or chosen is None:
+        return {'event_ids': None}
+    seen = [e.id for e in audience.visible_events(invitation.events.all(), guest)]
+    picked = [i for i in seen if i in set(chosen)]
+    if not picked:
+        return {'attending': False, 'event_ids': None}
+    return {'event_ids': None if picked == seen else picked}
 
 
 GUEST_LOOKUPS_PER_SLUG_PER_HOUR = 600
@@ -272,7 +287,8 @@ class RSVPListView(generics.ListAPIView):
             'total_pax': sum(r.pax for r in attending),
             'wishes_pending': queryset.filter(wish_status='pending').exclude(wishes='').count(),
         }
-        return Response({'rsvps': serializer.data, 'stats': stats})
+        return Response({'rsvps': serializer.data, 'stats': stats,
+                         'events': [_event_brief(e) for e in invitation.events.all()]})
 
 
 class RSVPCsvView(APIView):
@@ -319,7 +335,7 @@ class EventCalendarView(APIView):
         event = invitation.events.filter(pk=pk).first()
         user = request.user
         own = user.is_authenticated and (is_admin(request) or invitation.couple_user_id == user.id)
-        if event and not own and not audience.sees(event.groups, find_guest(invitation, request.query_params.get('g'))):
+        if event and not own and not audience.sees(event, find_guest(invitation, request.query_params.get('g'))):
             event = None   # an event for other groups looks like a missing one
         if not event:
             return Response({'detail': 'Acara tidak ditemukan.'}, status=status.HTTP_404_NOT_FOUND)
@@ -360,6 +376,79 @@ class CouponValidateView(APIView):
         return Response({'valid': True, **vouchers.public_data(coupon), 'prices': vouchers.prices(coupon)})
 
 
+def _event_brief(event):
+    """An event as the guest list shows it: for chips, filters and counts."""
+    return {'id': event.id, 'event_type': event.event_type, 'title': event.title, 'start': event.start,
+            'timezone': event.timezone, 'invited_only': audience.restricted(event), 'groups': event.groups}
+
+
+def picked_events(invitation, ids, group, events=None):
+    """Guest.event_ids for a list the couple picked (None or [] = no choice):
+    this invitation's events only, None when it matches what the group gives.
+    ValueError when none of the ids are this invitation's events."""
+    if not ids:
+        return None
+    if not isinstance(ids, list) or not all(isinstance(i, int) for i in ids):
+        raise ValueError('Pilihan acara tidak valid.')
+    events = list(invitation.events.all()) if events is None else events
+    known = {e.id for e in events}
+    if not set(ids) & known:
+        raise ValueError('Undang tamu ke minimal satu acara.')
+    return audience.normalise_choice([i for i in ids if i in known], events, Guest(group=group))
+
+
+class GuestBulkView(APIView):
+    """POST {ids: [...], action, ...} on several guests at once (the guest
+    list's selection bar):
+    - events: {add: [event ids], remove: [event ids]}, other events unchanged.
+      A guest who would be left with no event is skipped.
+    - group: {group: "Keluarga"} ("" clears it).
+    - delete."""
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, slug):
+        invitation, error = _owner_or_error(request, slug)
+        if error:
+            return error
+        ids = request.data.get('ids')
+        if not isinstance(ids, list) or not ids or not all(isinstance(i, int) for i in ids):
+            return Response({'detail': 'Pilih tamu terlebih dahulu.'}, status=status.HTTP_400_BAD_REQUEST)
+        guests = list(invitation.guests.filter(pk__in=ids))
+        action = request.data.get('action')
+
+        if action == 'delete':
+            count = len(guests)
+            invitation.guests.filter(pk__in=[g.pk for g in guests]).delete()
+            return Response({'updated': count, 'skipped': []})
+
+        if action == 'group':
+            group = ' '.join(str(request.data.get('group') or '').split())[:100]
+            invitation.guests.filter(pk__in=[g.pk for g in guests]).update(group=group)
+            return Response({'updated': len(guests), 'skipped': []})
+
+        if action == 'events':
+            events = list(invitation.events.all())
+            known = {e.id for e in events}
+            add = {i for i in request.data.get('add') or [] if isinstance(i, int)} & known
+            remove = {i for i in request.data.get('remove') or [] if isinstance(i, int)} & known
+            updated, skipped = 0, []
+            with transaction.atomic():
+                for guest in guests:
+                    seen = {e.id for e in audience.visible_events(events, guest)}
+                    wanted = (seen | add) - remove
+                    if not wanted:
+                        skipped.append(guest.name)
+                        continue
+                    choice = audience.normalise_choice(wanted, events, guest)
+                    if choice != guest.event_ids:
+                        guest.event_ids = choice
+                        guest.save(update_fields=['event_ids'])
+                    updated += 1
+            return Response({'updated': updated, 'skipped': skipped})
+
+        return Response({'detail': 'Aksi tidak dikenal.'}, status=status.HTTP_400_BAD_REQUEST)
+
+
 class GuestListCreateView(generics.ListCreateAPIView):
     """Owner-only guest list. Supports single create and bulk paste via `names`."""
     serializer_class = GuestSerializer
@@ -369,7 +458,8 @@ class GuestListCreateView(generics.ListCreateAPIView):
         invitation, error = _owner_or_error(request, slug)
         if error:
             return error
-        guests = invitation.guests.all()
+        guests = invitation.guests.prefetch_related('rsvps')
+        events = list(invitation.events.all())
         stats = {
             'total': guests.count(),
             'checked_in': guests.filter(checked_in=True).count(),
@@ -381,7 +471,11 @@ class GuestListCreateView(generics.ListCreateAPIView):
             'awaiting_reply': guests.filter(sent_at__isnull=False, rsvps__isnull=True).count(),
             'reminded': guests.filter(reminded_at__isnull=False).count(),
         }
-        return Response({'guests': GuestSerializer(guests, many=True).data, 'stats': stats})
+        return Response({
+            'guests': GuestSerializer(guests, many=True, context={'events': events}).data,
+            'events': [_event_brief(e) for e in events],
+            'stats': stats,
+        })
 
     def create(self, request, slug=None, *args, **kwargs):
         invitation, error = _owner_or_error(request, slug)
@@ -394,11 +488,15 @@ class GuestListCreateView(generics.ListCreateAPIView):
                 names = [n.strip() for n in names_raw.splitlines() if n.strip()]
             else:
                 names = [str(n).strip() for n in names_raw if str(n).strip()]
-            group = str(request.data.get('group') or '').strip()[:100]
-            created = [Guest.objects.create(invitation=invitation, name=n[:200], group=group) for n in names]
+            group = ' '.join(str(request.data.get('group') or '').split())[:100]
+            try:
+                event_ids = picked_events(invitation, request.data.get('event_ids'), group)
+            except ValueError as exc:
+                return Response({'event_ids': [str(exc)]}, status=status.HTTP_400_BAD_REQUEST)
+            created = [Guest.objects.create(invitation=invitation, name=n[:200], group=group, event_ids=event_ids) for n in names]
             return Response(GuestSerializer(created, many=True).data, status=status.HTTP_201_CREATED)
 
-        serializer = self.get_serializer(data=request.data)
+        serializer = self.get_serializer(data=request.data, context={**self.get_serializer_context(), 'invitation': invitation})
         serializer.is_valid(raise_exception=True)
         guest = serializer.save(invitation=invitation)
         return Response(GuestSerializer(guest).data, status=status.HTTP_201_CREATED)
@@ -422,7 +520,13 @@ class GuestImportView(APIView):
         if len(rows) > guest_import.MAX_ROWS:
             return Response({'detail': f'Maksimal {guest_import.MAX_ROWS} tamu sekali impor.'},
                             status=status.HTTP_400_BAD_REQUEST)
-        created, skipped = guest_import.import_guests(invitation, rows)
+        event_ids = request.data.get('event_ids') or None
+        if event_ids is not None:
+            known = set(invitation.events.values_list('id', flat=True))
+            if not isinstance(event_ids, list) or not {i for i in event_ids if isinstance(i, int)} & known:
+                return Response({'detail': 'Undang tamu ke minimal satu acara.'}, status=status.HTTP_400_BAD_REQUEST)
+            event_ids = [i for i in event_ids if isinstance(i, int) and i in known]
+        created, skipped = guest_import.import_guests(invitation, rows, event_ids)
         if created:
             activity.record('guests_imported', invitation, request.user, count=len(created))
         return Response({'created': len(created), 'skipped': skipped}, status=status.HTTP_201_CREATED)

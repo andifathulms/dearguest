@@ -5,7 +5,7 @@ import csv
 import io
 from zoneinfo import ZoneInfo
 
-HEADER = ['Nama', 'Kode Tamu', 'Grup', 'Kehadiran', 'Jumlah', 'Ucapan', 'Dikirim', 'Diperbarui']
+HEADER = ['Nama', 'Kode Tamu', 'Grup', 'Kehadiran', 'Jumlah', 'Acara', 'Ucapan', 'Dikirim', 'Diperbarui']
 FORMULA_START = ('=', '+', '-', '@', '\t', '\r')
 TZ_LABEL = {'Asia/Jakarta': 'WIB', 'Asia/Makassar': 'WITA', 'Asia/Jayapura': 'WIT'}
 
@@ -27,6 +27,17 @@ def rsvps_csv(invitation):
     out.write('﻿')
     writer = csv.writer(out)
     writer.writerow(HEADER)
+    from . import audience
+    from .copy import event_label
+    events = list(invitation.events.all())
+
+    def coming_to(r):
+        """The events this "hadir" is for, by name ("Akad Nikah, Resepsi")."""
+        if not r.attending:
+            return ''
+        seen = audience.visible_events(events, r.guest)
+        return ', '.join(event_label(e.event_type, invitation.copy_variant, e.title) for e in seen if audience.attends(r, e))
+
     for r in invitation.rsvps.select_related('guest').order_by('submitted_at', 'id'):
         writer.writerow([
             safe_cell(r.guest_name),
@@ -34,6 +45,7 @@ def rsvps_csv(invitation):
             safe_cell(r.guest.group if r.guest else ''),
             'Hadir' if r.attending else 'Tidak Hadir',
             r.pax if r.attending else 0,
+            safe_cell(coming_to(r)),
             safe_cell(r.wishes),
             _stamp(r.submitted_at, tz_name),
             _stamp(r.updated_at, tz_name),

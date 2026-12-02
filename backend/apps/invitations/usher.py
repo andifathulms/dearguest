@@ -101,8 +101,12 @@ class _UsherView(APIView):
 
 
 def _sessions(guest, events, variant):
-    """Labels of the group-only events this guest sees, e.g. ["Resepsi Sesi 1"]."""
-    return [event_label(e.event_type, variant, e.title) for e in events if e.groups and audience.sees(e.groups, guest)]
+    """The events this guest is invited to, e.g. ["Resepsi"], when that isn't
+    all of them; empty when they're invited to everything."""
+    seen = audience.visible_events(events, guest)
+    if len(seen) == len(events):
+        return []
+    return [event_label(e.event_type, variant, e.title) for e in seen]
 
 
 def guest_row(guest, answers, events, variant):

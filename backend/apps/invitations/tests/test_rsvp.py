@@ -132,13 +132,13 @@ class CsvTests(RsvpBase):
         text = res.content.decode('utf-8')
         self.assertTrue(text.startswith('﻿'))
         rows = list(csv.reader(io.StringIO(text.lstrip('﻿'))))
-        self.assertEqual(rows[0], ['Nama', 'Kode Tamu', 'Grup', 'Kehadiran', 'Jumlah', 'Ucapan', 'Dikirim', 'Diperbarui'])
+        self.assertEqual(rows[0], ['Nama', 'Kode Tamu', 'Grup', 'Kehadiran', 'Jumlah', 'Acara', 'Ucapan', 'Dikirim', 'Diperbarui'])
         budi, sari = rows[1], rows[2]
         self.assertEqual(budi[0], '\'=HYPERLINK("http://x")')
         self.assertEqual((budi[2], budi[3], budi[4]), ('Kantor', 'Hadir', '2'))
-        self.assertEqual(budi[5], 'Selamat, "semoga"\nsakinah')   # comma, quotes, newline survive
-        self.assertTrue(budi[6].endswith(' WITA'))                 # primary event's zone
-        self.assertEqual((sari[0], sari[3], sari[4], sari[5]), ('Sari, S.Pd', 'Tidak Hadir', '0', "'-tanpa formula"))
+        self.assertEqual(budi[6], 'Selamat, "semoga"\nsakinah')   # comma, quotes, newline survive
+        self.assertTrue(budi[7].endswith(' WITA'))                 # primary event's zone
+        self.assertEqual((sari[0], sari[3], sari[4], sari[5], sari[6]), ('Sari, S.Pd', 'Tidak Hadir', '0', '', "'-tanpa formula"))
 
 
 class ModerationTests(RsvpBase):
