@@ -502,6 +502,41 @@
       "pack": {
         "dir": "arch"
       }
+    },
+    {
+      "id": "lineart",
+      "name": "Lili Tinta",
+      "collection": "signature",
+      "kind": "pack",
+      "status": "active",
+      "tier": "premium",
+      "previewImage": "/theme-previews/lineart.webp",
+      "previewVideo": {
+        "webm": "/theme-previews/lineart.webm",
+        "mp4": "/theme-previews/lineart.mp4"
+      },
+      "demoSlug": "demo-lili-tinta",
+      "demoTemporary": true,
+      "catalog": {
+        "desc": "Lili putih bergaris tinta, ranting kayu putih, dan satu sapuan sage di kertas putih terang: modern, lapang, tetap dilukis.",
+        "category": "Modern & Minimalis",
+        "colors": [
+          "#f9f9f3",
+          "#2f302b",
+          "#5d6b56"
+        ],
+        "previewClass": null,
+        "swatch": "linear-gradient(135deg,#f9f9f3,#c9d1bd 55%,#5d6b56)",
+        "card": {
+          "bg": "#f9f9f3",
+          "fg": "#2f302b",
+          "accent": "#5d6b56"
+        },
+        "badge": "Baru"
+      },
+      "pack": {
+        "dir": "lineart"
+      }
     }
   ]
 }

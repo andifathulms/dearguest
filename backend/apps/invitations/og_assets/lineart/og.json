@@ -1,0 +1,12 @@
+{
+  "box": [
+    330,
+    130,
+    870,
+    500
+  ],
+  "ink": "#2f302b",
+  "accent": "#5d6b56",
+  "shadow": false,
+  "_generated": "GENERATED from frontend/src/themes/packs/lineart/theme.json by scripts/sync_themes.py \u2014 do not edit by hand."
+}

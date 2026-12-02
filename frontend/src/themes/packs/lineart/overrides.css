@@ -1,0 +1,144 @@
+/* Lineart — Lili Tinta: what tokens can't express (cap: 150 lines). See DESIGN.md. */
+
+/* The page is the same cool white paper the drawings are on. */
+.pk-root[data-pack='lineart'] {
+  background: var(--dg-bg) url('./assets/texture.webp') repeat;
+  background-size: 256px 256px;
+  font-feature-settings: 'kern', 'liga';
+}
+
+/* Names in the thin pen script, large; titles in Italiana's hairline capitals-and-lower;
+   labels in widely spaced Hanken Grotesk capitals, in sage. */
+.pk-root[data-pack='lineart'] :is(.cover-names, .hero-names) {
+  font-family: var(--dg-font-script);
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.05;
+  color: var(--dg-ink);
+}
+.pk-root[data-pack='lineart'] :is(.cover-amp, .hero-ampersand) {
+  font-family: var(--dg-font-display);
+  font-size: 0.42em;
+  color: var(--dg-accent);
+}
+.pk-root[data-pack='lineart'] :is(.cover-label, .hero-label, .cover-guest-to, .countdown-label, .event-date, .story-date) {
+  font-family: var(--dg-font-label);
+  font-weight: 600;
+  color: var(--dg-accent);
+}
+.pk-root[data-pack='lineart'] .section-title {
+  font-family: var(--dg-font-display);
+  font-size: var(--dg-fs-title);
+  font-weight: 400;
+  letter-spacing: 0.04em;
+}
+
+/* Cover: one stem across the top band (~3-31 %), one across the bottom (~73-95 %), the
+   whole middle white. Wide screens: the stems stand at the far left and right edges. */
+.pk-root[data-pack='lineart'] .pk-cover--painted { place-items: center; }
+.pk-root[data-pack='lineart'] .pk-cover--painted .pk-cover-content {
+  width: min(80vw, 24rem);
+  padding-inline: 0;
+  gap: 0.45rem;
+  padding-block: 4vh 0;
+}
+@media (min-aspect-ratio: 1/1) {
+  .pk-root[data-pack='lineart'] .pk-cover--painted .pk-cover-content { width: min(44vw, 30rem); padding-block: 0; }
+}
+.pk-root[data-pack='lineart'] .pk-cover--painted .cover-names { font-size: clamp(3.2rem, 15vw, 5.6rem); margin: 0.1rem 0 0.3rem; }
+.pk-root[data-pack='lineart'] .pk-cover .pk-monogram { display: none; }
+.pk-root[data-pack='lineart'] .cover-guest { margin-top: 0.4rem; }
+.pk-root[data-pack='lineart'] .cover-guest-name { font-family: var(--dg-font-display); font-size: clamp(1.35rem, 5.6vw, 1.7rem); letter-spacing: 0.03em; }
+.pk-root[data-pack='lineart'] .pk-cover .pk-open-btn { margin-top: 0.9rem; white-space: nowrap; }
+
+/* Graphite buttons with near-square corners and spaced capitals; hairline outlines elsewhere. */
+.pk-root[data-pack='lineart'] :is(.pk-open-btn, .rsvp-submit, .wa-share-btn) {
+  border: 1px solid var(--dg-ink);
+  background: var(--dg-ink);
+  color: var(--dg-on-accent);
+  font-family: var(--dg-font-label);
+  letter-spacing: 0.24em;
+  box-shadow: none;
+}
+.pk-root[data-pack='lineart'] :is(.pk-open-btn, .rsvp-submit, .wa-share-btn):hover { background: var(--dg-accent); border-color: var(--dg-accent); color: var(--dg-on-accent); }
+.pk-root[data-pack='lineart'] :is(.bank-copy-btn, .map-load, .rsvp-toggle-btn) { border-color: var(--dg-line-strong); color: var(--dg-ink); }
+.pk-root[data-pack='lineart'] .rsvp-toggle-btn.active { background: var(--dg-ink); border-color: var(--dg-ink); color: var(--dg-on-accent); }
+
+/* Photos sit in the drawn double-line rectangle (photo-ring.webp). Its inner line is
+   ~x 18-80.5 %, y 17-82 % of the art: the photo fills it (aspect 0.78), so the frame
+   reaches past the photo by ~29 % / 31 % of its width at the sides and ~27 % / 28 % of
+   its height at the top and bottom; --w is the photo width. */
+.pk-root[data-pack='lineart'] .pk-photo-frame {
+  --w: min(42vw, 190px);
+  width: var(--w);
+  aspect-ratio: 0.78;
+  margin: calc(var(--w) * 0.36) auto calc(var(--w) * 0.38);
+}
+/* The painted double line is too fine to survive scaling: drawn here on top of it. */
+.pk-root[data-pack='lineart'] .pk-photo-frame .profile-photo { border-radius: var(--dg-radius-photo); box-shadow: 0 0 0 calc(var(--w) * 0.012) var(--dg-bg), 0 0 0 calc(var(--w) * 0.012 + 1px) rgba(47, 48, 43, 0.62); }
+.pk-root[data-pack='lineart'] .pk-photo-frame::after { content: ''; position: absolute; inset: calc(var(--w) * -0.062); border: 1px solid rgba(47, 48, 43, 0.5); border-radius: 4px; pointer-events: none; }
+.pk-root[data-pack='lineart'] .pk-photo-ring { inset: -26.6% -31.2% -28.2% -28.8%; }
+.pk-root[data-pack='lineart'] .pk-photo-ring img { width: 100%; height: 100%; }
+
+/* Hero. Phones: the stem across the top band (art to ~0.48 W) and the eucalyptus across
+   the bottom (from ~0.41 W above the edge); the middle is the page's own paper. The far
+   lily field (parallax-back) stands ~0.4 W above the bottom band, with the names raised
+   to clear it; the near lilies (parallax-front) lean in from both sides. Wide screens
+   show the desktop painting, so the depth layers stay hidden. */
+.pk-root[data-pack='lineart'] .pk-hero--framed { padding-block: 9rem 5rem; }
+@media (max-aspect-ratio: 1/1) {
+  .pk-root[data-pack='lineart'] .pk-hero--framed[data-bands] { padding-block: 52vw 96vw; }
+}
+.pk-root[data-pack='lineart'] .pk-hero--framed .hero-content { gap: 0.55rem; }
+.pk-root[data-pack='lineart'] .pk-hero-portrait { --w: min(36vw, 160px); }
+.pk-root[data-pack='lineart'] .pk-hero .pk-parallax-back {
+  inset: auto 4vw 34vw;
+  opacity: 0.7;
+  -webkit-mask-image: linear-gradient(#000 72%, transparent);
+  mask-image: linear-gradient(#000 72%, transparent);
+}
+.pk-root[data-pack='lineart'] .pk-hero .pk-parallax-back img { height: auto; }
+.pk-root[data-pack='lineart'] .pk-hero .pk-parallax-front { inset: 0 -46vw; opacity: 0.85; }
+.pk-root[data-pack='lineart'] .pk-hero .pk-parallax-front img { object-fit: contain; object-position: 50% 30%; }
+@media (min-aspect-ratio: 1/1) {
+  .pk-root[data-pack='lineart'] .pk-hero :is(.pk-parallax-back, .pk-parallax-front) { display: none; }
+}
+.pk-root[data-pack='lineart'] :is(.hero-ornament, .pk-hero--framed .hero-scroll-cue) { display: none; }
+.pk-root[data-pack='lineart'] .hero-bismillah { font-size: 1.2rem; color: var(--dg-accent); }
+
+/* Greeting, verse and closing in Italiana, airy. */
+.pk-root[data-pack='lineart'] :is(.greeting-text, .pk-closing p, .scripture-text) {
+  font-family: var(--dg-font-display);
+  font-size: clamp(1.2rem, 4.8vw, 1.45rem);
+  line-height: 1.6;
+  letter-spacing: 0.01em;
+  color: var(--dg-ink);
+}
+
+/* Cards: white paper with a hairline, no shadow; the sage swatch under the event names. */
+.pk-root[data-pack='lineart'] :is(.event-card, .bank-card, .wish-card, .rsvp-success) {
+  background: var(--dg-surface);
+  border: 1px solid var(--dg-line);
+  border-radius: var(--dg-radius-card);
+  box-shadow: none;
+}
+.pk-root[data-pack='lineart'] :is(.event-type, .profile-name, .map-event-label) {
+  font-family: var(--dg-font-script);
+  font-weight: 400;
+  font-size: clamp(2.5rem, 11vw, 3.2rem);
+  line-height: 1.15;
+  color: var(--dg-ink);
+}
+.pk-root[data-pack='lineart'] .event-type {
+  background: linear-gradient(100deg, transparent 4%, rgba(167, 180, 156, 0.32) 10%, rgba(167, 180, 156, 0.22) 85%, transparent 96%) 50% 62% / 100% 46% no-repeat;
+  padding-inline: 0.6em;
+}
+.pk-root[data-pack='lineart'] .countdown-unit { border: 0; border-bottom: 1px solid var(--dg-line-strong); border-radius: 0; background: transparent; }
+.pk-root[data-pack='lineart'] .countdown-value { font-family: var(--dg-font-display); font-weight: 400; color: var(--dg-ink); }
+.pk-root[data-pack='lineart'] :is(.rsvp-input, .rsvp-textarea) { background: rgba(255, 255, 251, 0.9); border-color: var(--dg-line-strong); border-radius: 2px; color: var(--dg-ink); }
+.pk-root[data-pack='lineart'] :is(.rsvp-input, .rsvp-textarea)::placeholder { color: var(--dg-ink-faint); }
+
+/* Closing: the same stems drawn in white on graphite at night (closing-scene). The page
+   deepens into the painting's ground, and the last words turn to chalk white. */
+.pk-root[data-pack='lineart'] { --pk-closing-bg: #26251f; }
+.pk-root[data-pack='lineart'] .pk-closing[data-scene] { --dg-ink: #efeee6; --dg-ink-muted: #d6d6cc; --dg-accent: #c9d1bd; color: var(--dg-ink); }

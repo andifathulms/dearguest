@@ -714,6 +714,50 @@ PACKS = {
         'texture': ('texture.jpg', 512, 70),
         'texture_tint': (243, 237, 225),
     },
+    'lineart': {
+        # Cut-outs on cobalt (~#2448BE delivered, flat to the bottom edge); graphite, white,
+        # sage and ochre have no blues -> despill, and edge_fill for the fine graphite line.
+        'despill': True,
+        'edge_fill': True,
+        'opaque': [
+            ('cover-bg', 'cover-bg-portrait.jpg', 1080, ('avif', 'webp', 'jpg')),
+            ('cover-bg-desktop', 'cover-bg-desktop.jpg', 1920, ('avif', 'webp', 'jpg')),
+        ],
+        # hero.jpg: a lily stem across a sage swatch ~6-27 %, eucalyptus, a lily and petals
+        # ~77-97 %; between them plain paper, the same as the page, so no middle slice.
+        'bands': [
+            ('hero-top', 'hero.jpg', 0.0, 0.31, 'bottom', 0.08, 1080),
+            ('hero-bottom', 'hero.jpg', 0.73, 1.0, 'top', 0.08, 1080),
+        ],
+        'keyed': [
+            # the double-line rectangle: inner line ~x 18-80.5 %, y 17-82 %
+            ('photo-ring', 'photo-ring.jpg', (37, 75, 194), 880, (26, 64), 2, False),
+            ('corner-tl', 'corner-tl.jpg', (36, 72, 192), 720, (26, 64), 2, False),
+            # Prompt 8: the field of stems from ~50 % down; its lower part is a solid sage
+            # wall, so only the top outline and the first stems are kept (~48-84 %).
+            ('parallax-back', 'parallax-back.jpg', (35, 74, 193), 1080, (26, 64), 2, False, (0, 0.47, 1, 0.84)),
+            ('parallax-front', 'parallax-front.jpg', (36, 76, 195), 1080, (26, 64), 2, False),
+            # Section art: the spray ~5-70 % wide, 17-86 % high; the garland ~31-67 % high;
+            # the eucalyptus L in the top-left ~56 %.
+            ('section-edge', 'section-edge.jpg', (41, 72, 181), 720, (26, 64), 2, False, (0, 0.12, 0.76, 0.91)),
+            ('section-garland', 'section-garland.jpg', (39, 72, 185), 1200, (26, 64), 2, False, (0, 0.27, 1, 0.71)),
+            ('monogram-wreath', 'monogram-wreath.jpg', (41, 74, 183), 640, (26, 64), 2, False),
+            ('card-corner', 'card-corner.jpg', (39, 72, 184), 360, (26, 64), 2, False, (0, 0, 0.62, 0.62)),
+        ],
+        # Scene art: the eucalyptus arc over a lily field (calm ~27-73 % wide, 19-46 % high);
+        # the stems in white on graphite at night (calm ~10-90 %, 32-66 %).
+        'scenes': [
+            ('scene-interlude', 'scene-interlude.jpg', 1080, (0.04, 0.04, 0.05, 0.04)),
+            ('closing-scene', 'closing-scene.jpg', 1080, (0.04, 0.05, 0.05, 0.05)),
+        ],
+        # rings on a lily stem, sketchbook, parcel, ink bottle and card
+        'props': ('props-sheet.jpg', (36, 73, 195), 360, (26, 64), 2, ('prop-1', 'prop-2', 'prop-3', 'prop-4')),
+        # three rows of 3, 1 and 3: two petals and a bud, then four eucalyptus leaves
+        'sprites': ('petals-sheet.jpg', (35, 71, 193), 'petal', 96, (26, 64), (2, 2, 2, 2, 2, 2, 2), False),
+        'sprites_grid': (3, 3),
+        # The painted texture came almost flat (std ~0.3): a code-made paper grain instead.
+        'texture_synth': {'size': 512, 'rgb': (249, 249, 243), 'grain': 1.3, 'weave': 0, 'mottle': 0.6},
+    },
 }
 
 QUALITY = {'avif': 52, 'webp': 78, 'jpg': 82}
