@@ -359,9 +359,21 @@ PACKS = {
             ('section-garland', 'section-garland.jpg', (33, 70, 184), 1200, (26, 64), 2, False, (0, 0.24, 1, 0.77)),
             ('monogram-wreath', 'monogram-wreath.jpg', (34, 70, 184), 640, (26, 64), 2, False),
             ('card-corner', 'card-corner.jpg', (35, 70, 182), 360, (26, 64), 2, False, (0, 0, 0.6, 0.6)),
+            # Scene art (prompts/scenes): the bride's sortali and the groom's tali-tali, each on a folded ulos.
+            ('attire-bride', 'attire-bride.jpg', (42, 75, 185), 640, (26, 64), 2, False),
+            ('attire-groom', 'attire-groom.jpg', (42, 75, 184), 640, (26, 64), 2, False),
         ],
         'clear': {'card-corner': [(0.08, 0.49, 1, 1)]},
         # the sheet's lower third is a painted haze again: the sprites end ~62 %
+        # Scene art (prompts/scenes/PROMPT-BATAK-SCENES.md). The lake view's calm centre is
+        # ~20-80 % wide, 32-78 % high, below the slanting eave; the night closing's ~14-86 %,
+        # 33-78 %. The view's paper is a shade darker than the page: lifted out.
+        'scenes': [
+            ('scene-interlude', 'scene-interlude.jpg', 1080, (0.05, 0.04, 0.05, 0.04), (243, 237, 225)),
+            ('closing-scene', 'closing-scene.jpg', 1080, (0.06, 0.04, 0.05, 0.04)),
+        ],
+        # taganing / tandok, folded ulos / carved gorga box
+        'props': ('props-sheet.jpg', (39, 74, 188), 360, (26, 64), 2, ('prop-1', 'prop-2', 'prop-3', 'prop-4')),
         'sprites': ('petals-sheet.jpg', (37, 69, 190), 'petal', 96, (26, 64), (2, 3, 2, 2, 2, 2), False),
         'sprites_crop': (0, 0, 1, 0.63),
         'texture': ('texture.jpg', 512, 70),
@@ -397,6 +409,15 @@ PACKS = {
             ('monogram-wreath', 'monogram-wreath.jpg', (229, 127, 0), 640, (26, 64), 2, False),
             ('card-corner', 'card-corner.jpg', (230, 129, 0), 360, (26, 64), 2, False, (0, 0, 0.62, 0.62)),
         ],
+        # Scene art (prompts/scenes/PROMPT-LAVENDER-SCENES.md). The arbour's calm centre is
+        # ~20-80 % wide, 40-84 % high, below the hanging racemes; the twilight closing's
+        # ~15-85 %, 32-64 %.
+        'scenes': [
+            ('scene-interlude', 'scene-interlude.jpg', 1080, (0.05, 0.04, 0.05, 0.04)),
+            ('closing-scene', 'closing-scene.jpg', 1080, (0.06, 0.04, 0.05, 0.04)),
+        ],
+        # rings on a rose, tied envelopes / gift box, jar of lavender (no flames: orange key)
+        'props': ('props-sheet.jpg', (233, 130, 0), 360, (26, 64), 2, ('prop-1', 'prop-2', 'prop-3', 'prop-4')),
         'sprites': ('petals-sheet.jpg', (230, 124, 1), 'petal', 96, (26, 64), (2, 2, 3, 2, 2, 2), False),
         'texture': ('texture.jpg', 512, 70),
         # the painted paper is a touch greyer than the paintings' (~#FDF8FD)
@@ -431,9 +452,20 @@ PACKS = {
             ('section-garland', 'section-garland.jpg', (32, 69, 187), 1200, (26, 64), 2, False, (0, 0.29, 1, 0.79)),
             ('monogram-wreath', 'monogram-wreath.jpg', (33, 70, 187), 640, (26, 64), 2, False),
             ('card-corner', 'card-corner.jpg', (34, 69, 185), 360, (26, 64), 2, False, (0, 0, 0.62, 0.6)),
+            # Scene art (prompts/scenes): the payas agung headdress, the groom's udeng prada.
+            ('attire-bride', 'attire-bride.jpg', (33, 69, 185), 640, (26, 64), 2, False),
+            ('attire-groom', 'attire-groom.jpg', (35, 72, 180), 640, (26, 64), 2, False),
         ],
         'clear': {'card-corner': [(0.1, 0.41, 1, 1), (0, 0.555, 0.1, 1)]},
         # the sheet's lower third is painted steps again: the sprites end ~66 %
+        # Scene art (prompts/scenes/PROMPT-BALI-SCENES.md). The gate view's calm centre is
+        # ~22-78 % wide, 22-80 % high, between the gate halves; the night closing's ~22-78 %, 27-80 %.
+        'scenes': [
+            ('scene-interlude', 'scene-interlude.jpg', 1080, (0.05, 0.04, 0.05, 0.04)),
+            ('closing-scene', 'closing-scene.jpg', 1080, (0.05, 0.04, 0.05, 0.04)),
+        ],
+        # oil lamp, folded prada / sokasi, stone bowl of jepun
+        'props': ('props-sheet.jpg', (34, 71, 194), 360, (26, 64), 2, ('prop-1', 'prop-2', 'prop-3', 'prop-4')),
         'sprites': ('petals-sheet.jpg', (39, 72, 187), 'petal', 96, (26, 64), (2, 2, 2, 2, 3, 2), False),
         'sprites_crop': (0, 0, 1, 0.68),
         'texture': ('texture.jpg', 512, 70),
