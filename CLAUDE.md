@@ -115,7 +115,8 @@ add the pack to `PILOTS` in `tests/visual/packs/scenes.spec.js`. The shared layo
 objects need the reviewer's answers listed at the end of each prompt file. Live: Gonjong Songket
 (three props: the marawa read as a national flag and was left out), Gebyok Sogan, Kembang Kelapa,
 Lengkung Pasir, Merah Anggur, Mawar Malam, Taman Sage and Wisteria Lila (no attire: not tied to one culture's dress),
-Siger Mega Mendung, Lamming Zamrud, Jepun Prada, Gorga Ulos. Still without: Limas Emas, Pampas Kraft, Anggrek Bulan.
+Siger Mega Mendung, Lamming Zamrud, Jepun Prada, Gorga Ulos, Limas Emas (no attire: its brief keeps crowns out).
+Still without: Pampas Kraft, Anggrek Bulan.
 Relief ("efek timbul": foil titles, pressed cards, shadowed cut-outs) is in the `overrides.css` of every pack with
 scene art; copy the block from the nearest pack (dark: navy, bugis; ivory: javanese, sunda; airy: sage).
 
@@ -136,6 +137,10 @@ scene art; copy the block from the nearest pack (dark: navy, bugis; ivory: javan
   section to it (`utils/previewChannel.js`, same origin only), and `InvitationPage` renders the draft and scrolls to
   that section.
 - **Test:** `tests/visual/packs/editor-preview.spec.js`.
+- **Font nama & judul** (`Invitation.font_choice`, migration 0069): the couple picks a pairing in Tema & tampilan
+  (`pages/editor/FontPicker.jsx`), shown with their own names. `src/fonts/pairings.js` lists the pairings; each sets
+  the pack's `--dg-font-script` (names) and `--dg-font-display` (titles) on `.pk-root`. Empty or unknown = the theme's
+  fonts. Faces are self-hosted in `public/fonts/pairings` (OFL) and load only when used. Test: `fonts.spec.js`.
 
 ### Backoffice (`/backoffice`)
 Vowvella's own operator app. It is separate from the Django admin, which stays the raw tool at `ADMIN_URL`.

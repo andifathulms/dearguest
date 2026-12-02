@@ -33,6 +33,7 @@ import Cover from './layout/Cover.jsx'
 import { primaryEvent } from '../../../utils/events.js'
 import { orderedNames } from '../../../utils/coupleOrder.js'
 import PageFooter from './PageFooter.jsx'
+import { pairingVars } from '../../../fonts/pairings.js'
 
 // Every pack renders through this one layout. The sections are the shared
 // components (same content for every theme); the pack supplies tokens, art,
@@ -100,7 +101,8 @@ export default function PackTheme({ entry, pack, invitation, guestName, preview 
           data-photo-filter={invitation.photo_filter || 'none'}
           data-signature={(m.motion?.signature || []).join(' ') || undefined}
           data-card-corner={corner ? '' : undefined}
-          style={cornerStyle}
+          data-font={pairingVars(invitation.font_choice) ? invitation.font_choice : undefined}
+          style={{ ...cornerStyle, ...pairingVars(invitation.font_choice) }}
         >
           <ThemeAsset slot="texture" className="pk-texture" />
           <Particles />

@@ -513,3 +513,21 @@
 
 /* The live publish card: next step (guests) beside "Lihat undangan". */
 .ed-row-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* Font nama & judul (editor/FontPicker.jsx): each pairing shows the couple's names. */
+.ed-fonts .ed-label-like { display: block; font-weight: 600; margin-bottom: 4px; }
+.ed-font-group-label { margin: 18px 0 8px; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--dg-ink-soft); }
+.ed-font-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+.ed-font {
+  display: grid; gap: 4px; align-content: start; width: 100%; padding: 14px 16px; text-align: left;
+  background: #fff; border: 1px solid var(--dg-line); border-radius: 14px; cursor: pointer; color: var(--dg-ink);
+  transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+}
+.ed-font:hover { border-color: var(--dg-prada-deep); }
+.ed-font.on { border-color: var(--dg-prada-deep); background: #fbf6ec; box-shadow: 0 0 0 2px rgba(142, 106, 44, 0.18); }
+.ed-font > .ed-font-names { font-size: 1.6rem; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ed-font-theme { font-family: var(--dg-font-display, Georgia, serif); font-style: italic; }
+.ed-font-title { font-size: 0.95rem; color: var(--dg-ink-soft); }
+.ed-font-cap { font-size: 0.78rem; color: var(--dg-ink-soft); }
+.ed-font-cap strong { color: var(--dg-ink); font-weight: 600; }
+.ed-fonts > div > .ed-font { margin-bottom: 2px; }

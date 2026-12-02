@@ -28,6 +28,8 @@ import { copyText } from '../utils/clipboard.js'
 import { Icon } from '../brand/icons.jsx'
 import EditorHeader, { EdIcon } from './editor/Header.jsx'
 import ThemePicker from './editor/ThemePicker.jsx'
+import FontPicker from './editor/FontPicker.jsx'
+import { orderedNames } from '../utils/coupleOrder.js'
 import PublishCard, { StatusStrip } from './editor/PublishCard.jsx'
 import { StepTabs, StepRail, useActiveSection } from './editor/StepNav.jsx'
 import { checksFor, SECTIONS, goTo } from './editor/progress.js'
@@ -54,7 +56,8 @@ function useInvFields(inv, key, keys, patchInv) {
 
 /* Tema & tampilan: theme, photo filter, hero photo, music. */
 function ThemeSection({ inv, patchInv, notify }) {
-  const { f, set } = useInvFields(inv, 'tema', [['theme', ''], ['photo_filter', 'none']], patchInv)
+  const { f, set } = useInvFields(inv, 'tema', [['theme', ''], ['photo_filter', 'none'], ['font_choice', '']], patchInv)
+  const coupleNames = orderedNames(inv.couple).filter(Boolean).join(' & ')
   const { track } = useEditor()
   const [uploading, setUploading] = useState({})   // field → File, while it uploads
   const [presets, setPresets] = useState([])
@@ -88,6 +91,7 @@ function ThemeSection({ inv, patchInv, notify }) {
       <h2>Tema &amp; tampilan</h2>
       <p className="ed-card-sub">Tema lukisan, filter foto, foto sampul, dan musik latar.</p>
       <ThemePicker value={f.theme} original={inv.theme} onChange={id => set('theme', id)} />
+      <FontPicker value={f.font_choice} onChange={id => set('font_choice', id)} names={coupleNames} />
       {photoFiltersFor(f.theme).length > 0 && (
         <div className="ed-field">
           <label htmlFor="set-filter">Filter foto</label>
