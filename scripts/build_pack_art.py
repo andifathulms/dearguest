@@ -322,6 +322,15 @@ PACKS = {
         # back to flat key before cutting: the corner's lower right is a faint blur.
         'clear': {'corner-tl': [(0.4, 0.74, 1, 1)]},
         # the sheet's lower third is a painted haze, not flat cobalt: the sprites end ~60 %
+        # Scene art (prompts/scenes/PROMPT-RUSTIC-SCENES.md). The meadow's calm centre is ~18-82 %
+        # wide, 20-68 % high; the dusk closing's ~38-94 %, 40-76 %, right of the bottom-left
+        # bouquet. The meadow's kraft is darker than the page: lifted out.
+        'scenes': [
+            ('scene-interlude', 'scene-interlude.jpg', 1080, (0.05, 0.04, 0.05, 0.04), (208, 184, 157)),
+            ('closing-scene', 'closing-scene.jpg', 1080, (0.06, 0.04, 0.05, 0.04)),
+        ],
+        # jar candle, kraft envelopes / kraft gift box, basket of dried flowers
+        'props': ('props-sheet.jpg', (38, 70, 182), 360, (26, 64), 2, ('prop-1', 'prop-2', 'prop-3', 'prop-4')),
         'sprites': ('petals-sheet.jpg', (38, 69, 189), 'petal', 96, (26, 64), (2, 2, 3, 3, 2, 2), False),
         'sprites_crop': (0, 0, 1, 0.66),
         'texture': ('texture.jpg', 512, 70),
@@ -593,6 +602,14 @@ PACKS = {
             ('parallax-front', 'parallax-front.jpg', (36, 69, 186), 1080, (26, 64), 2, False, (0, 0, 1, 0.42)),
         ],
         # the sheet's lower third is flat key again (the elements end ~69 %)
+        # Scene art (prompts/scenes/PROMPT-TROPIS-SCENES.md). The garden's calm centre is ~22-78 %
+        # wide, 24-82 % high; the night closing's ~10-72 %, 40-72 %, left of the bottom-right cluster.
+        'scenes': [
+            ('scene-interlude', 'scene-interlude.jpg', 1080, (0.05, 0.04, 0.05, 0.04)),
+            ('closing-scene', 'closing-scene.jpg', 1080, (0.06, 0.04, 0.05, 0.04)),
+        ],
+        # hurricane lantern, envelopes tied with palm leaf / white gift box, basket of orchids
+        'props': ('props-sheet.jpg', (38, 70, 180), 360, (26, 64), 2, ('prop-1', 'prop-2', 'prop-3', 'prop-4')),
         'sprites': ('petals-sheet.jpg', (36, 67, 189), 'petal', 96, (26, 64), (2, 2, 2, 2, 2, 2), False),
         # no painted texture was delivered: warm white paper, the paintings' own
         'texture_synth': {'size': 512, 'rgb': (252, 251, 246), 'grain': 1.3, 'weave': 0, 'mottle': 0.5},

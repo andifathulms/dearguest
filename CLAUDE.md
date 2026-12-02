@@ -114,11 +114,12 @@ add the pack to `PILOTS` in `tests/visual/packs/scenes.spec.js`. The shared layo
 (docs/theme-packs.md §4, §9); a pack without the slots renders exactly as before. The ceremonial
 objects need the reviewer's answers listed at the end of each prompt file. Live: Gonjong Songket
 (three props: the marawa read as a national flag and was left out), Gebyok Sogan, Kembang Kelapa,
-Lengkung Pasir, Merah Anggur, Mawar Malam, Taman Sage and Wisteria Lila (no attire: not tied to one culture's dress),
-Siger Mega Mendung, Lamming Zamrud, Jepun Prada, Gorga Ulos, Limas Emas (no attire: its brief keeps crowns out).
-Still without: Pampas Kraft, Anggrek Bulan.
-Relief ("efek timbul": foil titles, pressed cards, shadowed cut-outs) is in the `overrides.css` of every pack with
-scene art; copy the block from the nearest pack (dark: navy, bugis; ivory: javanese, sunda; airy: sage).
+Lengkung Pasir, Merah Anggur, Mawar Malam, Taman Sage, Wisteria Lila, Pampas Kraft and Anggrek Bulan (no attire: not
+tied to one culture's dress), Siger Mega Mendung, Lamming Zamrud, Jepun Prada, Gorga Ulos, Limas Emas (no attire: its
+brief keeps crowns out). Every pack has scene art.
+Relief ("efek timbul": foil titles, pressed cards, shadowed cut-outs) is on every pack with scene art. The shared way:
+`"relief": true` in theme.json plus the `--pk-relief-*` colours in tokens.css (`_base/variants.css`; see minang,
+betawi, arch, rustic, tropis). The first packs to get it carry the same block in their overrides.css.
 
 ### Editor (`/dashboard/<slug>/edit`)
 - **Code:** `pages/EditorPage.jsx` (the sections) and `pages/editor/`:
