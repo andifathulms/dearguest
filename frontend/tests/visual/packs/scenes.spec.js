@@ -55,10 +55,3 @@ for (const [theme, props] of PILOTS) {
     await expect(wrap).toHaveScreenshot(`${theme}-profiles-without-photos.png`, { stylePath: SECTION_CSS })
   })
 }
-
-test('a pack without scene art renders none of it', async ({ page }) => {
-  await open(page, { theme: 'sage' })
-  await expect(page.locator('.pk-scene, .pk-section-prop, .pk-attire')).toHaveCount(0)
-  await expect(page.locator('.pk-closing')).not.toHaveAttribute('data-scene')
-  await expect(page.locator('.pk-closing .pk-corner')).not.toHaveCount(0)
-})

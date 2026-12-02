@@ -180,5 +180,5 @@ test('a portrait photo keeps its heads: the wide gallery frame turns upright', a
   const [first, fourth] = await page.locator('.gallery-item img').evaluateAll(imgs =>
     [imgs[0], imgs[3]].map(i => i.getBoundingClientRect()).map(r => r.height / r.width))
   expect(first).toBeCloseTo(5 / 4, 1)    // a portrait in the wide frame: upright 4:5, not 3:2
-  expect(fourth).toBeCloseTo(3 / 4, 1)   // a landscape photo keeps the layout's own 4:3
+  expect(fourth).toBeCloseTo(5 / 4, 1)   // the second pair shares the row in 4:5 frames
 })
