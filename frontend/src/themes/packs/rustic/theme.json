@@ -8,6 +8,7 @@
     "preset": "painted-bloom",
     "durationMs": 2200
   },
+  "relief": true,
   "motion": { "exit": "bloom", "signature": ["sway", "breathe"] },
   "fonts": {
     "preload": [
@@ -128,7 +129,13 @@
       "avif": "assets/parallax-front.avif",
       "width": 572,
       "height": 512
-    }
+    },
+    "scene-interlude": {"src": "assets/scene-interlude.webp", "avif": "assets/scene-interlude.avif", "width": 896, "height": 1200, "calm": [0.18, 0.2, 0.82, 0.68]},
+    "prop-1": {"src": "assets/prop-1.webp", "avif": "assets/prop-1.avif", "width": 299, "height": 351},
+    "prop-2": {"src": "assets/prop-2.webp", "avif": "assets/prop-2.avif", "width": 360, "height": 355},
+    "prop-3": {"src": "assets/prop-3.webp", "avif": "assets/prop-3.avif", "width": 344, "height": 381},
+    "prop-4": {"src": "assets/prop-4.webp", "avif": "assets/prop-4.avif", "width": 360, "height": 422},
+    "closing-scene": {"src": "assets/closing-scene.webp", "avif": "assets/closing-scene.avif", "width": 768, "height": 1376, "calm": [0.38, 0.4, 0.94, 0.76]}
   },
   "copyVariants": [
     "islam",
