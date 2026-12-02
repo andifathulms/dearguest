@@ -35,3 +35,22 @@ loadtest/codes.json
 /.deploy/
 .lighthouseci/
 /nginx/extra/*.conf
+
+# Private working files: kept on the dev Mac (backup: ../dearguest-private), never
+# pushed. The repo is public; CI and the build need none of these.
+#   - Gemini prompts and the master paintings (the built pack art in frontend/src is what ships)
+/PROMPT-*.md
+/prompts/
+/design/
+#   - plans, reports and notes for the owner and Claude Code
+/CLAUDE.md
+/CATALOG-DIRECTION.md
+/DEVICE-TEST.md
+/DISTRIBUTION-REPORT.md
+/LAUNCH-READINESS.md
+/MARKETFIT-REPORT.md
+/PRD.md
+/STRATEGY-REVIEW.md
+/THEMEPACK-REPORT.md
+/RECON.md
+/PHASE0-REPORT.md
