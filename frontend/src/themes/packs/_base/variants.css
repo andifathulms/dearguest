@@ -93,3 +93,24 @@
 /* ---- a font pairing the couple picked (fonts/pairings.js): script faces have one weight,
    so the browser must not fake a bold one where a pack sets its titles at 500-600 ---- */
 .pk-root[data-font] { font-synthesis-weight: none; }
+
+/* ---- relief ("efek timbul"), shared: a pack opts in with "relief": true in theme.json
+   (PackTheme sets data-relief) and gives its colours in tokens.css:
+     --pk-relief-foil          the foil gradient on titles, names and numbers
+     --pk-relief-foil-shadow   their filter: a lit edge above, a shadow below
+     --pk-relief-night         the foil on the initials over a dark closing painting
+     --pk-relief-panel / -panel-shadow / -rule   a pressed card and its inner rule
+     --pk-relief-cut           the shadow painted cut-outs cast on the page
+   One attribute more specific than a pack's own title and card rules, so it wins
+   over their colour. (Older packs carry the same block in their overrides.css.) ---- */
+.pk-root[data-relief][data-pack] :is(.pk-section-edge, .pk-slot-section-garland, .pk-monogram-wreath, .pk-photo-ring, .pk-corner, .pk-section-prop) img { filter: var(--pk-relief-cut); }
+.pk-root[data-relief][data-pack] :is(.section-title, .profile-name, .event-type, .map-event-label, .pk-monogram-initials, .countdown-value, .hero-bride, .hero-groom) {
+  background: var(--pk-relief-foil); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none;
+  filter: var(--pk-relief-foil-shadow);
+}
+.pk-root[data-relief][data-pack] :is(.event-card, .bank-card, .wish-card, .rsvp-success, .countdown-unit) {
+  background: var(--pk-relief-panel); border: 1px solid var(--dg-line-strong); border-radius: var(--dg-radius-card);
+  outline: 1px solid var(--pk-relief-rule); outline-offset: -7px; box-shadow: var(--pk-relief-panel-shadow);
+}
+.pk-root[data-relief][data-pack] .countdown-unit { outline-offset: -4px; }
+.pk-root[data-relief][data-pack] .pk-closing[data-scene] .pk-monogram-initials { background-image: var(--pk-relief-night, var(--pk-relief-foil)); }

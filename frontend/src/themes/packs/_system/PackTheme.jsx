@@ -101,6 +101,7 @@ export default function PackTheme({ entry, pack, invitation, guestName, preview 
           data-photo-filter={invitation.photo_filter || 'none'}
           data-signature={(m.motion?.signature || []).join(' ') || undefined}
           data-card-corner={corner ? '' : undefined}
+          data-relief={m.relief ? '' : undefined}
           data-font={pairingVars(invitation.font_choice) ? invitation.font_choice : undefined}
           style={{ ...cornerStyle, ...pairingVars(invitation.font_choice) }}
         >
