@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef } from 'react'
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import api from '../api/client.js'
 import { logout as logoutSession } from '../api/session.js'
@@ -7,6 +7,7 @@ import { getTheme } from '../themes/registry.js'
 import { makeT, variantOptions, variantMeta } from '../copy/copy.js'
 import { EVENT_TIMEZONES, TZ_LABEL, fromLocalInput, toLocalInputValue } from '../utils/dates.js'
 import { readMapsInput, previewMapUrls } from '../utils/maps.js'
+import { seesEvent } from '../utils/events.js'
 import scriptureData from '../copy/scripture.json'
 
 // Packs that offer photo filters declare them in their theme.json (tiny files,
@@ -353,7 +354,7 @@ const lastTz = () => { try { return localStorage.getItem(LAST_TZ_KEY) || 'Asia/J
 // time in each event's own zone (WIB / WITA / WIT).
 const toDraft = e => ({
   ...e, startLocal: toLocalInputValue(e.start, e.timezone), endLocal: toLocalInputValue(e.end, e.timezone),
-  groups: e.groups || [], restricted: (e.groups || []).length > 0,
+  groups: e.groups || [], restricted: !!e.invited_only || (e.groups || []).length > 0,
 })
 
 // The events as the preview should show them while they're being edited:
@@ -372,7 +373,7 @@ function previewEvents(items, saved) {
       ...(orig || {}), id: it.id || `new-${i}`, event_type: it.event_type, title: it.title, timezone: it.timezone,
       start: fromLocalInput(it.startLocal, it.timezone), end: it.endLocal ? fromLocalInput(it.endLocal, it.timezone) : null,
       venue_name: it.venue_name, address: it.address, dress_code: it.dress_code, is_primary: Boolean(it.is_primary),
-      order: i, groups: it.restricted ? it.groups : [], ...previewMapUrls(it),
+      order: i, invited_only: Boolean(it.restricted), groups: it.restricted ? it.groups : [], ...previewMapUrls(it),
     }]
   })
 }
@@ -385,10 +386,10 @@ function MapsHint({ value }) {
   return <p className="ed-hint">{read.coords ? 'Titik lokasi terbaca. Peta menunjuk titik ini.' : 'Link Google Maps terbaca. Titiknya dicari saat disimpan.'}</p>
 }
 
-// "Siapa yang melihat acara ini": everyone, or only some guest groups (e.g.
-// akad for Keluarga, or reception sessions by group). Groups come from the
-// guest list; a name can also be typed before the guests are added.
-function EventAudience({ it, i, update, knownGroups }) {
+// "Siapa yang diundang ke acara ini": everyone (also the general link), or
+// only invited guests: whole groups ticked here, and guests picked one by one
+// in Tamu & RSVP. The count below follows the same rule as the invitation.
+function EventAudience({ it, i, update, knownGroups, guests, slug }) {
   const [draft, setDraft] = useState('')
   const options = [...new Set([...knownGroups, ...it.groups])]
   const toggle = name => update(i, 'groups', it.groups.includes(name) ? it.groups.filter(g => g !== name) : [...it.groups, name])
@@ -397,16 +398,21 @@ function EventAudience({ it, i, update, knownGroups }) {
     if (name && !it.groups.some(g => g.toLowerCase() === name.toLowerCase())) update(i, 'groups', [...it.groups, name])
     setDraft('')
   }
+  const probe = { id: it.id ?? -1, invited_only: it.restricted, groups: it.restricted ? it.groups : [] }
+  const invited = guests ? guests.filter(g => !g.is_walk_in && seesEvent(probe, g)) : []
+  const picked = invited.filter(g => Array.isArray(g.event_ids)).length
   return (
     <div className="ed-field">
-      <label>Siapa yang melihat acara ini</label>
+      <label>Siapa yang diundang ke acara ini</label>
       <div className="ed-aud">
-        <label className="ed-check"><input type="radio" name={`evt-${i}-aud`} checked={!it.restricted} onChange={() => update(i, 'restricted', false)} /> Semua tamu</label>
-        <label className="ed-check"><input type="radio" name={`evt-${i}-aud`} checked={it.restricted} onChange={() => update(i, 'restricted', true)} /> Hanya grup tertentu</label>
+        <label className="ed-check ed-aud-opt"><input type="radio" name={`evt-${i}-aud`} checked={!it.restricted} onChange={() => update(i, 'restricted', false)} />
+          <span>Semua tamu<small>Tampil di semua link tamu dan di link umum.</small></span></label>
+        <label className="ed-check ed-aud-opt"><input type="radio" name={`evt-${i}-aud`} checked={it.restricted} onChange={() => update(i, 'restricted', true)} />
+          <span>Hanya tamu yang diundang<small>Tidak tampil di link umum. Undang per grup di sini, atau per tamu di Tamu &amp; RSVP.</small></span></label>
       </div>
       {it.restricted && (
         <div className="ed-aud-groups">
-          {options.length === 0 && <p className="ed-hint">Belum ada grup di daftar tamu. Ketik nama grup, mis. "Keluarga" atau "Sesi 1".</p>}
+          <p className="ed-hint">Undang satu grup sekaligus (opsional):</p>
           {options.map(name => (
             <label key={name} className="ed-check ed-aud-chip">
               <input type="checkbox" checked={it.groups.includes(name)} onChange={() => toggle(name)} /> {name}
@@ -414,8 +420,14 @@ function EventAudience({ it, i, update, knownGroups }) {
           ))}
           <input className="ed-input ed-aud-new" value={draft} onChange={e => setDraft(e.target.value)} placeholder="+ grup lain, tekan Enter"
             aria-label="Tambah grup" onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); addTyped() } }} onBlur={addTyped} />
-          <p className="ed-hint">Hanya tamu di grup terpilih yang melihat acara ini lewat link pribadinya. Link umum dan pesan grup WhatsApp hanya menampilkan acara untuk semua tamu.</p>
         </div>
+      )}
+      {guests && guests.length > 0 && (
+        <p className="ed-aud-count">
+          <strong>{invited.length}</strong> dari {guests.filter(g => !g.is_walk_in).length} tamu diundang ke acara ini
+          {picked > 0 && ` · ${picked} dipilih satu per satu`}
+          {it.id && <> · <a href={`/dashboard/${slug}?tab=tamu&acara=${it.id}`}>Atur di daftar tamu</a></>}
+        </p>
       )}
     </div>
   )
@@ -430,12 +442,11 @@ function EventsSection({ inv, reload, notify }) {
   const { setDraft } = useEditor()
   useEffect(() => { setDraft('events', { events: previewEvents(items, inv.events) }) }, [items, inv.events, setDraft])
   useEffect(() => () => setDraft('events', undefined), [setDraft])
-  const [guestGroups, setGuestGroups] = useState([])
+  const [guests, setGuests] = useState(null)
   useEffect(() => {
-    api.get(`/invitations/${inv.slug}/guests/`)
-      .then(res => setGuestGroups([...new Set((res.data.guests || []).map(g => g.group.trim()).filter(Boolean))].sort()))
-      .catch(() => {})
+    api.get(`/invitations/${inv.slug}/guests/`).then(res => setGuests(res.data.guests || [])).catch(() => {})
   }, [inv.slug])
+  const guestGroups = useMemo(() => [...new Set((guests || []).map(g => g.group.trim()).filter(Boolean))].sort(), [guests])
 
   const update = (i, k, v) => setItems(arr => arr.map((it, j) => j === i ? { ...it, [k]: v } : it))
   // Names the owner offers after the built-in types (backoffice → Jenis acara).
@@ -473,12 +484,12 @@ function EventsSection({ inv, reload, notify }) {
 
   async function saveOne(it, i) {
     if (!it.startLocal) { notify('Isi tanggal & waktu mulai'); return }
-    if (it.restricted && it.groups.length === 0) { notify('Pilih minimal satu grup, atau pilih "Semua tamu"'); return }
     const payload = {
       event_type: it.event_type, title: it.title, timezone: it.timezone,
       start: fromLocalInput(it.startLocal, it.timezone), end: it.endLocal ? fromLocalInput(it.endLocal, it.timezone) : null,
       venue_name: it.venue_name, address: it.address, maps_link: it.maps_link, dress_code: it.dress_code,
-      is_primary: it.is_primary, order: it.id ? it.order : i, groups: it.restricted ? it.groups : [],
+      is_primary: it.is_primary, order: it.id ? it.order : i,
+      invited_only: Boolean(it.restricted), groups: it.restricted ? it.groups : [],
     }
     try {
       if (it.id) await api.put(`/my/invitations/${inv.slug}/events/${it.id}/`, payload)
@@ -509,7 +520,7 @@ function EventsSection({ inv, reload, notify }) {
       {items.map((it, i) => (
         <Item key={it.id || `new-${i}`} open={items_.isOpen(it.id || `new-${i}`, !it.id)} onToggle={() => items_.toggle(it.id || `new-${i}`, !it.id)}
           title={<>{it.title || t(`events.type.${it.event_type}`)}{it.is_primary && <span className="ed-pill">Acara utama</span>}</>}
-          summary={[whenLabel(it.startLocal, TZ_LABEL[it.timezone]), it.venue_name, it.restricted && it.groups.length > 0 && `Grup: ${it.groups.join(', ')}`].filter(Boolean).join(' · ') || 'Belum diisi'}
+          summary={[whenLabel(it.startLocal, TZ_LABEL[it.timezone]), it.venue_name, it.restricted && (it.groups.length > 0 ? `Diundang: ${it.groups.join(', ')}` : 'Hanya tamu yang diundang')].filter(Boolean).join(' · ') || 'Belum diisi'}
           controls={<>
               <div className="ed-reorder">
                 <button onClick={() => move(i, -1)} disabled={i === 0} aria-label="Naik">↑</button>
@@ -553,7 +564,7 @@ function EventsSection({ inv, reload, notify }) {
             <div className="ed-field"><label htmlFor={`evt-${i}-maps`}>Link Google Maps atau koordinat</label><input id={`evt-${i}-maps`} className="ed-input" value={it.maps_link} onChange={e => update(i, 'maps_link', e.target.value)} placeholder="https://maps.app.goo.gl/… atau -7.80, 110.36" /><MapsHint value={it.maps_link} /></div>
             <div className="ed-field"><label htmlFor={`evt-${i}-dress`}>Dress code (opsional)</label><input id={`evt-${i}-dress`} className="ed-input" value={it.dress_code} onChange={e => update(i, 'dress_code', e.target.value)} /></div>
           </div>
-          <EventAudience it={it} i={i} update={update} knownGroups={guestGroups} />
+          <EventAudience it={it} i={i} update={update} knownGroups={guestGroups} guests={guests} slug={inv.slug} />
           <button className="ed-btn ed-btn-sm" onClick={() => saveOne(it, i)}>Simpan acara</button>
         </Item>
       ))}

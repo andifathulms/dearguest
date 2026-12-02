@@ -24,3 +24,15 @@ test('a general link sees only the events for everyone', () => {
 test('the countdown falls back to the first visible event', () => {
   assert.equal(primaryEvent(eventsFor(events, 'Kantor')).id, 2)
 })
+
+test('an invited-only event without groups is only for guests picked for it', () => {
+  const list = [{ id: 1, invited_only: true, groups: [] }, { id: 2, groups: [] }]
+  assert.deepEqual(eventsFor(list, null).map(e => e.id), [2])
+  assert.deepEqual(eventsFor(list, { group: 'Keluarga' }).map(e => e.id), [2])
+  assert.deepEqual(eventsFor(list, { group: '', event_ids: [1] }).map(e => e.id), [1])
+})
+
+test("a guest's picked events win over their group", () => {
+  assert.deepEqual(eventsFor(events, { group: 'Keluarga', event_ids: [3] }).map(e => e.id), [3])
+  assert.deepEqual(eventsFor(events, { group: 'Teman', event_ids: null }).map(e => e.id), [3, 4])
+})

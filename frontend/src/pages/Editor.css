@@ -434,7 +434,13 @@
 .ed-pub-plans small { color: var(--dg-muted); font-size: 0.78rem; }
 
 /* Event audience (EditorPage EventAudience) */
-.ed-aud { display: flex; flex-wrap: wrap; gap: 0.4rem 1.25rem; }
+.ed-aud { display: grid; gap: 0.5rem; }
+.ed-aud-opt { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.6rem; align-items: start; border: 1px solid var(--dg-line); border-radius: 12px; padding: 0.65rem 0.8rem; background: #fff; cursor: pointer; }
+.ed-aud-opt:has(input:checked) { border-color: var(--dg-ink); }
+.ed-aud-opt input { margin-top: 0.2rem; }
+.ed-aud-opt small { display: block; color: var(--dg-muted); font-size: 0.8rem; font-weight: 400; }
+.ed-aud-count { margin: 0.6rem 0 0; padding: 0.5rem 0.75rem; border-radius: 10px; background: var(--dg-paper); font-size: 0.85rem; color: var(--dg-ink-soft); }
+.ed-aud-count a { color: var(--dg-prada-deep); }
 .ed-aud-groups { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.6rem; align-items: center; }
 .ed-aud-chip { border: 1px solid #e3ddd2; border-radius: 999px; padding: 0.3rem 0.75rem; background: #fff; }
 .ed-aud-new { flex: 1 1 12rem; min-width: 0; }

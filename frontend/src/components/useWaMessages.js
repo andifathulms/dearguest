@@ -17,10 +17,11 @@ export default function useWaMessages(slug) {
   const t = useMemo(() => makeT(invitation?.copy_variant), [invitation?.copy_variant])
   const saved = invitation?.wa_templates || {}
   const active = saved.active || 'formal'
-  // {acara} / {tanggal} name the first event the guest's group sees (sessions);
-  // `shared` is for the general link and the WhatsApp group message.
-  const varsFor = useCallback(group => (invitation ? invitationVars({
-    couple: invitation.couple, event: primaryEvent(eventsFor(invitation.events, group)), t, eventLabel,
+  // {acara} / {tanggal} name the guest's own first event (their picked events,
+  // or their group's); `shared` is for the general link and the WhatsApp group
+  // message. `guest` is a guest row, a group name, or null.
+  const varsFor = useCallback(guest => (invitation ? invitationVars({
+    couple: invitation.couple, event: primaryEvent(eventsFor(invitation.events, guest)), t, eventLabel,
   }) : {}), [invitation, t])
   const shared = useMemo(() => varsFor(null), [varsFor])
 
@@ -28,7 +29,7 @@ export default function useWaMessages(slug) {
 
   // `key` defaults to the template the couple chose (formal or santai).
   const messageFor = useCallback((guest, key = active) => renderMessage(templateText(key), {
-    ...varsFor(guest.group || ''), nama: guest.name, link: guestUrl(slug, guest.code),
+    ...varsFor({ group: guest.group || '', event_ids: guest.event_ids }), nama: guest.name, link: guestUrl(slug, guest.code),
   }), [templateText, varsFor, slug, active])
 
   const groupMessage = useCallback(() => renderMessage(templateText('group'), {

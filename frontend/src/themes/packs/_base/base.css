@@ -395,6 +395,17 @@ span.pk-slot > svg { width: var(--slot-w); max-width: 100%; height: auto; margin
   cursor: pointer;
 }
 .pk-root .rsvp-toggle-btn.active { background: var(--dg-ink); border-color: var(--dg-ink); color: var(--dg-bg); }
+/* "Hadir di acara": one row per event on the guest's link */
+.pk-root .rsvp-events { display: grid; gap: var(--dg-space-2); margin: 0; padding: 0; border: 0; min-width: 0; }
+.pk-root .rsvp-events legend { padding: 0; margin-bottom: var(--dg-space-2); }
+.pk-root .rsvp-event {
+  display: grid; grid-template-columns: 1.15rem minmax(0, 1fr); gap: 0.75rem; align-items: start;
+  padding: 0.7rem 0.9rem; border: 1px solid var(--dg-line-strong); border-radius: calc(var(--dg-radius-card) / 2);
+  color: var(--dg-ink); cursor: pointer;
+}
+.pk-root .rsvp-event input { width: 1.1rem; height: 1.1rem; margin: 0.15rem 0 0; accent-color: var(--dg-ink); }
+.pk-root .rsvp-event small { display: block; color: var(--dg-ink-muted); font-size: var(--dg-fs-small); }
+.pk-root .rsvp-event:has(input:not(:checked)) { color: var(--dg-ink-muted); border-style: dashed; }
 .pk-root .rsvp-pax { display: grid; grid-template-columns: 1fr 6rem; align-items: center; gap: var(--dg-space-3); }
 .pk-root .rsvp-pax-label { color: var(--dg-ink-muted); }
 .pk-root .rsvp-pax-limit { margin: var(--dg-space-1) 0 0; color: var(--dg-ink-muted); font-size: var(--dg-fs-small); }

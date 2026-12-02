@@ -287,7 +287,7 @@ function TemplateEditor({ wa, sample, initialTab }) {
   const unknown = unknownVariables(text)
   const isDefault = text === defaultTemplate(tab, wa.t)
   const preview = renderMessage(text, {
-    ...(tab === 'group' ? wa.shared : wa.varsFor(sample?.group || '')),
+    ...(tab === 'group' ? wa.shared : wa.varsFor(sample ? { group: sample.group || '', event_ids: sample.event_ids } : '')),
     nama: tab === 'group' ? '' : (sample?.name || 'Bapak/Ibu Tamu'),
     link: tab === 'group' ? 'https://…/undangan' : 'https://…/undangan/KODE',
   })

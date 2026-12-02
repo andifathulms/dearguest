@@ -90,6 +90,8 @@
         "rsvp.notAttending": "Tidak Hadir",
         "rsvp.pax": "Jumlah Tamu",
         "rsvp.paxLimit": "Undangan ini untuk {max} orang",
+        "rsvp.events": "Hadir di acara",
+        "rsvp.eventsNone": "Pilih minimal satu acara, atau pilih Tidak Hadir.",
         "rsvp.wishes": "Doa & ucapan untuk kedua mempelai...",
         "rsvp.submit": "Kirim Konfirmasi",
         "rsvp.sending": "Mengirim...",

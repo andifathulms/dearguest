@@ -5,6 +5,8 @@ import api from '../../api/client.js'
 import SectionTitle from './SectionTitle.jsx'
 import { useCopy } from '../../copy/CopyContext.jsx'
 import { useGuest } from '../../copy/GuestContext.jsx'
+import { eventLabel } from '../../copy/copy.js'
+import { formatEventDate, formatEventTime } from '../../utils/dates.js'
 
 export default function RSVPForm({ slug }) {
   const [searchParams] = useSearchParams()
@@ -25,6 +27,12 @@ export default function RSVPForm({ slug }) {
   // The guest's own limit (personal link), else the couple's default (2 unless changed).
   const maxPax = guest?.maxPax || invitation?.default_max_pax || 2
   const guestCode = guest?.code || ''
+  // The events on this link (the server already left out the others). With
+  // two or more, a "hadir" says which ones; all are ticked to start.
+  const events = invitation?.events || []
+  const [skipped, setSkipped] = useState([])
+  const choosing = form.attending && events.length > 1
+  const toggleEvent = id => setSkipped(s => (s.includes(id) ? s.filter(x => x !== id) : [...s, id]))
 
   useEffect(() => {
     if (!guest) return
@@ -46,6 +54,11 @@ export default function RSVPForm({ slug }) {
       setError(t('rsvp.nameRequired'))
       return
     }
+    const eventIds = events.map(e => e.id).filter(id => !skipped.includes(id))
+    if (choosing && eventIds.length === 0) {
+      setError(t('rsvp.eventsNone'))
+      return
+    }
     setLoading(true)
     setError('')
     try {
@@ -53,6 +66,7 @@ export default function RSVPForm({ slug }) {
         ...form,
         pax: form.attending ? parseInt(form.pax, 10) : 1,
         guest_code: guestCode,
+        ...(choosing ? { event_ids: eventIds } : {}),
       })
       setResult(data)
     } catch (err) {
@@ -122,6 +136,20 @@ export default function RSVPForm({ slug }) {
             {t('rsvp.notAttending')}
           </button>
         </div>
+        {choosing && (
+          <fieldset className="rsvp-events">
+            <legend className="rsvp-pax-label">{t('rsvp.events')}</legend>
+            {events.map(e => (
+              <label key={e.id} className="rsvp-event">
+                <input type="checkbox" checked={!skipped.includes(e.id)} onChange={() => toggleEvent(e.id)} />
+                <span>
+                  {eventLabel(e, t)}
+                  <small>{formatEventDate(e.start, e.timezone)} · {formatEventTime(e.start, e.timezone)}</small>
+                </span>
+              </label>
+            ))}
+          </fieldset>
+        )}
         {form.attending && (
           <div className="rsvp-pax">
             <label className="rsvp-pax-label">{t('rsvp.pax')}</label>
