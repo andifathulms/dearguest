@@ -33,7 +33,13 @@
     "monogram-wreath": { "src": "assets/monogram-wreath.webp", "avif": "assets/monogram-wreath.avif", "width": 640, "height": 640 },
     "card-corner": { "src": "assets/card-corner.webp", "avif": "assets/card-corner.avif", "width": 360, "height": 360 },
     "parallax-back": { "src": "assets/parallax-back.webp", "avif": "assets/parallax-back.avif", "width": 572, "height": 348, "depth": -0.1 },
-    "parallax-front": { "src": "assets/parallax-front.webp", "avif": "assets/parallax-front.avif", "width": 572, "height": 512 }
+    "parallax-front": { "src": "assets/parallax-front.webp", "avif": "assets/parallax-front.avif", "width": 572, "height": 512 },
+    "scene-interlude": {"src": "assets/scene-interlude.webp", "avif": "assets/scene-interlude.avif", "width": 896, "height": 1200, "calm": [0.25, 0.24, 0.75, 0.84]},
+    "prop-1": {"src": "assets/prop-1.webp", "avif": "assets/prop-1.avif", "width": 360, "height": 368},
+    "prop-2": {"src": "assets/prop-2.webp", "avif": "assets/prop-2.avif", "width": 342, "height": 314},
+    "prop-3": {"src": "assets/prop-3.webp", "avif": "assets/prop-3.avif", "width": 311, "height": 330},
+    "prop-4": {"src": "assets/prop-4.webp", "avif": "assets/prop-4.avif", "width": 332, "height": 432},
+    "closing-scene": {"src": "assets/closing-scene.webp", "avif": "assets/closing-scene.avif", "width": 768, "height": 1376, "calm": [0.32, 0.18, 0.92, 0.64]}
   },
   "copyVariants": ["islam", "kristen", "katolik", "umum"],
   "eventTypes": ["akad", "pemberkatan", "sakramen", "resepsi", "adat", "ngunduh_mantu", "lainnya"],

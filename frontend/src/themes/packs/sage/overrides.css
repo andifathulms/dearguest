@@ -109,10 +109,24 @@
 .pk-root[data-pack='sage'] .countdown-value { font-family: var(--dg-font-display); color: var(--dg-ink); }
 .pk-root[data-pack='sage'] :is(.rsvp-input, .rsvp-textarea) { background: #fff; border-color: var(--dg-line-strong); color: var(--dg-ink); }
 
-/* Closing: the corner sprays frame the last words. */
-.pk-root[data-pack='sage'] .pk-closing { padding-block: clamp(9rem, 40vw, 13rem); overflow: hidden; }
-.pk-root[data-pack='sage'] .pk-closing .pk-corner { width: min(52vw, 240px); }
+/* Closing: the cover's sprays at dusk (closing-scene); the page deepens into it, the words turn light. */
+.pk-root[data-pack='sage'] { --pk-closing-bg: #2b3633; }
+.pk-root[data-pack='sage'] .pk-closing[data-scene] { --dg-ink: #f3f1ea; --dg-ink-muted: #dfe3dc; color: var(--dg-ink); }
 
 /* Section sprays, phones: smaller than the default, beside the wide script titles
    ("Konfirmasi Kehadiran" on one line). */
 @media (max-aspect-ratio: 1/1) { .pk-root[data-pack='sage'] .pk-section-edge { height: 28vw; --pk-edge-x: -3vw; } }
+
+/* Relief ("efek timbul", as on Merah Anggur): raised foil titles, names and numbers; pressed
+   card panels with an inner rule; painted cut-outs and props casting a soft shadow. */
+.pk-root[data-pack='sage'] :is(.pk-section-edge, .pk-slot-section-garland, .pk-monogram-wreath, .pk-photo-ring, .pk-corner, .pk-section-prop) img { filter: drop-shadow(0 1px 1px rgba(61, 71, 65, 0.22)) drop-shadow(0 7px 9px rgba(61, 71, 65, 0.12)); }
+.pk-root[data-pack='sage'] :is(.section-title, .profile-name, .event-type, .map-event-label, .pk-monogram-initials, .countdown-value, .hero-bride, .hero-groom) {
+  background: linear-gradient(176deg, #8da696 8%, #5e7a6e 45%, #44594f 62%, #7d9585 92%); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none;
+  filter: drop-shadow(0 -1px 0 rgba(255, 255, 255, 0.95)) drop-shadow(0 1px 1px rgba(61, 71, 65, 0.3)) drop-shadow(0 4px 6px rgba(61, 71, 65, 0.14));
+}
+.pk-root[data-pack='sage'] :is(.event-card, .bank-card, .wish-card, .rsvp-success, .countdown-unit) {
+  background: linear-gradient(180deg, #ffffff, var(--dg-surface) 60%, #f3f4ef); border: 1px solid var(--dg-line-strong); border-radius: var(--dg-radius-card);
+  outline: 1px solid rgba(94, 122, 110, 0.22); outline-offset: -7px; box-shadow: inset 0 1px 0 #fff, inset 0 -2px 0 rgba(61, 71, 65, 0.08), 0 2px 3px rgba(61, 71, 65, 0.08), 0 14px 30px rgba(61, 71, 65, 0.12);
+}
+.pk-root[data-pack='sage'] .countdown-unit { outline-offset: -4px; }
+.pk-root[data-pack='sage'] .pk-closing[data-scene] .pk-monogram-initials { background-image: linear-gradient(176deg, #f3e7c4 10%, #d6bf86 50%, #a88f55 66%, #e8d7a6 92%); }
