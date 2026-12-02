@@ -166,6 +166,18 @@ class PreviewImageTests(OgBase):
         self.inv.save()
         self.assertEqual(self.digest(), kristen)
 
+        self.inv.font_choice = 'romantis'
+        self.inv.save()
+        fonted = self.digest()
+        self.assertNotEqual(fonted, kristen)
+
+        self.inv.font_choice = 'not-a-pairing'        # unknown = the theme's fonts, as on the page
+        self.inv.save()
+        self.assertEqual(self.digest(), kristen)
+
+    def test_theme_fonts_keep_the_existing_preview_urls(self):
+        self.assertNotIn('font', og.preview_data(self.inv))
+
 
 class RenderTests(OgBase):
     NAMES = [
@@ -185,6 +197,23 @@ class RenderTests(OgBase):
                     jpg = og.render(data)
                     self.assertLessEqual(len(jpg), og.MAX_BYTES)
                     self.assertEqual(Image.open(io.BytesIO(jpg)).size, og.SIZE)
+
+    def test_names_use_the_couples_font_pairing(self):
+        plain = og.preview_data(self.inv)
+        self.assertEqual(og._pairings()['romantis'], 'great-vibes-400.woff2')
+        for choice in og._pairings():
+            with self.subTest(choice=choice):
+                self.inv.font_choice = choice
+                data = og.preview_data(self.inv)
+                self.assertEqual(data['font'], og._pairings()[choice])
+                jpg = og.render(data)
+                self.assertLessEqual(len(jpg), og.MAX_BYTES)
+                names_font = og._fit_names(data['pack'], data, 900, og.NAMES_SIZE[0])[0]
+                self.assertTrue(names_font.path.endswith('/_pairings/' + data['font']))
+        # Only the names change: the label, date and event keep the theme's fonts.
+        self.assertNotIn('font', plain)
+        self.assertEqual(og._font('floral', 'label', 26, 'great-vibes-400.woff2').path,
+                         og._font('floral', 'label', 26).path)
 
     def test_date_is_shown_in_the_event_zone(self):
         # 16:30 UTC on the 12th is already the 13th in Jayapura (WIT, UTC+9).

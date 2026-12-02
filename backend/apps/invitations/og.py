@@ -83,6 +83,9 @@ def preview_data(invitation, guest=None):
         'event': event_line(event, variant) if event else '',
         'to': t('og.to', variant) if guest else '',
         'guest': guest.name.strip() if guest else '',
+        # The couple's font pairing, when they picked one: only then, so previews
+        # of invitations on the theme's fonts keep their URLs.
+        **({'font': font} if (font := _pairing_font(invitation.font_choice)) else {}),
     }
 
 
@@ -124,9 +127,25 @@ def _layout(pack):
 
 
 @lru_cache(maxsize=None)
-def _font(pack, role, size):
-    d = _pack_dir(pack) or ASSETS / '_generic'
-    return ImageFont.truetype(str(d / f'{role}.woff2'), size, layout_engine=ImageFont.Layout.RAQM)
+def _pairings():
+    """{pairing id: names font file}, from src/fonts/pairings.js (sync_themes.py)."""
+    path = ASSETS / '_pairings' / 'pairings.json'
+    data = json.loads(path.read_text(encoding='utf-8')) if path.is_file() else {}
+    return {k: v for k, v in data.items() if not k.startswith('_')}
+
+
+def _pairing_font(choice):
+    """The names font file for Invitation.font_choice; '' = the theme's own."""
+    return _pairings().get(choice or '', '')
+
+
+@lru_cache(maxsize=None)
+def _font(pack, role, size, pairing=''):
+    if role == 'names' and pairing:
+        path = ASSETS / '_pairings' / pairing
+    else:
+        path = (_pack_dir(pack) or ASSETS / '_generic') / f'{role}.woff2'
+    return ImageFont.truetype(str(path), size, layout_engine=ImageFont.Layout.RAQM)
 
 
 def _background(pack):
@@ -150,15 +169,15 @@ def _ellipsize(font, text, max_w, tracking=0):
     return text.rstrip() + '…'
 
 
-def _fit_line(pack, role, text, max_w, sizes, tracking=0.0):
+def _fit_line(pack, role, text, max_w, sizes, tracking=0.0, pairing=''):
     """Largest size at which `text` fits on one line; at the smallest size the
     text is cut with an ellipsis rather than ever overflowing."""
     hi, lo = sizes
     for size in range(hi, lo - 1, -2):
-        font = _font(pack, role, size)
+        font = _font(pack, role, size, pairing)
         if _width(font, text, tracking * size) <= max_w:
             return font, [text]
-    font = _font(pack, role, lo)
+    font = _font(pack, role, lo, pairing)
     return font, [_ellipsize(font, text, max_w, tracking * lo)]
 
 
@@ -170,18 +189,18 @@ def _fit_names(pack, data, max_w, hi):
     lo = NAMES_SIZE[1]
     one_line_floor = min(hi, ONE_LINE_MIN)
     for size in range(hi, one_line_floor - 1, -4):
-        font = _font(pack, 'names', size)
+        font = _font(pack, 'names', size, data.get('font', ''))
         if _width(font, text) <= max_w:
             return font, [text]
     if data['bride'] and data['groom']:
         lines = [data['bride'], f"& {data['groom']}"]
         for size in range(hi, lo - 1, -4):
-            font = _font(pack, 'names', size)
+            font = _font(pack, 'names', size, data.get('font', ''))
             if all(_width(font, line) <= max_w for line in lines):
                 return font, lines
-        font = _font(pack, 'names', lo)
+        font = _font(pack, 'names', lo, data.get('font', ''))
         return font, [_ellipsize(font, line, max_w) for line in lines]
-    return _fit_line(pack, 'names', text, max_w, (one_line_floor, lo))
+    return _fit_line(pack, 'names', text, max_w, (one_line_floor, lo), pairing=data.get('font', ''))
 
 
 # ---- drawing ---------------------------------------------------------------

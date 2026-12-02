@@ -1,0 +1,19 @@
+{
+  "_generated": "GENERATED from frontend/src/fonts/pairings.js by scripts/sync_themes.py \u2014 do not edit by hand.",
+  "romantis": "great-vibes-400.woff2",
+  "anggun": "pinyon-script-400.woff2",
+  "kuas": "alex-brush-400.woff2",
+  "lembut": "allura-400.woff2",
+  "tipis": "sacramento-400.woff2",
+  "paris": "parisienne-400.woff2",
+  "italia": "italianno-400.woff2",
+  "klasik": "cormorant-garamond-400.woff2",
+  "garamond": "eb-garamond-400.woff2",
+  "majalah": "playfair-display-400.woff2",
+  "prasasti": "cinzel-400.woff2",
+  "bodoni": "bodoni-moda-400.woff2",
+  "prata": "prata-400.woff2",
+  "bersih": "josefin-sans-500.woff2",
+  "tegas": "montserrat-500.woff2",
+  "geometri": "jost-500.woff2"
+}

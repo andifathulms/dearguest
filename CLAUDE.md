@@ -142,6 +142,8 @@ betawi, arch, rustic, tropis). The first packs to get it carry the same block in
   (`pages/editor/FontPicker.jsx`), shown with their own names. `src/fonts/pairings.js` lists the pairings; each sets
   the pack's `--dg-font-script` (names) and `--dg-font-display` (titles) on `.pk-root`. Empty or unknown = the theme's
   fonts. Faces are self-hosted in `public/fonts/pairings` (OFL) and load only when used. Test: `fonts.spec.js`.
+  The link preview (`og.py`) sets the names in the pairing too: `make sync` copies each pairing's names face to
+  `og_assets/_pairings/`.
 
 ### Backoffice (`/backoffice`)
 Vowvella's own operator app. It is separate from the Django admin, which stays the raw tool at `ADMIN_URL`.

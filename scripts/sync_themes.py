@@ -10,6 +10,7 @@ copy instead; scripts/check_themes.py fails if a copy ever drifts.
   shared/copy/scripture.json scripture entries (built by scripts/build_scripture.py)
   shared/crawlers.txt        link-preview crawler user-agents (nginx map, Vite proxy, backend)
   packs/<id>/theme.json og   each pack's link-preview layout, template and fonts -> backend og_assets/
+  src/fonts/pairings.js      each font pairing's names face -> backend og_assets/_pairings/
 
 Usage: python3 scripts/sync_themes.py   (`make sync`, alias `make themes`)
 """
@@ -57,6 +58,12 @@ OG_ROLES = ('names', 'label', 'text')
 # Packs without an og block fall back to this generic Vowvella look (og.py),
 # which borrows these fonts.
 OG_GENERIC_FONTS = 'sage'
+# The couple's font pairing (Invitation.font_choice) sets the names on the page,
+# so it sets them in the link preview too. pairings.js is the list; pairings.css
+# says which file each family is.
+PAIRINGS_JS = FRONTEND / 'fonts' / 'pairings.js'
+PAIRINGS_CSS = FRONTEND / 'fonts' / 'pairings.css'
+PAIRING_FONTS = ROOT / 'frontend' / 'public' / 'fonts' / 'pairings'
 
 CRAWLERS = ROOT / 'shared' / 'crawlers.txt'
 CRAWLER_COPIES = {
@@ -95,6 +102,22 @@ def og_sources():
     return out
 
 
+def pairing_names_files():
+    """{pairing id: woff2 file of its names family}. The weight a browser picks for
+    regular text: 400 if the family has it, else the nearest heavier one."""
+    import re
+    faces = {}
+    for fam, url, weight in re.findall(
+            r"font-family: '([^']+)'; src: url\('/fonts/pairings/([^']+)'\)[^;]*; font-weight: (\d+)",
+            PAIRINGS_CSS.read_text(encoding='utf-8')):
+        faces.setdefault(fam, []).append((int(weight), url))
+    out = {}
+    for pid, fam in re.findall(r"\{ id: '([a-z0-9-]+)',[^}]*?names: \['([^']+)'", PAIRINGS_JS.read_text(encoding='utf-8')):
+        weights = sorted(faces[fam], key=lambda wu: (wu[0] < 400, abs(wu[0] - 400)))
+        out[pid] = weights[0][1]
+    return out
+
+
 def render_og():
     """{backend path: bytes} for every og_assets file: per pack an og.json
     (fonts renamed by role), template.jpg and <role>.woff2; plus _generic fonts."""
@@ -112,6 +135,12 @@ def render_og():
         d, og = generic
         for role in OG_ROLES:
             files[OG_ASSETS / '_generic' / f'{role}.woff2'] = (d / og['fonts'][role]).read_bytes()
+    pairings = pairing_names_files()
+    for name in sorted(set(pairings.values())):
+        files[OG_ASSETS / '_pairings' / name] = (PAIRING_FONTS / name).read_bytes()
+    marker = MARKER.format(src=PAIRINGS_JS.relative_to(ROOT))
+    files[OG_ASSETS / '_pairings' / 'pairings.json'] = (
+        json.dumps({'_generated': marker, **pairings}, indent=2) + '\n').encode()
     return files
 
 
