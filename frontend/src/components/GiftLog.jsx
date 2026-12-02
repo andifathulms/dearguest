@@ -64,12 +64,12 @@ export default function GiftLog({ slug }) {
     } catch { flash('Gagal menyimpan pengaturan') }
   }
 
-  if (data === null) return <div className="dr-empty">Memuat…</div>
+  if (data === null) return <div className="tr-none boxed">Memuat…</div>
   const { gifts, stats } = data
   const shown = gifts.filter(g => filter === 'all' || (filter === 'done') === !!g.thanked_at)
 
   return (
-    <div className="dg dg-inline wm gl">
+    <div className="wm gl">
       <div className="dr-stats">
         <div className="dr-stat lead"><strong className="dg-num">{stats.count || 0}</strong><span>konfirmasi hadiah</span></div>
         <div className="dr-stat"><strong className="dg-num">{rupiah(stats.amount || 0)}</strong><span>nominal yang disebutkan</span></div>
@@ -95,7 +95,7 @@ export default function GiftLog({ slug }) {
       {message && <p className="wm-message" role="status">{message}</p>}
 
       {shown.length === 0 ? (
-        <div className="dr-empty">
+        <div className="tr-none boxed">
           {gifts.length === 0 ? 'Belum ada konfirmasi hadiah. Konfirmasi dari tamu muncul di sini.' : 'Tidak ada konfirmasi di sini.'}
         </div>
       ) : (
@@ -115,12 +115,12 @@ export default function GiftLog({ slug }) {
               {g.note && <p className="wm-text">{g.note}</p>}
               <div className="wm-actions">
                 {g.guest_whatsapp && (
-                  <button className="ui-btn ui-btn-dark" onClick={() => sendThanks(g)}>Kirim terima kasih via WhatsApp</button>
+                  <button className="dg-btn dg-btn-wa dg-btn-sm" onClick={() => sendThanks(g)}>Kirim terima kasih via WhatsApp</button>
                 )}
-                <button className="ui-btn ui-btn-ghost" onClick={() => setThanked(g, !g.thanked_at)}>
+                <button className="dg-btn dg-btn-line dg-btn-sm" onClick={() => setThanked(g, !g.thanked_at)}>
                   {g.thanked_at ? 'Tandai belum' : 'Tandai sudah berterima kasih'}
                 </button>
-                <button className="ui-btn ui-btn-ghost wm-delete" onClick={() => remove(g)}>Hapus</button>
+                <button className="dg-btn dg-btn-line dg-btn-sm wm-delete" onClick={() => remove(g)}>Hapus</button>
               </div>
             </li>
           ))}

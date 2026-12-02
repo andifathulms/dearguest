@@ -23,12 +23,21 @@ class MusicPresetSerializer(serializers.ModelSerializer):
 
 
 class RSVPSerializer(serializers.ModelSerializer):
+    """The couple's view of an answer. `coming_event_ids`: the events this
+    "hadir" is for (audience.py); needs `events` in the context."""
     guest_code = serializers.CharField(source='guest.code', default='', read_only=True)
     guest_group = serializers.CharField(source='guest.group', default='', read_only=True)
+    coming_event_ids = serializers.SerializerMethodField()
+
+    def get_coming_event_ids(self, obj):
+        events = self.context.get('events')
+        if events is None or not obj.attending:
+            return []
+        return [e.id for e in audience.visible_events(events, obj.guest) if audience.attends(obj, e)]
 
     class Meta:
         model = RSVP
-        fields = ['id', 'guest_name', 'whatsapp', 'attending', 'pax', 'event_ids', 'wishes', 'wish_status',
+        fields = ['id', 'guest_name', 'whatsapp', 'attending', 'pax', 'event_ids', 'coming_event_ids', 'wishes', 'wish_status',
                   'guest_code', 'guest_group', 'submitted_at', 'updated_at']
         read_only_fields = ['submitted_at', 'updated_at', 'wish_status', 'event_ids']
 

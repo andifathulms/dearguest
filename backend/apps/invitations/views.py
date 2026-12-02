@@ -278,7 +278,8 @@ class RSVPListView(generics.ListAPIView):
             return error
 
         queryset = self.get_queryset()
-        serializer = self.get_serializer(queryset, many=True)
+        events = list(invitation.events.all())
+        serializer = RSVPSerializer(queryset, many=True, context={'request': request, 'events': events})
 
         attending = queryset.filter(attending=True)
         stats = {
@@ -288,7 +289,7 @@ class RSVPListView(generics.ListAPIView):
             'wishes_pending': queryset.filter(wish_status='pending').exclude(wishes='').count(),
         }
         return Response({'rsvps': serializer.data, 'stats': stats,
-                         'events': [_event_brief(e) for e in invitation.events.all()]})
+                         'events': [_event_brief(e) for e in events]})
 
 
 class RSVPCsvView(APIView):

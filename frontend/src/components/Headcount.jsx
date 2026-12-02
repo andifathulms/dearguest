@@ -48,14 +48,17 @@ function Table({ title, rows, name, first }) {
 
 // "Rekap untuk katering": the number that sets the catering bill, per event
 // (or session) and per guest group. The server does the counting (headcount.py).
-export default function Headcount({ slug }) {
-  const [data, setData] = useState(null)
+// The Konfirmasi tab fetches it once and passes `data`; without it, it loads its own.
+export default function Headcount({ slug, data: given }) {
+  const [own, setOwn] = useState(null)
   const [open, setOpen] = useState(false)
   const [copied, setCopied] = useState(false)
+  const data = given !== undefined ? given : own
 
   useEffect(() => {
-    api.get(`/invitations/${slug}/headcount/`).then(res => setData(res.data)).catch(() => {})
-  }, [slug])
+    if (given !== undefined) return
+    api.get(`/invitations/${slug}/headcount/`).then(res => setOwn(res.data)).catch(() => {})
+  }, [slug, given])
 
   if (!data || data.total.invited + data.total.attending_pax === 0) return null
 

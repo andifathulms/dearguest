@@ -1,276 +1,521 @@
-import { useState, useEffect, useRef } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { QRCodeCanvas } from 'qrcode.react'
 import api from '../api/client.js'
 import { guestUrl } from '../utils/publicUrl.js'
 import { waLink } from '../utils/whatsapp.js'
-import GuestImport from './GuestImport.jsx'
-import useWaMessages from './useWaMessages.js'
-import '../pages/SendQueue.css'
 import { copyText } from '../utils/clipboard.js'
+import { normGroup, seesEvent } from '../utils/events.js'
+import GuestImport from './GuestImport.jsx'
+import { EventChips, Sheet, TrIcon, eventName, eventWhen } from './guests/shared.jsx'
 
-const ic = {
-  link: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1" /><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1" /></svg>,
-  wa: <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.5 14.4c-.3-.1-1.7-.8-1.9-.9-.3-.1-.5-.1-.7.1-.2.3-.7.9-.9 1.1-.2.2-.3.2-.6.1-1.6-.8-2.6-1.4-3.7-3.2-.3-.5.3-.4.8-1.4.1-.2 0-.4 0-.5 0-.1-.7-1.6-.9-2.2-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.4s1 2.8 1.2 3c.1.2 2 3.1 5 4.3 1.8.8 2.5.8 3.4.7.6-.1 1.7-.7 1.9-1.4.2-.6.2-1.2.2-1.4-.1-.1-.3-.2-.6-.3zM12 2a10 10 0 0 0-8.5 15.2L2 22l4.9-1.5A10 10 0 1 0 12 2z" /></svg>,
-  qr: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="7" height="7" /><rect x="14" y="3" width="7" height="7" /><rect x="3" y="14" width="7" height="7" /><path d="M14 14h3v3M21 14v.01M14 21h.01M21 21v-4M17 21h.01" /></svg>,
-  trash: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6" /></svg>,
-}
+// "Daftar tamu": build the list, pick each guest's events, send the links.
+// The page (DashboardRSVP) loads {guests, events, stats} and passes them in;
+// every change here calls `reload`.
 
-const FILTERS = [
-  { id: 'all', label: 'Semua tamu', test: () => true },
+export const STATUS_FILTERS = [
+  { id: 'all', label: 'Semua', test: () => true },
   { id: 'unsent', label: 'Belum dikirim', test: g => !g.sent_at },
-  { id: 'sent_unopened', label: 'Terkirim tapi belum dibuka', test: g => g.sent_at && !g.open_count },
-  { id: 'opened', label: 'Sudah dibuka', test: g => g.open_count > 0 },
+  { id: 'unopened', label: 'Belum dibuka', test: g => g.sent_at && !g.open_count },
   { id: 'no_rsvp', label: 'Belum RSVP', test: g => !g.responded },
-  { id: 'awaiting', label: 'Terkirim tapi belum RSVP', test: g => g.sent_at && !g.responded },
-  { id: 'reminded', label: 'Sudah diingatkan, belum RSVP', test: g => g.reminded_at && !g.responded },
+  { id: 'reminded', label: 'Sudah diingatkan', test: g => g.reminded_at && !g.responded },
+  { id: 'yes', label: 'Hadir', test: g => g.attending === true },
+  { id: 'no', label: 'Tidak hadir', test: g => g.attending === false },
+  { id: 'arrived', label: 'Sudah check-in', test: g => g.checked_in },
 ]
+const PAX = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 
-export default function GuestManager({ slug }) {
-  const wa = useWaMessages(slug)
-  const [guests, setGuests] = useState([])
-  const [stats, setStats] = useState({ total: 0, checked_in: 0 })
-  const [filter, setFilter] = useState('all')
-  const [bulk, setBulk] = useState('')
+export default function GuestManager({ slug, data, reload, wa, filter, setFilter, eventFilter, setEventFilter }) {
+  const { guests, events, stats } = data
+  const t = wa.t
+  const [q, setQ] = useState('')
   const [group, setGroup] = useState('')
-  const [loading, setLoading] = useState(true)
-  const [adding, setAdding] = useState(false)
-  const [qrGuest, setQrGuest] = useState(null)
+  const [selected, setSelected] = useState(() => new Set())
+  const [sheet, setSheet] = useState(null)   // {kind: 'add' | 'edit' | 'qr' | 'events' | 'group', guest?}
   const [toast, setToast] = useState('')
-  const qrRef = useRef(null)
+  const toastTimer = useRef(null)
+  const many = events.length > 1
 
-  function guestLink(g) {
-    return guestUrl(slug, g.code)
-  }
-
-  function showToast(msg) {
+  function flash(msg) {
     setToast(msg)
-    setTimeout(() => setToast(''), 2000)
+    clearTimeout(toastTimer.current)
+    toastTimer.current = setTimeout(() => setToast(''), 2600)
+  }
+  useEffect(() => () => clearTimeout(toastTimer.current), [])
+
+  const groups = useMemo(() => {
+    const seen = new Map()
+    for (const g of guests) if (g.group.trim()) seen.set(normGroup(g.group), g.group.trim())
+    return [...seen.values()].sort((a, b) => a.localeCompare(b))
+  }, [guests])
+
+  const statusTest = (STATUS_FILTERS.find(f => f.id === filter) || STATUS_FILTERS[0]).test
+  const needle = q.trim().toLowerCase()
+  const shown = guests.filter(g =>
+    statusTest(g) &&
+    (!eventFilter || g.seen_event_ids.includes(eventFilter)) &&
+    (!group || normGroup(g.group) === normGroup(group)) &&
+    (!needle || `${g.name} ${g.whatsapp} ${g.group} ${g.table} ${g.code}`.toLowerCase().includes(needle)))
+  const count = test => guests.filter(test).length
+
+  // Selection is kept to the guests still on the list.
+  useEffect(() => {
+    setSelected(sel => new Set([...sel].filter(id => guests.some(g => g.id === id))))
+  }, [guests])
+  const allShown = shown.length > 0 && shown.every(g => selected.has(g.id))
+  function toggleOne(id) {
+    setSelected(sel => { const next = new Set(sel); next.has(id) ? next.delete(id) : next.add(id); return next })
+  }
+  function toggleAll() {
+    setSelected(sel => {
+      const next = new Set(sel)
+      shown.forEach(g => (allShown ? next.delete(g.id) : next.add(g.id)))
+      return next
+    })
   }
 
-  async function load() {
+  async function patch(g, body, failMsg = 'Gagal menyimpan') {
     try {
-      const res = await api.get(`/invitations/${slug}/guests/`)
-      setGuests(res.data.guests || [])
-      setStats(res.data.stats || { total: 0, checked_in: 0 })
-    } catch {
-      // handled by parent auth flow
-    } finally {
-      setLoading(false)
+      await api.patch(`/invitations/${slug}/guests/${g.id}/`, body)
+      await reload()
+      return true
+    } catch (err) {
+      const d = err.response?.data || {}
+      flash(d.event_ids?.[0] || d.name?.[0] || d.max_pax?.[0] || failMsg)
+      return false
     }
   }
 
-  useEffect(() => { load() }, [slug])
-
-  async function handleAdd() {
-    const names = bulk.split('\n').map(s => s.trim()).filter(Boolean)
-    if (names.length === 0) return
-    setAdding(true)
-    try {
-      await api.post(`/invitations/${slug}/guests/`, { names, group })
-      setBulk('')
-      setGroup('')
-      await load()
-      showToast(`${names.length} tamu ditambahkan`)
-    } catch {
-      showToast('Gagal menambah tamu')
-    } finally {
-      setAdding(false)
-    }
-  }
-
-  async function toggleCheck(g) {
-    try {
-      await api.patch(`/invitations/${slug}/guests/${g.id}/`, { checked_in: !g.checked_in })
-      await load()
-    } catch {
-      showToast('Gagal memperbarui')
-    }
-  }
-
-  // "untuk N orang": empty = the invitation-wide limit (10). Enforced by the server.
-  async function setMaxPax(g, value) {
-    const max_pax = value === '' ? null : Number(value)
-    if (max_pax === g.max_pax) return
-    try {
-      await api.patch(`/invitations/${slug}/guests/${g.id}/`, { max_pax })
-      await load()
-    } catch {
-      showToast('Jumlah orang harus 1–10')
-    }
-  }
-
-  // Their table at the reception, free text ("12", "VIP A"); saved on leaving the field.
-  async function setTable(g, value) {
-    const table = value.replace(/\s+/g, ' ').trim()
-    if (table === g.table) return
-    try {
-      await api.patch(`/invitations/${slug}/guests/${g.id}/`, { table })
-      await load()
-    } catch {
-      showToast('Gagal menyimpan meja')
-    }
+  function toggleEvent(g, id) {
+    const next = g.seen_event_ids.includes(id) ? g.seen_event_ids.filter(x => x !== id) : [...g.seen_event_ids, id]
+    if (next.length === 0) { flash('Tamu harus diundang ke minimal satu acara'); return }
+    patch(g, { event_ids: next })
   }
 
   async function remove(g) {
     if (!window.confirm(`Hapus ${g.name} dari daftar tamu?`)) return
     try {
       await api.delete(`/invitations/${slug}/guests/${g.id}/`)
-      await load()
-    } catch {
-      showToast('Gagal menghapus')
-    }
+      await reload()
+      flash(`${g.name} dihapus`)
+    } catch { flash('Gagal menghapus') }
   }
 
-  function copyLink(g) {
-    copyText(guestLink(g)).then(() => showToast('Link disalin'))
-  }
-
-  // The couple's chosen template (formal or santai), as in the send queue.
   function sendWa(g) {
     window.open(waLink(g.whatsapp, wa.messageFor(g)), '_blank', 'noopener')
-    if (!g.sent_at) {
-      api.patch(`/invitations/${slug}/guests/${g.id}/`, { sent_at: new Date().toISOString() }).then(load).catch(() => {})
-    }
+    if (!g.sent_at) patch(g, { sent_at: new Date().toISOString() })
   }
 
-  function downloadQr() {
-    const canvas = qrRef.current?.querySelector('canvas')
-    if (!canvas) return
-    const a = document.createElement('a')
-    a.href = canvas.toDataURL('image/png')
-    a.download = `qr-${qrGuest.name.replace(/\s+/g, '-').toLowerCase()}.png`
-    a.click()
+  async function bulk(body, done) {
+    try {
+      const res = await api.post(`/invitations/${slug}/guests/bulk/`, { ids: [...selected], ...body })
+      await reload()
+      const { updated, skipped } = res.data
+      flash(done(updated) + (skipped.length ? ` · ${skipped.length} dilewati (minimal satu acara)` : ''))
+      setSheet(null)
+      if (body.action === 'delete') setSelected(new Set())
+    } catch { flash('Gagal menyimpan') }
   }
 
-  if (loading) return <div className="gm-empty">Memuat daftar tamu…</div>
-  const shown = guests.filter(FILTERS.find(f => f.id === filter).test)
+  function bulkDelete() {
+    if (!window.confirm(`Hapus ${selected.size} tamu dari daftar? Link mereka berhenti bekerja.`)) return
+    bulk({ action: 'delete' }, n => `${n} tamu dihapus`)
+  }
+
+  const sent = stats.sent ?? guests.filter(g => g.sent_at).length
 
   return (
-    <div>
-      <div className="gm-send-all">
-        <p>{guests.filter(g => g.sent_at).length} dari {guests.length} tamu sudah dikirimi undangan.</p>
-        <Link className="gm-btn gm-btn-wa" to={`/dashboard/${slug}/kirim`}>{ic.wa} Kirim ke tamu satu per satu</Link>
-      </div>
+    <div className="tr-guests">
       {stats.awaiting_reply > 0 && (
-        <div className="gm-send-all gm-remind">
-          <p>{stats.awaiting_reply} tamu sudah dikirimi undangan tapi belum mengisi RSVP.</p>
-          <Link className="gm-btn" to={`/dashboard/${slug}/kirim?mode=pengingat`}>{ic.wa} Ingatkan mereka</Link>
+        <div className="tr-banner">
+          <p><strong>{stats.awaiting_reply} tamu</strong> sudah dikirimi undangan tapi belum mengisi RSVP.</p>
+          <Link className="dg-btn dg-btn-line dg-btn-sm" to={`/dashboard/${slug}/kirim?mode=pengingat`}>Ingatkan mereka</Link>
         </div>
       )}
 
-      <GuestImport slug={slug} existing={guests} onDone={load} />
-
-      {/* Add guests */}
-      <div className="gm-add">
-        <h3>Tambah Tamu</h3>
-        <p>Masukkan nama tamu, satu nama per baris. Tiap tamu otomatis mendapat link & QR personal.</p>
-        <textarea
-          value={bulk}
-          onChange={e => setBulk(e.target.value)}
-          placeholder={'Budi Santoso\nSiti Aminah\nKeluarga Pak Joko'}
-        />
-        <div className="gm-add-row">
-          <input
-            value={group}
-            onChange={e => setGroup(e.target.value)}
-            placeholder="Kelompok (opsional) — mis. Keluarga, Kantor"
-          />
-          <button className="gm-btn gm-btn-primary" onClick={handleAdd} disabled={adding}>
-            {adding ? 'Menambahkan…' : 'Tambah Tamu'}
-          </button>
-        </div>
-      </div>
-
-      {/* Stats */}
-      <div className="gm-stats">
-        <div className="gm-stat"><strong>{stats.total}</strong><span>TOTAL TAMU</span></div>
-        <div className="gm-stat"><strong>{stats.sent ?? 0}</strong><span>TERKIRIM</span></div>
-        <div className="gm-stat"><strong>{stats.opened ?? 0}</strong><span>DIBUKA</span></div>
-        <div className="gm-stat"><strong>{stats.responded ?? 0}</strong><span>SUDAH RSVP</span></div>
-        <div className="gm-stat"><strong style={{ color: '#4CAF50' }}>{stats.checked_in}</strong><span>SUDAH HADIR</span></div>
-      </div>
-
-      <div className="gm-filter">
-        <label>
-          Tampilkan
-          <select value={filter} onChange={e => setFilter(e.target.value)}>
-            {FILTERS.map(f => <option key={f.id} value={f.id}>{f.label}</option>)}
-          </select>
+      <div className="tr-toolbar">
+        <label className="tr-search">
+          {TrIcon.search}
+          <input type="search" value={q} onChange={e => setQ(e.target.value)} placeholder="Cari nama, nomor, grup, meja" aria-label="Cari tamu" />
         </label>
-        {filter !== 'all' && <span>{shown.length} tamu</span>}
+        {groups.length > 0 && (
+          <select className="tr-select" value={group} onChange={e => setGroup(e.target.value)} aria-label="Saring grup">
+            <option value="">Semua grup</option>
+            {groups.map(name => <option key={name} value={name}>{name}</option>)}
+          </select>
+        )}
+        <button type="button" className="dg-btn dg-btn-ink dg-btn-sm tr-add-btn" onClick={() => setSheet({ kind: 'add' })}>
+          {TrIcon.plus} Tambah tamu
+        </button>
       </div>
 
-      {/* List */}
-      {guests.length > 0 && shown.length === 0 ? (
-        <div className="gm-list"><div className="gm-empty">Tidak ada tamu untuk filter ini.</div></div>
-      ) : guests.length === 0 ? (
-        <div className="gm-list"><div className="gm-empty">Belum ada tamu. Tambahkan di atas untuk membuat link & QR personal.</div></div>
-      ) : (
-        <div className="gm-list">
-          {shown.map(g => (
-            <div className={`gm-row ${g.checked_in ? 'checked' : ''}`} key={g.id}>
-              <label className="gm-check" title="Tandai hadir (check-in)">
-                <input type="checkbox" checked={g.checked_in} onChange={() => toggleCheck(g)} />
-              </label>
-              <div className="gm-row-main">
-                <div className="gm-row-name">{g.name}</div>
-                <div className="gm-row-meta">
-                  {g.group ? `${g.group} · ` : ''}kode {g.code}
-                  {g.responded
-                    ? (g.attending ? ' · RSVP: Hadir ✓' : ' · RSVP: Tidak hadir')
-                    : ' · belum RSVP'}
-                  {g.is_walk_in ? ' · tanpa undangan' : ''}
-                  {g.checked_in ? ` · check-in ✓${g.arrived_pax ? ` ${g.arrived_pax} org` : ''}${g.envelope_no ? ` · amplop ${g.envelope_no}` : ''}` : ''}
-                  {g.sent_at && <span className="gm-tag-sent"> · terkirim</span>}
-                  {g.open_count > 0
-                    ? <span className="gm-tag-opened" title={`Terakhir dibuka ${new Date(g.last_opened_at).toLocaleString('id-ID')}`}> · dibuka{g.open_count > 1 ? ` ${g.open_count}×` : ''}</span>
-                    : g.sent_at && <span className="gm-tag-unopened"> · belum dibuka</span>}
-                  {g.reminded_at && !g.responded && <span className="gm-tag-sent"> · diingatkan</span>}
-                </div>
-              </div>
-              <label className="gm-pax" title="Berapa orang yang diundang dengan link ini">
-                untuk
-                <select value={g.max_pax ?? ''} onChange={e => setMaxPax(g, e.target.value)} aria-label={`Jumlah orang untuk ${g.name}`}>
-                  <option value="">maks. 10</option>
-                  {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => <option key={n} value={n}>{n}</option>)}
-                </select>
-                orang
-              </label>
-              <label className="gm-pax gm-table" title="Meja tamu ini di resepsi (opsional)">
-                meja
-                <input key={g.table} defaultValue={g.table} maxLength={40} placeholder="—" aria-label={`Meja untuk ${g.name}`}
-                  onBlur={e => setTable(g, e.target.value)} onKeyDown={e => { if (e.key === 'Enter') e.currentTarget.blur() }} />
-              </label>
-              <div className="gm-row-actions">
-                <button className="gm-btn" onClick={() => copyLink(g)}>{ic.link} Link</button>
-                <button className="gm-btn gm-btn-wa" onClick={() => sendWa(g)} disabled={!wa.ready}>{ic.wa} Kirim</button>
-                <button className="gm-btn" onClick={() => setQrGuest(g)}>{ic.qr} QR</button>
-                <button className="gm-btn" onClick={() => remove(g)} aria-label="Hapus">{ic.trash}</button>
-              </div>
+      {guests.length > 0 && (
+        <div className="tr-filters">
+          <div className="tr-chips" role="group" aria-label="Saring status">
+            {STATUS_FILTERS.map(f => {
+              const n = count(f.test)
+              if (f.id !== 'all' && n === 0 && filter !== f.id) return null
+              return (
+                <button key={f.id} type="button" className="dg-chip" aria-pressed={filter === f.id} onClick={() => setFilter(f.id)}>
+                  {f.label} <span className="count">{n}</span>
+                </button>
+              )
+            })}
+          </div>
+          {many && (
+            <div className="tr-chips" role="group" aria-label="Saring acara">
+              <span className="tr-chips-label">Acara</span>
+              {events.map(e => (
+                <button key={e.id} type="button" className="dg-chip" aria-pressed={eventFilter === e.id} title={eventWhen(e)}
+                  onClick={() => setEventFilter(eventFilter === e.id ? null : e.id)}>
+                  {eventName(e, t)} <span className="count">{count(g => g.seen_event_ids.includes(e.id))}</span>
+                </button>
+              ))}
             </div>
+          )}
+        </div>
+      )}
+
+      {guests.length === 0 ? (
+        <div className="tr-empty">
+          <h3>Belum ada tamu</h3>
+          <p>Tambahkan tamu untuk membuat link dan QR pribadi masing-masing. Ketik namanya, atau tempel dari Excel / Google Sheets.</p>
+          <button type="button" className="dg-btn dg-btn-ink dg-btn-sm" onClick={() => setSheet({ kind: 'add' })}>{TrIcon.plus} Tambah tamu</button>
+        </div>
+      ) : (
+        <div className="tr-list">
+          <div className="tr-list-head">
+            <label className="tr-check">
+              <input type="checkbox" checked={allShown} onChange={toggleAll} disabled={shown.length === 0} />
+              <span>{shown.length === guests.length ? `${guests.length} tamu` : `${shown.length} dari ${guests.length} tamu`}</span>
+            </label>
+            <span className="tr-list-note">{sent} sudah dikirimi undangan</span>
+          </div>
+          {shown.length === 0 && <div className="tr-none">Tidak ada tamu yang cocok.</div>}
+          {shown.map(g => (
+            <GuestRow key={g.id} g={g} events={events} t={t} many={many} selected={selected.has(g.id)}
+              onSelect={() => toggleOne(g.id)} onToggleEvent={id => toggleEvent(g, id)}
+              onSend={() => sendWa(g)} sendReady={wa.ready}
+              onEdit={() => setSheet({ kind: 'edit', guest: g })}
+              onQr={() => setSheet({ kind: 'qr', guest: g })}
+              onCopy={() => copyText(guestUrl(slug, g.code)).then(() => flash('Link disalin'))}
+              onCheckIn={() => patch(g, { checked_in: !g.checked_in }, 'Gagal memperbarui')}
+              onRemove={() => remove(g)} />
           ))}
         </div>
       )}
 
-      {/* QR modal */}
-      {qrGuest && (
-        <div className="gm-modal-overlay" onClick={() => setQrGuest(null)}>
-          <div className="gm-modal" onClick={e => e.stopPropagation()}>
-            <h3>{qrGuest.name}</h3>
-            <p>{guestLink(qrGuest)}</p>
-            <div className="gm-modal-qr" ref={qrRef}>
-              <QRCodeCanvas value={guestLink(qrGuest)} size={200} level="M" includeMargin />
-            </div>
-            <div className="gm-modal-actions">
-              <button className="gm-btn gm-btn-primary" onClick={downloadQr}>Unduh QR</button>
-              <button className="gm-btn" onClick={() => setQrGuest(null)}>Tutup</button>
-            </div>
+      {selected.size > 0 && !sheet && (
+        <div className="tr-bulk" role="region" aria-label="Aksi untuk tamu terpilih">
+          <span><strong>{selected.size}</strong> tamu dipilih</span>
+          <div>
+            {many && <button type="button" className="dg-btn dg-btn-gold dg-btn-sm" onClick={() => setSheet({ kind: 'events' })}>Undang ke acara…</button>}
+            <button type="button" className="dg-btn dg-btn-sm tr-bulk-btn" onClick={() => setSheet({ kind: 'group' })}>Ubah grup</button>
+            <button type="button" className="dg-btn dg-btn-sm tr-bulk-btn" onClick={bulkDelete}>Hapus</button>
+            <button type="button" className="dg-btn dg-btn-sm tr-bulk-btn" onClick={() => setSelected(new Set())}>Batal</button>
           </div>
         </div>
       )}
 
-      {toast && <div className="gm-toast">{toast}</div>}
+      {sheet?.kind === 'add' && (
+        <AddGuests slug={slug} guests={guests} events={events} groups={groups} t={t}
+          onClose={() => setSheet(null)} onDone={async msg => { await reload(); flash(msg) }} />
+      )}
+      {sheet?.kind === 'edit' && (
+        <EditGuest guest={sheet.guest} events={events} groups={groups} t={t} onClose={() => setSheet(null)}
+          onSave={async body => { if (await patch(sheet.guest, body)) { setSheet(null); flash('Tersimpan') } }} />
+      )}
+      {sheet?.kind === 'qr' && <QrSheet slug={slug} guest={sheet.guest} onClose={() => setSheet(null)} />}
+      {sheet?.kind === 'events' && (
+        <BulkEvents count={selected.size} guests={guests.filter(g => selected.has(g.id))} events={events} t={t}
+          onClose={() => setSheet(null)} onSave={body => bulk({ action: 'events', ...body }, n => `Acara diperbarui untuk ${n} tamu`)} />
+      )}
+      {sheet?.kind === 'group' && (
+        <BulkGroup count={selected.size} groups={groups} onClose={() => setSheet(null)}
+          onSave={name => bulk({ action: 'group', group: name }, n => `Grup ${n} tamu diubah`)} />
+      )}
+
+      {toast && <div className="tr-toast" role="status">{toast}</div>}
     </div>
+  )
+}
+
+function statusPills(g, events, t) {
+  const pills = []
+  if (g.is_walk_in) pills.push(['', 'Datang tanpa undangan'])
+  else if (!g.sent_at) pills.push(['', 'Belum dikirim'])
+  else {
+    pills.push(['ok', 'Terkirim'])
+    pills.push(g.open_count > 0 ? ['ok', `Dibuka${g.open_count > 1 ? ` ${g.open_count}×` : ''}`] : ['wait', 'Belum dibuka'])
+  }
+  if (g.responded) {
+    if (g.attending) {
+      const which = g.rsvp_event_ids && events.length > 1
+        ? ` · ${events.filter(e => g.rsvp_event_ids.includes(e.id)).map(e => eventName(e, t)).join(', ')}` : ''
+      pills.push(['ok', `Hadir · ${g.rsvp_pax ?? 1} org${which}`])
+    } else pills.push(['no', 'Tidak hadir'])
+  } else if (g.sent_at) pills.push([g.reminded_at ? 'wait' : '', g.reminded_at ? 'Diingatkan, belum RSVP' : 'Belum RSVP'])
+  if (g.checked_in) pills.push(['ok', `Check-in${g.arrived_pax ? ` · ${g.arrived_pax} org` : ''}${g.envelope_no ? ` · amplop ${g.envelope_no}` : ''}`])
+  return pills
+}
+
+function GuestRow({ g, events, t, many, selected, onSelect, onToggleEvent, onSend, sendReady, onEdit, onQr, onCopy, onCheckIn, onRemove }) {
+  const [menu, setMenu] = useState(false)
+  const ref = useRef(null)
+  useEffect(() => {
+    if (!menu) return
+    const close = e => { if (!ref.current?.contains(e.target)) setMenu(false) }
+    const esc = e => { if (e.key === 'Escape') setMenu(false) }
+    document.addEventListener('mousedown', close)
+    document.addEventListener('keydown', esc)
+    return () => { document.removeEventListener('mousedown', close); document.removeEventListener('keydown', esc) }
+  }, [menu])
+  const meta = [g.group, g.max_pax ? `untuk ${g.max_pax} orang` : null, g.table ? `meja ${g.table}` : null].filter(Boolean)
+  const act = fn => () => { setMenu(false); fn() }
+
+  return (
+    <div className={`tr-row${selected ? ' sel' : ''}${g.checked_in ? ' in' : ''}`}>
+      <label className="tr-check"><input type="checkbox" checked={selected} onChange={onSelect} aria-label={`Pilih ${g.name}`} /></label>
+      <div className="tr-row-main">
+        <button type="button" className="tr-row-name" onClick={onEdit}>{g.name}</button>
+        <div className="tr-row-meta">
+          {meta.join(' · ')}
+          {Array.isArray(g.event_ids) && many && <span className="tr-manual">{meta.length ? ' · ' : ''}acara dipilih manual</span>}
+        </div>
+        {many && <EventChips events={events} t={t} value={g.seen_event_ids} onToggle={onToggleEvent} label={`Acara untuk ${g.name}`} />}
+        <div className="tr-pills">
+          {statusPills(g, events, t).map(([tone, text]) => <span key={text} className={`tr-pill ${tone}`}>{text}</span>)}
+        </div>
+      </div>
+      <div className="tr-row-acts" ref={ref}>
+        <button type="button" className="tr-icon wa" onClick={onSend} disabled={!sendReady} aria-label={`Kirim undangan ke ${g.name} lewat WhatsApp`} title="Kirim lewat WhatsApp">{TrIcon.wa}</button>
+        <button type="button" className="tr-icon" aria-haspopup="menu" aria-expanded={menu} onClick={() => setMenu(m => !m)} aria-label={`Aksi lain untuk ${g.name}`}>{TrIcon.more}</button>
+        {menu && (
+          <div className="tr-menu" role="menu">
+            <button role="menuitem" onClick={act(onEdit)}>Ubah data tamu</button>
+            <button role="menuitem" onClick={act(onCopy)}>Salin link pribadi</button>
+            <button role="menuitem" onClick={act(onQr)}>QR check-in</button>
+            <button role="menuitem" onClick={act(onCheckIn)}>{g.checked_in ? 'Batalkan check-in' : 'Tandai sudah datang'}</button>
+            <button role="menuitem" className="danger" onClick={act(onRemove)}>Hapus tamu</button>
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
+
+// The events a new guest of this group would see before anything is picked.
+const defaultsFor = (events, groupName) => events.filter(e => seesEvent(e, { group: groupName })).map(e => e.id)
+
+function AddGuests({ slug, guests, events, groups, t, onClose, onDone }) {
+  const [mode, setMode] = useState('type')
+  const [names, setNames] = useState('')
+  const [group, setGroup] = useState('')
+  const [picked, setPicked] = useState(null)   // null = follow each event's own setting
+  const [saving, setSaving] = useState(false)
+  const many = events.length > 1
+  const shownEvents = picked ?? defaultsFor(events, mode === 'type' ? group : '')
+  const list = names.split('\n').map(s => s.trim()).filter(Boolean)
+
+  function toggle(id) {
+    const next = shownEvents.includes(id) ? shownEvents.filter(x => x !== id) : [...shownEvents, id]
+    if (next.length) setPicked(next)
+  }
+
+  async function add() {
+    if (!list.length) return
+    setSaving(true)
+    try {
+      await api.post(`/invitations/${slug}/guests/`, { names: list, group, ...(picked ? { event_ids: picked } : {}) })
+      await onDone(`${list.length} tamu ditambahkan`)
+      onClose()
+    } catch (err) {
+      setSaving(false)
+      onDone(err.response?.data?.event_ids?.[0] || 'Gagal menambah tamu')
+    }
+  }
+
+  return (
+    <Sheet title="Tambah tamu" onClose={onClose} wide
+      footer={mode === 'type' && (
+        <>
+          <button type="button" className="dg-btn dg-btn-line dg-btn-sm" onClick={onClose}>Batal</button>
+          <button type="button" className="dg-btn dg-btn-ink dg-btn-sm" onClick={add} disabled={saving || !list.length}>
+            {saving ? 'Menambahkan…' : list.length ? `Tambah ${list.length} tamu` : 'Tambah tamu'}
+          </button>
+        </>
+      )}>
+      <div className="tr-seg" role="tablist" aria-label="Cara menambah">
+        <button type="button" role="tab" aria-selected={mode === 'type'} onClick={() => setMode('type')}>Ketik nama</button>
+        <button type="button" role="tab" aria-selected={mode === 'paste'} onClick={() => setMode('paste')}>Tempel dari Excel / CSV</button>
+      </div>
+      {many && (
+        <div className="tr-field">
+          <span className="tr-label">Diundang ke</span>
+          <EventChips events={events} t={t} value={shownEvents} onToggle={toggle} />
+          <p className="tr-hint">
+            {picked ? <>Semua tamu baru diundang ke acara terpilih. <button type="button" className="tr-link" onClick={() => setPicked(null)}>Ikuti grup masing-masing</button></>
+              : mode === 'type' ? 'Mengikuti pengaturan tiap acara untuk grup ini. Ketuk acara untuk memilih sendiri.'
+                : 'Tiap tamu mengikuti acara grupnya. Ketuk acara untuk mengundang semuanya ke acara yang sama.'}
+          </p>
+        </div>
+      )}
+      {mode === 'type' ? (
+        <>
+          <div className="tr-field">
+            <label className="tr-label" htmlFor="tr-add-names">Nama tamu, satu per baris</label>
+            <textarea id="tr-add-names" className="dg-input" rows={6} value={names} onChange={e => setNames(e.target.value)}
+              placeholder={'Budi Santoso\nSiti Aminah\nKeluarga Pak Joko'} />
+          </div>
+          <div className="tr-field">
+            <label className="tr-label" htmlFor="tr-add-group">Grup (opsional)</label>
+            <input id="tr-add-group" className="dg-input" list="tr-groups" value={group} onChange={e => setGroup(e.target.value)} placeholder="mis. Keluarga, Teman kantor" />
+            <datalist id="tr-groups">{groups.map(name => <option key={name} value={name} />)}</datalist>
+          </div>
+        </>
+      ) : (
+        <GuestImport slug={slug} existing={guests} eventIds={picked} onDone={() => onDone('Impor selesai')} />
+      )}
+    </Sheet>
+  )
+}
+
+function EditGuest({ guest, events, groups, t, onClose, onSave }) {
+  const [form, setForm] = useState({
+    name: guest.name, whatsapp: guest.whatsapp, group: guest.group, table: guest.table, max_pax: guest.max_pax ?? '',
+  })
+  const [picked, setPicked] = useState(guest.event_ids)   // null = follow the group
+  const [saving, setSaving] = useState(false)
+  const set = k => e => setForm(f => ({ ...f, [k]: e.target.value }))
+  const shown = picked ?? defaultsFor(events, form.group)
+  function toggle(id) {
+    const next = shown.includes(id) ? shown.filter(x => x !== id) : [...shown, id]
+    if (next.length) setPicked(next)
+  }
+  async function save(e) {
+    e.preventDefault()
+    setSaving(true)
+    const body = {}
+    for (const k of ['name', 'whatsapp', 'group', 'table']) if (form[k] !== guest[k]) body[k] = form[k]
+    const pax = form.max_pax === '' ? null : Number(form.max_pax)
+    if (pax !== guest.max_pax) body.max_pax = pax
+    if (JSON.stringify(picked) !== JSON.stringify(guest.event_ids)) body.event_ids = picked
+    if (Object.keys(body).length === 0) { onClose(); return }
+    await onSave(body)
+    setSaving(false)
+  }
+  return (
+    <Sheet title="Ubah data tamu" onClose={onClose}
+      footer={<>
+        <button type="button" className="dg-btn dg-btn-line dg-btn-sm" onClick={onClose}>Batal</button>
+        <button type="submit" form="tr-edit" className="dg-btn dg-btn-ink dg-btn-sm" disabled={saving || !form.name.trim()}>{saving ? 'Menyimpan…' : 'Simpan'}</button>
+      </>}>
+      <form id="tr-edit" className="tr-form" onSubmit={save}>
+        <div className="tr-field"><label className="tr-label" htmlFor="tr-e-name">Nama</label>
+          <input id="tr-e-name" className="dg-input" value={form.name} onChange={set('name')} maxLength={200} required /></div>
+        <div className="tr-field"><label className="tr-label" htmlFor="tr-e-wa">Nomor WhatsApp</label>
+          <input id="tr-e-wa" className="dg-input" inputMode="tel" value={form.whatsapp} onChange={set('whatsapp')} placeholder="0812…" maxLength={20} /></div>
+        <div className="tr-form-row">
+          <div className="tr-field"><label className="tr-label" htmlFor="tr-e-group">Grup</label>
+            <input id="tr-e-group" className="dg-input" list="tr-e-groups" value={form.group} onChange={set('group')} maxLength={100} />
+            <datalist id="tr-e-groups">{groups.map(name => <option key={name} value={name} />)}</datalist></div>
+          <div className="tr-field"><label className="tr-label" htmlFor="tr-e-table">Meja</label>
+            <input id="tr-e-table" className="dg-input" value={form.table} onChange={set('table')} maxLength={40} placeholder="—" /></div>
+          <div className="tr-field"><label className="tr-label" htmlFor="tr-e-pax">Untuk</label>
+            <select id="tr-e-pax" className="dg-input" value={form.max_pax} onChange={set('max_pax')}>
+              <option value="">bawaan undangan</option>
+              {PAX.map(n => <option key={n} value={n}>{n} orang</option>)}
+            </select></div>
+        </div>
+        {events.length > 1 && (
+          <div className="tr-field">
+            <span className="tr-label">Diundang ke</span>
+            <EventChips events={events} t={t} value={shown} onToggle={toggle} />
+            <p className="tr-hint">
+              {picked ? <>Dipilih untuk tamu ini. <button type="button" className="tr-link" onClick={() => setPicked(null)}>Ikuti pengaturan grup</button></>
+                : 'Mengikuti pengaturan tiap acara untuk grupnya. Ketuk acara untuk memilih sendiri.'}
+            </p>
+          </div>
+        )}
+      </form>
+    </Sheet>
+  )
+}
+
+function BulkEvents({ count, guests, events, t, onClose, onSave }) {
+  const [choice, setChoice] = useState(() => Object.fromEntries(events.map(e => [e.id, 'keep'])))
+  const changed = Object.values(choice).some(v => v !== 'keep')
+  const OPTIONS = [['add', 'Undang'], ['remove', 'Jangan'], ['keep', 'Biarkan']]
+  function save() {
+    const pick = v => events.filter(e => choice[e.id] === v).map(e => e.id)
+    onSave({ add: pick('add'), remove: pick('remove') })
+  }
+  return (
+    <Sheet title={`Undang ${count} tamu ke…`} onClose={onClose}
+      footer={<>
+        <button type="button" className="dg-btn dg-btn-line dg-btn-sm" onClick={onClose}>Batal</button>
+        <button type="button" className="dg-btn dg-btn-ink dg-btn-sm" onClick={save} disabled={!changed}>Simpan untuk {count} tamu</button>
+      </>}>
+      <p className="tr-hint">Pilihan ini berlaku untuk tamu terpilih saja, dan menggantikan pengaturan grup mereka.</p>
+      <div className="tr-tri">
+        {events.map(e => {
+          const already = guests.filter(g => g.seen_event_ids.includes(e.id)).length
+          return (
+            <div key={e.id} className="tr-tri-row">
+              <div><b>{eventName(e, t)}</b><small>{eventWhen(e)} · {already} dari {count} sudah diundang</small></div>
+              <div className="tr-seg small" role="radiogroup" aria-label={eventName(e, t)}>
+                {OPTIONS.map(([v, label]) => (
+                  <button key={v} type="button" role="radio" aria-checked={choice[e.id] === v}
+                    onClick={() => setChoice(c => ({ ...c, [e.id]: v }))}>{label}</button>
+                ))}
+              </div>
+            </div>
+          )
+        })}
+      </div>
+    </Sheet>
+  )
+}
+
+function BulkGroup({ count, groups, onClose, onSave }) {
+  const [name, setName] = useState('')
+  return (
+    <Sheet title={`Grup untuk ${count} tamu`} onClose={onClose}
+      footer={<>
+        <button type="button" className="dg-btn dg-btn-line dg-btn-sm" onClick={onClose}>Batal</button>
+        <button type="button" className="dg-btn dg-btn-ink dg-btn-sm" onClick={() => onSave(name)}>{name.trim() ? 'Simpan' : 'Kosongkan grup'}</button>
+      </>}>
+      <div className="tr-field">
+        <label className="tr-label" htmlFor="tr-bulk-group">Nama grup</label>
+        <input id="tr-bulk-group" className="dg-input" list="tr-bulk-groups" value={name} onChange={e => setName(e.target.value)} placeholder="mis. Keluarga" />
+        <datalist id="tr-bulk-groups">{groups.map(g => <option key={g} value={g} />)}</datalist>
+        <p className="tr-hint">Acara yang dilihat tamu ikut berubah bila acara itu diundang per grup.</p>
+      </div>
+    </Sheet>
+  )
+}
+
+function QrSheet({ slug, guest, onClose }) {
+  const ref = useRef(null)
+  const link = guestUrl(slug, guest.code)
+  function download() {
+    const canvas = ref.current?.querySelector('canvas')
+    if (!canvas) return
+    const a = document.createElement('a')
+    a.href = canvas.toDataURL('image/png')
+    a.download = `qr-${guest.name.replace(/\s+/g, '-').toLowerCase()}.png`
+    a.click()
+  }
+  return (
+    <Sheet title={guest.name} onClose={onClose}
+      footer={<>
+        <button type="button" className="dg-btn dg-btn-line dg-btn-sm" onClick={onClose}>Tutup</button>
+        <button type="button" className="dg-btn dg-btn-ink dg-btn-sm" onClick={download}>Unduh QR</button>
+      </>}>
+      <div className="tr-qr" ref={ref}>
+        <QRCodeCanvas value={link} size={200} level="M" includeMargin />
+        <code>{link}</code>
+      </div>
+    </Sheet>
   )
 }

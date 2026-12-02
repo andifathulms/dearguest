@@ -6,7 +6,7 @@ const PREVIEW_ROWS = 50
 
 // Paste from Excel / Google Sheets, or pick a CSV: map the columns, check the
 // preview, then save. Nothing is saved until "Simpan".
-export default function GuestImport({ slug, existing, onDone }) {
+export default function GuestImport({ slug, existing, eventIds = null, onDone }) {
   const [text, setText] = useState('')
   const [guess, setGuess] = useState(null)
   const [saving, setSaving] = useState(false)
@@ -45,6 +45,7 @@ export default function GuestImport({ slug, existing, onDone }) {
     try {
       const res = await api.post(`/invitations/${slug}/guests/import/`, {
         rows: ok.map(({ name, number, group, table, max_pax }) => ({ name, whatsapp: number, group, table, max_pax })),
+        ...(eventIds ? { event_ids: eventIds } : {}),
       })
       setResult(res.data)
       setText('')
@@ -59,16 +60,15 @@ export default function GuestImport({ slug, existing, onDone }) {
 
   return (
     <div className="gi">
-      <h3>Impor Tamu</h3>
-      <p>Salin kolom dari Excel atau Google Sheets lalu tempel di sini, atau pilih file CSV. Nomor WhatsApp boleh ditulis 08…, +62… atau 62….</p>
+      <p className="tr-hint">Salin kolom dari Excel atau Google Sheets lalu tempel di sini, atau pilih file CSV. Nomor WhatsApp boleh ditulis 08…, +62… atau 62….</p>
       <textarea
-        className="gi-paste"
+        className="gi-paste dg-input"
         value={text}
         onChange={e => load(e.target.value)}
         placeholder={'Nama\tNo. WhatsApp\tGrup\nBudi Santoso\t0812 3456 7890\tKantor'}
         aria-label="Tempel daftar tamu"
       />
-      <label className="gm-btn gi-file">
+      <label className="dg-btn dg-btn-line dg-btn-sm gi-file">
         Pilih file CSV
         <input type="file" accept=".csv,.tsv,.txt,text/csv" onChange={readFile} hidden />
       </label>
@@ -126,8 +126,8 @@ export default function GuestImport({ slug, existing, onDone }) {
           </div>
 
           <div className="gi-actions">
-            <button className="gm-btn" onClick={() => load('')}>Batal</button>
-            <button className="gm-btn gm-btn-primary" onClick={save}
+            <button type="button" className="dg-btn dg-btn-line dg-btn-sm" onClick={() => load('')}>Kosongkan</button>
+            <button type="button" className="dg-btn dg-btn-ink dg-btn-sm" onClick={save}
               disabled={saving || ok.length === 0 || ok.length > MAX_ROWS || guess.mapping.name < 0}>
               {saving ? 'Menyimpan…' : `Simpan ${ok.length} tamu`}
             </button>

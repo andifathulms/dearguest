@@ -185,6 +185,8 @@ class PerGuestEventTests(APITestBase):
         self.assertEqual((events[self.akad.id]['attending_pax'], events[self.resepsi.id]['attending_pax']), (2, 0))
         self.assertEqual((events[self.resepsi.id]['invited'], events[self.resepsi.id]['declined']), (2, 2))
         self.assertEqual(events[self.pengajian.id]['invited'], 0)
+        listed = {r['guest_name']: r['coming_event_ids'] for r in self.client.get(f'/api/invitations/{self.inv.slug}/rsvps/').data['rsvps']}
+        self.assertEqual(listed, {'Pak Hasan': [self.akad.id], 'Rina': []})
         csv_text = self.client.get(f'/api/invitations/{self.inv.slug}/rsvps.csv').content.decode()
         self.assertIn('Akad Nikah', csv_text)
 

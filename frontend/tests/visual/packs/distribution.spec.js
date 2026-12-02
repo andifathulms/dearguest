@@ -69,7 +69,8 @@ test('personal link: name from the guest list, one open beacon, none on preview'
 test('import: paste, mapped columns, preview flags, save', async ({ page }) => {
   const state = await stubDashboard(page)
   await page.goto(`/dashboard/${SLUG}`)
-  await page.getByRole('button', { name: /Daftar Tamu/ }).click()
+  await page.getByRole('button', { name: /Tambah tamu/ }).click()
+  await page.getByRole('tab', { name: 'Tempel dari Excel / CSV' }).click()
   await page.getByLabel('Tempel daftar tamu').fill(
     'Nama\tNo HP\tGrup\tJumlah\nRina Wati\t0812 9999 0001\tAlumni\t2\nSiti Aminah\t0812 3456 7891\t\t\nTono\t12\t\t\n')
   await expect(page.locator('.gi-summary')).toContainText('1 tamu siap disimpan')
@@ -84,12 +85,12 @@ test('import: paste, mapped columns, preview flags, save', async ({ page }) => {
 test('guest list: sent and opened, filter "Terkirim tapi belum dibuka"', async ({ page }) => {
   await stubDashboard(page)
   await page.goto(`/dashboard/${SLUG}`)
-  await page.getByRole('button', { name: /Daftar Tamu/ }).click()
-  await expect(page.locator('.gm-stat')).toHaveText([/3\s*TOTAL TAMU/, /2\s*TERKIRIM/, /1\s*DIBUKA/, /1\s*SUDAH RSVP/, /0\s*SUDAH HADIR/])
-  await expect(page.locator('.gm-row').first()).toContainText('dibuka 2×')
-  await page.locator('.gm-filter select').selectOption('sent_unopened')
-  await expect(page.locator('.gm-row-name')).toHaveText(['Siti Aminah'])
-  await expect(page.locator('.gm-stats')).toHaveScreenshot('guest-stats.png')
+  await expect(page.locator('.tr-step')).toHaveText([/2\s*dari 3 sudah dikirim/, /1\s*sudah dibuka/, /1\s*sudah RSVP/, /0\s*check-in/])
+  await expect(page.locator('.tr-row').first()).toContainText('Dibuka 2×')
+  await page.getByRole('button', { name: /^Belum dibuka/ }).click()
+  await expect(page.locator('.tr-row-name')).toHaveText(['Siti Aminah'])
+  await expect(page).toHaveURL(/filter=unopened/)
+  await expect(page.locator('.tr-funnel')).toHaveScreenshot('guest-stats.png')
 })
 
 test('send queue: WhatsApp deep link, back marks sent, undo, template typo', async ({ page }) => {
