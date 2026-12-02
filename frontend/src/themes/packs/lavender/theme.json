@@ -128,7 +128,13 @@
       "avif": "assets/card-corner.avif",
       "width": 360,
       "height": 360
-    }
+    },
+    "scene-interlude": {"src": "assets/scene-interlude.webp", "avif": "assets/scene-interlude.avif", "width": 896, "height": 1200, "calm": [0.2, 0.4, 0.8, 0.84]},
+    "prop-1": {"src": "assets/prop-1.webp", "avif": "assets/prop-1.avif", "width": 360, "height": 339},
+    "prop-2": {"src": "assets/prop-2.webp", "avif": "assets/prop-2.avif", "width": 360, "height": 374},
+    "prop-3": {"src": "assets/prop-3.webp", "avif": "assets/prop-3.avif", "width": 354, "height": 381},
+    "prop-4": {"src": "assets/prop-4.webp", "avif": "assets/prop-4.avif", "width": 359, "height": 467},
+    "closing-scene": {"src": "assets/closing-scene.webp", "avif": "assets/closing-scene.avif", "width": 768, "height": 1376, "calm": [0.15, 0.32, 0.85, 0.64]}
   },
   "copyVariants": [
     "islam",
