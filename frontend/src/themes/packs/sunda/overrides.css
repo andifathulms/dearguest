@@ -127,10 +127,21 @@
 .pk-root[data-pack='sunda'] .countdown-value { font-family: var(--dg-font-display); color: var(--dg-ink); }
 .pk-root[data-pack='sunda'] :is(.rsvp-input, .rsvp-textarea) { background: #fffcf6; border-color: var(--dg-line-strong); color: var(--dg-ink); }
 
-/* Closing: the cloud corners hang over the last words as a lintel (the melati
-   strings must hang down, so the second corner is mirrored, not rotated). */
-.pk-root[data-pack='sunda'] .pk-closing { padding-block: clamp(13rem, 56vw, 17rem) clamp(5rem, 16vw, 8rem); overflow: hidden; }
-.pk-root[data-pack='sunda'] .pk-closing .pk-corner { width: min(50vw, 230px); }
-.pk-root[data-pack='sunda'] .pk-closing .pk-corner-br.pk-slot-mirrored { top: 0; bottom: auto; transform: scaleX(-1); }
+.pk-root[data-pack='sunda'] { --pk-closing-bg: #121a2e; }   /* closing-scene: the siger at night; the words turn lamplit ivory */
+.pk-root[data-pack='sunda'] .pk-closing[data-scene] { --dg-ink: #f5eedf; --dg-ink-muted: #ddd3bd; --dg-accent: #d6b066; color: var(--dg-ink); }
 /* Section sprays: smaller on phones, beside the wide titles. */
 @media (max-aspect-ratio: 1/1) { .pk-root[data-pack='sunda'] .pk-section-edge { height: 30vw; --pk-edge-x: -2vw; } }
+
+/* Relief ("efek timbul", as on Merah Anggur): raised foil titles, names and numbers; pressed
+   card panels with an inner rule; painted cut-outs and props casting a soft shadow. */
+.pk-root[data-pack='sunda'] :is(.pk-section-edge, .pk-slot-section-garland, .pk-monogram-wreath, .pk-photo-ring, .pk-corner, .pk-section-prop) img { filter: drop-shadow(0 1px 1px rgba(38, 48, 79, 0.3)) drop-shadow(0 7px 9px rgba(38, 48, 79, 0.18)); }
+.pk-root[data-pack='sunda'] :is(.section-title, .profile-name, .event-type, .map-event-label, .pk-monogram-initials, .countdown-value, .hero-bride, .hero-groom) {
+  background: linear-gradient(176deg, #c9a557 8%, #8f6c2e 45%, #6c4f1d 62%, #b5914a 92%); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none;
+  filter: drop-shadow(0 -1px 0 rgba(255, 251, 240, 0.9)) drop-shadow(0 1px 1px rgba(38, 48, 79, 0.4)) drop-shadow(0 4px 6px rgba(38, 48, 79, 0.18));
+}
+.pk-root[data-pack='sunda'] :is(.event-card, .bank-card, .wish-card, .rsvp-success, .countdown-unit) {
+  background: linear-gradient(180deg, #fffbf3, var(--dg-surface) 60%, #f6ecdc); border: 1px solid var(--dg-line-strong); border-radius: var(--dg-radius-card);
+  outline: 1px solid rgba(38, 48, 79, 0.2); outline-offset: -7px; box-shadow: inset 0 1px 0 #fff, inset 0 -2px 0 rgba(38, 48, 79, 0.1), 0 2px 3px rgba(38, 48, 79, 0.1), 0 14px 30px rgba(38, 48, 79, 0.14);
+}
+.pk-root[data-pack='sunda'] .countdown-unit { outline-offset: -4px; }
+.pk-root[data-pack='sunda'] .pk-closing[data-scene] .pk-monogram-initials { background-image: linear-gradient(176deg, #f6e2b0 10%, #d6b066 50%, #a98236 66%, #ecd08e 92%); }
