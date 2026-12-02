@@ -564,7 +564,10 @@ span.pk-slot > svg { width: var(--slot-w); max-width: 100%; height: auto; margin
 .pk-root:has(.pk-closing[data-scene]) .watermark-footer { background: var(--pk-closing-bg, transparent); }
 .pk-section-wrap:has(> .pk-closing[data-scene]) { background: linear-gradient(to bottom, transparent, var(--pk-closing-bg, transparent) 7rem); }
 .pk-root[data-pack] .pk-closing[data-scene] { padding-top: var(--dg-space-5); padding-bottom: var(--dg-section-pad-y); }
-.pk-root .pk-closing[data-scene] .pk-monogram--wreath { width: min(100%, 216px); margin: 0; }
+/* The wreath fits the calm band whichever is smaller, its width or its height: on a small
+   phone a painting with a shallow band (candles or lanterns below) would otherwise lose it. */
+.pk-root .pk-closing[data-scene] .pk-scene-calm { container-type: size; }
+.pk-root .pk-closing[data-scene] .pk-monogram--wreath { width: min(100cqw, 100cqh, 216px); margin: 0; }
 
 /* The attire pair stands in for a portrait the couple chose not to show. */
 .pk-attire { display: block; width: min(56vw, 220px); margin-bottom: var(--dg-space-2); }

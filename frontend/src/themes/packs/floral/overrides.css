@@ -142,6 +142,3 @@
    Scene art also brings the card corner (the L on the event and gift cards) and four props. */
 .pk-root[data-pack='floral'] { --pk-closing-bg: #1f0a0d; --pk-wreath-dy: -0.53em; }   /* the wreath's opening centres at 38 % of its height */
 .pk-root[data-pack='floral'] .pk-monogram-initials { font-family: var(--dg-font-script); font-weight: 400; font-size: 2.2rem; letter-spacing: 0; }   /* the names' script */
-/* the candles leave a shallow calm band: the wreath fits it on a small phone */
-.pk-root[data-pack='floral'] .pk-closing[data-scene] .pk-scene-calm { container-type: size; }
-.pk-root[data-pack='floral'] .pk-closing[data-scene] .pk-monogram--wreath { width: min(100cqw, 100cqh, 216px); }
