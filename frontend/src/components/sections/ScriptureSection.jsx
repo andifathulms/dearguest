@@ -1,5 +1,5 @@
 import { useCopy } from '../../copy/CopyContext.jsx'
-import { blessingFor, scriptureFor } from '../../copy/copy.js'
+import { scriptureFor } from '../../copy/copy.js'
 
 // The couple's own verse, or their variant's default, or nothing. Scripture
 // text only ever comes from scripture.json (verbatim from its named source) or
@@ -7,7 +7,7 @@ import { blessingFor, scriptureFor } from '../../copy/copy.js'
 export default function ScriptureSection() {
   const { invitation } = useCopy()
   const scripture = scriptureFor(invitation)
-  // No verse: nothing here. The Tanzil credit is in the page's last strip (PageFooter).
+  // The Tanzil credit for Quran text is in the site footer (SiteChrome.jsx).
   if (!scripture) return null
   return (
     <section className="scripture-section">
@@ -18,12 +18,3 @@ export default function ScriptureSection() {
   )
 }
 
-// Tanzil's terms (shared/copy/SOURCES.md): wherever Quran text appears, credit and
-// link tanzil.net. Shown once, in the page's last strip (PageFooter).
-export function QuranCredit({ t, className }) {
-  return (
-    <p className={className}>
-      <a href="https://tanzil.net" target="_blank" rel="noopener noreferrer">{t('scripture.quranAttribution')}</a>
-    </p>
-  )
-}

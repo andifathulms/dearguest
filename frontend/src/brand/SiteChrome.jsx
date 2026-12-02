@@ -98,6 +98,8 @@ export function SiteFooter() {
         </div>
         <div className="dg-footer-base">
           <span>© {new Date().getFullYear()} Vowvella</span>
+          {/* Tanzil's licence (shared/copy/SOURCES.md): the Quran text on the invitations is credited here, site-wide. */}
+          <a href="https://tanzil.net" target="_blank" rel="noopener noreferrer">Teks Al-Qur'an: Tanzil.net</a>
           <span>Untuk hari yang hanya satu</span>
         </div>
       </div>

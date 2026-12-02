@@ -86,7 +86,6 @@
   --dg-logo-accent: var(--dg-on-accent);
   --dg-logo-petal: var(--dg-accent);
 }
-.pk-root[data-pack] .pk-made-by .quran-credit-footer { padding: 0 0 8px; font-size: 0.68rem; opacity: 0.75; }
 .pk-made-by a { display: inline-flex; align-items: center; gap: 10px; color: inherit; text-decoration: none; font-family: var(--dg-font-body); font-size: 0.85rem; letter-spacing: 0.02em; }
 .pk-made-by-logo { display: block; height: 22px; width: auto; }
 

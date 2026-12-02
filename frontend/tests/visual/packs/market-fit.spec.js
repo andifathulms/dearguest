@@ -50,8 +50,8 @@ for (const variant of ['islam', 'kristen', 'katolik', 'umum']) {
     if (variant === 'islam') {
       await expect(page.locator('.hero-bismillah[lang=ar]')).toHaveCount(1)
       await expect(page.locator('.scripture-ref')).toHaveText('QS. Ar-Rum: 21')
-      // Tanzil's terms: the credit stays on the page, once, at its end
-      await expect(page.locator('.quran-credit-footer a[href="https://tanzil.net"]')).toHaveCount(1)
+      // The Tanzil credit is in the site footer, not on the invitation
+      await expect(page.locator('a[href*="tanzil.net"]')).toHaveCount(0)
       await expect(page.locator('.scripture-source')).toHaveCount(0)
     } else {
       await expect(page.locator('[lang=ar]')).toHaveCount(0)
