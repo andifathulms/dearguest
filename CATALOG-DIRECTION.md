@@ -12,9 +12,9 @@ Every theme is a **painted pack**: real illustrated art (generated with Gemini f
 
 | Category | Promise | Live | Next candidates |
 |---|---|---|---|
-| **Pesona Nusantara** | regional wedding heritage, shown with respect | Gebyok Sogan (Jawa), Gonjong Songket (Minang), Lamming Zamrud (Bugis), Siger Mega Mendung (Sunda), Gorga Ulos (Batak Toba), Jepun Prada (Bali), Limas Emas (Palembang), Kembang Kelapa (Betawi) | Melayu (tepak sirih, yellow and gold); Dayak; Toraja |
-| **Taman & Bunga** | botanical and painterly, suits any background | Merah Anggur (dark wine florals), Taman Sage (fresh watercolour), Pampas Kraft (kraft paper, pampas, dried flowers), Wisteria Lila (lilac wisteria, pastel), Mawar Malam (white blooms on deep navy), Anggrek Bulan (Tropis: monstera, palms and white moth orchids) | none queued |
-| **Modern & Minimalis** | clean, editorial, photo-led, still painted | Lengkung Pasir (a plaster arch, an olive branch in ink line) | a second painted-minimal look (line-art florals) |
+| **Pesona Nusantara** | regional wedding heritage, shown with respect | Gebyok Sogan (Jawa), Gonjong Songket (Minang), Lamming Zamrud (Bugis), Siger Mega Mendung (Sunda), Gorga Ulos (Batak Toba), Jepun Prada (Bali), Limas Emas (Palembang), Kembang Kelapa (Betawi) | Prompts written (December 2026): Tepak Kuning (`melayu`), Porselen Giok (`peranakan`), Manik Enggang (`dayak`), Ukir Tongkonan (`toraja`) |
+| **Taman & Bunga** | botanical and painterly, suits any background | Merah Anggur (dark wine florals), Taman Sage (fresh watercolour), Pampas Kraft (kraft paper, pampas, dried flowers), Wisteria Lila (lilac wisteria, pastel), Mawar Malam (white blooms on deep navy), Anggrek Bulan (Tropis: monstera, palms and white moth orchids) | Prompt written: Padang Kosmos (`meadow`), a cosmos meadow at golden hour, the first floral without the corner-bouquet cover |
+| **Modern & Minimalis** | clean, editorial, photo-led, still painted | Lengkung Pasir (a plaster arch, an olive branch in ink line) | Prompt written: Lili Tinta (`lineart`), lilies and eucalyptus in fine ink line |
 
 **Suggested order.** First, section art for every live theme (`prompts/sections/`); then Melayu (Sunda, Rustic, Batak, Lavender, Bali, Navy Bloom, Palembang, Tropis, Betawi and the first Modern & Minimalis pack are live), then one *Taman & Bunga* look per *Nusantara* look, so the catalogue stays balanced between couples who want heritage and couples who don't:
 1. Sunda (live)
@@ -27,7 +27,7 @@ Every theme is a **painted pack**: real illustrated art (generated with Gemini f
 8. Tropis (live)
 9. Betawi (live: "Kembang Kelapa", with section and scene art)
 10. Modern & Minimalis (live: "Lengkung Pasir", id `arch`, with section and scene art)
-11. Melayu
+11. Prompts written, waiting for art (December 2026), in suggested build order: Lili Tinta (`lineart`), Porselen Giok (`peranakan`), Tepak Kuning (`melayu`), Padang Kosmos (`meadow`), Manik Enggang (`dayak`), Ukir Tongkonan (`toraja`). Dayak and Toraja need the cultural reviewer's answers **before** the art is painted: the questions are at the end of each prompt file.
 
 ## Per-theme checklist (what worked)
 
@@ -39,9 +39,10 @@ Every theme is a **painted pack**: real illustrated art (generated with Gemini f
    - the texture is optional, because Gemini often refuses plain surfaces and the build can generate one;
    - an optional Prompt 8 for depth layers (`parallax-back` / `parallax-front` cut-outs), which move with the hero's scroll at no code cost;
    - a suggested `motion` for the pack (exit + signature), chosen from the composition;
-   - **the full set in the same file:** the section pieces (S1–S4, as in `prompts/sections/`) and the
-     scene pieces (C1–C4, as in `prompts/scenes/`: a mid-page scene, the attire pair with no people,
-     four props, an evening closing). Every new pack ships with all of them. The next floral must
+   - **the full set:** the section pieces (S1–S4) in `prompts/sections/to-do/PROMPT-<ID>-SECTIONS.md`
+     and the scene pieces (C1–C4: a mid-page scene, the attire pair with no people, four props, an
+     evening closing) in `prompts/scenes/to-do/PROMPT-<ID>-SCENES.md`. When a theme's pieces are live,
+     its files move up out of `to-do/`. (Betawi and Lengkung Pasir carry theirs inside the assets file.) Every new pack ships with all of them. The next floral must
      also break from the corner-bouquet cover that the four live florals share.
 2. **Assets** go into `assets/` (git-ignored). File names don't matter.
 3. **Build:**

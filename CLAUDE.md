@@ -26,7 +26,7 @@ disagree, this section, the reports (`THEMEPACK-REPORT.md`, `MARKETFIT-REPORT.md
 **"I placed the images in the assets folder"** (or "build it"): the user generated a theme's paintings
 in Gemini from the latest `PROMPT-<THEME>-ASSETS.md` and dropped them into `assets/` at the repo root.
 That folder is a git-ignored inbox. Then:
-1. Identify the theme from the newest `PROMPT-*-ASSETS.md` that has no pack yet.
+1. Identify the theme: a `PROMPT-*-ASSETS.md` with no pack yet whose brief matches the paintings.
 2. **Move** the images to `design/packs/<id>/masters/` so `assets/` is empty again, and rename them by
    content: `cover-bg-portrait`, `cover-bg-desktop`, `hero`, `photo-ring`, `corner-tl`, `petals-sheet`,
    `texture`, and `parallax-back` / `parallax-front` if Prompt 8 was delivered. Gemini's file names are
@@ -71,13 +71,17 @@ That folder is a git-ignored inbox. Then:
 - the texture prompt marked optional;
 - no people, no text, no religious symbols;
 - a note for a cultural reviewer;
-- **the full set, so a new pack ships to the same standard as the live ones.** After Prompts 1–8, the
-  same file carries the section pieces (S1–S4, structure in `prompts/sections/`) and the scene pieces
-  (C1–C4, structure in `prompts/scenes/`), all against the theme's own style brief. A new theme is
-  not finished with only its cover and hero.
+- **the full set, so a new pack ships to the same standard as the live ones.** Next to Prompts 1–8, write
+  the section pieces (S1–S4) in `prompts/sections/to-do/PROMPT-<ID>-SECTIONS.md` and the scene pieces
+  (C1–C4) in `prompts/scenes/to-do/PROMPT-<ID>-SCENES.md`, each against the theme's own style brief. A new
+  theme is not finished with only its cover and hero. `to-do/` holds prompts whose art isn't live yet: when
+  a theme's sections or scenes are built, `git mv` its file up one level.
+
+Several asset prompts can wait at once (December 2026: lineart, peranakan, melayu, meadow, dayak, toraja).
+When the user drops art in `assets/`, identify the theme from the paintings themselves, and ask if unsure.
 
 **"Section art for <theme>"**: the user painted that theme's four extra pieces from
-`prompts/sections/PROMPT-<ID>-SECTIONS.md`, against the theme's own reference painting. They are keyed
+`prompts/sections/PROMPT-<ID>-SECTIONS.md` (or `prompts/sections/to-do/`), against the theme's own reference painting. They are keyed
 cut-outs on the theme's key colour:
 - `section-edge`: a tall spray from the left edge, shown at the sides of sections behind the cards, mirrored
   and alternating, with its own scroll speed;
@@ -95,7 +99,7 @@ Kembang Kelapa (plus depth), Lengkung Pasir (plus depth). A pack with new depth 
 the opaque bottom band, with the text raised to clear it (see floral/javanese/bugis/minang/rustic/sage/sunda overrides.css).
 
 **"Scene art for <theme>"**: the user painted that theme's pieces from
-`prompts/scenes/PROMPT-<ID>-SCENES.md` (why they exist: `STRATEGY-REVIEW.md` §5). They give the page a
+`prompts/scenes/PROMPT-<ID>-SCENES.md` (or `prompts/scenes/to-do/`) (why they exist: `STRATEGY-REVIEW.md` §5). They give the page a
 second painting and moving objects after the hero:
 - `scene-interlude`: a 3:4 full painting (not keyed) with a calm centre, behind the countdown;
 - `attire-bride` / `attire-groom`: keyed cut-outs of the headpieces as objects, with no people. They
