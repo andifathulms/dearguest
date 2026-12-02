@@ -189,9 +189,11 @@ PACKS = {
         ],
         'clear': {'card-corner': [(0.085, 0.47, 1, 1), (0, 0.74, 0.085, 1)]},
         # Scene art (prompts/scenes/PROMPT-BUGIS-SCENES.md). The hall's calm centre is ~24-76 %
-        # wide, 30-76 % high, below the drapery and above the bosara. No closing scene yet (C4).
+        # wide, 30-76 % high, below the drapery and above the bosara; the night closing's
+        # ~20-80 %, 36-78 %, between the lattice pillars, on a night emerald darker than the page.
         'scenes': [
             ('scene-interlude', 'scene-interlude.jpg', 1080, (0.06, 0.05, 0.06, 0.05)),
+            ('closing-scene', 'closing-scene.jpg', 1080, (0.06, 0.04, 0.06, 0.04)),
         ],
         # mappacci tray / bosara, folded lipa' sabbe / walasuji basket
         'props': ('props-sheet.jpg', (31, 66, 191), 360, (26, 64), 2, ('prop-1', 'prop-2', 'prop-3', 'prop-4')),
@@ -224,7 +226,8 @@ PACKS = {
             ('parallax-front', 'parallax-front.jpg', (30, 70, 181), 1080, (26, 64), 2, False, (0, 0, 1, 0.56)),
             # Scene art (prompts/scenes): the suntiang and the saluak on their stands.
             ('attire-bride', 'attire-bride.webp', (33, 70, 184), 640, (26, 64), 2, False),
-            ('attire-groom', 'attire-groom.webp', (31, 68, 181), 640, (26, 64), 2, False),
+            # the second saluak (clearer folded front) replaced the first (attire-groom-v1-unused.webp)
+            ('attire-groom', 'attire-groom.jpg', (34, 71, 180), 640, (26, 64), 2, False),
         ],
         # Scene art: full paintings on the lacquer. The panel is calm ~21-43 % high (full
         # width); the lamp-lit closing between the drapes, ~28-73 % wide, 44-73 % high.
