@@ -127,12 +127,6 @@ body.cover-open {
 
 /* Payment brand badges in the digital envelope */
 .bank-logo-wrap { display: flex; justify-content: center; margin-bottom: 0.85rem; }
-.pay-logo {
-  display: inline-flex; align-items: center; justify-content: center;
-  min-width: 56px; height: 30px; padding: 0 0.7rem; border-radius: 7px;
-  font-family: 'Inter', sans-serif; font-weight: 700; font-size: 0.82rem; letter-spacing: 0.01em;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.18);
-}
 /* An official logo sits on a white tile (banks ask for their full-colour logo on white),
    so dark logos stay readable on dark cards. */
 .pay-logo-img {

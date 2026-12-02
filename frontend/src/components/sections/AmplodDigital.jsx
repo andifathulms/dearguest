@@ -33,7 +33,8 @@ function BankCard({ account }) {
       transition={{ duration: 0.5 }}
     >
       <div className="bank-logo-wrap"><PaymentLogo name={account.bank_name} logo={account.logo} type={account.account_type} /></div>
-      <p className="bank-name">{account.bank_name || typeLabel(account, t)}</p>
+      {/* The official logo names the bank (its alt text too), so the name line is only for cards without one. */}
+      {!account.logo && <p className="bank-name">{account.bank_name || typeLabel(account, t)}</p>}
 
       {isQris ? (
         account.qris_image && (

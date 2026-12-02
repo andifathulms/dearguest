@@ -306,6 +306,8 @@ span.pk-slot > svg { width: var(--slot-w); max-width: 100%; height: auto; margin
 .pk-root .story-date { font-family: var(--dg-font-label); font-size: var(--dg-fs-label); letter-spacing: var(--dg-tracking-label); text-transform: uppercase; color: var(--dg-accent); }
 .pk-root .story-title { font-family: var(--dg-font-display); font-weight: var(--dg-weight-display); font-size: var(--dg-fs-subtitle); }
 .pk-root .story-description { color: var(--dg-ink-muted); }
+/* Justified (rata kiri-kanan); hyphenation keeps the gaps between words even on a narrow phone. */
+.pk-root .story-description { text-align: justify; hyphens: auto; -webkit-hyphens: auto; }
 
 /* profiles */
 .pk-root .profile-grid { display: grid; gap: var(--dg-space-5); }
@@ -369,7 +371,6 @@ span.pk-slot > svg { width: var(--slot-w); max-width: 100%; height: auto; margin
 .pk-root .wa-share { padding: var(--dg-space-4) var(--dg-gutter); text-align: center; }
 
 /* index.css sets the payment pills in Inter; packs use their own body face. */
-.pk-root .pay-logo { font-family: var(--dg-font-body); }
 
 /* RSVP */
 .pk-root .rsvp-form { display: grid; gap: var(--dg-space-3); max-width: 28rem; margin: 0 auto; text-align: left; }

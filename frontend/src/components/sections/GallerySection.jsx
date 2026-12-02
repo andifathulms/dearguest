@@ -17,10 +17,10 @@ const container = {
 const SWIPE_PX = 50
 
 // Rendered widths in the editorial layout (variants.css): the first of every five
-// is full width, the fourth two thirds, the rest half or less. Other layouts show
-// two across, so the wide guesses only make those photos sharper.
+// is full width, the rest half. Other layouts show two across, so the wide guess
+// only makes that photo sharper.
 const SIZES = ['(min-width: 900px) 720px, 100vw', '(min-width: 900px) 33vw, 50vw', '(min-width: 900px) 33vw, 50vw',
-  '(min-width: 900px) 480px, 67vw', '(min-width: 900px) 33vw, 50vw']
+  '(min-width: 900px) 33vw, 50vw', '(min-width: 900px) 33vw, 50vw']
 
 // A photo taller than it is wide: a layout's wide frames keep it upright instead
 // of cutting the couple off at the chest (variants.css, editorial).
@@ -151,7 +151,8 @@ export default function GallerySection({ photos }) {
             <ResponsiveImg
               src={photo.image}
               meta={photo.image_meta}
-              sizes={SIZES[i % 5]}
+              // a photo alone at the end of a pair spans the row (variants.css)
+              sizes={i === photos.length - 1 && i % 5 % 2 === 1 ? SIZES[0] : SIZES[i % 5]}
               alt={photo.caption || t('gallery.photo')}
               loading="lazy"
               decoding="async"

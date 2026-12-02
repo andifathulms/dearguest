@@ -50,16 +50,17 @@
 }
 .pk-root[data-gallery='editorial'] .gallery-item { grid-column: span 3; }
 .pk-root[data-gallery='editorial'] .gallery-item img { aspect-ratio: 4 / 5; }
-/* every 5 photos: one wide, two tall, one landscape, one small */
+/* every 5 photos: one wide, then two pairs sharing the width equally (a 2/3 + 1/3 pair
+   left the third photo small beside a tall one) */
 .pk-root[data-gallery='editorial'] .gallery-item:nth-child(5n + 1) { grid-column: span 6; }
 .pk-root[data-gallery='editorial'] .gallery-item:nth-child(5n + 1) img { aspect-ratio: 3 / 2; }
-.pk-root[data-gallery='editorial'] .gallery-item:nth-child(5n + 4) { grid-column: span 4; }
-.pk-root[data-gallery='editorial'] .gallery-item:nth-child(5n + 4) img { aspect-ratio: 4 / 3; }
-.pk-root[data-gallery='editorial'] .gallery-item:nth-child(5n) { grid-column: span 2; align-self: end; }
-.pk-root[data-gallery='editorial'] .gallery-item:nth-child(5n) img { aspect-ratio: 3 / 4; }
-/* A portrait photo in a wide frame (the first, and every fifth after it) would lose the
-   couple's heads or bodies: those frames turn upright for it. */
-.pk-root[data-gallery='editorial'] .gallery-item[data-shape='portrait']:is(:nth-child(5n + 1), :nth-child(5n + 4)) img { aspect-ratio: 4 / 5; }
+/* a photo left alone at the end of a pair takes the whole row, instead of half and a gap */
+.pk-root[data-gallery='editorial'] .gallery-item:last-child:is(:nth-child(5n + 2), :nth-child(5n + 4)) { grid-column: span 6; }
+.pk-root[data-gallery='editorial'] .gallery-item:last-child:is(:nth-child(5n + 2), :nth-child(5n + 4)) img { aspect-ratio: 3 / 2; }
+/* A portrait photo in a wide frame would lose the couple's heads or bodies: the frame
+   turns upright for it. */
+.pk-root[data-gallery='editorial'] .gallery-item[data-shape='portrait']:nth-child(5n + 1) img,
+.pk-root[data-gallery='editorial'] .gallery-item[data-shape='portrait']:last-child:is(:nth-child(5n + 2), :nth-child(5n + 4)) img { aspect-ratio: 4 / 5; }
 
 @media (min-width: 900px) {
   .pk-root .profile-grid { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; }
