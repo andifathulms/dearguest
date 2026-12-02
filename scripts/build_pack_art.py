@@ -552,6 +552,14 @@ PACKS = {
             ('card-corner', 'card-corner.jpg', (33, 71, 183), 360, (26, 64), 2, False, (0, 0, 0.65, 0.65)),
         ],
         # the first sheet with no haze band: the bottom third really is flat key
+        # Scene art (prompts/scenes/PROMPT-PALEMBANG-SCENES.md). The hall's calm centre is ~22-78 %
+        # wide, 30-86 % high, between the gilded panels; the night closing's ~15-85 %, 33-78 %.
+        'scenes': [
+            ('scene-interlude', 'scene-interlude.jpg', 1080, (0.05, 0.04, 0.05, 0.04)),
+            ('closing-scene', 'closing-scene.jpg', 1080, (0.06, 0.04, 0.05, 0.04)),
+        ],
+        # candle lamp, tepak sirih / folded songket limar, tenong
+        'props': ('props-sheet.jpg', (39, 70, 183), 360, (26, 64), 2, ('prop-1', 'prop-2', 'prop-3', 'prop-4')),
         'sprites': ('petals-sheet.jpg', (37, 73, 193), 'petal', 96, (26, 64), (2, 2, 2, 2, 2, 2), False),
         'texture': ('texture.jpg', 512, 70),
     },
