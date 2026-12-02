@@ -25,7 +25,7 @@ function brandFor(name) {
   return BRANDS.find(b => b.keys.some(k => n.includes(k)))
 }
 
-export default function PaymentLogo({ name, logo }) {
+export default function PaymentLogo({ name, logo, type }) {
   // The owner's official logo for this bank (backoffice → Pembayaran → Logo bank) wins.
   if (logo) return <img className="pay-logo-img" src={logo} alt={name || ''} loading="lazy" decoding="async" />
   const b = brandFor(name)
@@ -36,12 +36,14 @@ export default function PaymentLogo({ name, logo }) {
       </span>
     )
   }
-  // Generic wallet/card mark when the brand isn't recognized.
-  return (
-    <span className="pay-logo pay-logo-generic" aria-hidden="true">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-        <rect x="3" y="6" width="18" height="13" rx="2" /><path d="M3 10h18" />
-      </svg>
-    </span>
-  )
+  // Brand not recognised: a painted emblem for the kind of account
+  // (scripts/build_payment_badges.py), carrying no bank's mark.
+  return <PaymentEmblem kind={FALLBACK[type] || 'bank'} />
+}
+
+const FALLBACK = { bank: 'bank', ewallet: 'ewallet', qris: 'qris' }
+
+// bank, ewallet, qris or envelope (the gift-address card).
+export function PaymentEmblem({ kind }) {
+  return <img className="pay-emblem" src={`/payment/${kind}.webp`} alt="" aria-hidden="true" loading="lazy" decoding="async" />
 }

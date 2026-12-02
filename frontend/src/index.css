@@ -133,9 +133,14 @@ body.cover-open {
   font-family: 'Inter', sans-serif; font-weight: 700; font-size: 0.82rem; letter-spacing: 0.01em;
   box-shadow: 0 2px 8px rgba(0,0,0,0.18);
 }
-.pay-logo-img { display: inline-block; height: 32px; width: auto; max-width: 120px; object-fit: contain; vertical-align: middle; }
-.pay-logo-generic { background: #fff; color: #6b5f50; border: 1px solid var(--border, #e0e0dc); box-shadow: none; }
-.pay-logo-generic svg { width: 18px; height: 18px; }
+/* An official logo sits on a white tile (banks ask for their full-colour logo on white),
+   so dark logos stay readable on dark cards. */
+.pay-logo-img {
+  display: inline-block; box-sizing: content-box; height: 28px; width: auto; max-width: 132px; object-fit: contain;
+  padding: 6px 10px; background: #fff; border-radius: 8px; box-shadow: 0 1px 6px rgba(0,0,0,0.14); vertical-align: middle;
+}
+/* Painted emblem when no logo or brand badge matches (PaymentEmblem). */
+.pay-emblem { display: inline-block; height: 40px; width: auto; vertical-align: middle; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.18)); }
 
 /* Gift wishlist button — theme-common variables */
 .amplod-wishlist-wrap { text-align: center; margin-top: 1.5rem; }

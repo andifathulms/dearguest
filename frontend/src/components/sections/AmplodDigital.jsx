@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { motion } from 'framer-motion'
-import PaymentLogo from '../ui/PaymentLogo.jsx'
+import PaymentLogo, { PaymentEmblem } from '../ui/PaymentLogo.jsx'
 import SectionTitle from './SectionTitle.jsx'
 import GiftConfirm from './GiftConfirm.jsx'
 import { useCopy } from '../../copy/CopyContext.jsx'
@@ -32,7 +32,7 @@ function BankCard({ account }) {
       viewport={{ once: true }}
       transition={{ duration: 0.5 }}
     >
-      <div className="bank-logo-wrap"><PaymentLogo name={account.bank_name} logo={account.logo} /></div>
+      <div className="bank-logo-wrap"><PaymentLogo name={account.bank_name} logo={account.logo} type={account.account_type} /></div>
       <p className="bank-name">{account.bank_name || typeLabel(account, t)}</p>
 
       {isQris ? (
@@ -79,6 +79,7 @@ function GiftAddressCard({ recipient, address, phone }) {
       viewport={{ once: true }}
       transition={{ duration: 0.5 }}
     >
+      <div className="bank-logo-wrap"><PaymentEmblem kind="envelope" /></div>
       <p className="bank-name">{t('gift.address.title')}</p>
       {recipient && <p className="gift-address-recipient">{recipient}</p>}
       <p className="gift-address-text">{address}</p>

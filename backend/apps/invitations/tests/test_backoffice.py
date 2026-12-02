@@ -9,7 +9,7 @@ from urllib.parse import parse_qs, urlsplit
 from django.contrib.admin.models import LogEntry
 from django.contrib.auth.models import Group, User
 from django.core.management import call_command
-from django.test import Client, override_settings
+from django.test import Client, TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 from django_otp.oath import totp
@@ -575,3 +575,22 @@ class GrantAddonsAnyInvitationTests(StaffBase):
         inv.refresh_from_db()
         self.assertIn('buku-tamu', inv.addons)
         self.assertEqual(Payment.objects.get(invitation=inv).amount, 0)
+
+
+class SeedPaymentBadgesTests(TestCase):
+    def test_adds_the_official_logos_once_and_keeps_uploads(self):
+        from io import StringIO
+
+        from django.core.management import call_command
+
+        from apps.invitations.management.commands.seed_payment_badges import BADGES
+        from apps.invitations.models import PaymentBadge
+        PaymentBadge.objects.create(name='OVO', keywords='mine', logo='payment-badges/own.png', order=99)
+        call_command('seed_payment_badges', stdout=StringIO())
+        self.assertEqual(PaymentBadge.objects.count(), len(BADGES))
+        self.assertEqual(PaymentBadge.objects.get(name='OVO').keywords, 'mine')   # the owner's upload wins
+        call_command('seed_payment_badges', stdout=StringIO())
+        self.assertEqual(PaymentBadge.objects.count(), len(BADGES))
+        # The more specific badge is listed first, so it wins the match.
+        first = next(b for b in PaymentBadge.objects.all() if b.matches('BCA Syariah'))
+        self.assertEqual(first.name, 'BCA Syariah')

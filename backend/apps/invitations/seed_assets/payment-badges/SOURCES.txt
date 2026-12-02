@@ -1,0 +1,28 @@
+Official bank and e-wallet logos for the gift cards (seed_payment_badges).
+Each is the organisation's own logo, unaltered except for rasterising to a 360x96
+transparent PNG. They identify the account's bank; the marks belong to their owners.
+
+bca.png: Wikimedia Commons, https://commons.wikimedia.org/wiki/File:Bank_Central_Asia.svg (Public domain)
+bca-syariah.png: Wikimedia Commons, https://commons.wikimedia.org/wiki/File:BCA_Syariah.svg (Public domain)
+bjb.png: https://bankbjb.co.id (site logo)
+blu.png: Wikimedia Commons, https://commons.wikimedia.org/wiki/File:BCA_Digital_logo.svg (Public domain)
+bni.png: Wikimedia Commons, https://commons.wikimedia.org/wiki/File:Bank_Negara_Indonesia_logo_(2004).svg (Public domain)
+bri.png: Wikimedia Commons, https://commons.wikimedia.org/wiki/File:BANK_BRI_logo_(vertical).svg (Public domain)
+bsi.png: Wikimedia Commons, https://commons.wikimedia.org/wiki/File:Bank_Syariah_Indonesia.svg (Public domain)
+btn.png: Wikimedia Commons, https://commons.wikimedia.org/wiki/File:Bank_BTN_logo.svg (Public domain)
+cimb.png: Wikimedia Commons, https://commons.wikimedia.org/wiki/File:CIMB_Niaga_logo.svg (Public domain)
+dana.png: Wikimedia Commons, https://commons.wikimedia.org/wiki/File:Logo_dana_blue.svg (Public domain)
+danamon.png: Wikimedia Commons, https://commons.wikimedia.org/wiki/File:Danamon_(2024).svg (Public domain)
+dki.png: Wikimedia Commons, https://commons.wikimedia.org/wiki/File:Bank_DKI.svg (Public domain)
+gopay.png: Wikimedia Commons, https://commons.wikimedia.org/wiki/File:GoPay_logo.svg (Public domain)
+jago.png: Wikimedia Commons, https://commons.wikimedia.org/wiki/File:Bank_Jago_2026.svg (Public domain)
+jatim.png: Wikimedia Commons, https://commons.wikimedia.org/wiki/File:Logo_Bank_Jatim.svg (CC0)
+jenius.png: https://www.jenius.com (site logo)
+linkaja.png: Wikimedia Commons, https://commons.wikimedia.org/wiki/File:LinkAja.svg (Public domain)
+mandiri.png: Wikimedia Commons, https://commons.wikimedia.org/wiki/File:Bank_Mandiri_logo_2016.svg (Public domain)
+ocbc.png: Wikimedia Commons, https://commons.wikimedia.org/wiki/File:Logo-ocbc.svg (Public domain)
+ovo.png: Wikimedia Commons, https://commons.wikimedia.org/wiki/File:Logo_ovo_purple.svg (Public domain)
+permata.png: Wikimedia Commons, https://commons.wikimedia.org/wiki/File:Permata_Bank_(2024).svg (Public domain)
+qris.png: Wikimedia Commons, https://commons.wikimedia.org/wiki/File:QRIS_logo.svg (Public domain)
+seabank.png: Wikimedia Commons, https://commons.wikimedia.org/wiki/File:SeaBank.svg (Public domain)
+shopeepay.png: https://shopeepay.co.id (site logo)
