@@ -99,6 +99,10 @@ class Invitation(models.Model):
     # How many people one RSVP may bring when the guest has no limit of their own
     # (Guest.max_pax, set per guest by the couple). 1..MAX_PAX.
     default_max_pax = models.PositiveSmallIntegerField(default=2)
+    # A font pairing for the names and titles (frontend/src/fonts/pairings.js); empty =
+    # the theme's own fonts. Free text checked for shape only: the frontend falls back to
+    # the theme for an id it doesn't know, so pairings can change without a migration.
+    font_choice = models.CharField(max_length=40, blank=True)
     # Mode Penerima Tamu (usher.py): the ushers' link works while enabled and
     # only around the wedding days; rotating the token cuts old links off.
     usher_enabled = models.BooleanField(default=False)

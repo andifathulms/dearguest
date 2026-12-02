@@ -118,3 +118,17 @@ class DefaultPaxLimitTests(APITestBase):
         url = f'/api/my/invitations/{self.inv.slug}/'
         self.assertEqual(self.client.patch(url, {'default_max_pax': 11}, format='json').status_code, 400)
         self.assertEqual(self.client.patch(url, {'default_max_pax': 4}, format='json').data['default_max_pax'], 4)
+
+
+class FontChoiceTests(APITestBase):
+    """The couple's font pairing (frontend/src/fonts/pairings.js): saved, shown, shape-checked."""
+
+    def test_saved_and_public(self):
+        owner = self.make_user()
+        inv = self.make_invitation(owner=owner, active=True)
+        self.login(owner)
+        url = f'/api/my/invitations/{inv.slug}/'
+        self.assertEqual(self.client.patch(url, {'font_choice': 'romantis'}, format='json').data['font_choice'], 'romantis')
+        self.assertEqual(self.client.get(f'/api/invitations/{inv.slug}/').data['font_choice'], 'romantis')
+        self.assertEqual(self.client.patch(url, {'font_choice': '<script>'}, format='json').status_code, 400)
+        self.assertEqual(self.client.patch(url, {'font_choice': ''}, format='json').data['font_choice'], '')
