@@ -170,7 +170,7 @@ FRONTEND_URL = config('FRONTEND_URL', default='http://localhost:5173').rstrip('/
 # "Masuk dengan Google": the OAuth client id from Google Cloud (a Web client
 # whose authorised JavaScript origin is FRONTEND_URL). Empty = no Google button.
 GOOGLE_CLIENT_ID = config('GOOGLE_CLIENT_ID', default='')
-ADMIN_WHATSAPP_NUMBER = config('ADMIN_WHATSAPP_NUMBER', default='628123456789')
+ADMIN_WHATSAPP_NUMBER = config('ADMIN_WHATSAPP_NUMBER', default='6285111044573')
 
 # Structured JSON logs with request ids (config/logging.py); plain in development.
 from config.logging import config as _logging_config  # noqa: E402

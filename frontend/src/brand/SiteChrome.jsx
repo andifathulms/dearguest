@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { useSession } from '../api/session.js'
 import { Icon } from './icons.jsx'
-import { NAV, WA_HELP } from './site.js'
+import { MAKER, NAV, SOCIAL, WA_DISPLAY, WA_HELP } from './site.js'
 import Logo from './Logo.jsx'
 
 // Header for every marketing page. `tone="light"` sits on porcelain pages;
@@ -76,6 +76,12 @@ export function SiteFooter() {
           <div>
             <Link to="/" className="dg-brand"><Logo /></Link>
             <p>Undangan pernikahan digital berlukis untuk pasangan Indonesia. Satu tautan untuk semua tamu.</p>
+            <div className="dg-social">
+              {SOCIAL.map(s => (
+                <a key={s.id} href={s.href} target="_blank" rel="noopener noreferrer" aria-label={`${s.label} Vowvella`}>{Icon[s.id]}</a>
+              ))}
+              <a href={WA_HELP} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp Vowvella">{Icon.whatsapp}</a>
+            </div>
           </div>
           <div>
             <h4>Jelajahi</h4>
@@ -92,7 +98,15 @@ export function SiteFooter() {
             <ul>
               <li><Link to="/register">Buat undangan</Link></li>
               <li><Link to="/dashboard">Masuk</Link></li>
-              <li><a href={WA_HELP} target="_blank" rel="noopener noreferrer">Tanya admin via WhatsApp</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4>Hubungi kami</h4>
+            <ul>
+              <li><a href={WA_HELP} target="_blank" rel="noopener noreferrer">WhatsApp {WA_DISPLAY}</a></li>
+              {SOCIAL.map(s => (
+                <li key={s.id}><a href={s.href} target="_blank" rel="noopener noreferrer">{s.label} {s.handle}</a></li>
+              ))}
             </ul>
           </div>
         </div>
@@ -100,7 +114,7 @@ export function SiteFooter() {
           <span>© {new Date().getFullYear()} Vowvella</span>
           {/* Tanzil's licence (shared/copy/SOURCES.md): the Quran text on the invitations is credited here, site-wide. */}
           <a href="https://tanzil.net" target="_blank" rel="noopener noreferrer">Teks Al-Qur'an: Tanzil.net</a>
-          <span>Untuk hari yang hanya satu</span>
+          <span>Dibuat oleh <a href={MAKER.href} target="_blank" rel="noopener">{MAKER.name}</a></span>
         </div>
       </div>
     </footer>

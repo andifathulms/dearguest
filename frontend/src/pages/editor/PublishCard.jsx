@@ -10,7 +10,7 @@ import { goTo } from './progress.js'
 // receipt (plan, voucher, add-ons, total), and shows one status at a time:
 // not paid → waiting for the admin → code ready → live.
 
-const ADMIN_WA = import.meta.env.VITE_ADMIN_WHATSAPP_NUMBER || '628123456789'
+const ADMIN_WA = import.meta.env.VITE_ADMIN_WHATSAPP_NUMBER || '6285111044573'
 
 // One line at the top of the editor: where the invitation stands.
 export function StatusStrip({ inv, checks }) {
