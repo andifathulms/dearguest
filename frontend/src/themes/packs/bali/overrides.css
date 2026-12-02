@@ -132,8 +132,13 @@
 .pk-root[data-pack='bali'] .countdown-value { font-family: var(--dg-font-display); color: var(--dg-ink); }
 .pk-root[data-pack='bali'] :is(.rsvp-input, .rsvp-textarea) { background: #fffbf4; border-color: var(--dg-line-strong); color: var(--dg-ink); }
 
-/* Closing: the carved paras corners with prada and jepun frame the last words as a
-   lintel (the cloth must hang down, so the second corner is mirrored, not rotated). */
-.pk-root[data-pack='bali'] .pk-closing { padding-block: clamp(13rem, 56vw, 17rem) clamp(5rem, 16vw, 8rem); overflow: hidden; }
-.pk-root[data-pack='bali'] .pk-closing .pk-corner { width: min(50vw, 230px); }
-.pk-root[data-pack='bali'] .pk-closing .pk-corner-br.pk-slot-mirrored { top: 0; bottom: auto; transform: scaleX(-1); }
+/* Closing: the candi bentar at night by oil lamps (closing-scene); the page deepens into it, the words turn light. */
+.pk-root[data-pack='bali'] { --pk-closing-bg: #1c140c; }
+.pk-root[data-pack='bali'] .pk-closing[data-scene] { --dg-ink: #f6ecdc; --dg-ink-muted: #e2d3bd; --dg-accent: #d6b066; color: var(--dg-ink); }
+
+/* Relief ("efek timbul"): foil titles, pressed cards with an inner rule, shadowed cut-outs (as on Merah Anggur). */
+.pk-root[data-pack='bali'] :is(.pk-section-edge, .pk-slot-section-garland, .pk-monogram-wreath, .pk-photo-ring, .pk-corner, .pk-section-prop) img { filter: drop-shadow(0 1px 1px rgba(58, 36, 24, 0.35)) drop-shadow(0 7px 9px rgba(58, 36, 24, 0.2)); }
+.pk-root[data-pack='bali'] :is(.section-title, .profile-name, .event-type, .map-event-label, .pk-monogram-initials, .countdown-value, .hero-bride, .hero-groom) { background: linear-gradient(176deg, #c99d47 8%, #8f6721 45%, #6b4a17 62%, #b18a3d 92%); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; filter: drop-shadow(0 -1px 0 rgba(255, 250, 238, 0.9)) drop-shadow(0 1px 1px rgba(58, 36, 24, 0.45)) drop-shadow(0 4px 6px rgba(58, 36, 24, 0.2)); }
+.pk-root[data-pack='bali'] :is(.event-card, .bank-card, .wish-card, .rsvp-success, .countdown-unit) { background: linear-gradient(180deg, #fffaf1, var(--dg-surface) 60%, #f6e9d6); border: 1px solid var(--dg-line-strong); border-radius: var(--dg-radius-card); outline: 1px solid rgba(140, 42, 36, 0.22); outline-offset: -7px; box-shadow: inset 0 1px 0 #fff, inset 0 -2px 0 rgba(58, 36, 24, 0.1), 0 2px 3px rgba(58, 36, 24, 0.1), 0 14px 30px rgba(58, 36, 24, 0.14); }
+.pk-root[data-pack='bali'] .countdown-unit { outline-offset: -4px; }
+.pk-root[data-pack='bali'] .pk-closing[data-scene] .pk-monogram-initials { background-image: linear-gradient(176deg, #f6e2b0 10%, #d6b066 50%, #a98236 66%, #ecd08e 92%); }
