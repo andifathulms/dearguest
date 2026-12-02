@@ -115,7 +115,7 @@ add the pack to `PILOTS` in `tests/visual/packs/scenes.spec.js`. The shared layo
 objects need the reviewer's answers listed at the end of each prompt file. Live: Gonjong Songket
 (three props: the marawa read as a national flag and was left out), Gebyok Sogan, Kembang Kelapa,
 Lengkung Pasir, Merah Anggur, Mawar Malam and Taman Sage (no attire: not tied to one culture's dress),
-Siger Mega Mendung, Lamming Zamrud (no evening closing yet: C4 still to paint).
+Siger Mega Mendung, Lamming Zamrud.
 Relief ("efek timbul": foil titles, pressed cards, shadowed cut-outs) is in the `overrides.css` of every pack with
 scene art; copy the block from the nearest pack (dark: navy, bugis; ivory: javanese, sunda; airy: sage).
 

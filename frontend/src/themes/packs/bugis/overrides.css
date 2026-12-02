@@ -111,11 +111,8 @@
 .pk-root[data-pack='bugis'] :is(.rsvp-input, .rsvp-textarea) { background: rgba(4, 22, 15, 0.3); border-color: var(--dg-line-strong); color: var(--dg-ink); }
 .pk-root[data-pack='bugis'] :is(.rsvp-input, .rsvp-textarea)::placeholder { color: var(--dg-ink-faint); }
 
-/* Closing: the carved brackets frame the last words, as a lintel (the silk
-   swags must hang down, so the second corner is mirrored, not rotated). */
-.pk-root[data-pack='bugis'] .pk-closing { padding-block: clamp(12rem, 52vw, 16rem) clamp(5rem, 16vw, 8rem); overflow: hidden; }
-.pk-root[data-pack='bugis'] .pk-closing .pk-corner { width: min(50vw, 230px); }
-.pk-root[data-pack='bugis'] .pk-closing .pk-corner-br.pk-slot-mirrored { top: 0; bottom: auto; transform: scaleX(-1); }
+/* Closing: the lamming at night by candlelight (closing-scene); the page deepens into its night emerald. */
+.pk-root[data-pack='bugis'] { --pk-closing-bg: #04201a; }
 
 /* Relief ("efek timbul", as on Merah Anggur): raised foil titles, names and numbers; pressed
    card panels with an inner rule; painted cut-outs and props casting a soft shadow. */

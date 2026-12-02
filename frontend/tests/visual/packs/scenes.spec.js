@@ -11,7 +11,7 @@ const SECTION_CSS = new URL('./sections.css', import.meta.url).pathname
 const fixture = JSON.parse(fs.readFileSync(new URL('./fixtures/invitation.json', import.meta.url), 'utf8'))
 const PILOTS = [['minang', 3], ['javanese', 4], ['betawi', 4], ['arch', 4], ['floral', 4], ['navy', 4], ['sage', 4], ['bugis', 4], ['sunda', 4]]   // pack, number of props
 const NO_ATTIRE = ['floral', 'navy', 'sage']   // not tied to one culture's dress: no headpieces (PROMPT-*-SCENES.md)
-const NO_CLOSING = ['bugis']   // its evening closing (C4) isn't painted yet: the closing keeps its corners
+const NO_CLOSING = []   // a pack whose evening closing (C4) isn't painted yet keeps its corners
 
 async function open(page, overrides) {
   await page.clock.setFixedTime(NOW)
