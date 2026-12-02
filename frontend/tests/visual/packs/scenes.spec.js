@@ -9,8 +9,9 @@ import { NOW, SLUG, settle, stubInvitation, waitRevealed } from './stub.js'
 const PAGE = `/${SLUG}?to=Budi+Santoso`
 const SECTION_CSS = new URL('./sections.css', import.meta.url).pathname
 const fixture = JSON.parse(fs.readFileSync(new URL('./fixtures/invitation.json', import.meta.url), 'utf8'))
-const PILOTS = [['minang', 3], ['javanese', 4], ['betawi', 4], ['arch', 4], ['floral', 4], ['navy', 4]]   // pack, number of props
-const NO_ATTIRE = ['floral', 'navy']   // not tied to one culture's dress: no headpieces (PROMPT-FLORAL/NAVY-SCENES.md)
+const PILOTS = [['minang', 3], ['javanese', 4], ['betawi', 4], ['arch', 4], ['floral', 4], ['navy', 4], ['sage', 4], ['bugis', 4], ['sunda', 4]]   // pack, number of props
+const NO_ATTIRE = ['floral', 'navy', 'sage']   // not tied to one culture's dress: no headpieces (PROMPT-*-SCENES.md)
+const NO_CLOSING = ['bugis']   // its evening closing (C4) isn't painted yet: the closing keeps its corners
 
 async function open(page, overrides) {
   await page.clock.setFixedTime(NOW)
@@ -32,9 +33,13 @@ for (const [theme, props] of PILOTS) {
     await expect(scene.locator('img')).toHaveCount(1)
     expect(within(await scene.locator('.countdown-grid').boundingBox(), await scene.locator('.pk-scene-calm').boundingBox())).toBe(true)
 
-    const closing = page.locator('.pk-closing[data-scene] .pk-scene--closing-scene')
-    expect(within(await closing.locator('.pk-monogram').boundingBox(), await closing.locator('.pk-scene-calm').boundingBox())).toBe(true)
-    await expect(page.locator('.pk-closing .pk-corner')).toHaveCount(0)   // the scene takes the corners' place
+    if (NO_CLOSING.includes(theme)) {
+      await expect(page.locator('.pk-closing')).not.toHaveAttribute('data-scene')
+    } else {
+      const closing = page.locator('.pk-closing[data-scene] .pk-scene--closing-scene')
+      expect(within(await closing.locator('.pk-monogram').boundingBox(), await closing.locator('.pk-scene-calm').boundingBox())).toBe(true)
+      await expect(page.locator('.pk-closing .pk-corner')).toHaveCount(0)   // the scene takes the corners' place
+    }
     await expect(page.locator('.pk-section-prop')).toHaveCount(props)
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true)
   })

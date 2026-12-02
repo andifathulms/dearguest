@@ -144,6 +144,15 @@ PACKS = {
             ('parallax-back', 'parallax-back.jpg', (32, 69, 177), 1080, (26, 64), 2, False, (0, 0.66, 1, 1)),
             ('parallax-front', 'parallax-front.jpg', (31, 71, 183), 1080, (26, 64), 2, False, (0, 0, 1, 0.5)),
         ],
+        # Scene art (prompts/scenes/PROMPT-SAGE-SCENES.md). The arch's calm centre is ~25-75 %
+        # wide, 24-84 % high, over a faint misty garden; the dusk closing's ~32-92 %, 18-64 %,
+        # right of the top-left spray. The arch's paper matches the page; the closing is dark.
+        'scenes': [
+            ('scene-interlude', 'scene-interlude.jpg', 1080, (0.05, 0.04, 0.05, 0.04)),
+            ('closing-scene', 'closing-scene.jpg', 1080, (0.05, 0.04, 0.05, 0.04)),
+        ],
+        # candles in glass, tied letters / kraft gift box, bottle vase
+        'props': ('props-sheet.jpg', (36, 71, 198), 360, (26, 64), 2, ('prop-1', 'prop-2', 'prop-3', 'prop-4')),
         'sprites': ('petals-sheet.jpg', (39, 72, 188), 'petal', 96, (26, 64), (3, 3, 2, 2, 1, 2), False),
         'texture': ('texture.jpg', 512, 70),
     },
@@ -174,8 +183,18 @@ PACKS = {
             # edge; the near sabbe drapes hang from the top only
             ('parallax-back', 'parallax-back.jpg', (35, 70, 189), 1080, (26, 64), 2, False, (0, 0.54, 1, 1)),
             ('parallax-front', 'parallax-front.jpg', (35, 70, 188), 1080, (26, 64), 2, False, (0, 0, 1, 0.62)),
+            # Scene art (prompts/scenes): the bride's bando and bunga simpolong, the groom's songkok pamiring.
+            ('attire-bride', 'attire-bride.jpg', (34, 70, 183), 640, (26, 64), 2, False),
+            ('attire-groom', 'attire-groom.jpg', (31, 70, 183), 640, (26, 64), 2, False),
         ],
         'clear': {'card-corner': [(0.085, 0.47, 1, 1), (0, 0.74, 0.085, 1)]},
+        # Scene art (prompts/scenes/PROMPT-BUGIS-SCENES.md). The hall's calm centre is ~24-76 %
+        # wide, 30-76 % high, below the drapery and above the bosara. No closing scene yet (C4).
+        'scenes': [
+            ('scene-interlude', 'scene-interlude.jpg', 1080, (0.06, 0.05, 0.06, 0.05)),
+        ],
+        # mappacci tray / bosara, folded lipa' sabbe / walasuji basket
+        'props': ('props-sheet.jpg', (31, 66, 191), 360, (26, 64), 2, ('prop-1', 'prop-2', 'prop-3', 'prop-4')),
         'sprites': ('petals-sheet.jpg', (37, 72, 188), 'petal', 96, (26, 64), (2, 3, 3, 3, 2, 2), False),
         # Gemini wouldn't paint this one; generated to match the paintings' silk.
         'texture_synth': {'size': 512, 'rgb': (18, 80, 57), 'grain': 2.2, 'weave': 1.6, 'mottle': 3.0},
@@ -250,8 +269,20 @@ PACKS = {
             # The hills' outline is a pale key-and-mist blend: a wide ramp makes it soft edge, so it despills.
             ('parallax-back', 'parallax-back.jpg', (185, 11, 115), 1080, (60, 150), 2, False, (0, 0.68, 1, 1)),
             ('parallax-front', 'parallax-front.jpg', (183, 11, 114), 1080, (26, 64), 2, False, (0, 0, 1, 0.66)),
+            # Scene art (prompts/scenes): the siger on its stand, the groom's bendo.
+            ('attire-bride', 'attire-bride.jpg', (190, 31, 128), 640, (26, 64), 2, False),
+            ('attire-groom', 'attire-groom.jpg', (187, 33, 121), 640, (26, 64), 2, False),
         ],
         # the sheet's lower 45 % is a painted mist, not flat magenta: the sprites end ~55 %
+        # Scene art (prompts/scenes/PROMPT-SUNDA-SCENES.md). The terraces' calm centre is ~26-74 %
+        # wide, 20-78 % high, inside the melati strings; the night closing's ~30-70 %, 25-72 %.
+        # The view's paper is a shade darker than the page: lifted out, like Gebyok Sogan's.
+        'scenes': [
+            ('scene-interlude', 'scene-interlude.jpg', 1080, (0.05, 0.03, 0.05, 0.03), (243, 239, 227)),
+            ('closing-scene', 'closing-scene.jpg', 1080, (0.06, 0.04, 0.05, 0.04)),
+        ],
+        # angklung, boboko / bokor for saweran, kendi
+        'props': ('props-sheet.jpg', (200, 31, 129), 360, (26, 64), 2, ('prop-1', 'prop-2', 'prop-3', 'prop-4')),
         'sprites': ('petals-sheet.jpg', (203, 31, 133), 'petal', 96, (26, 64), (2, 3, 2, 3, 2, 2), False),
         'sprites_crop': (0, 0, 1, 0.57),
         'texture': ('texture.jpg', 512, 70),
