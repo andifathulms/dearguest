@@ -617,6 +617,12 @@ span.pk-slot > svg { width: var(--slot-w); max-width: 100%; height: auto; margin
 .pk-root .live-player { position: relative; width: 100%; max-width: 36rem; margin: 0 auto var(--dg-space-3); aspect-ratio: 16 / 9; border-radius: var(--dg-radius-card); overflow: hidden; background: var(--dg-ink); box-shadow: var(--dg-shadow-card); }
 .pk-root .live-player iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 .pk-root .live-play { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 0.75rem; border: 0; cursor: pointer; color: var(--dg-bg); font-family: var(--dg-font-label); font-size: var(--dg-fs-small); letter-spacing: 0.08em; background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--dg-accent) 55%, var(--dg-ink)) 0%, var(--dg-ink) 75%); }
+/* The video's thumbnail under the button; a soft shade keeps the icon and label readable on it. */
+.pk-root .live-thumb { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.pk-root .live-play:has(.live-thumb) { color: #fff; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.55); }
+.pk-root .live-play:has(.live-thumb)::before { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0.38) 0%, rgba(0, 0, 0, 0.12) 55%, rgba(0, 0, 0, 0) 80%); }
+.pk-root .live-play > :not(.live-thumb) { position: relative; z-index: 1; }
+.pk-root .live-play:has(.live-thumb) .live-play-icon { background: rgba(0, 0, 0, 0.35); }
 .pk-root .live-play-icon { width: 4rem; height: 4rem; border-radius: 50%; border: 2px solid currentColor; display: grid; place-items: center; }
 .pk-root .live-play-icon::after { content: ''; margin-left: 0.3rem; border-style: solid; border-width: 0.75rem 0 0.75rem 1.2rem; border-color: transparent transparent transparent currentColor; }
 .pk-root .live-play:hover .live-play-icon, .pk-root .live-play:focus-visible .live-play-icon { background: color-mix(in srgb, currentColor 15%, transparent); }
