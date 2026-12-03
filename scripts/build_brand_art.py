@@ -66,7 +66,7 @@ KEYED = [
 # The relief is re-laid on the exact page colour, so a band and its wallpaper meet
 # with no step: out = page + strength * (luma - median luma).
 RELIEFS = [
-    ('damask-paper', 'damask-tile.jpg', (0xF2, 0xED, 0xE6), 1.0, 440, 0.8),
+    ('damask-paper', 'damask-tile.jpg', (0xF2, 0xED, 0xE6), 1.0, 440, 0.6),
     ('lattice-porcelain', 'damask-tile-plain.jpg', (0xFB, 0xF9, 0xF6), 0.5, 192, 1.2),
 ]
 
@@ -75,6 +75,29 @@ TILES = [
     ('prada-tile', 'prada-tile.jpg', 384, 74),
     ('gold-leaf', 'gold-leaf.jpg', 512, 74),
 ]   # paper.jpg came back near-blank, so the porcelain stays flat
+
+
+# Real editor screenshots for "Kenapa Vowvella" (frontend/scripts/capture-landing.mjs
+# writes them to design/brand/shots/, at 2x): (name, shot, crop box in CSS px or None, width).
+SHOTS_SRC = ROOT / 'design' / 'brand' / 'shots'
+SHOTS_OUT = ROOT / 'frontend' / 'src' / 'brand' / 'shots'
+SHOTS = [
+    ('editor-live', 'editor-desktop.png', None, 1600),
+    ('editor-themes', 'editor-themes.png', None, 1600),
+    ('phone-edit', 'editor-phone.png', None, 560),
+    ('phone-preview', 'editor-phone-preview.png', None, 560),
+]
+
+
+def build_shots():
+    SHOTS_OUT.mkdir(parents=True, exist_ok=True)
+    written = []
+    for name, shot, box, width in SHOTS:
+        img = Image.open(SHOTS_SRC / shot).convert('RGB')
+        if box:
+            img = img.crop(tuple(v * 2 for v in box))
+        written += save_all(resize_w(img, width), SHOTS_OUT, name, ('webp',), {'webp': 84})
+    return written
 
 
 def build():
@@ -113,6 +136,8 @@ def build():
         p = OUT / f'{name}.webp'
         tile.save(p, 'WEBP', quality=q, method=6)
         written.append(p)
+    if SHOTS_SRC.exists():
+        written += build_shots()
     for p in written:
         with Image.open(p) as im:
             print(f'{p.relative_to(ROOT)}  {im.size[0]}x{im.size[1]}  {p.stat().st_size // 1024} KB')

@@ -232,3 +232,87 @@
   .hm #fitur::before { right: 0; transform: scaleX(-1); }
   .hm #faq::before { left: 0; }
 }
+
+/* ===== "Butik Gading": the ivory salon of "Kenapa Vowvella" (PROMPT-BRAND-BOUTIQUE.md,
+   scripts/build_brand_art.py). Past the hero's night window the visitor is inside: walls
+   with a pattern pressed into them, the product on a plinth, a ribbon and seal between
+   rooms. The wallpaper is re-laid on the exact page colours, so it never shifts them. ===== */
+
+/* the salon: the wall's left is washed toward cream, where the heading stands (the panels cross it) */
+.hm-why { background: url('../brand/art/damask-paper.webp') 0 0 / 300px, var(--dg-paper); padding-bottom: clamp(64px, 9vw, 120px); }
+.hm-salon {
+  display: grid; align-items: center; min-height: clamp(380px, 40vw, 560px); padding-block: clamp(56px, 7vw, 96px);
+  background:
+    linear-gradient(90deg, rgba(242, 237, 230, .94) 0, rgba(242, 237, 230, .86) 34%, rgba(242, 237, 230, 0) 62%),
+    linear-gradient(var(--dg-paper), transparent 12%, transparent 82%, var(--dg-paper)),
+    url('../brand/art/salon-desktop.webp') 70% 60% / cover no-repeat, var(--dg-paper);
+}
+.hm-salon-head { max-width: 560px; margin-bottom: 0; }
+@media (max-width: 760px) {
+  .hm-salon {
+    align-items: start; min-height: 0; padding-block: 56px 62vw;
+    background:
+      linear-gradient(var(--dg-paper) 0, rgba(242, 237, 230, .9) 40%, rgba(242, 237, 230, 0) 62%),
+      linear-gradient(transparent 85%, var(--dg-paper)),
+      url('../brand/art/salon-portrait.webp') 50% 100% / 100% auto no-repeat, var(--dg-paper);
+  }
+}
+
+/* the ribbon and its seal: it slides out of the seal when it enters */
+.hm-ribbon {
+  position: relative; display: block; width: min(560px, 92%); aspect-ratio: 1100 / 210; margin: 0 auto clamp(40px, 6vw, 72px);
+  background: url('../brand/art/ribbon-seal.webp') center / contain no-repeat;
+}
+.hm-ribbon i {
+  position: absolute; left: 49.6%; top: 49.5%; translate: -50% -50%; font: 400 clamp(17px, 2.6vw, 28px)/1 var(--dg-f-display);
+  font-style: normal; color: #E3C27E; text-shadow: 0 1px 0 rgba(0, 0, 0, .45);
+}
+
+/* rows: the media and its words, alternating sides */
+.hm-why-rows { display: grid; gap: clamp(56px, 8vw, 104px); }
+.hm-why-row { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, .65fr); gap: clamp(28px, 5vw, 72px); align-items: center; }
+.hm-why-row.flip .hm-why-media { order: 2; }
+.hm-why-row.phones { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.hm-why-text { display: grid; gap: 14px; align-content: center; }
+.hm-why-text > p:not(.dg-eyebrow) { margin: 0; color: var(--dg-ink-soft); font-size: 16px; line-height: 1.65; }
+.hm-why-text ul { list-style: none; margin: 6px 0 0; padding: 14px 0 0; border-top: 1px solid var(--dg-line); display: grid; gap: 9px; }
+.hm-why-text li { display: grid; grid-template-columns: 18px 1fr; gap: 10px; font-size: 14.5px; line-height: 1.5; color: var(--dg-ink-soft); }
+.hm-why-text li svg { width: 15px; height: 15px; margin-top: 4px; color: var(--dg-prada-deep); }
+.hm-why-cta { display: flex; justify-content: center; }
+@media (max-width: 860px) {
+  .hm-why-row, .hm-why-row.phones { grid-template-columns: 1fr; }
+  .hm-why-row.flip .hm-why-media { order: 0; }
+}
+
+/* a screenshot in a gilded frame: corners top-left and bottom-right */
+.hm-shot {
+  position: relative; margin: 0; padding: clamp(8px, 1vw, 12px); border-radius: 18px;
+  background: var(--dg-white); border: 1px solid var(--dg-line);
+  box-shadow: 0 40px 70px -46px rgba(58, 34, 56, .55), 0 12px 24px -18px rgba(58, 34, 56, .3);
+}
+.hm-shot img { display: block; width: 100%; height: auto; border-radius: 10px; }
+.hm-shot::before, .hm-shot::after {
+  content: ""; position: absolute; width: clamp(80px, 11vw, 140px); aspect-ratio: 1;
+  background: url('../brand/art/frame-corner.webp') 0 0 / contain no-repeat; pointer-events: none;
+}
+.hm-shot::before { top: -14px; left: -14px; }
+.hm-shot::after { right: -14px; bottom: -14px; rotate: 180deg; }
+
+/* the phones stand on the plinth (its top surface: the upper ~26 % of plinth.webp) */
+.hm-plinth { position: relative; width: min(500px, 100%); margin: 0 auto; padding-bottom: 22%; display: flex; justify-content: center; gap: 6%; }
+.hm-plinth::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; aspect-ratio: 900 / 402; background: url('../brand/art/plinth.webp') center bottom / contain no-repeat; z-index: 0; }
+.hm-plinth .dg-phone { position: relative; z-index: 1; width: 42%; }
+.hm-plinth-p1 { rotate: -4deg; }
+.hm-plinth-p2 { rotate: 4deg; margin-top: 8%; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .hm-ribbon { clip-path: inset(0 50% 0 50%); transition: clip-path 1.1s var(--dg-ease); }
+  .hm-ribbon.is-in { clip-path: inset(0 0 0 0); }
+  .hm-shot::before, .hm-shot::after { opacity: 0; scale: .6; transition: opacity .6s var(--dg-ease) .35s, scale .8s var(--dg-ease) .35s; }
+  .hm-shot.is-in::before, .hm-shot.is-in::after { opacity: 1; scale: 1; }
+  .hm-shot { opacity: 0; translate: 0 28px; transition: opacity .8s var(--dg-ease), translate .9s var(--dg-ease); }
+  .hm-shot.is-in { opacity: 1; translate: 0 0; }
+  .hm-plinth .dg-phone { opacity: 0; translate: 0 -36px; transition: opacity .7s var(--dg-ease), translate 1s var(--dg-ease); }
+  .hm-plinth-p2 { transition-delay: .15s !important; }
+  .hm-plinth.is-in .dg-phone { opacity: 1; translate: 0 0; }
+}

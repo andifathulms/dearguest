@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import api from '../api/client.js'
 import { normaliseCode, priceWith, voucherLabel } from '../utils/vouchers.js'
@@ -15,6 +15,10 @@ import { ArticleCard } from './blog/blogShared.jsx'
 import './blog/Blog.css'
 import '../brand/brand.css'
 import './Home.css'
+import shotLive from '../brand/shots/editor-live.webp'
+import shotThemes from '../brand/shots/editor-themes.webp'
+import shotPhoneEdit from '../brand/shots/phone-edit.webp'
+import shotPhonePreview from '../brand/shots/phone-preview.webp'
 
 // Everything theme-related reads the registry, so a new pack shows up here
 // (counts, categories, picker, hero) without touching this file.
@@ -68,6 +72,114 @@ const FAQS = [
   { q: 'Bisakah ganti tema setelah undangan dibuat?', a: 'Bisa, kapan saja dari editor. Data, foto, dan daftar tamu tetap utuh.' },
   { q: 'Berapa lama undangan bisa diakses?', a: 'Undangan aktif hingga 90 hari setelah tanggal pernikahan, atau 1 tahun dengan tambahan Aktif 1 Tahun. Selama masih coba gratis, undangan belum bisa dibuka tamu.' },
 ]
+
+// Adds .is-in once the element scrolls into view, for the boutique's entrances
+// (Home.css: the phones settle on the plinth, the ribbon slides out of its seal,
+// gilded corners draw in). Without IntersectionObserver, or with reduced motion,
+// everything simply shows.
+function useReveal() {
+  const ref = useRef(null)
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return undefined
+    if (!('IntersectionObserver' in window)) { el.classList.add('is-in'); return undefined }
+    const io = new IntersectionObserver(entries => {
+      if (entries.some(e => e.isIntersecting)) { el.classList.add('is-in'); io.disconnect() }
+    }, { rootMargin: '0px 0px -12% 0px' })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [])
+  return ref
+}
+
+// The ribbon divider, a plum ribbon held by a wax seal with the V pressed in.
+function Ribbon() {
+  const ref = useReveal()
+  return <span ref={ref} className="hm-ribbon" aria-hidden="true"><i>V</i></span>
+}
+
+// Real screenshots of the editor (scripts/capture-landing.mjs, never drawn), in a
+// gilded frame.
+function Shot({ src, alt, width = 1600, height = 1000 }) {
+  const ref = useReveal()
+  return (
+    <figure ref={ref} className="hm-shot">
+      <img src={src} alt={alt} width={width} height={height} loading="lazy" decoding="async" />
+    </figure>
+  )
+}
+
+function Phones() {
+  const ref = useReveal()
+  return (
+    <div ref={ref} className="hm-plinth">
+      <div className="dg-phone hm-plinth-p1"><img src={shotPhoneEdit} alt="Editor di ponsel: memilih tema" width="560" height="1212" loading="lazy" /></div>
+      <div className="dg-phone hm-plinth-p2"><img src={shotPhonePreview} alt="Pratinjau undangan layar penuh di ponsel" width="560" height="1212" loading="lazy" /></div>
+    </div>
+  )
+}
+
+const WHY = [
+  {
+    key: 'live', eyebrow: 'Editor',
+    title: <>Isi sekali, <em>lihat hasilnya saat itu juga</em>.</>,
+    text: 'Setiap ketikan langsung tampil di pratinjau di sebelahnya, persis seperti yang nanti dibuka tamu. Nama, teks, dan tema tersimpan sendiri begitu kalian berhenti mengetik.',
+    points: ['Pratinjau di samping formulir', 'Tersimpan otomatis, lanjutkan kapan saja', 'Coba gratis sampai yakin'],
+    media: <Shot src={shotLive} alt="Editor Vowvella: formulir mempelai di kiri, pratinjau undangan di kanan" />,
+  },
+  {
+    key: 'phone', eyebrow: 'Dari ponsel',
+    title: <>Bisa selesai <em>dari ponsel</em>.</>,
+    text: 'Ketuk Edit untuk mengisi, Pratinjau untuk melihatnya layar penuh. Cocok diisi sambil berembuk dengan keluarga, tanpa harus membuka laptop.',
+    points: ['Langkah demi langkah, dengan tanda yang sudah terisi', 'Foto dan musik diunggah langsung dari galeri'],
+    media: <Phones />,
+  },
+  {
+    key: 'themes', eyebrow: 'Tema berlukis',
+    title: <>Ganti tema kapan saja, <em>datanya tetap</em>.</>,
+    text: `${COUNT} tema dilukis khusus untuk Vowvella, dari ${joinId(CATEGORIES)}. Nama kalian sudah tampil di setiap sampul, dan setiap tema bergerak saat tamu menggulir.`,
+    points: ['Pilih dari sampul yang sudah berisi nama kalian', 'Data, foto, dan daftar tamu tetap utuh'],
+    media: <Shot src={shotThemes} alt="Memilih tema di editor: sampul setiap tema berisi nama mempelai" />,
+  },
+]
+
+// "Kenapa Vowvella": past the night window of the hero, the ivory salon. The real
+// editor, shown as it is.
+function Why() {
+  return (
+    <section className="hm-why" id="kenapa">
+      <div className="hm-salon">
+        <div className="dg-container">
+          <div className="dg-head hm-salon-head">
+            <p className="dg-eyebrow">Kenapa Vowvella</p>
+            <h2 className="dg-h2">Butik undangan, <em>bukan pabrik template</em>.</h2>
+            <p className="dg-lead">
+              Setiap tema dilukis, dan editornya dibuat supaya menyiapkan undangan terasa tenang. Ini tampilannya,
+              apa adanya.
+            </p>
+          </div>
+        </div>
+      </div>
+      <div className="hm-why-rows dg-container">
+        <Ribbon />
+        {WHY.map((w, i) => (
+          <article key={w.key} className={`hm-why-row ${i % 2 ? 'flip' : ''} ${w.key === 'phone' ? 'phones' : ''}`}>
+            <div className="hm-why-media">{w.media}</div>
+            <div className="hm-why-text">
+              <p className="dg-eyebrow">{w.eyebrow}</p>
+              <h3 className="dg-h3">{w.title}</h3>
+              <p>{w.text}</p>
+              <ul>{w.points.map(p => <li key={p}>{Icon.check}<span>{p}</span></li>)}</ul>
+            </div>
+          </article>
+        ))}
+        <div className="hm-why-cta">
+          <Link to="/register" className="dg-btn dg-btn-ink">Coba Editornya Gratis {Icon.arrow}</Link>
+        </div>
+      </div>
+    </section>
+  )
+}
 
 function useMarketing() {
   const [data, setData] = useState({ plans: DEFAULT_PLANS, addons: DEFAULT_ADDONS, testimonials: [] })
@@ -428,6 +540,7 @@ export default function LandingPage() {
       <main>
         <Hero />
         <ThemePicker />
+        <Why />
         <Features />
         <Steps />
         <Pricing plans={plans} addons={addons} />
