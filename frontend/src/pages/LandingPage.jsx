@@ -432,26 +432,44 @@ function Pricing({ plans, addons }) {
   )
 }
 
+const monthYear = ym => new Date(`${ym}-01T12:00:00`).toLocaleDateString('id-ID', { month: 'long', year: 'numeric' })
+
+// Real couples, published from backoffice → Testimoni with their consent: their
+// photo (or their theme's cover) in an oval gilded frame, and their invitation
+// when they allowed it and guests can still open it.
 function Testimonials({ items }) {
   if (!items.length) return null
   const cover = id => THEMES.find(t => t.id === id)
   return (
-    <section className="dg-band dg-dark hm-quotes">
+    <section className="dg-band dg-dark hm-quotes" id="testimoni">
       <div className="dg-container">
-        <div className="dg-head">
+        <div className="dg-head center">
           <p className="dg-eyebrow">Dari pasangan Vowvella</p>
           <h2 className="dg-h2">Kata mereka yang <em>sudah mengirim</em>.</h2>
         </div>
         <div className="hm-quote-grid" style={{ '--cols': `repeat(${Math.min(items.length, 3)}, minmax(0, 1fr))` }}>
           {items.map(t => {
             const th = cover(t.theme)
+            const meta = [t.city, t.wedding_month && `menikah ${monthYear(t.wedding_month)}`].filter(Boolean)
             return (
               <figure key={t.id} className="hm-quote">
-                <span className="hm-quote-mark">{Icon.quote}</span>
-                <blockquote>{t.quote}</blockquote>
+                {(t.photo || th) && (
+                  <div className={`hm-quote-frame ${t.photo ? '' : 'cover'}`}>
+                    {t.photo
+                      ? <img src={t.photo.fallback} srcSet={t.photo.srcset || undefined} sizes="220px" alt={t.names} loading="lazy" />
+                      : <img src={th.previewImage} alt="" loading="lazy" />}
+                  </div>
+                )}
+                <blockquote>“{t.quote}”</blockquote>
                 <figcaption>
-                  {th && <img src={th.previewImage} alt="" loading="lazy" />}
-                  <span><b>{t.names}</b>{[t.city, t.theme_name && `tema ${t.theme_name}`].filter(Boolean).join(' · ')}</span>
+                  <b>{t.names}</b>
+                  {meta.length > 0 && <span>{meta.join(' · ')}</span>}
+                  {t.theme_name && <span>tema {t.theme_name}</span>}
+                  {t.invitation_url && (
+                    <a href={t.invitation_url} target="_blank" rel="noopener" className="dg-link hm-quote-link">
+                      Lihat undangan mereka {Icon.external}
+                    </a>
+                  )}
                 </figcaption>
               </figure>
             )

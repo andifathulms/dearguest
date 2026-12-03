@@ -187,15 +187,23 @@
 .hm-coupon-bad { color: var(--dg-bad); }
 @media (max-width: 860px) { .hm-prices { grid-template-columns: 1fr; max-width: 460px; } }
 
-/* ---- testimonials ---- */
-.hm-quote-grid { display: grid; grid-template-columns: var(--cols); gap: 16px; }
-.hm-quote { margin: 0; display: grid; gap: 18px; grid-template-rows: auto 1fr auto; padding: 28px; border-radius: var(--dg-r-m); background: var(--dg-malam-2); border: 1px solid var(--dg-malam-line); }
-.hm-quote-mark svg { width: 26px; height: 26px; color: var(--dg-prada); }
-.hm-quote blockquote { margin: 0; font: 400 22px/1.35 var(--dg-f-display); color: var(--dg-on-malam); }
-.hm-quote figcaption { display: flex; gap: 12px; align-items: center; font-size: 13.5px; color: var(--dg-on-malam-soft); }
-.hm-quote figcaption img { width: 40px; height: 56px; object-fit: cover; object-position: top; border-radius: 6px; flex: none; }
-.hm-quote figcaption b { display: block; color: var(--dg-on-malam); font-weight: 600; font-size: 14.5px; }
-@media (max-width: 860px) { .hm-quote-grid { grid-template-columns: 1fr; } }
+/* ---- testimonials: real couples, each in an oval gilded frame ---- */
+.hm-quote-grid { display: grid; grid-template-columns: var(--cols); gap: 18px; max-width: 1080px; margin: 0 auto; }
+.hm-quote {
+  margin: 0; display: grid; gap: 18px; grid-template-rows: auto 1fr auto; justify-items: center; text-align: center;
+  padding: 30px 26px 28px; border-radius: var(--dg-r-m); background: var(--dg-malam-2); border: 1px solid var(--dg-malam-line);
+}
+/* the photo sits in the frame's opening (measured from portrait-frame.webp: 7-93 % x 6-90 % y) */
+.hm-quote-frame { position: relative; width: min(190px, 62%); aspect-ratio: 520 / 768; }
+.hm-quote-frame img { position: absolute; left: 7.5%; top: 6.6%; width: 85%; height: 83.4%; border-radius: 50%; object-fit: cover; object-position: 50% 30%; }
+.hm-quote-frame.cover img { object-position: 50% 12%; }
+.hm-quote-frame::after { content: ""; position: absolute; inset: 0; background: url('../brand/art/portrait-frame.webp') center / 100% 100% no-repeat; pointer-events: none; }
+.hm-quote blockquote { margin: 0; font: 400 21px/1.4 var(--dg-f-display); color: var(--dg-on-malam); text-wrap: pretty; }
+.hm-quote figcaption { display: grid; gap: 4px; justify-items: center; font-size: 13.5px; color: var(--dg-on-malam-soft); }
+.hm-quote figcaption b { color: var(--dg-on-malam); font-weight: 600; font-size: 15px; }
+.hm-quote-link { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 13.5px; }
+.hm-quote-link svg { width: 13px; height: 13px; }
+@media (max-width: 860px) { .hm-quote-grid { grid-template-columns: 1fr; max-width: 460px; } }
 
 /* ---- FAQ ---- */
 .hm-faq-grid { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: clamp(24px, 5vw, 80px); align-items: start; }
@@ -233,10 +241,12 @@
   .hm #faq::before { left: 0; }
 }
 
-/* ===== "Butik Gading": the ivory salon of "Kenapa Vowvella" (PROMPT-BRAND-BOUTIQUE.md,
+/* ===== "Butik Gading": the ivory salon of the light sections (PROMPT-BRAND-BOUTIQUE.md,
    scripts/build_brand_art.py). Past the hero's night window the visitor is inside: walls
    with a pattern pressed into them, the product on a plinth, a ribbon and seal between
    rooms. The wallpaper is re-laid on the exact page colours, so it never shifts them. ===== */
+.hm .dg-band.paper { background: url('../brand/art/damask-paper.webp') 0 0 / 300px, var(--dg-paper); }
+.hm #fitur, .hm #harga { background: url('../brand/art/lattice-porcelain.webp') 0 0 / 150px, var(--dg-porcelain); }
 
 /* the salon: the wall's left is washed toward cream, where the heading stands (the panels cross it) */
 .hm-why { background: url('../brand/art/damask-paper.webp') 0 0 / 300px, var(--dg-paper); padding-bottom: clamp(64px, 9vw, 120px); }
