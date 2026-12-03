@@ -75,6 +75,18 @@ PACKS = {
         # gaps between their petals get filled with background.
         'sprites': ('petals-sheet.jpg', (55, 12, 21), 'petal', 96, (22, 58), (24, 10, 2, 3, 4, 4)),
         'texture': ('texture.jpg', 512, 70),
+        # Opening art (prompts/openings/PROMPT-FLORAL-OPENING.md), on cobalt. The curtain of
+        # flowers is cut at its centre gap into two halves (46-54 % wide, clean from ~13 %
+        # down; the valance above runs across and is cut where its flowers are thinnest).
+        # cover-back / cover-top / cover-bottom (O3-O5) are kept in masters, not built yet:
+        # the bottom arrangement came back too tall twice (cover-bottom, cover-bottom-v1).
+        'opening': {
+            'curtain': ('opening-curtain.jpg', (28, 67, 183), (26, 64), 2, (0.40, 0.60)),
+            'seal': ('opening-seal.jpg', (36, 70, 180), 512, (26, 64), 2),
+            # nine loose pieces, a 3x3 sheet: peony, bud, white orchid / jasmine string,
+            # plum orchid, eucalyptus / amaranthus, petal, berries
+            'scatter': ('scatter-sheet.jpg', (34, 73, 187), 256, (26, 64), 2),
+        },
     },
     'javanese': {
         # Cut-outs on flat teal (#1E8C8C asked; ~#248788 delivered): far from every colour in
@@ -815,16 +827,17 @@ PACKS = {
 QUALITY = {'avif': 52, 'webp': 78, 'jpg': 82}
 
 
-def save_all(img, out, name, formats):
+def save_all(img, out, name, formats, quality=None):
+    q = {**QUALITY, **(quality or {})}
     paths = []
     for fmt in formats:
         p = out / f'{name}.{fmt}'
         if fmt == 'jpg':
-            img.convert('RGB').save(p, 'JPEG', quality=QUALITY['jpg'], optimize=True, progressive=True)
+            img.convert('RGB').save(p, 'JPEG', quality=q['jpg'], optimize=True, progressive=True)
         elif fmt == 'webp':
-            img.save(p, 'WEBP', quality=QUALITY['webp'], method=6)
+            img.save(p, 'WEBP', quality=q['webp'], method=6)
         else:
-            img.save(p, 'AVIF', quality=QUALITY['avif'])
+            img.save(p, 'AVIF', quality=q['avif'])
         paths.append(p)
     return paths
 
@@ -899,6 +912,48 @@ def key(img, bg, ramp, close, fill=False, despill=False, edge_fill=False, spill=
     fg = np.where(alpha[..., None] > 0.02, fg, 0)
     rgba = np.dstack([fg, alpha * 255]).astype(np.uint8)
     return Image.fromarray(rgba)
+
+
+def build_opening(cfg, src, out):
+    """Opening art: a curtain cut into halves at its gap, a seal, a 3x3 scatter sheet."""
+    written, info = [], {}
+    if 'curtain' in cfg:
+        master, bg, ramp, close, (g0, g1) = cfg['curtain']
+        cut = key(Image.open(src / master).convert('RGB'), bg, ramp, close, False, True, True)
+        a = np.asarray(cut).astype(np.float32)
+        alpha = a[..., 3] / 255
+        h, w = alpha.shape
+        # the seam: within the gap range, the column the art covers least (the valance
+        # runs across the top, so the gap is never fully empty)
+        lo, hi = round(g0 * w), round(g1 * w)
+        seam = lo + int(np.argmin((alpha[:, lo:hi] > 0.5).sum(0)))
+        feather = 4
+        ramp_l = np.clip((seam + feather - np.arange(w)) / (2 * feather), 0, 1)
+        for side, keep, box in (('l', ramp_l, (0, 0, seam + feather, h)),
+                                ('r', 1 - ramp_l, (seam - feather, 0, w, h))):
+            half = a.copy()
+            half[..., 3] *= keep[None, :]
+            img = Image.fromarray(half.astype(np.uint8)).crop(box)
+            # on screen for about a second, moving, and on the first paint's path: lighter
+            written += save_all(img, out, f'opening-curtain-{side}', ('avif', 'webp'), {'avif': 38, 'webp': 64})
+            info[f'opening-curtain-{side}'] = img.size
+        info['seam'] = round(seam / w, 4)
+    if 'seal' in cfg:
+        master, bg, width, ramp, close = cfg['seal']
+        img = resize_w(trim(key(Image.open(src / master).convert('RGB'), bg, ramp, close, False, True, True)), width)
+        written += save_all(img, out, 'opening-seal', ('avif', 'webp'))
+        info['opening-seal'] = img.size
+    if 'scatter' in cfg:
+        master, bg, size, ramp, close = cfg['scatter']
+        raw = Image.open(src / master).convert('RGB')
+        cw, ch = raw.width // 3, raw.height // 3
+        for i in range(9):
+            x, y = (i % 3) * cw, (i // 3) * ch
+            piece = trim(key(raw.crop((x, y, x + cw, y + ch)), bg, ramp, close, False, True, True))
+            piece.thumbnail((size, size), Image.LANCZOS)
+            written += save_all(piece, out, f'scatter-{i + 1}', ('avif', 'webp'))
+            info[f'scatter-{i + 1}'] = piece.size
+    return written, info
 
 
 def trim(img, pad=8):
@@ -1096,6 +1151,9 @@ def build(pack):
             sprite.thumbnail((size, size), Image.LANCZOS)
             written += save_all(sprite, out, f'{prefix}-{i}', ('webp',))
 
+    if 'opening' in cfg:
+        written += build_opening(cfg['opening'], src, out)[0]
+
     if 'texture' in cfg:
         master, size, q = cfg['texture']
         tile = seamless(Image.open(src / master), size)
@@ -1126,5 +1184,12 @@ if __name__ == '__main__':
             for p in make_og_template(ROOT / 'design' / 'packs' / pack / 'masters',
                                       ROOT / 'frontend' / 'src' / 'themes' / 'packs' / pack / 'assets'):
                 print(f'{p.relative_to(ROOT)}  {p.stat().st_size // 1024} KB')
+    elif args[:1] == ['--opening-only']:   # just the opening art (prompts/openings), leaving the rest as it is
+        pack = args[1]
+        written, info = build_opening(PACKS[pack]['opening'], ROOT / 'design' / 'packs' / pack / 'masters',
+                                      ROOT / 'frontend' / 'src' / 'themes' / 'packs' / pack / 'assets')
+        for p in written:
+            print(f'{p.relative_to(ROOT)}  {p.stat().st_size // 1024} KB')
+        print(info)
     else:
         build(args[0] if args else 'floral')
