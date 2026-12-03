@@ -1,6 +1,8 @@
 """Build the brand art (marketing site, login, app chrome) from the Gemini masters.
 
-Masters: design/brand/masters/ (from PROMPT-BRAND-ASSETS.md, renamed by content).
+Masters: design/brand/masters/ (from PROMPT-BRAND-ASSETS.md, "Malam Prada", and
+PROMPT-BRAND-BOUTIQUE.md, "Butik Gading": the ivory salon of the light sections;
+renamed by content).
 Output:  frontend/src/brand/art/
 
 The pack pipeline's helpers (key, trim, seamless) do the work; the brand is not a pack,
@@ -30,6 +32,11 @@ PAINTINGS = [
     ('hero-bg-portrait', 'hero-bg-portrait.jpg', 900),
     ('stage-drape', 'stage-drape.jpg', 1600),
     ('closing-desktop', 'closing-desktop.jpg', 1920),
+    # Butik Gading: an ivory wall of gold-edged panels, window light from the upper
+    # right, a plinth with plum silk at ~64-94 %; the heading takes the left, over a
+    # cream wash in CSS (the panels cross it).
+    ('salon-desktop', 'salon-desktop.jpg', 1920),
+    ('salon-portrait', 'salon-portrait.jpg', 900),
 ]
 
 # Bands of a painting, for the phone hero, which is far taller than 9:16: the jasmine
@@ -45,6 +52,22 @@ KEYED = [
     ('melati-corner', 'melati-corner.jpg', (35, 62, 201), 640),
     ('melati-garland', 'melati-garland.jpg', (35, 62, 201), 1100),
     ('wax-seal', 'wax-seal.jpg', (34, 61, 200), 240),
+    # Butik Gading (keyed at ~(33, 67, 186)): the oval frame's lozenge band is the key
+    # between two gold rules, so it comes out open, gold lozenges floating
+    ('plinth', 'plinth.jpg', (34, 66, 186), 900),
+    ('frame-corner', 'frame-corner.jpg', (33, 69, 188), 420),
+    ('portrait-frame', 'portrait-frame.jpg', (33, 67, 185), 520),
+    ('ribbon-seal', 'ribbon-seal.jpg', (32, 67, 184), 1100),
+]
+
+# Pressed wallpaper for the light sections: (name, master, page colour, crop, size,
+# strength). Both masters repeat already (the damask two medallions across, the
+# lattice eight flowers across), so a crop of whole repeats is resized, never blended.
+# The relief is re-laid on the exact page colour, so a band and its wallpaper meet
+# with no step: out = page + strength * (luma - median luma).
+RELIEFS = [
+    ('damask-paper', 'damask-tile.jpg', (0xF2, 0xED, 0xE6), 1.0, 440, 0.8),
+    ('lattice-porcelain', 'damask-tile-plain.jpg', (0xFB, 0xF9, 0xF6), 0.5, 192, 1.2),
 ]
 
 # Seamless tiles: (name, master, size, quality).
@@ -74,6 +97,15 @@ def build():
         # blue despill: the palette has no blues (plum, gold, ivory, leaf green)
         img = trim(key(Image.open(SRC / master), bg, (26, 64), 2, False, True))
         written += save_all(resize_w(img, width), OUT, name, ('webp',))
+    for name, master, page, crop, size, strength in RELIEFS:
+        src = Image.open(SRC / master).convert('RGB')
+        side = round(src.width * crop)
+        luma = np.asarray(src.crop((0, 0, side, side)).resize((size, size), Image.LANCZOS).convert('L'), np.float32)
+        delta = (luma - np.median(luma)) * strength
+        tile = np.clip(np.array(page, np.float32)[None, None, :] + delta[..., None], 0, 255).astype(np.uint8)
+        p = OUT / f'{name}.webp'
+        Image.fromarray(tile).save(p, 'WEBP', quality=80, method=6)
+        written.append(p)
     for name, master, size, q in TILES:
         # the prada lattice is a real repeat already: keep it whole, only resized
         src = Image.open(SRC / master).convert('RGB')
