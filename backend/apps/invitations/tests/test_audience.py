@@ -41,6 +41,15 @@ class AudienceTests(APITestBase):
         self.assertEqual(self.titles(), ['ngunduh_mantu'])
         self.assertEqual(self.titles('NOPE99'), ['ngunduh_mantu'])
 
+    def test_every_link_counts_down_to_the_main_event(self):
+        # A guest not invited to the akad (the main event) still counts down to it,
+        # not to their own first event; only its times reach them, nothing else.
+        for code in (self.family.code, self.office.code, self.friend.code, None):
+            url = f'/api/invitations/{self.inv.slug}/' + (f'?g={code}' if code else '')
+            main = self.client.get(url).data['main_event']
+            self.assertEqual(set(main), {'start', 'end', 'timezone'}, code)
+            self.assertTrue(main['start'].startswith('2026-12-12T08:00'), (code, main['start']))
+
     def test_calendar_file_follows_the_same_rule(self):
         url = f'/api/invitations/{self.inv.slug}/events/{self.akad.pk}/calendar.ics'
         self.assertEqual(self.client.get(url).status_code, 404)

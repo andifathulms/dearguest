@@ -78,7 +78,16 @@ def for_guest(data, guest):
         {k: v for k, v in e.items() if k not in ('groups', 'invited_only')}
         for e in data.get('events', []) if sees(e, guest)
     ]
-    return {**data, 'events': events}
+    return {**data, 'events': events, 'main_event': main_event(data.get('events', []))}
+
+
+def main_event(events):
+    """When the couple's main event starts (the one marked primary, else the first),
+    taken before the guest's filter: the countdown and the live stream count to it
+    on every link, even for a guest who isn't invited to it. Only its times: no
+    title, venue or address, so nothing else about an event they don't see shows."""
+    e = next((e for e in events if e.get('is_primary')), events[0] if events else None)
+    return {k: e.get(k) for k in ('start', 'end', 'timezone')} if e else None
 
 
 class _Unchosen:

@@ -62,7 +62,9 @@ export default function PackTheme({ entry, pack, invitation, guestName, preview 
   const ctx = useMemo(() => ({ entry, pack, invitation, covered: !preview }), [entry, pack, invitation, preview])
   const m = pack.manifest
   const couple = invitation.couple || {}
-  const primary = primaryEvent(invitation.events)
+  // The couple's main event, for the countdown and the live stream: the server sends
+  // its times even when this guest's link doesn't show it (audience.main_event).
+  const primary = invitation.main_event?.start ? invitation.main_event : primaryEvent(invitation.events)
   // Section art (prompts/sections): a painted garland replaces the drawn
   // divider, and the card corner reaches the shared cards through a CSS variable.
   const divider = m.slots?.['section-garland'] ? 'section-garland' : 'divider'
