@@ -413,6 +413,14 @@ PACKS = {
         'sprites': ('petals-sheet.jpg', (37, 69, 190), 'petal', 96, (26, 64), (2, 3, 2, 2, 2, 2), False),
         'sprites_crop': (0, 0, 1, 0.63),
         'texture': ('texture.jpg', 512, 70),
+        # Opening art (prompts/openings/PROMPT-BATAK-OPENING.md): gorga-carved rumah bolon doors
+        # with ulos across their tops, painted on cream paper with the gap in cobalt: cropped
+        # to the doors (6.5-94.7 % high); a carved gorga boss, nine pieces.
+        'opening': {
+            'curtain': ('opening-curtain.jpg', (42, 89, 163), (26, 64), 2, (0.40, 0.60), (0.04, 0.065, 0.961, 0.947)),
+            'seal': ('opening-seal.jpg', (36, 85, 158), 512, (26, 64), 2),
+            'scatter': ('scatter-sheet.jpg', (44, 92, 172), 256, (26, 64), 2),
+        },
     },
     'lavender': {
         # Cut-outs on orange (#F08A00 asked; ~#EA7E00 delivered): lilac and violet carry
@@ -506,6 +514,13 @@ PACKS = {
         'sprites_crop': (0, 0, 1, 0.68),
         'texture': ('texture.jpg', 512, 70),
         'texture_tint': (253, 243, 228),   # the painted paper is a shade darker than the paintings'
+        # Opening art (prompts/openings/PROMPT-BALI-OPENING.md): gilded red kori doors (a blue
+        # margin left round them: cropped to the doors), a gold prada medallion, nine pieces.
+        'opening': {
+            'curtain': ('opening-curtain.jpg', (42, 88, 168), (26, 64), 2, (0.40, 0.60), (0.04, 0.026, 0.96, 0.977)),
+            'seal': ('opening-seal.jpg', (41, 84, 160), 512, (26, 64), 2),
+            'scatter': ('scatter-sheet.jpg', (38, 80, 164), 256, (26, 64), 2),
+        },
     },
     'navy': {
         # Cut-outs on magenta (#D01C8B asked; ~#C61E85 delivered): the palette is navy and
@@ -701,6 +716,14 @@ PACKS = {
         'sprites_grid': (3, 2),
         'texture': ('texture.jpg', 512, 70),
         'texture_tint': (252, 246, 228),
+        # Opening art (prompts/openings/PROMPT-BETAWI-OPENING.md): jade jalusi doors (a cream
+        # band above and strips at the sides: cropped; the kembang kelapa garland crosses the
+        # gap, cut where it is thinnest), a brass gigi-balang plate. The scatter sheet came on a
+        # cream square inside the cobalt (scatter-sheet-v1, unusable): none until it's repainted.
+        'opening': {
+            'curtain': ('opening-curtain.jpg', (39, 102, 169), (26, 64), 2, (0.40, 0.60), (0.026, 0.039, 0.975, 1)),
+            'seal': ('opening-seal.jpg', (57, 93, 166), 512, (26, 64), 2),
+        },
     },
     'arch': {
         # Cut-outs on cobalt (~#2346BA delivered); sand, olive, terracotta and charcoal have
@@ -749,6 +772,13 @@ PACKS = {
         'sprites_grid': (3, 2),
         'texture': ('texture.jpg', 512, 70),
         'texture_tint': (243, 237, 225),
+        # Opening art (prompts/openings/PROMPT-ARCH-OPENING.md): the plaster arch split in two
+        # (a gate, solid; gap ~47-52 %), a terracotta disc, nine pieces; all on cobalt.
+        'opening': {
+            'curtain': ('opening-curtain.jpg', (81, 118, 172), (26, 64), 2, (0.40, 0.60)),
+            'seal': ('opening-seal.jpg', (65, 102, 170), 512, (26, 64), 2),
+            'scatter': ('scatter-sheet.jpg', (64, 112, 199), 256, (26, 64), 2),
+        },
     },
     'lineart': {
         # Cut-outs on cobalt (~#2448BE delivered, flat to the bottom edge); graphite, white,
@@ -971,6 +1001,11 @@ def build_opening(cfg, src, out):
             half = a.copy()
             half[..., 3] *= keep[None, :]
             img = Image.fromarray(half.astype(np.uint8)).crop(box)
+            # Trim the empty columns on the seam side (a wide painted gap), so the art
+            # reaches the half's inner edge and the closed halves meet with no strip between.
+            filled = np.flatnonzero((np.asarray(img.getchannel('A')) > 12).mean(0) > 0.02)
+            if filled.size:
+                img = img.crop((0, 0, filled[-1] + 1, img.height)) if side == 'l' else img.crop((filled[0], 0, img.width, img.height))
             # on screen for about a second, moving, and on the first paint's path: lighter
             written += save_all(img, out, f'opening-curtain-{side}', ('avif', 'webp'), {'avif': 38, 'webp': 64})
             info[f'opening-curtain-{side}'] = img.size
