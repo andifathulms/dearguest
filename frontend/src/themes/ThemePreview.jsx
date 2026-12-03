@@ -8,6 +8,9 @@ import './ThemePreview.css'
 // is mostly in view. The source is attached on the first play, so nothing
 // downloads before that (Safari fetches <source>s despite preload="none"),
 // and it never plays for people who prefer reduced motion.
+// How long a card stays in view on a touch screen before its video starts.
+const DWELL_MS = 700
+
 export default function ThemePreview({ theme, className = '', badge, loop = false }) {
   const label = badge ?? theme.badge
   const video = loop && theme.previewVideo ? theme.previewVideo : null
@@ -28,12 +31,29 @@ export default function ThemePreview({ theme, className = '', badge, loop = fals
   }
 
   // Touch screens have no hover: play while at least 60% of the card shows.
+  // A video is the page's heaviest file (up to ~900 KB), so it starts only
+  // after the page has loaded and the card has stayed in view a moment (not
+  // for cards scrolled past), and never when the phone asks to save data.
   useEffect(() => {
     const el = ref.current
     if (!video || !el || !window.matchMedia?.('(hover: none)').matches || !('IntersectionObserver' in window)) return
-    const io = new IntersectionObserver(([entry]) => (entry.intersectionRatio >= 0.6 ? play() : stop()), { threshold: [0, 0.6] })
+    if (navigator.connection?.saveData) return
+    let timer = null
+    let loaded = document.readyState === 'complete'
+    let visible = false
+    const maybePlay = () => {
+      clearTimeout(timer)
+      if (visible && loaded) timer = setTimeout(play, DWELL_MS)
+    }
+    const onLoad = () => { loaded = true; maybePlay() }
+    if (!loaded) window.addEventListener('load', onLoad, { once: true })
+    const io = new IntersectionObserver(([entry]) => {
+      visible = entry.intersectionRatio >= 0.6
+      if (visible) maybePlay()
+      else { clearTimeout(timer); stop() }
+    }, { threshold: [0, 0.6] })
     io.observe(el)
-    return () => io.disconnect()
+    return () => { io.disconnect(); clearTimeout(timer); window.removeEventListener('load', onLoad) }
   }, [video]) // eslint-disable-line react-hooks/exhaustive-deps
 
   if (theme.previewImage) {
