@@ -139,3 +139,8 @@
 .pk-root[data-pack='dayak'] .countdown-value { font-family: var(--dg-font-display); font-weight: 400; color: var(--dg-ink); }
 .pk-root[data-pack='dayak'] :is(.rsvp-input, .rsvp-textarea) { background: rgba(250, 244, 231, 0.9); border-color: var(--dg-line-strong); border-radius: 8px; color: var(--dg-ink); }
 .pk-root[data-pack='dayak'] :is(.rsvp-input, .rsvp-textarea)::placeholder { color: var(--dg-ink-faint); }
+
+/* Closing: the longhouse veranda at night under a carved board, lit by two lamps
+   (closing-scene). The page deepens into the night, and the last words turn to lamplit straw. */
+.pk-root[data-pack='dayak'] { --pk-closing-bg: #161412; }
+.pk-root[data-pack='dayak'] .pk-closing[data-scene] { --dg-ink: #f5ead4; --dg-ink-muted: #ddcdb0; --dg-accent: #e0a86a; color: var(--dg-ink); }

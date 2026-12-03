@@ -793,8 +793,14 @@ PACKS = {
             ('attire-bride', 'attire-bride.jpg', (204, 42, 129), 640, (26, 64), 2, False),
             ('attire-groom', 'attire-groom.jpg', (202, 42, 129), 640, (26, 64), 2, False),
         ],
-        # No scene paintings yet: C1 came back with the words FAR / CENTRE / NEAR painted in
-        # (design/.../scene-interlude-rejected.jpg) and C4 wasn't delivered.
+        # Scene art: under a longhouse veranda beam with bead strands, the river and a far
+        # longhouse; calm ~20-80 % wide, 45-85 % high. The longhouse veranda at night under a
+        # carved board, lit by two lamps; calm ~18-82 %, 27-63 %. (The first C1 came back with
+        # painted words: masters/scene-interlude-rejected.jpg, unused.)
+        'scenes': [
+            ('scene-interlude', 'scene-interlude.jpg', 1080, (0.04, 0.04, 0.05, 0.04)),
+            ('closing-scene', 'closing-scene.jpg', 1080, (0.04, 0.05, 0.05, 0.05)),
+        ],
         # sape, anjat basket, beaded pouch on a tray, gong on a mat. Their cast shadows came as
         # darker magenta: a wider ramp drops them, and demagenta clears what's left at the edges.
         'props': ('props-sheet.jpg', (200, 39, 131), 360, (48, 120), 2, ('prop-1', 'prop-2', 'prop-3', 'prop-4')),

@@ -37,13 +37,12 @@ Each piece keys off its own measured magenta: the first chat delivered a duller 
 | `card-corner` | a small carved L in black, white, red and turquoise, on event and gift cards |
 | `attire-bride` / `attire-groom` | a beaded headband and bead collar folded on black cloth on a carved stand; a beaded vest on another. They stand in for the portraits when the couple shows no photos |
 | `prop-1` … `prop-4` | a sape (events), an anjat basket with a fern (story), a beaded pouch on a rattan tray (gift), a gong on a rolled lampit (RSVP) |
+| `scene-interlude` | under a longhouse veranda beam with bead strands, the river bend and a far longhouse in haze, ferns and black orchids at the corners; the countdown sits on the plain straw below the river (calm ~20-80 % wide, 45-85 % high) |
+| `closing-scene` | the longhouse veranda at night under a carved board with two hornbills, beaded panels down both sides, two lamps on the lampit; the monogram sits in the dark middle (calm ~18-82 %, 27-63 %). The page deepens into the night (`--pk-closing-bg`) and the closing turns to lamplit straw |
 
-**Not delivered yet.**
-- `scene-interlude` (C1) came back with the words "FAR", "CENTRE" and "NEAR" painted in, taken from the prompt's
-  layer headings, so it isn't used (`masters/scene-interlude-rejected.jpg`). The prompts now describe layers in plain
-  sentences; paint it again.
-- `closing-scene` (C4, the longhouse at night) wasn't delivered. Until it is, the closing keeps the standard light
-  layout; when it arrives it needs light ink and `--pk-closing-bg` (see javanese `overrides.css`).
+**Delivered differently from the prompt.**
+- The first C1 came back with the words "FAR", "CENTRE" and "NEAR" painted in, from the prompt's layer headings
+  (`masters/scene-interlude-rejected.jpg`, unused). The prompts now describe layers in plain sentences.
 - The props' cast shadows came painted as darker magenta: a wider key ramp and `props_demagenta` remove them.
 - The sprite sheet's long bead strand overlaps the next row, so the splitter cuts rows evenly when there is no gap.
 
