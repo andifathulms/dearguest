@@ -3,7 +3,8 @@
   "layoutVariant": "painted",
   "hero": "framed",
   "gallery": "editorial",
-  "opening": { "type": "css", "preset": "painted-bloom", "durationMs": 2000 },
+  "opening": { "type": "css", "preset": "painted-bloom", "durationMs": 2000,
+    "veil": "doors" },
   "motion": { "exit": "bloom", "signature": ["sway", "breathe"] },
   "fonts": { "preload": ["fonts/script-400.woff2", "fonts/display-400.woff2", "fonts/body-300.woff2"] },
   "photoFilters": ["none", "soft-warm", "bw"],
@@ -39,7 +40,10 @@
     "prop-2": {"src": "assets/prop-2.webp", "avif": "assets/prop-2.avif", "width": 342, "height": 314},
     "prop-3": {"src": "assets/prop-3.webp", "avif": "assets/prop-3.avif", "width": 311, "height": 330},
     "prop-4": {"src": "assets/prop-4.webp", "avif": "assets/prop-4.avif", "width": 332, "height": 432},
-    "closing-scene": {"src": "assets/closing-scene.webp", "avif": "assets/closing-scene.avif", "width": 768, "height": 1376, "calm": [0.32, 0.18, 0.92, 0.64]}
+    "closing-scene": {"src": "assets/closing-scene.webp", "avif": "assets/closing-scene.avif", "width": 768, "height": 1376, "calm": [0.32, 0.18, 0.92, 0.64]},
+    "opening-curtain-l": { "src": "assets/opening-curtain-l.webp", "avif": "assets/opening-curtain-l.avif", "width": 335, "height": 1376 },
+    "opening-curtain-r": { "src": "assets/opening-curtain-r.webp", "avif": "assets/opening-curtain-r.avif", "width": 341, "height": 1376 },
+    "opening-seal": { "src": "assets/opening-seal.webp", "avif": "assets/opening-seal.avif", "width": 512, "height": 518 }
   },
   "copyVariants": ["islam", "kristen", "katolik", "umum"],
   "eventTypes": ["akad", "pemberkatan", "sakramen", "resepsi", "adat", "ngunduh_mantu", "lainnya"],

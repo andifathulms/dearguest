@@ -6,7 +6,8 @@
   "opening": {
     "type": "css",
     "preset": "painted-bloom",
-    "durationMs": 2200
+    "durationMs": 2200,
+    "veil": "curtain"
   },
   "motion": { "exit": "part", "signature": ["drift", "sway"] },
   "fonts": {
@@ -136,7 +137,10 @@
     "prop-2": {"src": "assets/prop-2.webp", "avif": "assets/prop-2.avif", "width": 360, "height": 314},
     "prop-3": {"src": "assets/prop-3.webp", "avif": "assets/prop-3.avif", "width": 336, "height": 325},
     "prop-4": {"src": "assets/prop-4.webp", "avif": "assets/prop-4.avif", "width": 300, "height": 397},
-    "closing-scene": {"src": "assets/closing-scene.webp", "avif": "assets/closing-scene.avif", "width": 768, "height": 1376, "calm": [0.3, 0.25, 0.7, 0.72]}
+    "closing-scene": {"src": "assets/closing-scene.webp", "avif": "assets/closing-scene.avif", "width": 768, "height": 1376, "calm": [0.3, 0.25, 0.7, 0.72]},
+    "opening-curtain-l": { "src": "assets/opening-curtain-l.webp", "avif": "assets/opening-curtain-l.avif", "width": 373, "height": 1376 },
+    "opening-curtain-r": { "src": "assets/opening-curtain-r.webp", "avif": "assets/opening-curtain-r.avif", "width": 373, "height": 1376 },
+    "opening-seal": { "src": "assets/opening-seal.webp", "avif": "assets/opening-seal.avif", "width": 512, "height": 468 }
   },
   "copyVariants": [
     "islam",

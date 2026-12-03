@@ -3,6 +3,8 @@
    the ink is the deep monstera green, the accent the heliconia coral, deepened to
    read as text on the white (5.4:1). */
 .pk-root[data-pack='tropis'] {
+  /* the opening clasp's initials: the page's ink, on its light centre (rattan / satin) */
+  --pk-veil-ink: var(--dg-ink);
   /* colour */
   --dg-bg: #fcfbf6;
   --dg-bg-alt: rgba(224, 103, 79, 0.03);   /* a breath of heliconia blush */

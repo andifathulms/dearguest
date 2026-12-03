@@ -1,6 +1,8 @@
 /* Taman Sage — tokens (see DESIGN.md). Every token in docs/theme-packs.md §2.
    The page white is sampled from the paintings so art and page meet without a seam. */
 .pk-root[data-pack='sage'] {
+  /* the opening clasp's initials: the page's ink, on its light centre (rattan / satin) */
+  --pk-veil-ink: var(--dg-ink);
   /* colour */
   --dg-bg: #fcfcf9;
   --dg-bg-alt: rgba(126, 150, 143, 0.06);
