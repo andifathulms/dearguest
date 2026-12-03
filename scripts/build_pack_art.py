@@ -758,6 +758,52 @@ PACKS = {
         # The painted texture came almost flat (std ~0.3): a code-made paper grain instead.
         'texture_synth': {'size': 512, 'rgb': (249, 249, 243), 'grain': 1.3, 'weave': 0, 'mottle': 0.6},
     },
+    'dayak': {
+        # Cut-outs on magenta (#D01C8B asked): the beads include turquoise and the river is
+        # grey-teal, so blue can't be keyed. The first chat delivered a duller ~#B5357E, the
+        # section and scene chats ~#C8277F: each piece keys off its own measured colour.
+        # Magenta despill in the soft edge only, so the red beads keep their colour.
+        'despill': 'magenta',
+        'opaque': [
+            ('cover-bg', 'cover-bg-portrait.jpg', 1080, ('avif', 'webp', 'jpg')),
+            ('cover-bg-desktop', 'cover-bg-desktop.jpg', 1920, ('avif', 'webp', 'jpg')),
+        ],
+        # hero.jpg: the carved eave board and its bead swags ~3-30 %; ferns rise at the sides
+        # from ~65 %, the lampit and orchids fill from ~81 %. Between them plain straw paper.
+        'bands': [
+            ('hero-top', 'hero.jpg', 0.0, 0.34, 'bottom', 0.08, 1080),
+            ('hero-bottom', 'hero.jpg', 0.62, 1.0, 'top', 0.06, 1080),
+        ],
+        'keyed': [
+            # an oval rattan hoop with carved scrolls and a hornbill finial; opening ~x 22-78 %, y 19-71 %
+            ('photo-ring', 'photo-ring.jpg', (177, 53, 128), 880, (26, 64), 2, False),
+            ('corner-tl', 'corner-tl.jpg', (180, 58, 116), 720, (26, 64), 2, False),
+            # Depth: the river and longhouse from ~60 % down (its water is a pale key-and-mist
+            # blend: a wide ramp, so it despills); ferns and a black orchid down both edges.
+            ('parallax-back', 'parallax-back.jpg', (181, 53, 121), 1080, (60, 150), 2, False, (0, 0.58, 1, 1)),
+            ('parallax-front', 'parallax-front.jpg', (177, 56, 129), 1080, (26, 64), 2, False),
+            # Section art: a fern spray with bead strands and green orchids (~0-80 % wide), a
+            # carved band garland (~38-61 % high), the hoop wreath, a small carved L.
+            ('section-edge', 'section-edge.jpg', (195, 40, 128), 720, (26, 64), 2, False, (0, 0.01, 0.82, 0.96)),
+            ('section-garland', 'section-garland.jpg', (198, 37, 128), 1200, (26, 64), 2, False, (0, 0.33, 1, 0.66)),
+            ('monogram-wreath', 'monogram-wreath.jpg', (193, 46, 127), 640, (26, 64), 2, False),
+            ('card-corner', 'card-corner.jpg', (197, 34, 127), 360, (26, 64), 2, False, (0, 0, 0.62, 0.62)),
+            # Scene art: a beaded headband and bead collar on black cloth on a carved stand; a
+            # beaded bark-cloth vest on another.
+            ('attire-bride', 'attire-bride.jpg', (204, 42, 129), 640, (26, 64), 2, False),
+            ('attire-groom', 'attire-groom.jpg', (202, 42, 129), 640, (26, 64), 2, False),
+        ],
+        # No scene paintings yet: C1 came back with the words FAR / CENTRE / NEAR painted in
+        # (design/.../scene-interlude-rejected.jpg) and C4 wasn't delivered.
+        # sape, anjat basket, beaded pouch on a tray, gong on a mat. Their cast shadows came as
+        # darker magenta: a wider ramp drops them, and demagenta clears what's left at the edges.
+        'props': ('props-sheet.jpg', (200, 39, 131), 360, (48, 120), 2, ('prop-1', 'prop-2', 'prop-3', 'prop-4')),
+        'props_demagenta': True,
+        # 2 x 3: a bead strand, a fern fiddlehead, a black orchid / a bead tassel, a leaf, a rattan curl
+        'sprites': ('petals-sheet.jpg', (189, 58, 138), 'petal', 96, (26, 64), (2, 2, 3, 2, 2, 2), False),
+        'texture': ('texture.jpg', 512, 70),
+        'texture_tint': (245, 235, 216),
+    },
 }
 
 QUALITY = {'avif': 52, 'webp': 78, 'jpg': 82}
@@ -1016,7 +1062,11 @@ def build(pack):
                 if a > reach:
                     gaps.append((a - reach, (a + reach) / 2))
                 reach = max(reach, b)
-            return sorted(pos for _, pos in sorted(gaps, reverse=True)[:k - 1])
+            cuts = sorted(pos for _, pos in sorted(gaps, reverse=True)[:k - 1])
+            if len(cuts) < k - 1:   # pieces overlap across a row (a long bead strand): even cuts
+                lo, hi = spans[0][0], max(b for _, b in spans)
+                cuts = [lo + (hi - lo) * i / k for i in range(1, k)]
+            return cuts
 
         # 'sprites_grid': (rows, columns) when the sheet came another way round (2 x 3)
         nrows, ncols = cfg.get('sprites_grid', (2, 3))

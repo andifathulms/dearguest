@@ -175,6 +175,41 @@
       }
     },
     {
+      "id": "dayak",
+      "name": "Manik Enggang",
+      "collection": "signature",
+      "kind": "pack",
+      "status": "active",
+      "tier": "premium",
+      "previewImage": "/theme-previews/dayak.webp",
+      "previewVideo": {
+        "webm": "/theme-previews/dayak.webm",
+        "mp4": "/theme-previews/dayak.mp4"
+      },
+      "demoSlug": "demo-manik-enggang",
+      "demoTemporary": true,
+      "catalog": {
+        "desc": "Papan ukir hitam berulir putih, oker dan merah, untaian manik warna-warni, pakis dan anggrek hitam di atas kertas jerami rotan.",
+        "category": "Pesona Nusantara",
+        "colors": [
+          "#f4ead6",
+          "#221d18",
+          "#8d3b26"
+        ],
+        "previewClass": null,
+        "swatch": "linear-gradient(135deg,#f4ead6,#b3894e 50%,#8d3b26 75%,#221d18)",
+        "card": {
+          "bg": "#f4ead6",
+          "fg": "#221d18",
+          "accent": "#8d3b26"
+        },
+        "badge": "Baru"
+      },
+      "pack": {
+        "dir": "dayak"
+      }
+    },
+    {
       "id": "bali",
       "name": "Jepun Prada",
       "collection": "signature",

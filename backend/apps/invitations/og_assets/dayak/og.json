@@ -1,0 +1,12 @@
+{
+  "box": [
+    380,
+    150,
+    820,
+    520
+  ],
+  "ink": "#221d18",
+  "accent": "#8d3b26",
+  "shadow": false,
+  "_generated": "GENERATED from frontend/src/themes/packs/dayak/theme.json by scripts/sync_themes.py \u2014 do not edit by hand."
+}

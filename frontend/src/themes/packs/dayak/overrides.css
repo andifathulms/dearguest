@@ -1,0 +1,141 @@
+/* Dayak — Manik Enggang: what tokens can't express (cap: 150 lines). See DESIGN.md. */
+
+/* The page is the same pale rattan-straw paper the paintings are on. */
+.pk-root[data-pack='dayak'] {
+  background: var(--dg-bg) url('./assets/texture.webp') repeat;
+  background-size: 256px 256px;
+  font-feature-settings: 'kern', 'liga';
+}
+
+/* Names in Imperial Script, full and warm; titles in Philosopher; labels in spaced
+   Figtree capitals in earth red, like the red beads in the strands. */
+.pk-root[data-pack='dayak'] :is(.cover-names, .hero-names) {
+  font-family: var(--dg-font-script);
+  font-weight: 400;
+  line-height: 1.02;
+  color: var(--dg-ink);
+}
+.pk-root[data-pack='dayak'] :is(.cover-amp, .hero-ampersand) {
+  font-family: var(--dg-font-display);
+  font-style: italic;
+  font-size: 0.45em;
+  color: var(--dg-accent);
+}
+.pk-root[data-pack='dayak'] :is(.cover-label, .hero-label, .cover-guest-to, .countdown-label, .event-date, .story-date) {
+  font-family: var(--dg-font-label);
+  font-weight: 600;
+  color: var(--dg-accent);
+}
+.pk-root[data-pack='dayak'] .section-title {
+  font-family: var(--dg-font-display);
+  font-size: var(--dg-fs-title);
+  font-weight: 400;
+  letter-spacing: 0.01em;
+}
+
+/* Cover: the carved eave board fills the top ~25 %, bead strings hang down both edges
+   (~3-12 % in), the ferns, anjat and lampit rise from ~66 %. The text sits between them,
+   a little above centre. Wide: inside the carved frame, ~28-75 % wide, 12-72 % high. */
+.pk-root[data-pack='dayak'] .pk-cover--painted { place-items: center; }
+.pk-root[data-pack='dayak'] .pk-cover--painted .pk-cover-content {
+  width: min(72vw, 22rem);
+  padding-inline: 0;
+  gap: 0.45rem;
+  padding-block: 8vh 13vh;
+}
+@media (min-aspect-ratio: 1/1) {
+  .pk-root[data-pack='dayak'] .pk-cover--painted .pk-cover-content { width: min(40vw, 28rem); padding-block: 0 10vh; }
+}
+.pk-root[data-pack='dayak'] .pk-cover--painted .cover-names { font-size: clamp(3rem, 14vw, 5.2rem); margin: 0.1rem 0 0.3rem; }
+.pk-root[data-pack='dayak'] .pk-cover .pk-monogram { display: none; }
+.pk-root[data-pack='dayak'] .cover-guest { margin-top: 0.3rem; }
+.pk-root[data-pack='dayak'] .cover-guest-name { font-family: var(--dg-font-display); font-style: italic; font-size: clamp(1.35rem, 5.6vw, 1.7rem); }
+.pk-root[data-pack='dayak'] .pk-cover .pk-open-btn { margin-top: 0.8rem; white-space: nowrap; }
+
+/* Ironwood-black pill buttons with an ochre bead rim; outlines elsewhere. */
+.pk-root[data-pack='dayak'] :is(.pk-open-btn, .rsvp-submit, .wa-share-btn) {
+  border: 1px solid var(--dg-ink);
+  background: var(--dg-ink);
+  color: var(--dg-on-accent);
+  font-family: var(--dg-font-label);
+  letter-spacing: 0.2em;
+  box-shadow: 0 0 0 3px var(--dg-bg), 0 0 0 4px rgba(179, 137, 78, 0.7);
+}
+.pk-root[data-pack='dayak'] :is(.pk-open-btn, .rsvp-submit, .wa-share-btn):hover { background: var(--dg-accent); border-color: var(--dg-accent); color: var(--dg-on-accent); }
+.pk-root[data-pack='dayak'] :is(.bank-copy-btn, .map-load, .rsvp-toggle-btn) { border-color: var(--dg-line-strong); color: var(--dg-ink); }
+.pk-root[data-pack='dayak'] .rsvp-toggle-btn.active { background: var(--dg-ink); border-color: var(--dg-ink); color: var(--dg-on-accent); }
+
+/* Photos sit in the oval rattan hoop (photo-ring.webp). Its opening is ~x 22-78 %,
+   y 19-71 % of the art: the photo fills it (an oval, aspect 0.855), so the hoop reaches
+   past the photo by ~40 % of its width at each side, ~36 % of its height above (the
+   hornbill finial) and ~55 % below (the fern and orchid cluster and bead pendants). */
+.pk-root[data-pack='dayak'] .pk-photo-frame {
+  --w: min(40vw, 180px);
+  width: var(--w);
+  aspect-ratio: 0.855;
+  margin: calc(var(--w) * 0.44) auto calc(var(--w) * 0.66);
+}
+.pk-root[data-pack='dayak'] .pk-photo-frame .profile-photo { border-radius: 50%; }
+.pk-root[data-pack='dayak'] .pk-photo-ring { inset: -36% -39.8% -54.5% -39.9%; }
+.pk-root[data-pack='dayak'] .pk-photo-ring img { width: 100%; height: 100%; }
+
+/* Hero. Phones: the eave board and bead swags across the top band (art to ~0.54 W), the
+   lampit, ferns and orchids across the bottom (side ferns from ~0.63 W above the edge);
+   between them the page's own straw paper. The far river and longhouse (parallax-back)
+   stand above the bottom band, with the names raised to clear them; the near ferns
+   (parallax-front) run down both edges. Wide screens show the desktop painting. */
+.pk-root[data-pack='dayak'] .pk-hero--framed { padding-block: 9rem 5rem; }
+@media (max-aspect-ratio: 1/1) {
+  .pk-root[data-pack='dayak'] .pk-hero--framed[data-bands] { padding-block: 58vw 100vw; }
+}
+.pk-root[data-pack='dayak'] .pk-hero--framed .hero-content { gap: 0.55rem; }
+.pk-root[data-pack='dayak'] .pk-hero-portrait { --w: min(34vw, 150px); }
+.pk-root[data-pack='dayak'] .pk-hero .pk-parallax-back {
+  inset: auto 0 34vw;
+  height: 44vw;
+  opacity: 0.7;
+  -webkit-mask-image: linear-gradient(transparent, #000 22%, #000 62%, transparent);
+  mask-image: linear-gradient(transparent, #000 22%, #000 62%, transparent);
+}
+.pk-root[data-pack='dayak'] .pk-hero .pk-parallax-back img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 28%; }
+.pk-root[data-pack='dayak'] .pk-hero .pk-parallax-front { inset: 0 -40vw; }
+.pk-root[data-pack='dayak'] .pk-hero .pk-parallax-front img { object-fit: contain; object-position: 50% 40%; }
+@media (min-aspect-ratio: 1/1) {
+  .pk-root[data-pack='dayak'] .pk-hero :is(.pk-parallax-back, .pk-parallax-front) { display: none; }
+}
+.pk-root[data-pack='dayak'] :is(.hero-ornament, .pk-hero--framed .hero-scroll-cue) { display: none; }
+.pk-root[data-pack='dayak'] .hero-bismillah { font-size: 1.2rem; color: var(--dg-accent); }
+
+/* Greeting, verse and closing in Philosopher italic. */
+.pk-root[data-pack='dayak'] :is(.greeting-text, .pk-closing p, .scripture-text) {
+  font-family: var(--dg-font-display);
+  font-style: italic;
+  font-size: clamp(1.2rem, 4.8vw, 1.45rem);
+  line-height: 1.55;
+  color: var(--dg-ink);
+}
+
+/* Cards: straw panels with a hairline and a thin bead-row rule along the top. */
+.pk-root[data-pack='dayak'] :is(.event-card, .bank-card, .wish-card, .rsvp-success) {
+  background: var(--dg-surface);
+  border: 1px solid var(--dg-line);
+  border-radius: var(--dg-radius-card);
+  box-shadow: none;
+}
+.pk-root[data-pack='dayak'] :is(.event-card, .bank-card) {
+  background-image: radial-gradient(circle, rgba(141, 59, 38, 0.55) 1.3px, transparent 1.6px);
+  background-size: 9px 6px;
+  background-repeat: repeat-x;
+  background-position: 50% 6px;
+}
+.pk-root[data-pack='dayak'] :is(.event-type, .profile-name, .map-event-label) {
+  font-family: var(--dg-font-script);
+  font-weight: 400;
+  font-size: clamp(2.3rem, 10vw, 3rem);
+  line-height: 1.1;
+  color: var(--dg-ink);
+}
+.pk-root[data-pack='dayak'] .countdown-unit { border: 1px solid var(--dg-line-strong); border-radius: var(--dg-radius-card); background: var(--dg-surface); }
+.pk-root[data-pack='dayak'] .countdown-value { font-family: var(--dg-font-display); font-weight: 400; color: var(--dg-ink); }
+.pk-root[data-pack='dayak'] :is(.rsvp-input, .rsvp-textarea) { background: rgba(250, 244, 231, 0.9); border-color: var(--dg-line-strong); border-radius: 8px; color: var(--dg-ink); }
+.pk-root[data-pack='dayak'] :is(.rsvp-input, .rsvp-textarea)::placeholder { color: var(--dg-ink-faint); }
