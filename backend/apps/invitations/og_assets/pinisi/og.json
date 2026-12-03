@@ -1,0 +1,12 @@
+{
+  "box": [
+    300,
+    80,
+    900,
+    540
+  ],
+  "ink": "#f3efe7",
+  "accent": "#c8d0da",
+  "shadow": true,
+  "_generated": "GENERATED from frontend/src/themes/packs/pinisi/theme.json by scripts/sync_themes.py \u2014 do not edit by hand."
+}

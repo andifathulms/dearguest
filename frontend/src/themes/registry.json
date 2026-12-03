@@ -109,6 +109,41 @@
       }
     },
     {
+      "id": "pinisi",
+      "name": "Pinisi Nila",
+      "collection": "signature",
+      "kind": "pack",
+      "status": "active",
+      "tier": "premium",
+      "previewImage": "/theme-previews/pinisi.webp",
+      "previewVideo": {
+        "webm": "/theme-previews/pinisi.webm",
+        "mp4": "/theme-previews/pinisi.mp4"
+      },
+      "demoSlug": "demo-pinisi-nila",
+      "demoTemporary": true,
+      "catalog": {
+        "desc": "Pinisi berlayar di laut subuh, lipa' sabbe biru berbenang perak, bunga tanjung, dan mutiara di atas sutra biru laut.",
+        "category": "Pesona Nusantara",
+        "colors": [
+          "#2a4a67",
+          "#f3efe7",
+          "#c8d0da"
+        ],
+        "previewClass": null,
+        "swatch": "linear-gradient(135deg,#2a4a67,#3d6fa6 60%,#c8d0da)",
+        "card": {
+          "bg": "#2a4a67",
+          "fg": "#f3efe7",
+          "accent": "#c8d0da"
+        },
+        "badge": null
+      },
+      "pack": {
+        "dir": "pinisi"
+      }
+    },
+    {
       "id": "sunda",
       "name": "Siger Mega Mendung",
       "collection": "signature",

@@ -1,0 +1,73 @@
+/* Pinisi — Pinisi Nila: tokens (see DESIGN.md). Every token in docs/theme-packs.md §2.
+   The page sea blue is sampled from the paintings (lighter than the #16385C asked for:
+   the silk's painted sheen) so art and page meet without a seam. Silver, never gold. */
+.pk-root[data-pack='pinisi'] {
+  /* colour */
+  --dg-bg: #2a4a67;
+  --dg-bg-alt: rgba(10, 28, 46, 0.22);
+  --dg-surface: rgba(243, 239, 231, 0.05);
+  --dg-surface-raised: rgba(243, 239, 231, 0.09);
+  --dg-ink: #f3efe7;
+  --dg-ink-muted: #d9dee4;
+  --dg-ink-faint: #a3afbd;
+  --dg-accent: #c8d0da;
+  --dg-on-accent: #16304a;
+  --dg-line: rgba(200, 208, 218, 0.26);
+  --dg-line-strong: rgba(200, 208, 218, 0.55);
+  --dg-scrim: linear-gradient(180deg, rgba(10, 28, 46, 0.25) 0%, rgba(10, 28, 46, 0) 25%, rgba(10, 28, 46, 0.45) 55%, rgba(10, 28, 46, 0.85) 100%);
+  --dg-focus: #e9c9a6;
+
+  /* type */
+  --dg-font-display: 'DG Pinisi Display', 'Bellefair', Georgia, serif;
+  --dg-font-body: 'DG Pinisi Body', 'Literata', Georgia, serif;
+  --dg-font-label: 'DG Pinisi Label', 'Literata', Georgia, serif;
+  --dg-font-script: 'DG Pinisi Script', 'Birthstone', cursive;
+  --dg-fs-names: clamp(3.6rem, 17vw, 6.2rem);
+  --dg-fs-title: clamp(1.7rem, 6.6vw, 2.4rem);
+  --dg-fs-subtitle: 1.5rem;
+  --dg-fs-body: 1.02rem;
+  --dg-fs-small: 0.92rem;
+  --dg-fs-label: 0.68rem;
+  --dg-lh-tight: 1.04;
+  --dg-lh-body: 1.72;
+  --dg-tracking-label: 0.28em;
+  --dg-weight-display: 400;
+
+  /* shape */
+  --dg-radius-card: 6px;
+  --dg-radius-button: 999px;
+  --dg-radius-photo: 4px;   /* gallery; portraits take the clipped corners in overrides.css */
+
+  /* space: 4 / 8 / 16 / 24 / 40 / 64 */
+  --dg-space-1: 0.25rem;
+  --dg-space-2: 0.5rem;
+  --dg-space-3: 1rem;
+  --dg-space-4: 1.5rem;
+  --dg-space-5: 2.5rem;
+  --dg-space-6: 4rem;
+  --dg-section-pad-y: clamp(4rem, 13vw, 7rem);
+  --dg-content-max: 720px;
+  --dg-gutter: 1.5rem;
+
+  /* depth */
+  --dg-shadow-card: 0 10px 30px rgba(6, 18, 32, 0.35);
+  --dg-shadow-float: 0 6px 20px rgba(6, 18, 32, 0.45);
+
+  /* motion */
+  --dg-dur-fast: 180ms;
+  --dg-dur-base: 800ms;
+  --dg-dur-slow: 2200ms;
+  --dg-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --dg-stagger: 90ms;
+
+  /* the opening's initials on the rope ring: silver, this theme's metal (not the default gold) */
+  --pk-veil-ink: #e4e9ef;
+
+  /* relief ("efek timbul", _base/variants.css): polished silver foil, pressed panels */
+  --pk-relief-foil: linear-gradient(176deg, #ffffff 8%, #dfe5ec 34%, #9aa6b4 60%, #e8edf2 88%);
+  --pk-relief-foil-shadow: drop-shadow(0 -1px 0 rgba(255, 255, 255, 0.45)) drop-shadow(0 2px 1px rgba(6, 18, 32, 0.85)) drop-shadow(0 6px 10px rgba(6, 18, 32, 0.5));
+  --pk-relief-panel: linear-gradient(180deg, rgba(243, 239, 231, 0.1), rgba(243, 239, 231, 0.025) 55%, rgba(6, 18, 32, 0.18));
+  --pk-relief-panel-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 -2px 0 rgba(6, 18, 32, 0.45), 0 2px 3px rgba(6, 18, 32, 0.4), 0 16px 34px rgba(6, 18, 32, 0.5);
+  --pk-relief-rule: rgba(200, 208, 218, 0.3);
+  --pk-relief-cut: drop-shadow(0 1px 1px rgba(6, 18, 32, 0.6)) drop-shadow(0 8px 10px rgba(6, 18, 32, 0.5));
+}
