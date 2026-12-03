@@ -334,11 +334,12 @@ PACKS = {
         'sprites_crop': (0, 0, 1, 0.57),
         'texture': ('texture.jpg', 512, 70),
         # Opening art (prompts/openings/PROMPT-SUNDA-OPENING.md), on magenta: mega mendung clouds
-        # with strings of jasmine, a gold medallion with an indigo centre. The scatter came as
-        # white-outlined stickers (scatter-sheet-v1): none until it's repainted.
+        # with strings of jasmine, a gold medallion with an indigo centre, nine pieces.
         'opening': {
             'curtain': ('opening-curtain.jpg', (188, 30, 126), (26, 64), 2, (0.40, 0.60)),
             'seal': ('opening-seal.jpg', (196, 30, 132), 512, (26, 64), 2),
+            # repainted without the sticker outlines (the first, scatter-sheet-v1, had them)
+            'scatter': ('scatter-sheet.jpg', (190, 42, 126), 256, (26, 64), 2),
             'despill': 'magenta', 'edge_fill': False,
         },
     },
@@ -768,11 +769,12 @@ PACKS = {
         'texture_tint': (252, 246, 228),
         # Opening art (prompts/openings/PROMPT-BETAWI-OPENING.md): jade jalusi doors (a cream
         # band above and strips at the sides: cropped; the kembang kelapa garland crosses the
-        # gap, cut where it is thinnest), a brass gigi-balang plate. The scatter sheet came on a
-        # cream square inside the cobalt (scatter-sheet-v1, unusable): none until it's repainted.
+        # gap, cut where it is thinnest), a brass gigi-balang plate, nine pieces.
         'opening': {
             'curtain': ('opening-curtain.jpg', (39, 102, 169), (26, 64), 2, (0.40, 0.60), (0.026, 0.039, 0.975, 1)),
             'seal': ('opening-seal.jpg', (57, 93, 166), 512, (26, 64), 2),
+            # repainted straight on the cobalt (the first, scatter-sheet-v1, sat on a cream square)
+            'scatter': ('scatter-sheet.jpg', (40, 78, 189), 256, (26, 64), 2),
         },
     },
     'arch': {
