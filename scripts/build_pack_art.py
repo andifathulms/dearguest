@@ -884,6 +884,62 @@ PACKS = {
             'scatter': ('scatter-sheet.jpg', (34, 71, 190), 256, (26, 64), 2),
         },
     },
+    'pinisi': {
+        # Pinisi Nila (prompts/assets/to-do/PROMPT-PINISI-ASSETS.md): sea blue and silver, so every
+        # cut-out is on magenta (#D01C8B asked, ~#C3227F delivered); each piece keys off its own
+        # measured colour, with the magenta despill in the soft edge only (as dayak), and then
+        # demagenta over every piece: the palette has no pinks, and the key tinted the fine detail.
+        # The first chat swapped Prompts 1 and 3: cover-bg-portrait is the sabbe band and the
+        # pinisi on the sea (the cover brief), hero the close sails and the shore (the hero brief).
+        'despill': 'magenta',
+        'opaque': [
+            ('cover-bg', 'cover-bg-portrait.jpg', 1080, ('avif', 'webp', 'jpg')),
+            ('cover-bg-desktop', 'cover-bg-desktop.jpg', 1920, ('avif', 'webp', 'jpg')),
+        ],
+        'demagenta': True,
+        # hero.jpg: the close sails ~0-30 %; a pandan spray at the right edge ~52-72 % (dropped
+        # between the bands); the sea and shore from ~76 %.
+        'bands': [
+            ('hero-top', 'hero.jpg', 0.0, 0.34, 'bottom', 0.22, 1080),
+            ('hero-bottom', 'hero.jpg', 0.72, 1.0, 'top', 0.24, 1080),
+        ],
+        'keyed': [
+            # the clipped-corner sabbe frame; opening ~x 26-74 %, y 17-83 %
+            ('photo-ring', 'photo-ring.jpg', (197, 41, 128), 880, (26, 64), 2, False),
+            ('corner-tl', 'corner-tl.jpg', (195, 30, 130), 720, (26, 64), 2, False),
+            # depth: the far sea and islands from ~66 % down; near pandan and tanjung at both edges
+            ('parallax-back', 'parallax-back.jpg', (193, 30, 129), 1080, (26, 64), 2, False, (0, 0.62, 1, 1)),
+            ('parallax-front', 'parallax-front.jpg', (194, 33, 129), 1080, (26, 64), 2, False),
+            # section art: a sabbe band with tanjung (~2-62 % wide), a tanjung garland (~37-62 %
+            # high), the rope-and-pandan wreath, a small sabbe L
+            ('section-edge', 'section-edge.jpg', (197, 37, 126), 720, (26, 64), 2, False, (0, 0, 0.64, 1)),
+            ('section-garland', 'section-garland.jpg', (196, 38, 127), 1200, (26, 64), 2, False, (0, 0.33, 1, 0.65)),
+            ('monogram-wreath', 'monogram-wreath.jpg', (196, 43, 128), 640, (26, 64), 2, False),
+            ('card-corner', 'card-corner.jpg', (199, 34, 128), 360, (26, 64), 2, False, (0, 0, 0.6, 0.63)),
+        ],
+        # scene art: a calm sea with a far pinisi (calm water ~22-78 % wide, 30-58 % high) and the
+        # cover's sea at night (calm ~16-84 %, 24-66 %)
+        'scenes': [
+            ('scene-interlude', 'scene-interlude.jpg', 1080, (0.06, 0.05, 0.08, 0.05)),
+            ('closing-scene', 'closing-scene.jpg', 1080, (0.06, 0.04, 0.05, 0.04)),
+        ],
+        # a pinisi model / folded sabbe with cowries and pearls / a pandan-woven gift box / a silver kettle
+        'props': ('props-sheet.jpg', (193, 32, 132), 360, (26, 64), 2, ('prop-1', 'prop-2', 'prop-3', 'prop-4')),
+        'props_demagenta': True,
+        'sprites': ('petals-sheet.jpg', (195, 39, 136), 'petal', 96, (26, 64), (2, 2, 2, 2, 2, 2), False),
+        'texture': ('texture.jpg', 512, 70),
+        'texture_tint': (42, 74, 103),   # the paintings' silk, lighter than the tile Gemini painted
+        # Opening art (prompts/openings/to-do/PROMPT-PINISI-OPENING.md), delivered with the
+        # sections: two pearl sails, a silver rope ring, nine pieces (white grid lines painted
+        # between the cells: inset).
+        'opening': {
+            'curtain': ('opening-curtain.jpg', (197, 32, 127), (26, 64), 2, (0.40, 0.60)),
+            'seal': ('opening-seal.jpg', (187, 39, 126), 512, (26, 64), 2),
+            'scatter': ('scatter-sheet.jpg', (194, 24, 130), 256, (26, 64), 2),
+            'scatter_inset': 0.04,
+            'despill': 'magenta', 'edge_fill': False, 'demagenta': True,
+        },
+    },
     'dayak': {
         # Cut-outs on magenta (#D01C8B asked): the beads include turquoise and the river is
         # grey-teal, so blue can't be keyed. The first chat delivered a duller ~#B5357E, the
@@ -1040,6 +1096,7 @@ def key(img, bg, ramp, close, fill=False, despill=False, edge_fill=False, spill=
 def build_opening(cfg, src, out):
     """Opening art: a curtain cut into halves at its gap, a seal, a 3x3 scatter sheet."""
     written, info = [], {}
+    clean = demagenta if cfg.get('demagenta') else (lambda im: im)
     # Key settings: blue despill and edge fill by default (cobalt keys); a pack on another
     # key gives its own ('despill', 'edge_fill', 'spill'), as for its other cut-outs.
     kk = (cfg.get('despill', True), cfg.get('edge_fill', True), cfg.get('spill', (14, 40)))
@@ -1074,7 +1131,7 @@ def build_opening(cfg, src, out):
                                 ('r', 1 - ramp_l, (seam - feather, 0, w, h))):
             half = a.copy()
             half[..., 3] *= keep[None, :]
-            img = Image.fromarray(half.astype(np.uint8)).crop(box)
+            img = clean(Image.fromarray(half.astype(np.uint8)).crop(box))
             # Trim the empty columns on the seam side (a wide painted gap), so the art
             # reaches the half's inner edge and the closed halves meet with no strip between.
             filled = np.flatnonzero((np.asarray(img.getchannel('A')) > 12).mean(0) > 0.02)
@@ -1086,16 +1143,18 @@ def build_opening(cfg, src, out):
         info['seam'] = round(seam / w, 4)
     if 'seal' in cfg:
         master, bg, width, ramp, close = cfg['seal']
-        img = resize_w(trim(key(Image.open(src / master).convert('RGB'), bg, ramp, close, False, *kk)), width)
+        img = clean(resize_w(trim(key(Image.open(src / master).convert('RGB'), bg, ramp, close, False, *kk)), width))
         written += save_all(img, out, 'opening-seal', ('avif', 'webp'))
         info['opening-seal'] = img.size
     if 'scatter' in cfg:
         master, bg, size, ramp, close = cfg['scatter']
         raw = Image.open(src / master).convert('RGB')
         cw, ch = raw.width // 3, raw.height // 3
+        # 'scatter_inset' (fraction of a cell): skip lines painted between the cells
+        ix, iy = round(cfg.get('scatter_inset', 0) * cw), round(cfg.get('scatter_inset', 0) * ch)
         for i in range(9):
             x, y = (i % 3) * cw, (i // 3) * ch
-            piece = trim(key(raw.crop((x, y, x + cw, y + ch)), bg, ramp, close, False, *kk))
+            piece = clean(trim(key(raw.crop((x + ix, y + iy, x + cw - ix, y + ch - iy)), bg, ramp, close, False, *kk)))
             piece.thumbnail((size, size), Image.LANCZOS)
             written += save_all(piece, out, f'scatter-{i + 1}', ('avif', 'webp'))
             info[f'scatter-{i + 1}'] = piece.size
@@ -1202,6 +1261,8 @@ def build(pack):
         cobalt = name in cfg.get('despill_for', ())
         img = resize_w(key(raw, bg, ramp, close, fill, False if plain else (True if cobalt else cfg.get('despill', False)),
                            False if plain else (True if cobalt else cfg.get('edge_fill', False)), cfg.get('spill', (14, 40))), width)
+        if cfg.get('demagenta'):   # a magenta key in a palette with no pinks: clean the whole piece
+            img = demagenta(img)
         written += save_all(img, out, name, ('avif', 'webp'))
 
     # Scene art (prompts/scenes): an opaque painting whose four edges fade out
@@ -1295,6 +1356,8 @@ def build(pack):
             sprite = trim(key(raw.crop(crop), bg, ramp, closes[i - 1], fill=fill, despill=cfg.get('despill', False), edge_fill=cfg.get('edge_fill', False),
                                  spill=cfg.get('spill', (14, 40))))
             sprite.thumbnail((size, size), Image.LANCZOS)
+            if cfg.get('demagenta'):
+                sprite = demagenta(sprite)
             written += save_all(sprite, out, f'{prefix}-{i}', ('webp',))
 
     if 'opening' in cfg:
