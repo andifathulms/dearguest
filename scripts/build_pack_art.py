@@ -954,6 +954,63 @@ PACKS = {
             'despill': 'magenta', 'edge_fill': False, 'demagenta': True,
         },
     },
+    'melayu': {
+        # Tepak Kuning (prompts/assets/PROMPT-MELAYU-ASSETS.md): butter-ivory paper, royal-yellow
+        # satin, deep green tekat velvet and gold; cut-outs on cobalt (~#2244BB delivered), and the
+        # palette has no blues -> despill, with edge_fill for the tassel fringe and gold thread.
+        # Gemini lettered the cover ("TOP", "CENTRE") and the hero ("TOP BAND", ...): painted out
+        # (cover-bg-portrait-raw.jpg, hero-raw.jpg are the deliveries). Alternatives kept unused:
+        # scene-interlude-v1..v3, opening-curtain-v2.
+        'despill': True,
+        'edge_fill': True,
+        'opaque': [
+            ('cover-bg', 'cover-bg-portrait.jpg', 1080, ('avif', 'webp', 'jpg')),
+            ('cover-bg-desktop', 'cover-bg-desktop.jpg', 1920, ('avif', 'webp', 'jpg')),
+        ],
+        # hero.jpg: the valance and its tassels ~0-30 %; the pahar of bunga telur and the runner
+        # from ~73 %.
+        'bands': [
+            ('hero-top', 'hero.jpg', 0.0, 0.33, 'bottom', 0.2, 1080),
+            ('hero-bottom', 'hero.jpg', 0.71, 1.0, 'top', 0.24, 1080),
+        ],
+        'keyed': [
+            # the green tekat oval; its opening ~x 27-74 %, y 22-75 %
+            ('photo-ring', 'photo-ring.jpg', (42, 75, 184), 880, (26, 64), 2, False),
+            ('corner-tl', 'corner-tl.jpg', (33, 69, 187), 720, (26, 64), 2, False),
+            # depth: the far kampung from ~62 % down (key between the stilts); near kenanga at both edges
+            ('parallax-back', 'parallax-back.jpg', (34, 70, 193), 1080, (26, 64), 2, False, (0, 0.6, 1, 1)),
+            ('parallax-front', 'parallax-front.jpg', (39, 79, 181), 1080, (26, 64), 2, False),
+            # section art: the tabir with kenanga and melur strands (~0-75 % wide), a melur garland
+            # (~39-74 % high), the tekat wreath, a fine gold-thread L
+            ('section-edge', 'section-edge.jpg', (38, 72, 182), 720, (26, 64), 2, False, (0, 0, 0.78, 1)),
+            ('section-garland', 'section-garland.jpg', (39, 72, 181), 1200, (26, 64), 2, False, (0, 0.36, 1, 0.77)),
+            ('monogram-wreath', 'monogram-wreath.jpg', (41, 73, 183), 640, (26, 64), 2, False),
+            ('card-corner', 'card-corner.jpg', (35, 74, 184), 360, (26, 64), 2, False, (0, 0, 0.62, 0.64)),
+            # attire as objects: the bride's gold headpiece on a tekat cushion; the groom's tanjak
+            ('attire-bride', 'attire-bride.jpg', (32, 68, 188), 640, (26, 64), 2, False),
+            ('attire-groom', 'attire-groom.jpg', (34, 70, 180), 640, (26, 64), 2, False),
+        ],
+        # the far kampung came pale blue-white: warmed to the paper, darker for depth
+        'warm': {'parallax-back': (250, 232, 196)},
+        # scene art: the veranda over the river (calm paper and water in the middle) and the
+        # pelaminan at night on deep green
+        'scenes': [
+            ('scene-interlude', 'scene-interlude.jpg', 1080, (0.03, 0.02, 0.03, 0.02)),
+            ('closing-scene', 'closing-scene.jpg', 1080, (0.04, 0.03, 0.04, 0.03)),
+        ],
+        # tepak sirih on tekat / tepak with cembul cups / a songket gift on a pahar / bunga telur
+        'props': ('props-sheet.jpg', (29, 68, 189), 360, (26, 64), 2, ('prop-1', 'prop-2', 'prop-3', 'prop-4')),
+        'sprites': ('petals-sheet.jpg', (36, 76, 187), 'petal', 96, (26, 64), (2, 2, 2, 2, 2, 2), False),
+        'texture': ('texture.jpg', 512, 70),
+        'texture_tint': (246, 237, 208),   # the paintings' paper (#F6EDD0)
+        # Opening art (prompts/openings/PROMPT-MELAYU-OPENING.md): the yellow tabir in two panels
+        # with green tekat borders (a clear gap), a brass plate with a green velvet centre, nine pieces.
+        'opening': {
+            'curtain': ('opening-curtain.jpg', (32, 67, 179), (26, 64), 2, (0.40, 0.60)),
+            'seal': ('opening-seal.jpg', (32, 68, 186), 512, (26, 64), 2),
+            'scatter': ('scatter-sheet.jpg', (33, 73, 194), 256, (26, 64), 2),
+        },
+    },
     'dayak': {
         # Cut-outs on magenta (#D01C8B asked): the beads include turquoise and the river is
         # grey-teal, so blue can't be keyed. The first chat delivered a duller ~#B5357E, the
@@ -1290,6 +1347,12 @@ def build(pack):
                            False if plain else (True if cobalt else cfg.get('edge_fill', False)), cfg.get('spill', (14, 40))), width)
         if cfg.get('demagenta'):   # a magenta key in a palette with no pinks: clean the whole piece
             img = demagenta(img)
+        if name in cfg.get('warm', {}):   # a pale far layer painted cool: keep its lightness, take
+            # the page's warm hue (rgb is the colour of white), so it reads as haze on the paper
+            a = np.asarray(img).astype(np.float32)
+            lum = a[..., :3] @ np.array([0.299, 0.587, 0.114], np.float32)
+            a[..., :3] = np.clip(lum[..., None] / 255 * np.array(cfg['warm'][name], np.float32), 0, 255)
+            img = Image.fromarray(a.astype(np.uint8))
         written += save_all(img, out, name, ('avif', 'webp'))
 
     # Scene art (prompts/scenes): an opaque painting whose four edges fade out
