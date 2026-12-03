@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, lazy, Suspense } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import api from '../api/client.js'
+import { guestPath, invitationPath, takeEarly } from '../utils/earlyInvitation.js'
 import ThemeRenderer from '../themes/ThemeRenderer.jsx'
 import { GuestProvider } from '../copy/GuestContext.jsx'
 import { catalogThemes } from '../themes/registry.js'
@@ -54,7 +55,9 @@ export default function InvitationPage() {
   // The guest's name comes from the couple's list, never from the URL.
   useEffect(() => {
     if (!code) { setGuest(null); return }
-    api.get(`/invitations/${slug}/guest/${encodeURIComponent(code)}/`)
+    // main.jsx may already have asked (utils/earlyInvitation.js).
+    const path = guestPath(slug, code)
+    takeEarly(path, () => api.get(path))
       .then(({ data }) => {
         setGuest({ code: data.code, name: data.name, maxPax: data.max_pax })
         // Tell the couple this guest opened their link (no IP or device is
@@ -68,8 +71,9 @@ export default function InvitationPage() {
   const variant = searchParams.get('variant') || ''
   // A personal link's code picks the events for the guest's group (sessions).
   useEffect(() => {
-    const params = preview ? undefined : { ...(variant && { variant }), ...(code && { g: code }) }
-    api.get(preview ? `/my/invitations/${slug}/` : `/invitations/${slug}/`, { params })
+    const path = invitationPath(slug, { variant, code })
+    const request = preview ? api.get(`/my/invitations/${slug}/`) : takeEarly(path, () => api.get(path))
+    request
       .then(res => {
         if (gotDraft.current) return
         setInvitation(res.data)
