@@ -103,6 +103,9 @@ class Invitation(models.Model):
     # the theme's own fonts. Free text checked for shape only: the frontend falls back to
     # the theme for an id it doesn't know, so pairings can change without a migration.
     font_choice = models.CharField(max_length=40, blank=True)
+    # Text size on the invitation, in percent of the theme's (TEXT_SCALES): the couple
+    # can make it smaller or, for older guests, larger. Applied as the page's root size.
+    text_scale = models.PositiveSmallIntegerField(default=100)
     # Mode Penerima Tamu (usher.py): the ushers' link works while enabled and
     # only around the wedding days; rotating the token cuts old links off.
     usher_enabled = models.BooleanField(default=False)

@@ -1,4 +1,4 @@
-import { Fragment, useMemo } from 'react'
+import { Fragment, useMemo, useEffect } from 'react'
 import { MotionConfig, motion } from 'framer-motion'
 import '../_base/base.css'
 import '../_base/variants.css'
@@ -64,6 +64,15 @@ export default function PackTheme({ entry, pack, invitation, guestName, preview 
   const couple = invitation.couple || {}
   // The couple's main event, for the countdown and the live stream: the server sends
   // its times even when this guest's link doesn't show it (audience.main_event).
+  // Ukuran teks: the page's root size, so every rem-sized text scales together.
+  const scale = [88, 94, 106, 112].includes(invitation.text_scale) ? invitation.text_scale : 100
+  useEffect(() => {
+    if (scale === 100) return undefined
+    const root = document.documentElement
+    root.style.fontSize = `${scale}%`
+    return () => { root.style.fontSize = '' }
+  }, [scale])
+
   const primary = invitation.main_event?.start ? invitation.main_event : primaryEvent(invitation.events)
   // Section art (prompts/sections): a painted garland replaces the drawn
   // divider, and the card corner reaches the shared cards through a CSS variable.

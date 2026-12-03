@@ -46,6 +46,9 @@ import { Item, useOpenItems, whenLabel, dateLabel } from './editor/Item.jsx'
 // Each card autosaves a few invitation fields (the PATCH is partial) and
 // merges the server's answer for just those fields.
 const NULL_WHEN_EMPTY = new Set(['wedding_date'])
+// Ukuran teks (Invitation.text_scale, percent of the theme's size); the server accepts these only.
+const TEXT_SCALES = [[88, 'Lebih kecil'], [94, 'Kecil'], [100, 'Normal'], [106, 'Besar'], [112, 'Lebih besar']]
+
 function useInvFields(inv, key, keys, patchInv) {
   const initial = Object.fromEntries(keys.map(([k, fallback]) => [k, inv[k] ?? fallback]))
   return useAutosaveForm(key, initial, {
@@ -58,7 +61,7 @@ function useInvFields(inv, key, keys, patchInv) {
 
 /* Tema & tampilan: theme, photo filter, hero photo, music. */
 function ThemeSection({ inv, patchInv, notify }) {
-  const { f, set } = useInvFields(inv, 'tema', [['theme', ''], ['photo_filter', 'none'], ['font_choice', '']], patchInv)
+  const { f, set } = useInvFields(inv, 'tema', [['theme', ''], ['photo_filter', 'none'], ['font_choice', ''], ['text_scale', 100]], patchInv)
   const coupleNames = orderedNames(inv.couple).filter(Boolean).join(' & ')
   const { track } = useEditor()
   const [uploading, setUploading] = useState({})   // field → File, while it uploads
@@ -94,6 +97,12 @@ function ThemeSection({ inv, patchInv, notify }) {
       <p className="ed-card-sub">Tema lukisan, filter foto, foto sampul, dan musik latar.</p>
       <ThemePicker value={f.theme} original={inv.theme} onChange={id => set('theme', id)} />
       <FontPicker value={f.font_choice} onChange={id => set('font_choice', id)} names={coupleNames} />
+      <div className="ed-field">
+        <label htmlFor="set-text-scale">Ukuran teks</label>
+        <select id="set-text-scale" className="ed-select" value={f.text_scale || 100} onChange={e => set('text_scale', Number(e.target.value))}>
+          {TEXT_SCALES.map(([v, label]) => <option key={v} value={v}>{label}</option>)}
+        </select>
+      </div>
       {photoFiltersFor(f.theme).length > 0 && (
         <div className="ed-field">
           <label htmlFor="set-filter">Filter foto</label>
