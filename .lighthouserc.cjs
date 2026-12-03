@@ -6,24 +6,22 @@
 const BASE = process.env.LH_BASE || 'https://localhost:8443'
 const page = (path, budgets) => ({ url: `${BASE}${path}`, budgets })
 
-// Measured December 2026 on this config (median of 3) -> budget (+~15 %).
-// Phase 5's byte budgets (invitation 680 KB, /tema 1280 KB) predate the
-// section art, scenes, depth layers and preview videos, and went unenforced
-// while this job couldn't start; the time budgets are tighter than Phase 5's.
-//   invitation  LCP 3.30 s -> 3.9 s,   956 KB -> 1100 KB (art behind the cover)
-//   landing     LCP 3.12 s -> 3.6 s,   964 KB -> 1110 KB
-//   /tema       LCP 2.25 s -> 2.6 s,  3159 KB -> 3630 KB (two preview videos
-//               that start after load, ~1.6 MB of it)
+// Budgets: CI's own measurements (this config, median of 3; December 2026) + ~10 %.
+// Byte weight depends on the machine: CI's Chrome fetches more of the lazy images
+// below the fold than a laptop does, so budgets are set from CI, never locally.
+//   invitation  LCP 3.30 s -> 3.9 s,  1131 KB -> 1250 KB (lazy section art fetched early)
+//   landing     LCP 2.93 s -> 3.6 s,   947 KB -> 1040 KB (after the 540 px previews)
+//   /tema       LCP 2.14 s -> 2.6 s,  2993 KB -> 3300 KB (two preview videos after load)
 const budget = (lcp, bytes) => ({
   'largest-contentful-paint': ['error', { maxNumericValue: lcp, aggregationMethod: 'median-run' }],
   'cumulative-layout-shift': ['error', { maxNumericValue: 0.1, aggregationMethod: 'median-run' }],
   'total-blocking-time': ['error', { maxNumericValue: 300, aggregationMethod: 'median-run' }],
   'total-byte-weight': ['error', { maxNumericValue: bytes * 1024, aggregationMethod: 'median-run' }],
 })
-const invitation = budget(3900, 1100)
+const invitation = budget(3900, 1250)
 const pages = [
-  page('/', budget(3600, 1110)),
-  page('/tema', budget(2600, 3630)),
+  page('/', budget(3600, 1040)),
+  page('/tema', budget(2600, 3300)),
   page('/demo-taman-sage', invitation),
   page('/demo-taman-sage/LHC2PQ', invitation),
 ]
