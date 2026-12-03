@@ -3,7 +3,7 @@
 The second Bugis-Makassar theme, in *Pesona Nusantara*. Where Lamming Zamrud is the wedding hall
 (emerald silk, gold, the carved lamming), Pinisi Nila is the **sea-faring** side of South Sulawesi:
 deep sea-blue silk, silver and pearl, *lipa' sabbe* woven in blues, and the *pinisi* under pale sails.
-Briefs: `prompts/assets/to-do/PROMPT-PINISI-ASSETS.md` and its sections, scenes and openings files.
+Briefs: `prompts/assets/PROMPT-PINISI-ASSETS.md` and its sections, scenes and openings files.
 
 ## Look
 
