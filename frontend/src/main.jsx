@@ -3,6 +3,7 @@ import ReactDOM from 'react-dom/client'
 import App from './App.jsx'
 import { startErrorTracking } from './observability.js'
 import { startEarly } from './utils/earlyInvitation.js'
+import './fonts/legacy.css'
 import './ui.css'
 import './index.css'
 // The brand system loads with the entry, so it always comes before a page's
