@@ -109,7 +109,7 @@
 /* Greeting, verse and closing in Italiana, airy. */
 .pk-root[data-pack='lineart'] :is(.greeting-text, .pk-closing p, .scripture-text) {
   font-family: var(--dg-font-display);
-  font-size: clamp(1.2rem, 4.8vw, 1.45rem);
+  font-size: calc(1.02rem + 0.25vw);  /* rem-led, so Ukuran teks scales it */
   line-height: 1.6;
   letter-spacing: 0.01em;
   color: var(--dg-ink);

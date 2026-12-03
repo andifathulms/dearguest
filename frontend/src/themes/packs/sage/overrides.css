@@ -87,7 +87,7 @@
 .pk-root[data-pack='sage'] :is(.greeting-text, .pk-closing p, .scripture-text) {
   font-family: var(--dg-font-display);
   font-style: normal;
-  font-size: clamp(1.15rem, 4.6vw, 1.4rem);
+  font-size: calc(0.98rem + 0.25vw);  /* rem-led, so Ukuran teks scales it */
   line-height: 1.6;
   color: var(--dg-ink);
 }

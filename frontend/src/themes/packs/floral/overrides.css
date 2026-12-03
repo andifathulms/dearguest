@@ -103,7 +103,7 @@
 .pk-root[data-pack='floral'] :is(.greeting-text, .pk-closing p) {
   font-family: var(--dg-font-display);
   font-style: italic;
-  font-size: clamp(1.25rem, 5vw, 1.5rem);
+  font-size: calc(1.0625rem + 0.25vw);  /* rem-led, so Ukuran teks scales it */
   line-height: 1.55;
 }
 .pk-root[data-pack='floral'] .scripture-text { color: var(--dg-ink); }
