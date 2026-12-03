@@ -212,6 +212,14 @@ PACKS = {
         'sprites': ('petals-sheet.jpg', (37, 72, 188), 'petal', 96, (26, 64), (2, 3, 3, 3, 2, 2), False),
         # Gemini wouldn't paint this one; generated to match the paintings' silk.
         'texture_synth': {'size': 512, 'rgb': (18, 80, 57), 'grain': 2.2, 'weave': 1.6, 'mottle': 3.0},
+        # Opening art (prompts/openings/PROMPT-BUGIS-OPENING.md), on cobalt: two gilded
+        # walasuji lattice panels in emerald silk (a gate, solid; gap ~48-51 %), an emerald
+        # bosara lid, nine pieces.
+        'opening': {
+            'curtain': ('opening-curtain.jpg', (32, 71, 168), (26, 64), 2, (0.40, 0.60)),
+            'seal': ('opening-seal.jpg', (30, 68, 179), 512, (26, 64), 2),
+            'scatter': ('scatter-sheet.jpg', (33, 74, 191), 256, (26, 64), 2),
+        },
     },
     'minang': {
         # Cut-outs on cobalt (~#2242B8, even this time: no crop needed); no blues -> despill.
@@ -255,6 +263,13 @@ PACKS = {
         # The painted lacquer (texture.jpg) has strong vertical grain that tiles
         # visibly at 256 px; a generated lacquer (no weave) matches the paintings.
         'texture_synth': {'size': 512, 'rgb': (20, 12, 10), 'grain': 1.4, 'weave': 0, 'mottle': 1.6},
+        # Opening art (prompts/openings/PROMPT-MINANG-OPENING.md), on cobalt: a red-and-gold
+        # songket tabir in two halves (gap ~49-51 %), a gold kaluak-paku medallion, nine pieces.
+        'opening': {
+            'curtain': ('opening-curtain.jpg', (35, 67, 179), (26, 64), 2, (0.40, 0.60)),
+            'seal': ('opening-seal.jpg', (29, 68, 185), 512, (26, 64), 2),
+            'scatter': ('scatter-sheet.jpg', (31, 70, 189), 256, (26, 64), 2),
+        },
     },
     'sunda': {
         # Cut-outs on magenta (#D01C8B asked; ~#CA1885 delivered): the mega mendung clouds
@@ -540,6 +555,15 @@ PACKS = {
         'props_demagenta': True,
         'texture': ('texture.jpg', 512, 70),
         'texture_tint': (30, 43, 66),
+        # Opening art (prompts/openings/PROMPT-NAVY-OPENING.md), on magenta: midnight velvet
+        # drapes with white roses (gap 47-53 %, the outer 3 % left as key: cropped), a pearl
+        # brooch with a navy centre, nine loose pieces. The pack's own magenta keying.
+        'opening': {
+            'curtain': ('opening-curtain.jpg', (188, 31, 127), (26, 64), 2, (0.40, 0.60), (0.03, 0, 0.97, 1)),
+            'seal': ('opening-seal.jpg', (195, 42, 134), 512, (26, 64), 2),
+            'scatter': ('scatter-sheet.jpg', (196, 36, 132), 256, (26, 64), 2),
+            'despill': False, 'edge_fill': True, 'spill': (8, 24),
+        },
     },
     'palembang': {
         # Cut-outs on cobalt (~#2444BB delivered); the ornament (maroon, red, gold, ivory,
@@ -917,16 +941,29 @@ def key(img, bg, ramp, close, fill=False, despill=False, edge_fill=False, spill=
 def build_opening(cfg, src, out):
     """Opening art: a curtain cut into halves at its gap, a seal, a 3x3 scatter sheet."""
     written, info = [], {}
+    # Key settings: blue despill and edge fill by default (cobalt keys); a pack on another
+    # key gives its own ('despill', 'edge_fill', 'spill'), as for its other cut-outs.
+    kk = (cfg.get('despill', True), cfg.get('edge_fill', True), cfg.get('spill', (14, 40)))
     if 'curtain' in cfg:
-        master, bg, ramp, close, (g0, g1) = cfg['curtain']
-        cut = key(Image.open(src / master).convert('RGB'), bg, ramp, close, False, True, True)
+        master, bg, ramp, close, (g0, g1), *crop = cfg['curtain']
+        raw = Image.open(src / master).convert('RGB')
+        if crop:   # (x0, y0, x1, y1) fractions: drop key left along the outer edges
+            x0, y0, x1, y1 = crop[0]
+            raw = raw.crop((round(x0 * raw.width), round(y0 * raw.height), round(x1 * raw.width), round(y1 * raw.height)))
+        cut = key(raw, bg, ramp, close, False, *kk)
         a = np.asarray(cut).astype(np.float32)
         alpha = a[..., 3] / 255
         h, w = alpha.shape
         # the seam: within the gap range, the column the art covers least (the valance
         # runs across the top, so the gap is never fully empty)
         lo, hi = round(g0 * w), round(g1 * w)
-        seam = lo + int(np.argmin((alpha[:, lo:hi] > 0.5).sum(0)))
+        cov = (alpha[:, lo:hi] > 0.5).sum(0)
+        # the middle of the widest run of the least-covered columns, so a wide gap is
+        # shared evenly between the halves
+        best = np.flatnonzero(cov == cov.min())
+        runs = np.split(best, np.flatnonzero(np.diff(best) > 1) + 1)
+        run = max(runs, key=len)
+        seam = lo + int(run[len(run) // 2])
         feather = 4
         ramp_l = np.clip((seam + feather - np.arange(w)) / (2 * feather), 0, 1)
         for side, keep, box in (('l', ramp_l, (0, 0, seam + feather, h)),
@@ -940,7 +977,7 @@ def build_opening(cfg, src, out):
         info['seam'] = round(seam / w, 4)
     if 'seal' in cfg:
         master, bg, width, ramp, close = cfg['seal']
-        img = resize_w(trim(key(Image.open(src / master).convert('RGB'), bg, ramp, close, False, True, True)), width)
+        img = resize_w(trim(key(Image.open(src / master).convert('RGB'), bg, ramp, close, False, *kk)), width)
         written += save_all(img, out, 'opening-seal', ('avif', 'webp'))
         info['opening-seal'] = img.size
     if 'scatter' in cfg:
@@ -949,7 +986,7 @@ def build_opening(cfg, src, out):
         cw, ch = raw.width // 3, raw.height // 3
         for i in range(9):
             x, y = (i % 3) * cw, (i // 3) * ch
-            piece = trim(key(raw.crop((x, y, x + cw, y + ch)), bg, ramp, close, False, True, True))
+            piece = trim(key(raw.crop((x, y, x + cw, y + ch)), bg, ramp, close, False, *kk))
             piece.thumbnail((size, size), Image.LANCZOS)
             written += save_all(piece, out, f'scatter-{i + 1}', ('avif', 'webp'))
             info[f'scatter-{i + 1}'] = piece.size
