@@ -57,12 +57,12 @@ map $uri $html_cache {
 }
 
 # Content Security Policy for the SPA. Sources: pack fonts and art are
-# same-origin; Google Fonts (index.html); uploads on MEDIA_DOMAIN; Google Maps
+# same-origin (fonts are self-hosted); uploads on MEDIA_DOMAIN; Google Maps
 # and YouTube embeds (MapsSection, LiveStreamSection); Sentry ingest; the
 # "Masuk dengan Google" button (accounts.google.com/gsi: script, style, frame).
 # Phase 3: add the payment provider's script/frame/connect origins here.
 map $host $csp_policy {
-    default "default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://${MEDIA_DOMAIN}; media-src 'self' blob: https://${MEDIA_DOMAIN}; connect-src 'self' https://accounts.google.com/gsi/ https://*.ingest.sentry.io https://*.ingest.us.sentry.io https://*.ingest.de.sentry.io; frame-src 'self' https://accounts.google.com/gsi/ https://www.google.com https://maps.google.com https://www.youtube.com https://www.youtube-nocookie.com; worker-src 'self' blob:; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'; report-uri /api/csp-report/";
+    default "default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; font-src 'self' data:; img-src 'self' data: blob: https://${MEDIA_DOMAIN}; media-src 'self' blob: https://${MEDIA_DOMAIN}; connect-src 'self' https://accounts.google.com/gsi/ https://*.ingest.sentry.io https://*.ingest.us.sentry.io https://*.ingest.de.sentry.io; frame-src 'self' https://accounts.google.com/gsi/ https://www.google.com https://maps.google.com https://www.youtube.com https://www.youtube-nocookie.com; worker-src 'self' blob:; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'; report-uri /api/csp-report/";
 }
 map "${CSP_MODE}" $csp_enforce {
     default    "";

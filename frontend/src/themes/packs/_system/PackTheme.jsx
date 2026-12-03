@@ -57,7 +57,9 @@ function PackSection({ children, tone, edge, prop }) {
 }
 
 export default function PackTheme({ entry, pack, invitation, guestName, preview }) {
-  const ctx = useMemo(() => ({ entry, pack, invitation }), [entry, pack, invitation])
+  // `covered`: the cover shows first (never in the editor's preview), so the
+  // page's art loads behind it and can wait for the cover painting.
+  const ctx = useMemo(() => ({ entry, pack, invitation, covered: !preview }), [entry, pack, invitation, preview])
   const m = pack.manifest
   const couple = invitation.couple || {}
   const primary = primaryEvent(invitation.events)

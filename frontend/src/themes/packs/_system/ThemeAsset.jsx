@@ -9,7 +9,7 @@ const DESKTOP = '(min-aspect-ratio: 1/1)'
 export default function ThemeAsset({ slot, className = '' }) {
   const ctx = usePack()
   if (!ctx) return null
-  const { pack, invitation } = ctx
+  const { pack, invitation, covered } = ctx
   const slots = pack.manifest.slots || {}
 
   // corner-br may reuse corner-tl rotated 180° ("mirror": true on corner-tl).
@@ -66,6 +66,10 @@ export default function ThemeAsset({ slot, className = '' }) {
           height={spec.height}
           alt=""
           loading={spec.priority ? 'eager' : 'lazy'}
+          // The cover painting is the first thing a guest sees. The page behind
+          // the cover counts as "in view" for the browser, which would raise its
+          // art to the same priority; asking low keeps it behind the cover.
+          fetchpriority={slot === 'cover-bg' ? 'high' : covered && !spec.priority ? 'low' : undefined}
           decoding="async"
         />
       </picture>
