@@ -204,10 +204,10 @@ In development, add `?slots=1` to any invitation URL. Every slot is outlined and
 Every opening shares one contract (`useOpeningGate`), the same one the legacy cover follows: the page is scroll-locked (`body.cover-open`) and the open button focused until the guest opens it; opening dispatches `invitation:open` **synchronously inside the click** (that's what lets background music start under browser autoplay rules); `?preview=1` (editor preview) skips it; a tap anywhere skips to the end; `prefers-reduced-motion` shows the end state immediately. In development `?openingAt=0.5` pins the animation at 50 % for screenshots.
 
 **Veils** (`opening.veil`, prompts/openings). Something closed in front of the cover that opens before it: each culture gets its own. `curtain` (`openings/CurtainVeil.jsx`, `_base/veil.css`; first on Merah Anggur) is a curtain of flowers in two halves (`opening-curtain-l` / `-r`, cut at the painting's centre gap by `build_pack_art.py --opening-only <pack>`), held at the seam by a wax seal (`opening-seal`) with the couple's initials set on it, and a burst of loose flowers (`scatter`, nine frames, 24 pieces) as the halves part.
-- It plays once per invitation per phone (`localStorage vv-veil:<slug>`); later visits get the cover's own opening only.
+- It plays on every visit (the owner's choice, December 2026); its art is cached after the first.
 - While its pictures decode it is invisible and the cover waits (`data-held` pauses the cover's animations); if they aren't decoded in 0.9 s the guest gets the plain opening.
 - The cover starts behind it as the halves part (800 ms) and the veil is gone (2.7 s) before the cover is `done`, so the cover's end state, and its baselines, don't change.
-- A tap skips it (and marks it seen); reduced motion and `?openingAt` leave it out. In development `?veil=1` plays it again and `?veil=0` leaves it out.
+- A tap skips it; reduced motion and `?openingAt` leave it out. In development `?veil=0` leaves it out.
 - `gate` (same component, `data-kind="gate"`): rigid panels slide straight apart, with no stir, swing or skew; same
   pieces and timings. Live: Lamming Zamrud, Lengkung Pasir (with `scatter.count: 12`).
 - `doors`: each half turns on its outer edge toward the guest and is gone once edge-on. Live: Jepun Prada, Gorga Ulos,
