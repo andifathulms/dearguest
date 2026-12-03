@@ -209,7 +209,10 @@ Every opening shares one contract (`useOpeningGate`), the same one the legacy co
 - The cover starts behind it as the halves part (800 ms) and the veil is gone (2.7 s) before the cover is `done`, so the cover's end state, and its baselines, don't change.
 - A tap skips it (and marks it seen); reduced motion and `?openingAt` leave it out. In development `?veil=1` plays it again and `?veil=0` leaves it out.
 - `gate` (same component, `data-kind="gate"`): rigid panels slide straight apart, with no stir, swing or skew; same
-  pieces and timings. Live: Lamming Zamrud. `doors` (hinged on the outer edges) isn't built yet.
+  pieces and timings. Live: Lamming Zamrud, Lengkung Pasir (with `scatter.count: 12`).
+- `doors`: each half turns on its outer edge toward the guest and is gone once edge-on. Live: Jepun Prada, Gorga Ulos,
+  Kembang Kelapa.
+- `--pk-veil-ink` (tokens.css) sets the initials' colour on the clasp: pale gold by default, dark on a light centre.
 - No `filter` in veil animations: an animated blur on the flying pieces crashed WebKit.
 - Weight: about 200 KB of AVIF for the whole set (the curtain halves at AVIF quality 38).
 
