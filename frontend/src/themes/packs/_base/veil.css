@@ -1,0 +1,125 @@
+/* The `curtain` veil (CurtainVeil.jsx): in front of the cover, above its text.
+   Times in ms from the start of `play`; VEIL_PART_AT (800) and VEIL_END (2700)
+   in CurtainVeil.jsx must match.
+     0-300     the seal settles on the seam; the curtain stirs
+     600-1100  the seal lifts toward the guest
+     800-2300  the halves draw apart and swing back, the lower strands lagging
+     860-2600  the scatter: loose flowers burst from the seam, a few drift down
+   Taps go through to the opening (it skips), so nothing here takes pointer events.
+   No `filter` anywhere: an animated blur on the flying pieces crashed WebKit (the
+   visual suite's Safari engine), so the pieces fade and grow instead. */
+
+.pk-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+  perspective: 1100px;
+  overflow: hidden;
+}
+/* While its pictures decode it is invisible, and the cover waits behind it. */
+.pk-veil[data-veil='wait'] { visibility: hidden; }
+
+.pk-veil-half {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 54%;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+.pk-veil-half img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.pk-veil-half--l { left: 0; transform-origin: 0 0; }
+.pk-veil-half--l img { object-position: 100% 0; }
+.pk-veil-half--r { right: 0; transform-origin: 100% 0; }
+.pk-veil-half--r img { object-position: 0 0; }
+
+.pk-veil[data-veil='play'] .pk-veil-half--l { animation: pk-veil-l 2300ms cubic-bezier(0.62, 0, 0.3, 1) both; }
+.pk-veil[data-veil='play'] .pk-veil-half--r { animation: pk-veil-r 2300ms cubic-bezier(0.62, 0, 0.3, 1) both; }
+@keyframes pk-veil-l {
+  0%    { transform: none; }
+  17%   { transform: skewX(0.7deg); }
+  34.8% { transform: none; }
+  52%   { transform: translateX(-16%) rotateY(7deg) skewX(-2.5deg); }
+  100%  { transform: translateX(-106%) rotateY(24deg) skewX(-5deg); }
+}
+@keyframes pk-veil-r {
+  0%    { transform: none; }
+  17%   { transform: skewX(-0.7deg); }
+  34.8% { transform: none; }
+  52%   { transform: translateX(16%) rotateY(-7deg) skewX(2.5deg); }
+  100%  { transform: translateX(106%) rotateY(-24deg) skewX(5deg); }
+}
+
+/* The seal and the couple's initials, on the seam a little above the middle. */
+.pk-veil-seal {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: min(42vw, 42vh, 220px);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+}
+.pk-veil-seal-wax, .pk-veil-seal-wax img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.pk-veil-seal-wax { position: absolute; inset: 0; }
+.pk-veil-initials {
+  position: relative;
+  margin-top: -4%;
+  font-family: var(--dg-font-script);
+  font-size: min(10.5vw, 10.5vh, 56px);
+  line-height: 1;
+  color: #e6c886;
+  /* pressed into the wax: dark above, light below */
+  text-shadow: 0 -1px 0 rgba(40, 6, 12, 0.7), 0 1px 0 rgba(255, 228, 170, 0.35);
+}
+.pk-veil-amp { font-size: 0.6em; margin: 0 0.06em; }
+.pk-veil[data-veil='play'] .pk-veil-seal { animation: pk-veil-seal 1100ms cubic-bezier(0.4, 0, 0.6, 1) both; }
+@keyframes pk-veil-seal {
+  0%   { opacity: 0; transform: translate(-50%, -50%) scale(0.86); }
+  27%  { opacity: 1; transform: translate(-50%, -50%); }
+  55%  { opacity: 1; transform: translate(-50%, -50%); }
+  100% { opacity: 0; transform: translate(-50%, -62%) scale(1.28); }
+}
+
+/* The scatter: from the seam out past the guest (or, for a few, slowly down). */
+.pk-veil-scatter { position: absolute; inset: 0; }
+.pk-veil-piece {
+  position: absolute;
+  left: 50%;
+  opacity: 0;
+  translate: -50% -50%;
+  will-change: transform, opacity;
+}
+.pk-veil-piece img { display: block; width: 100%; height: auto; }
+.pk-veil[data-veil='play'] .pk-veil-piece {
+  animation: pk-veil-fly var(--dur) cubic-bezier(0.2, 0.6, 0.35, 1) var(--delay) both;
+}
+.pk-veil[data-veil='play'] .pk-veil-piece--drift {
+  animation: pk-veil-drift var(--dur) cubic-bezier(0.3, 0.2, 0.5, 1) var(--delay) both;
+}
+@keyframes pk-veil-fly {
+  0%   { opacity: 0; transform: translate(0, 0) rotate(0) scale(0.35); }
+  12%  { opacity: 1; }
+  70%  { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--rot)) scale(var(--grow)); }
+}
+@keyframes pk-veil-drift {
+  0%   { opacity: 0; transform: translate(0, 0) rotate(0) scale(0.5); }
+  15%  { opacity: 1; }
+  80%  { opacity: 0.95; }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--rot)) scale(var(--grow)); }
+}
+
+/* The cover's own opening waits while the veil is closed (Opening.jsx: data-held). */
+.pk-opening[data-held] .pk-cover,
+.pk-opening[data-held] .pk-cover *,
+.pk-opening[data-held] .pk-cover *::before,
+.pk-opening[data-held] .pk-cover *::after {
+  animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pk-veil { display: none; }
+}

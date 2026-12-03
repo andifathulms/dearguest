@@ -4,6 +4,8 @@ import { usePack } from '../ThemeContext.jsx'
 import { useOpeningGate, devOpeningOverrides } from './useOpeningGate.js'
 import { useCopy } from '../../../../copy/CopyContext.jsx'
 import CoverExit from './CoverExit.jsx'
+import CurtainVeil, { VEIL_END, VEIL_PART_AT, markVeilSeen, seenVeil, veilSlots } from './CurtainVeil.jsx'
+import '../../_base/veil.css'
 
 // Player-backed openings load only when a pack uses them.
 const LottieLayer = lazy(() => import('./LottieLayer.jsx'))
@@ -16,6 +18,9 @@ const DEFAULT_DURATION = 1600
 //   css          the cover's own elements animate by `preset` (_base/openings.css)
 //   lottie       the `opening` slot's Lottie file plays behind the cover content
 //   layered-svg  named layers of the `opening` slot's SVG animate by `preset`
+// A pack may also have a veil in front of the cover (opening.veil: 'curtain',
+// prompts/openings): it plays on a guest's first visit to the invitation on that
+// phone, holding the cover's own opening until it starts to part.
 // The intro plays once; a tap or key skips it to the end state; reduced motion
 // shows the end state at once. The open button (end state) opens the invitation;
 // the cover then leaves by the pack's motion.exit (CoverExit.jsx).
@@ -34,14 +39,34 @@ export default function Opening({ Cover, invitation, guestName }) {
   const [gone, setGone] = useState(false)
   const exit = reduced ? 'fade' : pack.manifest.motion?.exit || 'fade'
 
+  // The veil: 'wait' (its pictures decode, the cover holds), 'play', or 'off'.
+  const slots = veilSlots(pack.manifest.slots)
+  const [veil, setVeil] = useState(() => (
+    opening.veil === 'curtain' && slots && !reduced && pinnedAt === null && dev.veil !== '0'
+      && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+      && (dev.veil === '1' || !seenVeil(invitation.slug)) ? 'wait' : 'off'
+  ))
+  const [parted, setParted] = useState(false)
+  useEffect(() => {
+    if (veil !== 'play') return undefined
+    const part = setTimeout(() => setParted(true), VEIL_PART_AT)
+    const end = setTimeout(() => { markVeilSeen(invitation.slug); setVeil('off') }, VEIL_END)
+    return () => { clearTimeout(part); clearTimeout(end) }
+  }, [veil, invitation.slug])
+  const held = veil === 'wait' || (veil === 'play' && !parted)
+
   const finished = done || reduced
   useEffect(() => {
-    if (finished || pinnedAt !== null || type === 'lottie') return undefined
+    if (finished || pinnedAt !== null || type === 'lottie' || held) return undefined
     const t = setTimeout(() => setDone(true), duration)
     return () => clearTimeout(t)
-  }, [finished, pinnedAt, type, duration])
+  }, [finished, pinnedAt, type, duration, held])
 
   function skip() {
+    if (veil !== 'off') {
+      if (veil === 'play') markVeilSeen(invitation.slug)
+      setVeil('off')
+    }
     if (!finished && pinnedAt === null) setDone(true)
   }
 
@@ -79,6 +104,7 @@ export default function Opening({ Cover, invitation, guestName }) {
       data-opening-preset={preset}
       data-state={finished ? 'done' : 'playing'}
       data-pinned={pinnedAt !== null ? '' : undefined}
+      data-held={held ? '' : undefined}
       style={{ '--op-dur': `${duration}ms`, '--op-t': `${(pinnedAt ?? 0) * duration}ms` }}
       onPointerDown={skip}
       onKeyDown={skip}
@@ -92,6 +118,15 @@ export default function Opening({ Cover, invitation, guestName }) {
         <Suspense fallback={null}>
           <LayeredSvgLayer svg={src} preset={preset} duration={duration} pinnedAt={pinnedAt} finished={finished} />
         </Suspense>
+      )}
+      {veil !== 'off' && (
+        <CurtainVeil
+          slots={slots}
+          urls={pack.urls}
+          couple={invitation.couple}
+          state={veil}
+          onReady={ok => setVeil(ok ? 'play' : 'off')}
+        />
       )}
       <Cover
         invitation={invitation}
