@@ -2,6 +2,8 @@
    The page kraft is sampled from the paintings so art and page meet without a seam;
    the ink is the deep brown of the finest stems, the accent the dried-rose rust. */
 .pk-root[data-pack='rustic'] {
+  /* the opening's initials, burned into the pale wood slice: the deep stem brown */
+  --pk-veil-ink: var(--dg-ink);
   /* colour */
   --dg-bg: #ead6bc;
   --dg-bg-alt: rgba(74, 52, 36, 0.045);

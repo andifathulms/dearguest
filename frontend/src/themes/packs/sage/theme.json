@@ -43,7 +43,8 @@
     "closing-scene": {"src": "assets/closing-scene.webp", "avif": "assets/closing-scene.avif", "width": 768, "height": 1376, "calm": [0.32, 0.18, 0.92, 0.64]},
     "opening-curtain-l": { "src": "assets/opening-curtain-l.webp", "avif": "assets/opening-curtain-l.avif", "width": 335, "height": 1376 },
     "opening-curtain-r": { "src": "assets/opening-curtain-r.webp", "avif": "assets/opening-curtain-r.avif", "width": 341, "height": 1376 },
-    "opening-seal": { "src": "assets/opening-seal.webp", "avif": "assets/opening-seal.avif", "width": 512, "height": 518 }
+    "opening-seal": { "src": "assets/opening-seal.webp", "avif": "assets/opening-seal.avif", "width": 512, "height": 518 },
+    "scatter": { "frames": ["assets/scatter-1.webp", "assets/scatter-2.webp", "assets/scatter-3.webp", "assets/scatter-4.webp", "assets/scatter-5.webp", "assets/scatter-6.webp", "assets/scatter-7.webp", "assets/scatter-8.webp", "assets/scatter-9.webp"] }
   },
   "copyVariants": ["islam", "kristen", "katolik", "umum"],
   "eventTypes": ["akad", "pemberkatan", "sakramen", "resepsi", "adat", "ngunduh_mantu", "lainnya"],

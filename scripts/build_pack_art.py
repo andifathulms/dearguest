@@ -182,6 +182,8 @@ PACKS = {
         'opening': {
             'curtain': ('opening-curtain.jpg', (36, 72, 184), (26, 64), 2, (0.40, 0.60), (0.052, 0, 0.953, 1)),
             'seal': ('opening-seal.jpg', (36, 72, 184), 512, (26, 64), 2),
+            # repainted straight on the cobalt (scatter-sheet-v1 sat on paper cards)
+            'scatter': ('scatter-sheet.jpg', (37, 74, 181), 256, (26, 64), 2),
             'edge_fill': False,
         },
     },
@@ -389,6 +391,16 @@ PACKS = {
         'texture': ('texture.jpg', 512, 70),
         # the painted kraft is yellower than the paintings' paper (~#E9D5BB): match it
         'texture_tint': (233, 213, 187),
+        # Opening art (prompts/openings/PROMPT-RUSTIC-OPENING.md), the repaint: pampas walls tied
+        # with jute that meet over the top (cut down the middle there), a wood slice with jute, a
+        # rose and a plume. The scatter's lower third is a paler key (~#3356BA): within the ramp.
+        'opening': {
+            'curtain': ('opening-curtain.jpg', (42, 72, 183), (26, 64), 2, (0.40, 0.60), (0, 0, 1, 1)),
+            # the plume tips blend into the key: fade strokes bluer than green
+            'curtain_warm_hair': (1.0, -2, 16),
+            'seal': ('opening-seal.jpg', (39, 73, 179), 512, (26, 64), 2),
+            'scatter': ('scatter-sheet.jpg', (39, 72, 177), 256, (26, 64), 2),
+        },
     },
     'batak': {
         # Cut-outs on cobalt (~#2546BE delivered). The ornament has no blues -> despill, and
@@ -714,6 +726,8 @@ PACKS = {
         'opening': {
             'curtain': ('opening-curtain.jpg', (34, 71, 188), (26, 64), 2, (0.40, 0.60), (0.039, 0.025, 0.961, 0.978)),
             'seal': ('opening-seal.jpg', (34, 71, 188), 512, (26, 64), 2),
+            # repainted straight on the cobalt (scatter-sheet-v1 came as white-outlined stickers)
+            'scatter': ('scatter-sheet.jpg', (38, 73, 181), 256, (26, 64), 2),
         },
     },
     'betawi': {
@@ -1113,6 +1127,19 @@ def build_opening(cfg, src, out):
             a[..., 3] *= np.clip((np.linalg.norm(rgb - np.array(cfg['curtain_white']), axis=2) - 14) / 26, 0, 1)
             if cfg.get('curtain_no_warm'):   # a palette with no warm colours: the peach seams go
                 a[..., 3] *= np.clip(1 - (rgb[..., 0] - rgb[..., 2] - 12) / 18, 0, 1)
+        if 'curtain_warm_hair' in cfg:   # warm feathery art (pampas): hair tips blended with
+            # the key are opaque enough to count as art and show a violet fringe. Neither the
+            # pampas nor the eucalyptus has blue above its green, so strokes where it is are key:
+            # fade them, and give what is left the colour of the nearest true hair or leaf.
+            # (ratio, start, width): fade from blue - ratio * green = start, over width.
+            rgb = np.asarray(raw).astype(np.float32)
+            ratio, lo_, span = cfg['curtain_warm_hair']
+            blue = rgb[..., 2] - ratio * rgb[..., 1]
+            a[..., 3] *= np.clip(1 - (blue - lo_) / span, 0, 1)
+            warm = (blue < lo_) & (a[..., 3] > 240)
+            if warm.any():
+                _, (iy, ix) = ndi.distance_transform_edt(~warm, return_indices=True)
+                a[..., :3] = np.where(warm[..., None], a[..., :3], a[iy, ix, :3])
         alpha = a[..., 3] / 255
         h, w = alpha.shape
         # the seam: within the gap range, the column the art covers least (the valance
