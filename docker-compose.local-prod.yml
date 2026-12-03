@@ -3,23 +3,17 @@
 # What it can't stand in for: real DNS, Let's Encrypt, Cloudflare, R2, email
 # deliverability and real phones (LAUNCH-READINESS.md).
 services:
-  # Caps matching the production VPS (2 vCPU / 4 GB) for load tests.
+  # CPU caps matching the production VPS (2 vCPU) for load tests. Memory
+  # comes from docker-compose.prod.yml's mem_limit: Compose refuses a service
+  # that sets both mem_limit and deploy.resources.limits.memory.
   backend:
-    deploy:
-      resources:
-        limits: { cpus: "1.2", memory: 1536M }
+    cpus: 1.2
   db:
-    deploy:
-      resources:
-        limits: { cpus: "0.5", memory: 1024M }
+    cpus: 0.5
   redis:
-    deploy:
-      resources:
-        limits: { cpus: "0.1", memory: 256M }
+    cpus: 0.1
   nginx:
-    deploy:
-      resources:
-        limits: { cpus: "0.2", memory: 256M }
+    cpus: 0.2
     volumes:
       # Load tests only: simulated guests' addresses (see the file).
       - ./deploy/loadtest-realip.conf:/etc/nginx/conf.d/00-loadtest-realip.conf:ro
