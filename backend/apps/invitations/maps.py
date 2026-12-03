@@ -49,6 +49,19 @@ def _coords_from_url(url):
     return None
 
 
+def _pin_only(url):
+    """A link that carries nothing but a pin: `maps?q=lat,lng` (also query=, ll=)
+    or `maps/search/lat,lng`. Opened as is, the Maps app treats it as a search
+    and may show the nearest named place instead of the pin, while its
+    directions go to the pin. A place link (/place/, !3d…!4d…) names the place."""
+    if '/place/' in url or PLACE_PIN.search(url):
+        return False
+    if SEARCH_COORDS.search(url):
+        return True
+    params = parse_qs(urlparse(url).query)
+    return any(COORDS.match(v) for key in ('q', 'query', 'll') for v in params.get(key, []))
+
+
 def _is_maps_url(parsed):
     host = (parsed.hostname or '').lower()
     if host in ('maps.app.goo.gl', 'maps.google.com', 'maps.google.co.id'):
@@ -131,11 +144,14 @@ def _valid_link(event):
 
 def open_url(event):
     """Link for the "Buka Peta" button: the couple's own Maps link (it opens
-    the place card), else the coordinates, else a search for the venue."""
+    the place card), else the coordinates, else a search for the venue. A link
+    that is only a pin opens as the coordinates (Google's documented form, which
+    drops the pin there) so the guest sees the pin, not a nearby place."""
     link = _valid_link(event)
-    if link:
+    has_pin = event.lat is not None and event.lng is not None
+    if link and not (has_pin and _pin_only(link)):
         return link
-    if event.lat is not None and event.lng is not None:
+    if has_pin:
         return f'https://www.google.com/maps/search/?api=1&query={event.lat},{event.lng}'
     query = ', '.join(p for p in (event.venue_name, event.address) if p)
     return f'https://www.google.com/maps/search/?api=1&query={quote_plus(query)}' if query else ''

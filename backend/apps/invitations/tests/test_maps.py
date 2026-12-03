@@ -107,6 +107,22 @@ class EventMapsApiTests(APITestBase):
         self.assertEqual(ev['maps_url'], 'https://maps.app.goo.gl/AbCdEf123')
         self.assertTrue(ev['embed_url'].startswith('https://www.google.com/maps?q=Gedung+Graha'))
 
+    def test_a_pin_only_link_opens_as_the_coordinates(self):
+        # Opened as is, `maps?q=lat,lng` showed a nearby school instead of the
+        # couple's house in the Maps app; only its directions went to the pin.
+        for link in ('https://www.google.com/maps?q=-7.004889,107.635056',
+                     'https://www.google.com/maps/search/-7.004889,+107.635056'):
+            Event.objects.filter(invitation=self.inv).delete()
+            self.assertEqual(self.add(link).status_code, 201)
+            ev = self.client.get(f'/api/invitations/{self.inv.slug}/').data['events'][0]
+            self.assertEqual(ev['maps_url'], 'https://www.google.com/maps/search/?api=1&query=-7.004889,107.635056', link)
+
+    def test_a_place_link_still_opens_the_place(self):
+        link = 'https://www.google.com/maps/place/Gedung+Graha/@-7.78,110.40,17z/data=!3d-7.782146!4d110.402654'
+        self.add(link)
+        ev = self.client.get(f'/api/invitations/{self.inv.slug}/').data['events'][0]
+        self.assertEqual(ev['maps_url'], link)
+
     def test_embed_code_is_refused_with_a_clear_message(self):
         res = self.add('<iframe src="https://www.google.com/maps/embed?pb=x"></iframe>')
         self.assertEqual(res.status_code, 400)
