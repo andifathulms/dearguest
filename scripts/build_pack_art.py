@@ -176,6 +176,14 @@ PACKS = {
         'props': ('props-sheet.jpg', (36, 71, 198), 360, (26, 64), 2, ('prop-1', 'prop-2', 'prop-3', 'prop-4')),
         'sprites': ('petals-sheet.jpg', (39, 72, 188), 'petal', 96, (26, 64), (3, 3, 2, 2, 1, 2), False),
         'texture': ('texture.jpg', 512, 70),
+        # Opening art (prompts/openings/PROMPT-SAGE-OPENING.md): white garden gates with eucalyptus
+        # and roses (key at the sides: cropped; the greenery over the top stays a cut-out), a
+        # white ribbon rosette. The scatter came painted on paper cards (scatter-sheet-v1).
+        'opening': {
+            'curtain': ('opening-curtain.jpg', (36, 72, 184), (26, 64), 2, (0.40, 0.60), (0.052, 0, 0.953, 1)),
+            'seal': ('opening-seal.jpg', (36, 72, 184), 512, (26, 64), 2),
+            'edge_fill': False,
+        },
     },
     'bugis': {
         # Cut-outs on cobalt (~#2144B8 delivered). No blues in the palette -> despill.
@@ -325,6 +333,14 @@ PACKS = {
         'sprites': ('petals-sheet.jpg', (203, 31, 133), 'petal', 96, (26, 64), (2, 3, 2, 3, 2, 2), False),
         'sprites_crop': (0, 0, 1, 0.57),
         'texture': ('texture.jpg', 512, 70),
+        # Opening art (prompts/openings/PROMPT-SUNDA-OPENING.md), on magenta: mega mendung clouds
+        # with strings of jasmine, a gold medallion with an indigo centre. The scatter came as
+        # white-outlined stickers (scatter-sheet-v1): none until it's repainted.
+        'opening': {
+            'curtain': ('opening-curtain.jpg', (188, 30, 126), (26, 64), 2, (0.40, 0.60)),
+            'seal': ('opening-seal.jpg', (196, 30, 132), 512, (26, 64), 2),
+            'despill': 'magenta', 'edge_fill': False,
+        },
     },
     'rustic': {
         # Cut-outs on cobalt (~#2344BD delivered); the palette has no blues -> despill.
@@ -642,6 +658,13 @@ PACKS = {
         'props': ('props-sheet.jpg', (39, 70, 183), 360, (26, 64), 2, ('prop-1', 'prop-2', 'prop-3', 'prop-4')),
         'sprites': ('petals-sheet.jpg', (37, 73, 193), 'petal', 96, (26, 64), (2, 2, 2, 2, 2, 2), False),
         'texture': ('texture.jpg', 512, 70),
+        # Opening art (prompts/openings/PROMPT-PALEMBANG-OPENING.md): two carved gold-on-maroon
+        # lacquer screens (a gate, solid), a gold medallion with a maroon centre, nine pieces.
+        'opening': {
+            'curtain': ('opening-curtain.jpg', (41, 70, 191), (26, 64), 2, (0.40, 0.60)),
+            'seal': ('opening-seal.jpg', (38, 70, 190), 512, (26, 64), 2),
+            'scatter': ('scatter-sheet.jpg', (38, 70, 190), 256, (26, 64), 2),
+        },
     },
     'tropis': {
         # Cut-outs on cobalt (~#2444BA delivered); greens, white, blush, coral and gold
@@ -684,6 +707,13 @@ PACKS = {
         'sprites': ('petals-sheet.jpg', (36, 67, 189), 'petal', 96, (26, 64), (2, 2, 2, 2, 2, 2), False),
         # no painted texture was delivered: warm white paper, the paintings' own
         'texture_synth': {'size': 512, 'rgb': (252, 251, 246), 'grain': 1.3, 'weave': 0, 'mottle': 0.5},
+        # Opening art (prompts/openings/PROMPT-TROPIS-OPENING.md): monstera, banana and orchids in
+        # two masses (a white frame round the picture: cropped), a woven rattan disc. The scatter
+        # came as white-outlined stickers (scatter-sheet-v1): none until it's repainted.
+        'opening': {
+            'curtain': ('opening-curtain.jpg', (34, 71, 188), (26, 64), 2, (0.40, 0.60), (0.039, 0.025, 0.961, 0.978)),
+            'seal': ('opening-seal.jpg', (34, 71, 188), 512, (26, 64), 2),
+        },
     },
     'betawi': {
         # Cut-outs on cobalt (~#1E46BE delivered); jade, red, cerise, marigold and gold have
