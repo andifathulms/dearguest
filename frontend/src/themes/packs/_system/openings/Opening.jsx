@@ -12,6 +12,8 @@ const LottieLayer = lazy(() => import('./LottieLayer.jsx'))
 const LayeredSvgLayer = lazy(() => import('./LayeredSvgLayer.jsx'))
 
 const DEFAULT_DURATION = 1600
+// opening.veil kinds the veil plays (CurtainVeil.jsx); scripts/check_themes.py VEILS.
+const VEILS = ['curtain', 'gate']
 
 // The cover gate for packs. theme.json → opening: { type, preset, durationMs }.
 //   none         static cover
@@ -42,7 +44,7 @@ export default function Opening({ Cover, invitation, guestName }) {
   // The veil: 'wait' (its pictures decode, the cover holds), 'play', or 'off'.
   const slots = veilSlots(pack.manifest.slots)
   const [veil, setVeil] = useState(() => (
-    opening.veil === 'curtain' && slots && !reduced && pinnedAt === null && dev.veil !== '0'
+    VEILS.includes(opening.veil) && slots && !reduced && pinnedAt === null && dev.veil !== '0'
       && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
       && (dev.veil === '1' || !seenVeil(invitation.slug)) ? 'wait' : 'off'
   ))
@@ -125,6 +127,7 @@ export default function Opening({ Cover, invitation, guestName }) {
           urls={pack.urls}
           couple={invitation.couple}
           state={veil}
+          kind={opening.veil}
           onReady={ok => setVeil(ok ? 'play' : 'off')}
         />
       )}

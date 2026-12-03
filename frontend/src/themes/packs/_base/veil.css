@@ -51,6 +51,13 @@
   100%  { transform: translateX(106%) rotateY(-24deg) skewX(5deg); }
 }
 
+/* gate: rigid panels (walasuji, lacquer screens, plaster) slide straight apart,
+   with no stir, swing or skew; the same timing as the curtain. */
+.pk-veil[data-kind='gate'][data-veil='play'] .pk-veil-half--l { animation: pk-veil-gate-l 2300ms cubic-bezier(0.65, 0, 0.3, 1) both; }
+.pk-veil[data-kind='gate'][data-veil='play'] .pk-veil-half--r { animation: pk-veil-gate-r 2300ms cubic-bezier(0.65, 0, 0.3, 1) both; }
+@keyframes pk-veil-gate-l { 0%, 34.8% { transform: none; } 100% { transform: translateX(-104%); } }
+@keyframes pk-veil-gate-r { 0%, 34.8% { transform: none; } 100% { transform: translateX(104%); } }
+
 /* The seal and the couple's initials, on the seam a little above the middle. */
 .pk-veil-seal {
   position: absolute;

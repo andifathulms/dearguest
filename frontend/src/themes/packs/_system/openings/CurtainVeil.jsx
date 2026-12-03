@@ -65,7 +65,9 @@ function Img({ spec, urls, className, imgRef, style }) {
 }
 
 // state: 'wait' (hidden while its images decode, then onReady(ok)) or 'play'.
-export default function CurtainVeil({ slots, urls, couple, state, onReady }) {
+// kind: 'curtain' (soft halves that stir, swing back and lag) or 'gate' (rigid panels
+// that slide straight apart); same pieces and timings (_base/veil.css).
+export default function CurtainVeil({ slots, urls, couple, state, onReady, kind = 'curtain' }) {
   const imgs = useRef([])
   const [a, b] = orderedNames(couple).map(n => (n || '').trim().charAt(0).toUpperCase())
 
@@ -83,7 +85,7 @@ export default function CurtainVeil({ slots, urls, couple, state, onReady }) {
 
   const ref = i => el => { imgs.current[i] = el }
   return (
-    <div className="pk-veil" data-veil={state} aria-hidden="true">
+    <div className="pk-veil" data-veil={state} data-kind={kind} aria-hidden="true">
       <Img spec={slots.l} urls={urls} className="pk-veil-half pk-veil-half--l" imgRef={ref(0)} />
       <Img spec={slots.r} urls={urls} className="pk-veil-half pk-veil-half--r" imgRef={ref(1)} />
       <div className="pk-veil-scatter">
