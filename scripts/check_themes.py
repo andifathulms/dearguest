@@ -58,10 +58,14 @@ SLOTS = {
     'section-edge', 'section-garland', 'monogram-wreath', 'card-corner',
     # scene art (prompts/scenes)
     'scene-interlude', 'closing-scene', 'attire-bride', 'attire-groom', 'prop-1', 'prop-2', 'prop-3', 'prop-4',
+    # opening art (prompts/openings)
+    'opening-curtain-l', 'opening-curtain-r', 'opening-seal', 'scatter',
 }
 LAYOUTS = {'framed-card', 'full-bleed', 'arch', 'painted'}
 HEROES = {'photo', 'framed'}
 OPENINGS = {'none', 'css', 'lottie', 'layered-svg'}
+VEILS = {'curtain'}   # theme.json → opening.veil (CurtainVeil.jsx)
+VEIL_SLOTS = {'curtain': ('opening-curtain-l', 'opening-curtain-r', 'opening-seal')}
 # theme.json → motion (keep in step with frontend/src/themes/packs/_system/motion.js)
 EXITS = {'fade', 'doors', 'curtain', 'gate', 'part', 'bloom'}
 SIGNATURES = {'drift', 'sway', 'shimmer', 'breathe'}
@@ -230,6 +234,13 @@ def check_pack(t):
             check_og(t, d, manifest)
         if (manifest.get('opening') or {}).get('type') not in OPENINGS:
             err(f'{t["id"]}: theme.json opening.type must be one of {sorted(OPENINGS)}')
+        veil = (manifest.get('opening') or {}).get('veil')
+        if veil is not None:
+            if veil not in VEILS:
+                err(f'{t["id"]}: theme.json opening.veil must be one of {sorted(VEILS)}')
+            for slot in VEIL_SLOTS.get(veil, ()):
+                if slot not in (manifest.get('slots') or {}):
+                    err(f'{t["id"]}: opening.veil "{veil}" needs the "{slot}" slot')
         motion = manifest.get('motion')
         if not isinstance(motion, dict):
             err(f'{t["id"]}: theme.json has no "motion" block (exit + signature, docs/theme-packs.md §9)')

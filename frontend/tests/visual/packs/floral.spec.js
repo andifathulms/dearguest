@@ -68,3 +68,36 @@ test('no horizontal scroll, no emoji', async ({ page }) => {
   expect(text).not.toMatch(/\p{Extended_Pictographic}/u)
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true)
 })
+
+test('first visit: the curtain of flowers parts before the cover settles; then never again', async ({ page }) => {
+  await page.goto(PAGE)
+  const veil = page.locator('.pk-veil')
+  await expect(veil).toHaveAttribute('data-veil', 'play', { timeout: 10_000 })
+  // the couple's initials sit on the seal; the cover waits behind the closed curtain
+  await expect(page.locator('.pk-veil-initials')).toHaveText(/^\S&\S$/)
+  await expect(page.locator('.pk-opening')).toHaveAttribute('data-held', '')
+  await expect(page.locator('.pk-veil-piece')).toHaveCount(24)
+  expect(await veil.evaluate(el => getComputedStyle(el).pointerEvents)).toBe('none')
+  // gone before the cover is ready, so the cover's own end state (and its baseline) is unchanged
+  await expect(page.locator('.pk-opening')).toHaveAttribute('data-state', 'done', { timeout: 10_000 })
+  await expect(veil).toHaveCount(0)
+
+  await page.reload()
+  await expect(page.locator('.pk-opening')).toHaveAttribute('data-state', 'done', { timeout: 10_000 })
+  await expect(page.locator('.pk-veil')).toHaveCount(0)
+  expect(await page.locator('.pk-opening').getAttribute('data-held')).toBeNull()
+})
+
+test('a tap skips the curtain; reduced motion leaves it out', async ({ page }) => {
+  await page.goto(PAGE)
+  await expect(page.locator('.pk-veil')).toHaveAttribute('data-veil', 'play', { timeout: 10_000 })
+  await page.locator('.pk-opening').dispatchEvent('pointerdown')
+  await expect(page.locator('.pk-veil')).toHaveCount(0)
+  await expect(page.locator('.pk-opening')).toHaveAttribute('data-state', 'done')
+
+  await page.evaluate(() => localStorage.clear())
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.reload()
+  await expect(page.locator('.pk-opening')).toHaveAttribute('data-state', 'done', { timeout: 10_000 })
+  await expect(page.locator('.pk-veil')).toHaveCount(0)
+})
