@@ -208,6 +208,8 @@ Every opening shares one contract (`useOpeningGate`), the same one the legacy co
 - While its pictures decode it is invisible and the cover waits (`data-held` pauses the cover's animations); if they aren't decoded in 0.9 s the guest gets the plain opening.
 - The cover starts behind it as the halves part (800 ms) and the veil is gone (2.7 s) before the cover is `done`, so the cover's end state, and its baselines, don't change.
 - A tap skips it (and marks it seen); reduced motion and `?openingAt` leave it out. In development `?veil=1` plays it again and `?veil=0` leaves it out.
+- `gate` (same component, `data-kind="gate"`): rigid panels slide straight apart, with no stir, swing or skew; same
+  pieces and timings. Live: Lamming Zamrud. `doors` (hinged on the outer edges) isn't built yet.
 - No `filter` in veil animations: an animated blur on the flying pieces crashed WebKit.
 - Weight: about 200 KB of AVIF for the whole set (the curtain halves at AVIF quality 38).
 
