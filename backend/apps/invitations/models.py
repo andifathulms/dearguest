@@ -643,13 +643,28 @@ class Testimonial(models.Model):
     """A couple's quote on the landing page. Only published ones are shown.
 
     Publish real quotes only, with the couple's consent: a made-up testimonial on
-    a commercial page misleads buyers. `seed_marketing --sample-testimonials`
-    creates placeholders for local development; they are unpublished unless the
-    command is told otherwise."""
+    a commercial page misleads buyers. A real couple's row can't be published
+    without `consented_at`, and their photo and invitation link are theirs to give
+    too. `seed_marketing --sample-testimonials` creates placeholders for local
+    development; they are unpublished unless the command is told otherwise.
+
+    Picked in backoffice → Testimoni from the couple's invitation, which gives the
+    wedding month, the theme when none is set, and, with `show_invitation`, a link
+    to the live invitation (only while guests can open it)."""
     names = models.CharField(max_length=80, help_text='e.g. "Rani & Dimas"')
     city = models.CharField(max_length=60, blank=True)
     theme = models.CharField(max_length=30, blank=True, help_text='Theme id they used (shows its cover).')
     quote = models.TextField(max_length=400)
+    invitation = models.ForeignKey('Invitation', on_delete=models.SET_NULL, null=True, blank=True,
+                                   related_name='testimonials')
+    photo = SafeImageField(upload_to='testimonials/', validators=[validate_image_upload], blank=True,
+                           help_text="The couple's own photo, shown in an oval frame. Only with their consent.")
+    consented_at = models.DateField(null=True, blank=True,
+                                    help_text='When the couple agreed to be shown. Needed to publish a real couple.')
+    consent_note = models.CharField(max_length=200, blank=True, help_text='How they agreed, e.g. "lewat WhatsApp".')
+    show_invitation = models.BooleanField(
+        default=False, help_text='Link to their live invitation. Visitors then see all of it, gift accounts and '
+                                 'venue included, so only when the couple agreed to that too.')
     is_published = models.BooleanField(default=False)
     is_sample = models.BooleanField(default=False, help_text='Placeholder text, not a real couple. Replace before launch.')
     order = models.PositiveIntegerField(default=0)
@@ -661,6 +676,13 @@ class Testimonial(models.Model):
         from . import themes
         if self.theme:
             themes.validate_registered_theme(self.theme)
+        errors = {}
+        if self.is_published and not self.is_sample and not self.consented_at:
+            errors['consented_at'] = 'Catat kapan pasangan setuju sebelum menampilkannya.'
+        if self.show_invitation and not self.invitation_id:
+            errors['show_invitation'] = 'Pilih undangannya dulu.'
+        if errors:
+            raise ValidationError(errors)
 
     def __str__(self):
         return self.names

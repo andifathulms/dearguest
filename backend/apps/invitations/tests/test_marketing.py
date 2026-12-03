@@ -33,7 +33,7 @@ class MarketingEndpointTests(TestCase):
         self.assertIsNone(premium['compare_at_price'])
 
     def test_only_published_testimonials_with_theme_name(self):
-        Testimonial.objects.create(names='A & B', quote='Bagus', theme='sage', is_published=True)
+        Testimonial.objects.create(names='A & B', quote='Bagus', theme='sage', is_published=True, is_sample=True)
         Testimonial.objects.create(names='C & D', quote='Draft', is_published=False)
         Testimonial.objects.create(names='E & F', quote='Old theme', theme='no-such-theme', is_published=True)
         rows = self.client.get(self.url).json()['testimonials']

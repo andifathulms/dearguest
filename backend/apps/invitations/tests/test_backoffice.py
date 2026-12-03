@@ -19,6 +19,7 @@ from rest_framework.test import APIClient
 from apps.invitations import activity, funnel, themes
 from apps.invitations.models import (
     AbuseReport, ActivityEvent, Coupon, CoupleProfile, Event, Guest, Invitation, Payment, RSVP,
+    Testimonial,
 )
 from apps.invitations.retention import delete_invitation
 from apps.invitations.staff_urls import urlpatterns as STAFF_PATTERNS
@@ -557,6 +558,74 @@ class PaymentBadgeTests(StaffBase):
         self.as_helper()
         res = self.client.post('/api/staff/payment-badges/', {'name': 'BCA', 'logo': png_upload()}, format='multipart')
         self.assertEqual(res.status_code, 403)
+
+
+class TestimonialShowcaseTests(StaffBase):
+    """Backoffice → Testimoni: real couples on the landing page, with consent."""
+
+    def test_owner_picks_a_couple_and_the_landing_page_shows_them(self):
+        from .base import png_upload
+        inv = self.make_invitation(active=True)
+        self.as_owner()
+        res = self.client.post('/api/staff/testimonials/', {
+            'names': 'Rani & Dimas', 'quote': 'Tamu kami bilang undangannya cantik.', 'city': 'Makassar',
+            'invitation': inv.pk, 'photo': png_upload(), 'consented_at': '2026-12-03',
+            'consent_note': 'lewat WhatsApp', 'show_invitation': 'true', 'is_published': 'true',
+        }, format='multipart')
+        self.assertEqual(res.status_code, 201, res.data)
+        self.assertEqual(res.data['invitation']['slug'], inv.slug)
+        row = self.client.get('/api/site/marketing/').json()['testimonials'][0]
+        self.assertEqual(row['names'], 'Rani & Dimas')
+        self.assertEqual(row['invitation_url'], f'/{inv.slug}')
+        self.assertEqual(row['theme'], inv.theme)              # none set: the invitation's own
+        self.assertEqual(row['wedding_month'], inv.wedding_date.strftime('%Y-%m'))
+        self.assertIn('/testimonials/', row['photo']['fallback'])
+        # the activity feed names the row, never the couple
+        self.assertFalse(ActivityEvent.objects.filter(meta__action__contains='Rani').exists())
+
+        # once guests can no longer open it, the link goes, the quote stays
+        inv.is_active = False
+        inv.save()
+        row = self.client.get('/api/site/marketing/').json()['testimonials'][0]
+        self.assertIsNone(row['invitation_url'])
+
+    def test_a_real_couple_needs_consent_to_be_published(self):
+        self.as_owner()
+        res = self.client.post('/api/staff/testimonials/', {'names': 'A & B', 'quote': 'Bagus', 'is_published': True},
+                               format='json')
+        self.assertEqual(res.status_code, 400)
+        self.assertIn('consented_at', res.data)
+        res = self.client.post('/api/staff/testimonials/', {'names': 'A & B', 'quote': 'Bagus', 'show_invitation': True},
+                               format='json')
+        self.assertIn('show_invitation', res.data)   # nothing to link to
+
+    def test_link_only_when_allowed(self):
+        inv = self.make_invitation(active=True)
+        Testimonial.objects.create(names='A & B', quote='Bagus', invitation=inv, is_published=True, is_sample=True)
+        row = APIClient().get('/api/site/marketing/').json()['testimonials'][0]
+        self.assertIsNone(row['invitation_url'])
+
+    def test_helpers_read_but_cannot_change(self):
+        t = Testimonial.objects.create(names='A & B', quote='Bagus')
+        self.as_helper()
+        res = self.client.get('/api/staff/testimonials/')
+        self.assertEqual(res.status_code, 200)
+        self.assertFalse(res.data['can_change'])
+        self.assertEqual(self.client.post('/api/staff/testimonials/', {'names': 'X', 'quote': 'Y'}, format='json').status_code, 403)
+        self.assertEqual(self.client.patch(f'/api/staff/testimonials/{t.pk}/', {'quote': 'Z'}, format='json').status_code, 403)
+        self.assertEqual(self.client.delete(f'/api/staff/testimonials/{t.pk}/').status_code, 403)
+
+    def test_owner_edits_removes_photo_and_deletes(self):
+        from .base import png_upload
+        t = Testimonial.objects.create(names='A & B', quote='Bagus')
+        self.as_owner()
+        res = self.client.patch(f'/api/staff/testimonials/{t.pk}/', {'photo': png_upload()}, format='multipart')
+        self.assertTrue(res.data['photo'])
+        res = self.client.patch(f'/api/staff/testimonials/{t.pk}/', {'remove_photo': True, 'city': ' Bone '}, format='json')
+        self.assertIsNone(res.data['photo'])
+        self.assertEqual(res.data['city'], 'Bone')
+        self.assertEqual(self.client.delete(f'/api/staff/testimonials/{t.pk}/').status_code, 204)
+        self.assertFalse(Testimonial.objects.exists())
 
 
 class GrantAddonsAnyInvitationTests(StaffBase):

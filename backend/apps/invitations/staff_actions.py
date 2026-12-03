@@ -274,3 +274,25 @@ def delete_payment_badge(user, badge):
     record(user, badge, f'Logo bank dihapus: {badge}')
     badge.logo.delete(save=False)
     badge.delete()
+
+
+def save_testimonial(user, testimonial, photo=None, remove_photo=False):
+    """A couple's quote for the landing page (backoffice → Testimoni). The audit names
+    the row by number only: the activity feed keeps no personal names."""
+    created = testimonial.pk is None
+    if (photo is not None or remove_photo) and testimonial.photo:
+        testimonial.photo.delete(save=False)
+        testimonial.photo = None
+    if photo is not None:
+        testimonial.photo = photo
+    testimonial.full_clean()
+    testimonial.save()
+    state = 'tampil' if testimonial.is_published else 'disembunyikan'
+    record(user, testimonial, f'Testimoni #{testimonial.pk} {"ditambah" if created else "diubah"} ({state})')
+
+
+def delete_testimonial(user, testimonial):
+    record(user, testimonial, f'Testimoni #{testimonial.pk} dihapus')
+    if testimonial.photo:
+        testimonial.photo.delete(save=False)
+    testimonial.delete()

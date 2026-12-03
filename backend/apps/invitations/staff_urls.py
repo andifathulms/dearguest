@@ -48,4 +48,6 @@ urlpatterns = [
     path('articles/images/', v.ArticleImageView.as_view()),
     path('articles/<int:pk>/', v.ArticleDetailView.as_view()),
     path('articles/<int:pk>/cover/', v.ArticleCoverView.as_view()),
+    path('testimonials/', v.TestimonialListView.as_view()),
+    path('testimonials/<int:pk>/', v.TestimonialDetailView.as_view()),
 ]

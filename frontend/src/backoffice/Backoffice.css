@@ -458,3 +458,15 @@ a.bo-stat:hover { border-color: var(--dg-ink-soft); transform: translateY(-1px);
 .bo-check { display: inline-flex; align-items: center; gap: 8px; font-size: 14.5px; cursor: pointer; }
 .bo-check input { width: 17px; height: 17px; accent-color: var(--dg-ink); }
 .bo-span { grid-column: 1 / -1; }
+
+/* Testimoni: real couples on the landing page */
+.bo-quote-row { align-items: flex-start; }
+.bo-quote-photo { width: 56px; height: 72px; flex: none; object-fit: cover; border-radius: 50% / 40%; border: 1px solid var(--dg-line); background: var(--dg-paper); }
+.bo-quote-text { font: 400 17px/1.4 var(--dg-f-display); color: var(--dg-ink); max-width: 70ch; }
+.bo-quote-picker { gap: 10px; max-width: 560px; }
+.bo-quote-hits { display: grid; gap: 6px; }
+.bo-quote-hit { display: grid; gap: 2px; text-align: left; padding: 10px 12px; border: 1px solid var(--dg-line); border-radius: 10px; background: var(--dg-white); cursor: pointer; font: 400 13px/1.4 var(--dg-f-ui); color: var(--dg-muted); }
+.bo-quote-hit b { font-size: 14.5px; color: var(--dg-ink); }
+.bo-quote-hit:hover { border-color: var(--dg-ink-soft); }
+.bo-quote-flags { gap: 8px; margin: 14px 0; }
+.bo-quote-flags .bo-note { max-width: 70ch; margin: -2px 0 6px 25px; }

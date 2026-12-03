@@ -6,6 +6,8 @@ puts a `staff_otp` claim in the session's tokens; every other endpoint here
 needs it, so a staff account signed in through the couples' login gets
 nothing. Revenue and reset links are for the owner (`view_payment`, i.e. a
 superuser); the Staf group sees everything else."""
+from datetime import date
+
 from django.conf import settings
 from django.contrib.auth import authenticate
 from django.contrib.auth.models import User
@@ -28,9 +30,10 @@ from . import backoffice, blog, blog_views, staff_actions, themes, vouchers
 from .models import (
     AbuseReport, AddOn, Article, ArticleImage, BlogSettings, Coupon, EventPreset, Invitation, MusicPreset, Payment,
     PaymentBadge, PaymentMethod, Plan,
-    RSVP,
+    RSVP, Testimonial,
 )
 from .uploads import validate_image_upload
+from .views import is_public
 from .throttling import client_ip
 
 STAFF_CLAIM = 'staff_otp'
@@ -927,4 +930,123 @@ class PaymentBadgeDetailView(StaffView):
         if denied:
             return denied
         staff_actions.delete_payment_badge(request.user, get_object_or_404(PaymentBadge, pk=pk))
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+# ---- Testimoni: real couples on the landing page ----
+
+def _testimonial(t, request):
+    inv = t.invitation
+    couple = getattr(inv, 'couple', None) if inv else None
+    return {
+        'id': t.pk, 'names': t.names, 'city': t.city, 'quote': t.quote, 'theme': t.theme,
+        'photo': request.build_absolute_uri(t.photo.url) if t.photo else None,
+        'consented_at': t.consented_at.isoformat() if t.consented_at else None, 'consent_note': t.consent_note,
+        'show_invitation': t.show_invitation, 'is_published': t.is_published, 'is_sample': t.is_sample,
+        'order': t.order,
+        'invitation': {
+            'id': inv.pk, 'slug': inv.slug, 'theme': inv.theme, 'public': is_public(inv),
+            'wedding_date': inv.wedding_date.isoformat() if inv.wedding_date else None,
+            'couple': f'{couple.bride_name} & {couple.groom_name}' if couple else '',
+        } if inv else None,
+    }
+
+
+def _date_or_none(value, field, errors):
+    if value in (None, ''):
+        return None
+    try:
+        return date.fromisoformat(str(value))
+    except ValueError:
+        errors[field] = 'Tanggal tidak valid.'
+        return None
+
+
+TESTIMONIAL_DENIED = 'Hanya pemilik yang bisa mengubah testimoni.'
+
+
+def _save_testimonial(request, t, ok_status):
+    data, errors = request.data, {}
+    text = lambda key, n: ' '.join(str(data.get(key) or '').split())[:n]
+    if 'names' in data or t.pk is None:
+        t.names = text('names', 80)
+        if not t.names:
+            errors['names'] = 'Isi nama pasangan, mis. "Rani & Dimas".'
+    if 'quote' in data or t.pk is None:
+        t.quote = str(data.get('quote') or '').strip()[:400]
+        if not t.quote:
+            errors['quote'] = 'Isi kata-kata mereka.'
+    for key, n in (('city', 60), ('consent_note', 200)):
+        if key in data:
+            setattr(t, key, text(key, n))
+    if 'theme' in data:
+        t.theme = str(data.get('theme') or '').strip()
+    if 'consented_at' in data:
+        t.consented_at = _date_or_none(data.get('consented_at'), 'consented_at', errors)
+    if 'invitation' in data:
+        pk = data.get('invitation')
+        t.invitation = None
+        if pk not in (None, ''):
+            t.invitation = Invitation.objects.filter(pk=pk).first() if str(pk).isdigit() else None
+            if t.invitation is None:
+                errors['invitation'] = 'Undangan tidak ditemukan.'
+    for key in ('show_invitation', 'is_published'):
+        if key in data:
+            setattr(t, key, _flag(data.get(key)))
+    if 'order' in data:
+        try:
+            t.order = max(0, int(data.get('order') or 0))
+        except (TypeError, ValueError):
+            errors['order'] = 'Isi angka urutan.'
+    photo = None
+    if request.FILES.get('photo'):
+        photo, error = _image_or_error(request, 'photo')
+        if error:
+            return error
+    if errors:
+        return Response(errors, status=status.HTTP_400_BAD_REQUEST)
+    try:
+        staff_actions.save_testimonial(request.user, t, photo, remove_photo=_flag(data.get('remove_photo')))
+    except DjangoValidationError as exc:
+        return Response(exc.message_dict, status=status.HTTP_400_BAD_REQUEST)
+    return Response(_testimonial(t, request), status=ok_status)
+
+
+def _testimonial_denied(request, perm):
+    if request.user.has_perm(f'invitations.{perm}'):
+        return None
+    return Response({'detail': TESTIMONIAL_DENIED}, status=status.HTTP_403_FORBIDDEN)
+
+
+class TestimonialListView(StaffView):
+    """GET the landing page's quotes (everyone in the backoffice); POST (multipart)
+    {names, quote, invitation?, city?, theme?, photo?, consented_at?, consent_note?,
+    show_invitation?, is_published?, order?}: a new one (the owner)."""
+
+    def get(self, request):
+        rows = Testimonial.objects.select_related('invitation__couple')
+        return Response({'results': [_testimonial(t, request) for t in rows],
+                         'can_change': request.user.has_perm('invitations.change_testimonial')})
+
+    def post(self, request):
+        denied = _testimonial_denied(request, 'add_testimonial')
+        if denied:
+            return denied
+        return _save_testimonial(request, Testimonial(order=Testimonial.objects.count()), status.HTTP_201_CREATED)
+
+
+class TestimonialDetailView(StaffView):
+    """PATCH (multipart or JSON) any of the fields above, plus remove_photo; DELETE one (the owner)."""
+
+    def patch(self, request, pk):
+        denied = _testimonial_denied(request, 'change_testimonial')
+        if denied:
+            return denied
+        return _save_testimonial(request, get_object_or_404(Testimonial, pk=pk), status.HTTP_200_OK)
+
+    def delete(self, request, pk):
+        denied = _testimonial_denied(request, 'delete_testimonial')
+        if denied:
+            return denied
+        staff_actions.delete_testimonial(request.user, get_object_or_404(Testimonial, pk=pk))
         return Response(status=status.HTTP_204_NO_CONTENT)

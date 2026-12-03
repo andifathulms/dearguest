@@ -335,9 +335,10 @@ class TestimonialAdmin(admin.ModelAdmin):
     """Landing-page quotes. Publish real couples only, with their consent.
     Rows marked "sample" are placeholders from seed_marketing."""
     form = TestimonialAdminForm
-    list_display = ['names', 'city', 'theme', 'is_published', 'is_sample', 'order']
+    list_display = ['names', 'city', 'theme', 'invitation', 'consented_at', 'is_published', 'is_sample', 'order']
     list_editable = ['is_published', 'order']
     list_filter = ['is_published', 'is_sample']
+    raw_id_fields = ['invitation']
 
 
 @admin.register(Guest)

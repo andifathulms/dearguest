@@ -25,6 +25,7 @@ import ArticleEditorPage from './pages/ArticleEditorPage.jsx'
 import PaymentSettingsPage from './pages/PaymentSettingsPage.jsx'
 import EventPresetsPage from './pages/EventPresetsPage.jsx'
 import MusicPage from './pages/MusicPage.jsx'
+import TestimonialsPage from './pages/TestimonialsPage.jsx'
 import '../brand/brand.css'
 import '../pages/Auth.css'
 import '../pages/blog/Blog.css'
@@ -54,6 +55,7 @@ const NAV = [
     { to: '/backoffice/pembayaran', label: 'Pembayaran' },
     { to: '/backoffice/voucher', label: 'Voucher' },
     { to: '/backoffice/artikel', label: 'Artikel' },
+    { to: '/backoffice/testimoni', label: 'Testimoni' },
     { to: '/backoffice/tema', label: 'Tema' },
     { to: '/backoffice/jenis-acara', label: 'Jenis acara' },
     { to: '/backoffice/musik', label: 'Musik' },
@@ -204,6 +206,7 @@ function Shell() {
             <Route path="voucher/:id" element={<VoucherDetailPage />} />
             <Route path="artikel" element={<ArticlesPage />} />
             <Route path="artikel/:id" element={<ArticleEditorPage />} />
+            <Route path="testimoni" element={<TestimonialsPage />} />
             <Route path="tema" element={<ThemesPage />} />
             <Route path="jenis-acara" element={<EventPresetsPage />} />
             <Route path="musik" element={<MusicPage />} />
