@@ -428,6 +428,16 @@ span.pk-slot > svg { width: var(--slot-w); max-width: 100%; height: auto; margin
 .pk-root .maps-grid { display: grid; gap: var(--dg-space-4); }
 .pk-root .map-event-label { margin: 0; font-family: var(--dg-font-display); font-weight: var(--dg-weight-display); font-size: var(--dg-fs-subtitle); }
 .pk-root .map-venue { margin: 0 0 var(--dg-space-3); color: var(--dg-ink-muted); }
+/* Our "Buka Peta" chip on the map, styled like Google's own box (which needs a tap to show). */
+.pk-root .map-frame { position: relative; }
+.pk-root .map-frame-open {
+  position: absolute; top: 10px; left: 10px; display: inline-flex; align-items: center; gap: 0.4rem;
+  padding: 0.5rem 0.75rem; border-radius: 2px; background: #fff; color: #1a73e8;
+  font: 500 14px/1.2 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; text-decoration: none;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+}
+.pk-root .map-frame-open:hover { background: #f8f9fa; }
+.pk-root .map-frame-open svg { width: 15px; height: 15px; flex: none; }
 .pk-root .map-iframe { width: 100%; aspect-ratio: 4 / 3; border: 1px solid var(--dg-line); border-radius: var(--dg-radius-card); }
 
 /* closing */
