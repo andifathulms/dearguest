@@ -127,6 +127,15 @@ PACKS = {
         'props': ('props-sheet.webp', (38, 137, 135), 360, (24, 60), 3, ('prop-1', 'prop-2', 'prop-3', 'prop-4')),
         'sprites': ('petals-sheet.jpg', (39, 135, 137), 'petal', 96, (24, 60), (2, 3, 4, 4, 3, 2), False),
         'texture': ('texture.jpg', 512, 70),
+        # Opening art (prompts/openings/PROMPT-JAVANESE-OPENING.md), on teal: carved teak gebyok
+        # doors with ronce melati (solid, edge to edge), a brass plate with a teak centre, nine
+        # kembang setaman pieces. The pack's teal keying (no despill).
+        'opening': {
+            'curtain': ('opening-curtain.jpg', (37, 128, 128), (26, 64), 2, (0.40, 0.60)),
+            'seal': ('opening-seal.jpg', (31, 134, 134), 512, (26, 64), 2),
+            'scatter': ('scatter-sheet.jpg', (38, 144, 144), 256, (26, 64), 2),
+            'despill': False, 'edge_fill': False,
+        },
     },
     'sage': {
         # Cut-outs on flat cobalt (#2340C8 asked; ~#2245B8 delivered). No hole filling:
@@ -466,6 +475,17 @@ PACKS = {
         'texture': ('texture.jpg', 512, 70),
         # the painted paper is a touch greyer than the paintings' (~#FDF8FD)
         'texture_tint': (253, 248, 253),
+        # Opening art (prompts/openings/PROMPT-LAVENDER-OPENING.md), on orange: hanging wisteria
+        # (an orange band above: cropped; white paper painted behind the lower strands: lifted
+        # out with curtain_white, and the peach seams with curtain_no_warm, as the palette has
+        # no warm colours), a frosted glass medallion, nine pieces.
+        'opening': {
+            'curtain': ('opening-curtain.jpg', (204, 150, 99), (26, 64), 2, (0.40, 0.60), (0, 0.105, 1, 1)),
+            'seal': ('opening-seal.jpg', (242, 167, 100), 512, (26, 64), 2),
+            'scatter': ('scatter-sheet.jpg', (239, 169, 104), 256, (26, 64), 2),
+            'despill': False, 'edge_fill': True,
+            'curtain_white': (247, 246, 241), 'curtain_no_warm': True,
+        },
     },
     'bali': {
         # Cut-outs on cobalt (~#2443BB delivered); the palette is warm (brick, paras,
@@ -823,6 +843,14 @@ PACKS = {
         'sprites_grid': (3, 3),
         # The painted texture came almost flat (std ~0.3): a code-made paper grain instead.
         'texture_synth': {'size': 512, 'rgb': (249, 249, 243), 'grain': 1.3, 'weave': 0, 'mottle': 0.6},
+        # Opening art (prompts/openings/PROMPT-LINEART-OPENING.md), on cobalt: two panels of
+        # paper drawn in ink (a gate; deckled inner edges), an embossed paper medallion, nine
+        # pieces drawn on torn paper.
+        'opening': {
+            'curtain': ('opening-curtain.jpg', (35, 71, 186), (26, 64), 2, (0.40, 0.60)),
+            'seal': ('opening-seal.jpg', (35, 74, 193), 512, (26, 64), 2),
+            'scatter': ('scatter-sheet.jpg', (34, 71, 190), 256, (26, 64), 2),
+        },
     },
     'dayak': {
         # Cut-outs on magenta (#D01C8B asked): the beads include turquoise and the river is
@@ -875,6 +903,15 @@ PACKS = {
         'sprites': ('petals-sheet.jpg', (189, 58, 138), 'petal', 96, (26, 64), (2, 2, 3, 2, 2, 2), False),
         'texture': ('texture.jpg', 512, 70),
         'texture_tint': (245, 235, 216),
+        # Opening art (prompts/openings/PROMPT-DAYAK-OPENING.md), on magenta: strands of Dayak
+        # beads under carved black boards (see-through by nature; magenta margins at the sides:
+        # cropped), a beadwork disc with a black centre, nine pieces. Magenta despill.
+        'opening': {
+            'curtain': ('opening-curtain.jpg', (193, 35, 127), (26, 64), 2, (0.40, 0.60), (0.05, 0.03, 0.95, 1)),
+            'seal': ('opening-seal.jpg', (199, 37, 129), 512, (26, 64), 2),
+            'scatter': ('scatter-sheet.jpg', (197, 42, 132), 256, (26, 64), 2),
+            'despill': 'magenta', 'edge_fill': False,
+        },
     },
 }
 
@@ -982,6 +1019,11 @@ def build_opening(cfg, src, out):
             raw = raw.crop((round(x0 * raw.width), round(y0 * raw.height), round(x1 * raw.width), round(y1 * raw.height)))
         cut = key(raw, bg, ramp, close, False, *kk)
         a = np.asarray(cut).astype(np.float32)
+        if 'curtain_white' in cfg:   # paper painted behind the lower strands: lifted out too
+            rgb = np.asarray(raw).astype(np.float32)
+            a[..., 3] *= np.clip((np.linalg.norm(rgb - np.array(cfg['curtain_white']), axis=2) - 14) / 26, 0, 1)
+            if cfg.get('curtain_no_warm'):   # a palette with no warm colours: the peach seams go
+                a[..., 3] *= np.clip(1 - (rgb[..., 0] - rgb[..., 2] - 12) / 18, 0, 1)
         alpha = a[..., 3] / 255
         h, w = alpha.shape
         # the seam: within the gap range, the column the art covers least (the valance
