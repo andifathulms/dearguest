@@ -3,6 +3,8 @@
    accent the sage swatch, deepened to read as text (5.4:1). Hairlines and barely
    rounded rectangles: the pack's one shape is the drawn double-line frame. */
 .pk-root[data-pack='lineart'] {
+  /* the opening clasp's initials: the page's ink, on its light centre (frosted glass / paper) */
+  --pk-veil-ink: var(--dg-ink);
   /* colour */
   --dg-bg: #f9f9f3;
   --dg-bg-alt: rgba(93, 107, 86, 0.035);   /* a breath of sage */

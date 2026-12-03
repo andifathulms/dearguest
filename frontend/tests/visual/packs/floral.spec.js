@@ -69,7 +69,7 @@ test('no horizontal scroll, no emoji', async ({ page }) => {
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true)
 })
 
-test('first visit: the curtain of flowers parts before the cover settles; then never again', async ({ page }) => {
+test('the curtain of flowers parts before the cover settles, on every visit', async ({ page }) => {
   await page.goto(PAGE)
   const veil = page.locator('.pk-veil')
   await expect(veil).toHaveAttribute('data-veil', 'play', { timeout: 10_000 })
@@ -82,10 +82,11 @@ test('first visit: the curtain of flowers parts before the cover settles; then n
   await expect(page.locator('.pk-opening')).toHaveAttribute('data-state', 'done', { timeout: 10_000 })
   await expect(veil).toHaveCount(0)
 
+  // a guest coming back sees it again
   await page.reload()
+  await expect(page.locator('.pk-veil')).toHaveAttribute('data-veil', 'play', { timeout: 10_000 })
   await expect(page.locator('.pk-opening')).toHaveAttribute('data-state', 'done', { timeout: 10_000 })
   await expect(page.locator('.pk-veil')).toHaveCount(0)
-  expect(await page.locator('.pk-opening').getAttribute('data-held')).toBeNull()
 })
 
 test('a tap skips the curtain; reduced motion leaves it out', async ({ page }) => {
@@ -95,7 +96,6 @@ test('a tap skips the curtain; reduced motion leaves it out', async ({ page }) =
   await expect(page.locator('.pk-veil')).toHaveCount(0)
   await expect(page.locator('.pk-opening')).toHaveAttribute('data-state', 'done')
 
-  await page.evaluate(() => localStorage.clear())
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.reload()
   await expect(page.locator('.pk-opening')).toHaveAttribute('data-state', 'done', { timeout: 10_000 })

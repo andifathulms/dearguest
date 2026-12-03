@@ -4,7 +4,7 @@ import { usePack } from '../ThemeContext.jsx'
 import { useOpeningGate, devOpeningOverrides } from './useOpeningGate.js'
 import { useCopy } from '../../../../copy/CopyContext.jsx'
 import CoverExit from './CoverExit.jsx'
-import CurtainVeil, { VEIL_END, VEIL_PART_AT, markVeilSeen, seenVeil, veilSlots } from './CurtainVeil.jsx'
+import CurtainVeil, { VEIL_END, VEIL_PART_AT, veilSlots } from './CurtainVeil.jsx'
 import '../../_base/veil.css'
 
 // Player-backed openings load only when a pack uses them.
@@ -20,9 +20,9 @@ const VEILS = ['curtain', 'gate', 'doors']
 //   css          the cover's own elements animate by `preset` (_base/openings.css)
 //   lottie       the `opening` slot's Lottie file plays behind the cover content
 //   layered-svg  named layers of the `opening` slot's SVG animate by `preset`
-// A pack may also have a veil in front of the cover (opening.veil: 'curtain',
-// prompts/openings): it plays on a guest's first visit to the invitation on that
-// phone, holding the cover's own opening until it starts to part.
+// A pack may also have a veil in front of the cover (opening.veil: 'curtain', 'gate'
+// or 'doors'; prompts/openings): it plays on every visit, holding the cover's own
+// opening until it starts to part.
 // The intro plays once; a tap or key skips it to the end state; reduced motion
 // shows the end state at once. The open button (end state) opens the invitation;
 // the cover then leaves by the pack's motion.exit (CoverExit.jsx).
@@ -45,16 +45,15 @@ export default function Opening({ Cover, invitation, guestName }) {
   const slots = veilSlots(pack.manifest.slots)
   const [veil, setVeil] = useState(() => (
     VEILS.includes(opening.veil) && slots && !reduced && pinnedAt === null && dev.veil !== '0'
-      && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-      && (dev.veil === '1' || !seenVeil(invitation.slug)) ? 'wait' : 'off'
+      && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'wait' : 'off'
   ))
   const [parted, setParted] = useState(false)
   useEffect(() => {
     if (veil !== 'play') return undefined
     const part = setTimeout(() => setParted(true), VEIL_PART_AT)
-    const end = setTimeout(() => { markVeilSeen(invitation.slug); setVeil('off') }, VEIL_END)
+    const end = setTimeout(() => setVeil('off'), VEIL_END)
     return () => { clearTimeout(part); clearTimeout(end) }
-  }, [veil, invitation.slug])
+  }, [veil])
   const held = veil === 'wait' || (veil === 'play' && !parted)
 
   const finished = done || reduced
@@ -65,10 +64,7 @@ export default function Opening({ Cover, invitation, guestName }) {
   }, [finished, pinnedAt, type, duration, held])
 
   function skip() {
-    if (veil !== 'off') {
-      if (veil === 'play') markVeilSeen(invitation.slug)
-      setVeil('off')
-    }
+    if (veil !== 'off') setVeil('off')
     if (!finished && pinnedAt === null) setDone(true)
   }
 

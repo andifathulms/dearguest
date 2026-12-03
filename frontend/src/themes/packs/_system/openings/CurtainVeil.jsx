@@ -5,8 +5,7 @@ import { orderedNames } from '../../../../utils/coupleOrder.js'
 // flowers hangs closed in front of the cover, held at its seam by a wax seal with
 // the couple's initials. The seal lifts, the halves draw apart, and the flowers
 // they shake loose fly out toward the guest. Opening.jsx holds the cover's own
-// opening until the halves start to part, and plays this once per invitation and
-// phone (seenVeil / markVeilSeen).
+// opening until the halves start to part, and plays it on every visit.
 //
 // Timeline (ms from the start of `play`), mirrored in _base/veil.css:
 export const VEIL_PART_AT = 800    // the halves start to part: the cover starts behind them
@@ -35,14 +34,6 @@ const SCATTER = Array.from({ length: 24 }, (_, i) => {
     drifter,
   }
 })
-
-const KEY = slug => `vv-veil:${slug}`
-export function seenVeil(slug) {
-  try { return Boolean(window.localStorage.getItem(KEY(slug))) } catch { return false }
-}
-export function markVeilSeen(slug) {
-  try { window.localStorage.setItem(KEY(slug), '1') } catch { /* private mode: plays again */ }
-}
 
 // The slots a pack needs for a curtain; without all of them it has no veil.
 export function veilSlots(slots = {}) {

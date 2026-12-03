@@ -3,7 +3,8 @@
   "layoutVariant": "painted",
   "hero": "framed",
   "gallery": "editorial",
-  "opening": { "type": "css", "preset": "painted-bloom", "durationMs": 2200 },
+  "opening": { "type": "css", "preset": "painted-bloom", "durationMs": 2200,
+    "veil": "doors" },
   "motion": { "exit": "doors", "signature": ["sway", "shimmer"] },
   "fonts": { "preload": ["fonts/script-400.woff2", "fonts/display-500.woff2", "fonts/body-400.woff2"] },
   "photoFilters": ["none", "soft-warm", "bw"],
@@ -83,7 +84,11 @@
       "width": 768,
       "height": 1376,
       "calm": [0.3, 0.38, 0.7, 0.75]
-    }
+    },
+    "opening-curtain-l": { "src": "assets/opening-curtain-l.webp", "avif": "assets/opening-curtain-l.avif", "width": 388, "height": 1376 },
+    "opening-curtain-r": { "src": "assets/opening-curtain-r.webp", "avif": "assets/opening-curtain-r.avif", "width": 387, "height": 1376 },
+    "opening-seal": { "src": "assets/opening-seal.webp", "avif": "assets/opening-seal.avif", "width": 512, "height": 490 },
+    "scatter": { "frames": ["assets/scatter-1.webp", "assets/scatter-2.webp", "assets/scatter-3.webp", "assets/scatter-4.webp", "assets/scatter-5.webp", "assets/scatter-6.webp", "assets/scatter-7.webp", "assets/scatter-8.webp", "assets/scatter-9.webp"] }
   },
   "copyVariants": ["islam", "kristen", "katolik", "umum"],
   "eventTypes": ["akad", "pemberkatan", "sakramen", "resepsi", "adat", "ngunduh_mantu", "lainnya"],

@@ -2,6 +2,8 @@
    The page white is sampled from the paintings so art and page meet without a seam;
    the ink is a deep violet-grey, the accent the wisteria's deepest violet. */
 .pk-root[data-pack='lavender'] {
+  /* the opening clasp's initials: the page's ink, on its light centre (frosted glass / paper) */
+  --pk-veil-ink: var(--dg-ink);
   /* colour */
   --dg-bg: #fdf8fd;
   --dg-bg-alt: rgba(110, 84, 145, 0.04);

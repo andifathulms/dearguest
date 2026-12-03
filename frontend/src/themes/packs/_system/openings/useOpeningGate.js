@@ -27,7 +27,7 @@ export function useOpeningGate() {
 // Dev-only test hooks (Playwright):
 //   ?openingAt=0.5          pin the intro at 50 %
 //   ?openingType=lottie&openingSrc=<url>[&openingPreset=…]   swap the opening for a fixture
-//   ?veil=1 / ?veil=0       play the veil even if seen / leave it out
+//   ?veil=0                 leave the veil out
 export function devOpeningOverrides() {
   if (!import.meta.env.DEV) return {}
   const q = new URLSearchParams(window.location.search)
@@ -37,6 +37,6 @@ export function devOpeningOverrides() {
     type: q.get('openingType') || null,
     src: q.get('openingSrc') || null,
     preset: q.get('openingPreset') || null,
-    veil: q.get('veil'),   // '1' plays the veil again, '0' leaves it out
+    veil: q.get('veil'),   // '0' leaves the veil out
   }
 }
