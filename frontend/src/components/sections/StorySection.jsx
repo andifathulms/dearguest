@@ -2,6 +2,7 @@ import { motion } from 'framer-motion'
 import { formatDateOnly } from '../../utils/dates.js'
 import SectionTitle from './SectionTitle.jsx'
 import { useCopy } from '../../copy/CopyContext.jsx'
+import ResponsiveImg from '../ui/ResponsiveImg.jsx'
 
 export default function StorySection({ stories }) {
   const { t } = useCopy()
@@ -22,6 +23,11 @@ export default function StorySection({ stories }) {
           >
             <div className="story-dot" />
             <div className="story-content">
+              {/* An optional photo per moment, above its date and title. */}
+              {story.photo && (
+                <ResponsiveImg className="story-photo" src={story.photo} meta={story.photo_meta}
+                  sizes="(min-width: 720px) 340px, 80vw" alt={story.title} loading="lazy" />
+              )}
               {story.date && (
                 <p className="story-date">
                   {formatDateOnly(story.date, { month: 'long', year: 'numeric' })}

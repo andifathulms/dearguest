@@ -301,6 +301,8 @@ span.pk-slot > svg { width: var(--slot-w); max-width: 100%; height: auto; margin
 /* story */
 .pk-root .story-timeline { display: grid; gap: var(--dg-space-5); max-width: 32rem; margin: 0 auto; text-align: left; }
 .pk-root .story-item { display: grid; grid-template-columns: auto 1fr; gap: var(--dg-space-3); }
+/* An optional photo per moment: 4:3, in the pack's own photo corners, above the date. */
+.pk-root .story-photo { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--dg-radius-photo); box-shadow: var(--dg-shadow-card); margin: 0 0 var(--dg-space-3); }
 .pk-root .story-dot { width: 7px; height: 7px; margin-top: 0.55em; border-radius: 50%; background: var(--dg-accent); }
 .pk-root :is(.story-date, .story-title, .story-description) { margin: 0; }
 .pk-root .story-date { font-family: var(--dg-font-label); font-size: var(--dg-fs-label); letter-spacing: var(--dg-tracking-label); text-transform: uppercase; color: var(--dg-accent); }
@@ -602,3 +604,20 @@ span.pk-slot > svg { width: var(--slot-w); max-width: 100%; height: auto; margin
   .pk-section-prop[data-side='right'] { right: 6vw; }
   .pk-section-prop img { max-height: none; }
 }
+
+/* Siaran Langsung (LiveStreamSection): when it starts or that it's on now, a YouTube
+   card that loads the player only when tapped, and the link to the platform. */
+.pk-root .live-status { display: inline-flex; align-items: center; gap: 0.5rem; margin: 0 0 var(--dg-space-3); font-family: var(--dg-font-label); font-size: var(--dg-fs-small); letter-spacing: 0.04em; color: var(--dg-ink-muted); }
+.pk-root .live-status.live { color: #b3261e; font-weight: 600; text-transform: uppercase; letter-spacing: var(--dg-tracking-label); font-size: var(--dg-fs-label); }
+.pk-root .live-status.live i { width: 0.55rem; height: 0.55rem; border-radius: 50%; background: #d93025; box-shadow: 0 0 0 0 rgba(217, 48, 37, 0.5); }
+@media (prefers-reduced-motion: no-preference) {
+  .pk-root .live-status.live i { animation: pk-live-pulse 1.6s ease-out infinite; }
+}
+@keyframes pk-live-pulse { to { box-shadow: 0 0 0 0.6rem rgba(217, 48, 37, 0); } }
+.pk-root .live-player { position: relative; width: 100%; max-width: 36rem; margin: 0 auto var(--dg-space-3); aspect-ratio: 16 / 9; border-radius: var(--dg-radius-card); overflow: hidden; background: var(--dg-ink); box-shadow: var(--dg-shadow-card); }
+.pk-root .live-player iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.pk-root .live-play { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 0.75rem; border: 0; cursor: pointer; color: var(--dg-bg); font-family: var(--dg-font-label); font-size: var(--dg-fs-small); letter-spacing: 0.08em; background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--dg-accent) 55%, var(--dg-ink)) 0%, var(--dg-ink) 75%); }
+.pk-root .live-play-icon { width: 4rem; height: 4rem; border-radius: 50%; border: 2px solid currentColor; display: grid; place-items: center; }
+.pk-root .live-play-icon::after { content: ''; margin-left: 0.3rem; border-style: solid; border-width: 0.75rem 0 0.75rem 1.2rem; border-color: transparent transparent transparent currentColor; }
+.pk-root .live-play:hover .live-play-icon, .pk-root .live-play:focus-visible .live-play-icon { background: color-mix(in srgb, currentColor 15%, transparent); }
+.pk-root .live-open { font-family: var(--dg-font-label); font-size: var(--dg-fs-small); color: var(--dg-accent); text-decoration: underline; text-underline-offset: 0.2em; }

@@ -109,6 +109,12 @@
         "livestream.title": "Siaran Langsung",
         "livestream.intro": "Tidak dapat hadir secara langsung? Saksikan momen bahagia kami melalui siaran langsung.",
         "livestream.watch": "Tonton Siaran Langsung",
+        "livestream.watchOn": "Tonton di {platform}",
+        "livestream.replay": "Tonton rekamannya",
+        "livestream.replayOn": "Tonton rekamannya di {platform}",
+        "livestream.live": "Sedang berlangsung",
+        "livestream.starts": "Siaran dimulai {date}, {time}",
+        "livestream.play": "Putar siaran",
 
         "share.button": "Bagikan via WhatsApp",
         "share.text": "{greeting}, kami mengundang Anda ke pernikahan {bride} & {groom}. Lihat undangan kami di: {url}",

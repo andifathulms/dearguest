@@ -8,6 +8,7 @@ import { makeT, variantOptions, variantMeta } from '../copy/copy.js'
 import { EVENT_TIMEZONES, TZ_LABEL, fromLocalInput, toLocalInputValue } from '../utils/dates.js'
 import { readMapsInput, previewMapUrls } from '../utils/maps.js'
 import { seesEvent } from '../utils/events.js'
+import { parseStream } from '../utils/livestream.js'
 import scriptureData from '../copy/scripture.json'
 
 // Packs that offer photo filters declare them in their theme.json (tiny files,
@@ -222,11 +223,22 @@ function GuestInfoCard({ inv, patchInv }) {
         <p className="ed-hint">Batas di formulir RSVP. Tamu di daftar kalian bisa diberi batas sendiri.</p>
       </div>
       <div className="ed-field">
-        <label htmlFor="set-live">Link live streaming</label>
-        <input id="set-live" className="ed-input" type="url" inputMode="url" value={f.livestream_url} onChange={e => set('livestream_url', e.target.value)} placeholder="https://youtube.com/watch?v=…" />
+        <label htmlFor="set-live">Siaran langsung (opsional)</label>
+        <input id="set-live" className="ed-input" type="url" inputMode="url" value={f.livestream_url} onChange={e => set('livestream_url', e.target.value)} placeholder="https://youtube.com/live/… atau link Instagram, Zoom, TikTok" />
+        <p className="ed-hint">{streamHint(f.livestream_url)}</p>
       </div>
     </div>
   )
+}
+
+// What a guest gets for the pasted stream link (utils/livestream.js).
+function streamHint(url) {
+  if (!url?.trim()) return 'Untuk tamu yang tidak bisa hadir. Bagian "Siaran Langsung" tampil tepat setelah jadwal acara, lengkap dengan jam mulainya.'
+  const s = parseStream(url)
+  if (!s) return 'Link belum terbaca. Salin link lengkapnya, diawali https://'
+  if (s.youtubeId) return 'Terbaca: YouTube. Tamu bisa memutar siarannya langsung di undangan.'
+  if (s.platform) return `Terbaca: ${s.platform}. Tamu membukanya di ${s.platform}.`
+  return 'Tamu membuka link ini di tab baru.'
 }
 
 /* Kado (under Amplop): wishlist, the address for gifts, gift confirmations. */
@@ -582,6 +594,8 @@ function EventsSection({ inv, reload, notify }) {
 function StoriesSection({ inv, reload, notify }) {
   const [items, setItems] = useState(inv.stories)
   const items_ = useOpenItems()
+  // A picked photo waits here (by row) until "Simpan kisah"; it uploads after the text.
+  const [photos, setPhotos] = useState({})
   useEffect(() => setItems(inv.stories), [inv.stories])
   const update = (i, k, v) => setItems(arr => arr.map((it, j) => j === i ? { ...it, [k]: v } : it))
   const addDraft = (title = '') => setItems(arr => [...arr, { title, description: '', date: '', order: arr.length }])
@@ -600,13 +614,25 @@ function StoriesSection({ inv, reload, notify }) {
     } catch { notify('Gagal mengubah urutan') }
   }
 
-  async function saveOne(it) {
-    const payload = { ...it, date: it.date || null }
+  async function saveOne(it, i) {
+    const { photo, photo_meta, ...text } = it   // eslint-disable-line no-unused-vars
+    const payload = { ...text, date: it.date || null }
     try {
-      if (it.id) await api.put(`/my/invitations/${inv.slug}/stories/${it.id}/`, payload)
-      else await api.post(`/my/invitations/${inv.slug}/stories/`, payload)
+      const res = it.id
+        ? await api.put(`/my/invitations/${inv.slug}/stories/${it.id}/`, payload)
+        : await api.post(`/my/invitations/${inv.slug}/stories/`, payload)
+      if (photos[i]) {
+        const fd = new FormData()
+        fd.append('photo', await compressImage(photos[i]))
+        await api.patch(`/my/invitations/${inv.slug}/stories/${res.data.id}/`, fd)
+        setPhotos(p => ({ ...p, [i]: null }))
+      }
       notify('Kisah tersimpan'); reload()
-    } catch { notify('Gagal menyimpan') }
+    } catch { notify('Gagal menyimpan. Foto harus berupa gambar (JPG, PNG, WebP).') }
+  }
+  async function removePhoto(it, i) {
+    if (photos[i]) { setPhotos(p => ({ ...p, [i]: null })); return }
+    try { await api.patch(`/my/invitations/${inv.slug}/stories/${it.id}/`, { photo: null }); notify('Foto dihapus'); reload() } catch { notify('Gagal menghapus foto') }
   }
   async function delOne(it, i) {
     if (it.id) {
@@ -632,7 +658,7 @@ function StoriesSection({ inv, reload, notify }) {
       )}
       {items.map((it, i) => (
         <Item key={it.id || `new-${i}`} open={items_.isOpen(it.id || `new-${i}`, !it.id)} onToggle={() => items_.toggle(it.id || `new-${i}`, !it.id)}
-          title={it.title || 'Kisah baru'} summary={[dateLabel(it.date), it.description && `${it.description.slice(0, 60)}${it.description.length > 60 ? '…' : ''}`].filter(Boolean).join(' · ')}
+          title={it.title || 'Kisah baru'} summary={[dateLabel(it.date), it.photo && 'dengan foto', it.description && `${it.description.slice(0, 60)}${it.description.length > 60 ? '…' : ''}`].filter(Boolean).join(' · ')}
           controls={<>
               <div className="ed-reorder">
                 <button onClick={() => move(i, -1)} disabled={i === 0} aria-label="Naik">↑</button>
@@ -645,7 +671,10 @@ function StoriesSection({ inv, reload, notify }) {
             <div className="ed-field"><label htmlFor={`sty-${i}-date`}>Tanggal (opsional)</label><input id={`sty-${i}-date`} className="ed-input" type="date" value={it.date || ''} onChange={e => update(i, 'date', e.target.value)} /></div>
           </div>
           <div className="ed-field"><label htmlFor={`sty-${i}-desc`}>Cerita</label><textarea id={`sty-${i}-desc`} className="ed-textarea" value={it.description} onChange={e => update(i, 'description', e.target.value)} /></div>
-          <button className="ed-btn ed-btn-sm" onClick={() => saveOne(it)}>Simpan kisah</button>
+          <PhotoDrop id={`sty-${i}-photo`} label="Foto (opsional)" shape="wide" current={it.photo} pending={photos[i]}
+            hint="Satu foto untuk momen ini, tampil di atas ceritanya. Boleh dilewati." onFile={f => setPhotos(p => ({ ...p, [i]: f }))} />
+          {(it.photo || photos[i]) && <button type="button" className="ed-mini ed-btn-danger ed-photo-remove" onClick={() => removePhoto(it, i)}>{photos[i] ? 'Batalkan foto' : 'Hapus foto'}</button>}
+          <button className="ed-btn ed-btn-sm" onClick={() => saveOne(it, i)}>Simpan kisah</button>
         </Item>
       ))}
       {items.length > 0 && <button className="ed-btn-ghost ed-btn ed-btn-sm" onClick={() => addDraft()}>+ Tambah kisah</button>}

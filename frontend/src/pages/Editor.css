@@ -537,3 +537,5 @@
 .ed-font-cap { font-size: 0.78rem; color: var(--dg-ink-soft); }
 .ed-font-cap strong { color: var(--dg-ink); font-weight: 600; }
 .ed-fonts > div > .ed-font { margin-bottom: 2px; }
+
+.ed-photo-remove { justify-self: start; margin: -0.25rem 0 0.75rem; }

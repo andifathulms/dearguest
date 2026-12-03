@@ -251,9 +251,21 @@ class EventSerializer(serializers.ModelSerializer):
 
 
 class StorySerializer(serializers.ModelSerializer):
+    photo = serializers.SerializerMethodField()
+    photo_meta = serializers.SerializerMethodField()
+
     class Meta:
         model = Story
-        fields = ['id', 'title', 'description', 'date', 'order']
+        fields = ['id', 'title', 'description', 'date', 'photo', 'photo_meta', 'order']
+
+    def get_photo(self, obj):
+        if not obj.photo:
+            return None
+        request = self.context.get('request')
+        return request.build_absolute_uri(obj.photo.url) if request else obj.photo.url
+
+    def get_photo_meta(self, obj):
+        return image_meta(self, obj.photo)
 
 
 class PhotoSerializer(serializers.ModelSerializer):
@@ -325,7 +337,7 @@ class InvitationPublicSerializer(serializers.ModelSerializer):
 
     def to_representation(self, obj):
         # One query for every image's renditions (nested serializers share this context).
-        names = [f.name for f in (obj.hero_photo, *(p.image for p in obj.photos.all())) if f]
+        names = [f.name for f in (obj.hero_photo, *(p.image for p in obj.photos.all()), *(s.photo for s in obj.stories.all())) if f]
         couple = getattr(obj, 'couple', None)
         if couple:
             names += [f.name for f in (couple.bride_photo, couple.groom_photo) if f]
@@ -442,9 +454,11 @@ class EventWriteSerializer(serializers.ModelSerializer):
 
 
 class StoryWriteSerializer(serializers.ModelSerializer):
+    """The editor saves a story's text as JSON, then sends a picked photo as
+    multipart (PATCH {photo}); {"photo": null} removes it."""
     class Meta:
         model = Story
-        fields = ['id', 'title', 'description', 'date', 'order']
+        fields = ['id', 'title', 'description', 'date', 'photo', 'order']
 
 
 class PhotoWriteSerializer(serializers.ModelSerializer):

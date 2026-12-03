@@ -320,6 +320,8 @@ class Story(models.Model):
     title = models.CharField(max_length=200)
     description = models.TextField()
     date = models.DateField(null=True, blank=True)
+    # One optional photo per moment, shown with it on the invitation (resized like the gallery's).
+    photo = SafeImageField(upload_to='stories/', validators=[validate_image_upload], null=True, blank=True)
     order = models.PositiveIntegerField(default=0)
 
     class Meta:
