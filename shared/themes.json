@@ -143,6 +143,41 @@
       }
     },
     {
+      "id": "melayu",
+      "name": "Tepak Kuning",
+      "collection": "signature",
+      "kind": "pack",
+      "status": "active",
+      "tier": "premium",
+      "previewImage": "/theme-previews/melayu.webp",
+      "previewVideo": {
+        "webm": "/theme-previews/melayu.webm",
+        "mp4": "/theme-previews/melayu.mp4"
+      },
+      "demoSlug": "demo-tepak-kuning",
+      "demoTemporary": true,
+      "catalog": {
+        "desc": "Tabir satin kuning diraja, beludru hijau bertekat benang emas, tepak sirih kuningan, bunga telur, melur, dan kenanga di atas kertas gading.",
+        "category": "Pesona Nusantara",
+        "colors": [
+          "#f6edd0",
+          "#1f4a34",
+          "#c2932f"
+        ],
+        "previewClass": null,
+        "swatch": "linear-gradient(135deg,#f6edd0,#e2ae1f 55%,#1f4a34)",
+        "card": {
+          "bg": "#f6edd0",
+          "fg": "#1f4a34",
+          "accent": "#87600c"
+        },
+        "badge": null
+      },
+      "pack": {
+        "dir": "melayu"
+      }
+    },
+    {
       "id": "sunda",
       "name": "Siger Mega Mendung",
       "collection": "signature",

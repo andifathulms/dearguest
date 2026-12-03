@@ -1,0 +1,12 @@
+{
+  "box": [
+    290,
+    90,
+    910,
+    540
+  ],
+  "ink": "#1f4a34",
+  "accent": "#8a640e",
+  "shadow": false,
+  "_generated": "GENERATED from frontend/src/themes/packs/melayu/theme.json by scripts/sync_themes.py \u2014 do not edit by hand."
+}
