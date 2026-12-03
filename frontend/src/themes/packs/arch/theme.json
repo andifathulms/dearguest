@@ -6,7 +6,8 @@
   "opening": {
     "type": "css",
     "preset": "painted-bloom",
-    "durationMs": 2200
+    "durationMs": 2200,
+    "veil": "gate"
   },
   "relief": true,
   "motion": {
@@ -184,7 +185,11 @@
       "width": 756,
       "height": 1344,
       "calm": [0.18, 0.2, 0.84, 0.76]
-    }
+    },
+    "opening-curtain-l": { "src": "assets/opening-curtain-l.webp", "avif": "assets/opening-curtain-l.avif", "width": 365, "height": 1376 },
+    "opening-curtain-r": { "src": "assets/opening-curtain-r.webp", "avif": "assets/opening-curtain-r.avif", "width": 365, "height": 1376 },
+    "opening-seal": { "src": "assets/opening-seal.webp", "avif": "assets/opening-seal.avif", "width": 512, "height": 454 },
+    "scatter": { "frames": ["assets/scatter-1.webp", "assets/scatter-2.webp", "assets/scatter-3.webp", "assets/scatter-4.webp", "assets/scatter-5.webp", "assets/scatter-6.webp", "assets/scatter-7.webp", "assets/scatter-8.webp", "assets/scatter-9.webp"], "count": 12 }
   },
   "copyVariants": [
     "islam",

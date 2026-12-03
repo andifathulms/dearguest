@@ -72,3 +72,14 @@ test('no horizontal scroll, no emoji', async ({ page }) => {
   expect(text).not.toMatch(/\p{Extended_Pictographic}/u)
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true)
 })
+
+test('first visit: the gorga doors swing open before the cover settles', async ({ page }) => {
+  await page.goto(PAGE)
+  const veil = page.locator('.pk-veil')
+  await expect(veil).toHaveAttribute('data-veil', 'play', { timeout: 10_000 })
+  await expect(veil).toHaveAttribute('data-kind', 'doors')
+  await expect(page.locator('.pk-veil-initials')).toHaveText(/^\S&\S$/)
+  // gone before the cover is ready, so the cover's baselines hold
+  await expect(page.locator('.pk-opening')).toHaveAttribute('data-state', 'done', { timeout: 10_000 })
+  await expect(veil).toHaveCount(0)
+})

@@ -3,6 +3,8 @@
    the accent the vase's terracotta, deepened to read as text (4.7:1). Square corners
    and arched portraits: the pack's one shape is the arch. */
 .pk-root[data-pack='arch'] {
+  /* the opening clasp's initials: dark, on its light centre (terracotta / brass) */
+  --pk-veil-ink: #3a2414;
   /* colour */
   --dg-bg: #f2eadf;
   --dg-bg-alt: rgba(162, 102, 71, 0.03);   /* a breath of terracotta */

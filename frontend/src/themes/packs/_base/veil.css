@@ -58,6 +58,14 @@
 @keyframes pk-veil-gate-l { 0%, 34.8% { transform: none; } 100% { transform: translateX(-104%); } }
 @keyframes pk-veil-gate-r { 0%, 34.8% { transform: none; } 100% { transform: translateX(104%); } }
 
+/* doors: each half turns on its outer edge toward the guest, rigid, and is gone once
+   it passes edge-on (its back is never shown); the same timing as the curtain. */
+.pk-veil[data-kind='doors'] .pk-veil-half { backface-visibility: hidden; }
+.pk-veil[data-kind='doors'][data-veil='play'] .pk-veil-half--l { animation: pk-veil-door-l 2300ms cubic-bezier(0.55, 0, 0.35, 1) both; }
+.pk-veil[data-kind='doors'][data-veil='play'] .pk-veil-half--r { animation: pk-veil-door-r 2300ms cubic-bezier(0.55, 0, 0.35, 1) both; }
+@keyframes pk-veil-door-l { 0%, 34.8% { transform: none; } 100% { transform: rotateY(-100deg); } }
+@keyframes pk-veil-door-r { 0%, 34.8% { transform: none; } 100% { transform: rotateY(100deg); } }
+
 /* The seal and the couple's initials, on the seam a little above the middle. */
 .pk-veil-seal {
   position: absolute;
@@ -77,7 +85,8 @@
   font-family: var(--dg-font-script);
   font-size: min(10.5vw, 10.5vh, 56px);
   line-height: 1;
-  color: #e6c886;
+  /* pale gold by default; a pack with a light clasp centre sets --pk-veil-ink (tokens.css) */
+  color: var(--pk-veil-ink, #e6c886);
   /* pressed into the wax: dark above, light below */
   text-shadow: 0 -1px 0 rgba(40, 6, 12, 0.7), 0 1px 0 rgba(255, 228, 170, 0.35);
 }

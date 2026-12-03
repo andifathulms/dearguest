@@ -3,6 +3,8 @@
    the ink is the rumah kebaya's jade, deepened to read as text, and the accent the
    kembang kelapa's red, deepened to 6:1 on the cream. */
 .pk-root[data-pack='betawi'] {
+  /* the opening clasp's initials: dark, on its light centre (terracotta / brass) */
+  --pk-veil-ink: #3a2414;
   /* colour */
   --dg-bg: #fcf7e4;
   --dg-bg-alt: rgba(166, 59, 55, 0.03);   /* a breath of kembang kelapa red */

@@ -136,8 +136,8 @@
     "prop-3": {"src": "assets/prop-3.webp", "avif": "assets/prop-3.avif", "width": 317, "height": 360},
     "prop-4": {"src": "assets/prop-4.webp", "avif": "assets/prop-4.avif", "width": 360, "height": 400},
     "closing-scene": {"src": "assets/closing-scene.webp", "avif": "assets/closing-scene.avif", "width": 768, "height": 1376, "calm": [0.18, 0.2, 0.74, 0.58]},
-    "opening-curtain-l": { "src": "assets/opening-curtain-l.webp", "avif": "assets/opening-curtain-l.avif", "width": 364, "height": 1376 },
-    "opening-curtain-r": { "src": "assets/opening-curtain-r.webp", "avif": "assets/opening-curtain-r.avif", "width": 366, "height": 1376 },
+    "opening-curtain-l": { "src": "assets/opening-curtain-l.webp", "avif": "assets/opening-curtain-l.avif", "width": 333, "height": 1376 },
+    "opening-curtain-r": { "src": "assets/opening-curtain-r.webp", "avif": "assets/opening-curtain-r.avif", "width": 334, "height": 1376 },
     "opening-seal": { "src": "assets/opening-seal.webp", "avif": "assets/opening-seal.avif", "width": 512, "height": 453 },
     "scatter": { "frames": ["assets/scatter-1.webp", "assets/scatter-2.webp", "assets/scatter-3.webp", "assets/scatter-4.webp", "assets/scatter-5.webp", "assets/scatter-6.webp", "assets/scatter-7.webp", "assets/scatter-8.webp", "assets/scatter-9.webp"] }
   },

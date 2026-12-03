@@ -13,7 +13,7 @@ const LayeredSvgLayer = lazy(() => import('./LayeredSvgLayer.jsx'))
 
 const DEFAULT_DURATION = 1600
 // opening.veil kinds the veil plays (CurtainVeil.jsx); scripts/check_themes.py VEILS.
-const VEILS = ['curtain', 'gate']
+const VEILS = ['curtain', 'gate', 'doors']
 
 // The cover gate for packs. theme.json → opening: { type, preset, durationMs }.
 //   none         static cover

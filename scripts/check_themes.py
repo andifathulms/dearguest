@@ -64,7 +64,7 @@ SLOTS = {
 LAYOUTS = {'framed-card', 'full-bleed', 'arch', 'painted'}
 HEROES = {'photo', 'framed'}
 OPENINGS = {'none', 'css', 'lottie', 'layered-svg'}
-VEILS = {'curtain', 'gate'}   # theme.json → opening.veil (CurtainVeil.jsx)
+VEILS = {'curtain', 'gate', 'doors'}   # theme.json → opening.veil (CurtainVeil.jsx)
 VEIL_SLOTS = {k: ('opening-curtain-l', 'opening-curtain-r', 'opening-seal') for k in VEILS}
 # theme.json → motion (keep in step with frontend/src/themes/packs/_system/motion.js)
 EXITS = {'fade', 'doors', 'curtain', 'gate', 'part', 'bloom'}

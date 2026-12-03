@@ -51,7 +51,9 @@ export function veilSlots(slots = {}) {
   const seal = slots['opening-seal']
   // scatter frames are paths, as for particles; each may have an AVIF twin
   const scatter = (slots.scatter?.frames || []).map(src => ({ src, avif: src.replace(/\.webp$/, '.avif') }))
-  return l && r && seal ? { l, r, seal, scatter } : null
+  // scatter.count: fewer pieces for a calm pack (the minimalist gates); 24 by default
+  const count = Math.min(Math.max(slots.scatter?.count || SCATTER.length, 0), SCATTER.length)
+  return l && r && seal ? { l, r, seal, scatter, count } : null
 }
 
 function Img({ spec, urls, className, imgRef, style }) {
@@ -65,8 +67,9 @@ function Img({ spec, urls, className, imgRef, style }) {
 }
 
 // state: 'wait' (hidden while its images decode, then onReady(ok)) or 'play'.
-// kind: 'curtain' (soft halves that stir, swing back and lag) or 'gate' (rigid panels
-// that slide straight apart); same pieces and timings (_base/veil.css).
+// kind: 'curtain' (soft halves that stir, swing back and lag), 'gate' (rigid panels
+// that slide straight apart) or 'doors' (halves that turn on their outer edges toward
+// the guest); same pieces and timings (_base/veil.css).
 export default function CurtainVeil({ slots, urls, couple, state, onReady, kind = 'curtain' }) {
   const imgs = useRef([])
   const [a, b] = orderedNames(couple).map(n => (n || '').trim().charAt(0).toUpperCase())
@@ -89,7 +92,7 @@ export default function CurtainVeil({ slots, urls, couple, state, onReady, kind 
       <Img spec={slots.l} urls={urls} className="pk-veil-half pk-veil-half--l" imgRef={ref(0)} />
       <Img spec={slots.r} urls={urls} className="pk-veil-half pk-veil-half--r" imgRef={ref(1)} />
       <div className="pk-veil-scatter">
-        {slots.scatter.length > 0 && SCATTER.map((p, i) => (
+        {slots.scatter.length > 0 && SCATTER.slice(0, slots.count).map((p, i) => (
           <Img
             key={i}
             spec={slots.scatter[p.frame]}
