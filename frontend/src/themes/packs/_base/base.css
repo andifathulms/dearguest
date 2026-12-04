@@ -369,6 +369,10 @@ span.pk-slot > svg { width: var(--slot-w); max-width: 100%; height: auto; margin
   transition: background var(--dg-dur-fast), color var(--dg-dur-fast);
 }
 .pk-root :is(.bank-copy-btn, .rsvp-submit, .wa-share-btn):hover { background: var(--dg-ink); color: var(--dg-bg); }
+/* Every pack's overrides.css sets the copy button's text to its ink at the same specificity,
+   later, which turned its hover into ink on ink (blank; and sticky after a tap on phones).
+   [data-pack] lifts the hover above those rules. */
+.pk-root[data-pack] .bank-copy-btn:hover { background: var(--dg-ink); color: var(--dg-bg); }
 .pk-root .rsvp-submit { background: var(--dg-ink); color: var(--dg-bg); width: 100%; }
 .pk-root .wa-share { padding: var(--dg-space-4) var(--dg-gutter); text-align: center; }
 
