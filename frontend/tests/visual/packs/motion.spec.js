@@ -33,6 +33,15 @@ test('a split-gate cover slides apart (gate exit)', async ({ page }) => {
   await expect(page.locator('.pk-opening')).toHaveCount(0, { timeout: 10_000 })
 })
 
+test('a cover of fronds gathers to the sides (curtain exit)', async ({ page }) => {
+  await load(page, 'fern')
+  await page.locator('.pk-open-btn').click()
+  const exit = page.locator('.pk-opening-exit')
+  await expect(exit).toHaveAttribute('data-exit', 'curtain')
+  await expect(exit.locator('.pk-exit-piece')).toHaveCount(2)
+  await expect(page.locator('.pk-opening')).toHaveCount(0, { timeout: 10_000 })
+})
+
 test('the hero curtain rests at the top and moves on scroll', async ({ page }) => {
   await load(page, 'sunda')
   await expect(page.locator('.pk-root')).toHaveAttribute('data-signature', 'drift sway')
