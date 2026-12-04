@@ -1011,6 +1011,61 @@ PACKS = {
             'scatter': ('scatter-sheet.jpg', (33, 73, 194), 256, (26, 64), 2),
         },
     },
+    'meadow': {
+        # Padang Kosmos (prompts/assets/PROMPT-MEADOW-ASSETS.md): a cosmos field at golden hour on
+        # warm cream; cut-outs on cobalt (~#2246C0 delivered), and the palette has no blues ->
+        # despill, with edge_fill for the feathery leaves and grasses.
+        # corner-tl-raw.jpg came with a cream paper wedge behind the stems: flattened to the key
+        # (corner-tl.jpg). photo-ring-v1.jpg had cream outside the wreath: repainted.
+        # closing-scene-raw.jpg: the calm night came as a flat dark block with a hard edge under the
+        # hills; closing-scene.jpg fades the hills into it as dusk mist.
+        'despill': True,
+        'edge_fill': True,
+        'opaque': [
+            ('cover-bg', 'cover-bg-portrait.jpg', 1080, ('avif', 'webp', 'jpg')),
+            ('cover-bg-desktop', 'cover-bg-desktop.jpg', 1920, ('avif', 'webp', 'jpg')),
+        ],
+        # hero.jpg: the clouds ~0-20 %; the cosmos field from ~76 %.
+        'bands': [
+            ('hero-top', 'hero.jpg', 0.0, 0.25, 'bottom', 0.22, 1080),
+            ('hero-bottom', 'hero.jpg', 0.72, 1.0, 'top', 0.26, 1080),
+        ],
+        'keyed': [
+            # the open cosmos oval; its opening ~x 27-74 %, y 20-75 %
+            ('photo-ring', 'photo-ring.jpg', (33, 72, 193), 880, (26, 64), 2, False),
+            ('corner-tl', 'corner-tl.jpg', (34, 70, 192), 720, (26, 64), 2, False),
+            # depth: the far hills and meadow, inside a cream border (cropped); near cosmos at both edges
+            ('parallax-back', 'parallax-back.jpg', (27, 66, 189), 1080, (26, 64), 2, False, (0.035, 0.6, 0.965, 0.975)),
+            ('parallax-front', 'parallax-front.jpg', (33, 72, 191), 1080, (26, 64), 2, False),
+            # section art: tall cosmos stems from the left (~0-73 % wide), a cosmos garland (~31-69 %
+            # high), the cosmos wreath, a grass-and-cosmos L
+            ('section-edge', 'section-edge.jpg', (35, 76, 190), 720, (26, 64), 2, False, (0, 0, 0.78, 1)),
+            ('section-garland', 'section-garland.jpg', (35, 71, 190), 1200, (26, 64), 2, False, (0, 0.28, 1, 0.72)),
+            ('monogram-wreath', 'monogram-wreath.jpg', (40, 76, 191), 640, (26, 64), 2, False),
+            ('card-corner', 'card-corner.jpg', (35, 71, 185), 360, (26, 64), 2, False, (0, 0, 0.62, 0.66)),
+        ],
+        # scene art: the path into the meadow at golden hour, and the meadow at dusk with fireflies
+        'scenes': [
+            ('scene-interlude', 'scene-interlude.jpg', 1080, (0.03, 0.03, 0.03, 0.03)),
+            ('closing-scene', 'closing-scene.jpg', 1080, (0.04, 0.03, 0.04, 0.03)),
+        ],
+        # a cosmos bouquet / rings on a white cosmos / a hatbox gift with a cosmos / a sealed envelope
+        # the bouquet's stem tips cross into the gift's quarter (its top 6 %): cleared
+        'clear': {'prop-3': [(0.44, 0, 0.62, 0.08)]},
+        'props': ('props-sheet.jpg', (43, 77, 187), 360, (26, 64), 2, ('prop-1', 'prop-2', 'prop-3', 'prop-4')),
+        # nine pieces (3 x 3, not the 3 x 2 asked): petals, a small cosmos, a seed tuft, leaves
+        'sprites': ('petals-sheet.jpg', (36, 72, 194), 'petal', 96, (26, 64), (2, 2, 2, 2, 2, 2, 2, 2, 2), False),
+        'sprites_grid': (3, 3),
+        'texture': ('texture.jpg', 512, 70),
+        'texture_tint': (251, 245, 236),   # the brief's paper (#FBF5EC)
+        # Opening art (prompts/openings/PROMPT-MEADOW-OPENING.md): two walls of cosmos and grasses
+        # with a gap, a woven straw disc with a sage centre, nine pieces.
+        'opening': {
+            'curtain': ('opening-curtain.jpg', (33, 82, 186), (26, 64), 2, (0.40, 0.60)),
+            'seal': ('opening-seal.jpg', (36, 70, 193), 512, (26, 64), 2),
+            'scatter': ('scatter-sheet.jpg', (34, 72, 197), 256, (26, 64), 2),
+        },
+    },
     'dayak': {
         # Cut-outs on magenta (#D01C8B asked): the beads include turquoise and the river is
         # grey-teal, so blue can't be keyed. The first chat delivered a duller ~#B5357E, the
