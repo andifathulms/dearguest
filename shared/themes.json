@@ -539,6 +539,41 @@
       }
     },
     {
+      "id": "meadow",
+      "name": "Padang Kosmos",
+      "collection": "signature",
+      "kind": "pack",
+      "status": "active",
+      "tier": "premium",
+      "previewImage": "/theme-previews/meadow.webp",
+      "previewVideo": {
+        "webm": "/theme-previews/meadow.webm",
+        "mp4": "/theme-previews/meadow.mp4"
+      },
+      "demoSlug": "demo-padang-kosmos",
+      "demoTemporary": true,
+      "catalog": {
+        "desc": "Padang bunga kosmos merah koral, persik, dan putih di bawah langit senja keemasan, dengan rumput lembut, bunga dandelion, dan kupu-kupu.",
+        "category": "Taman & Bunga",
+        "colors": [
+          "#faf3e8",
+          "#e8877a",
+          "#9db37e"
+        ],
+        "previewClass": null,
+        "swatch": "linear-gradient(135deg,#faf3e8,#f2b49a 50%,#e8877a 75%,#9db37e)",
+        "card": {
+          "bg": "#faf3e8",
+          "fg": "#3f4a32",
+          "accent": "#b5513f"
+        },
+        "badge": null
+      },
+      "pack": {
+        "dir": "meadow"
+      }
+    },
+    {
       "id": "betawi",
       "name": "Kembang Kelapa",
       "collection": "signature",
