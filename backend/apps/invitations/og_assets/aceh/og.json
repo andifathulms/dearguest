@@ -1,0 +1,12 @@
+{
+  "box": [
+    340,
+    80,
+    860,
+    570
+  ],
+  "ink": "#33221a",
+  "accent": "#9e2328",
+  "shadow": false,
+  "_generated": "GENERATED from frontend/src/themes/packs/aceh/theme.json by scripts/sync_themes.py \u2014 do not edit by hand."
+}
