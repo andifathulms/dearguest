@@ -27,7 +27,9 @@
 
 /* ---- painted: the pack's painting is the cover; text in its calm centre ---- */
 .pk-cover--painted { color: var(--dg-ink); }
-.pk-cover--painted .pk-cover-content { width: 100%; max-width: 30rem; }
+/* a pack narrows the box to its painting's calm zone (min(60vw, ...)); on very
+   narrow screens that left the date and the label no room, so never below 17rem */
+.pk-cover--painted .pk-cover-content { width: 100%; max-width: 30rem; min-width: min(100%, 17rem); }
 
 /* ---- hero "framed" (theme.json → hero): painted hero, photo in the ring ---- */
 .pk-root .pk-hero--framed { place-items: center; }

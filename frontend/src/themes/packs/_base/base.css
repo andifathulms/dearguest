@@ -143,6 +143,10 @@ span.pk-slot > svg { width: var(--slot-w); max-width: 100%; height: auto; margin
   position: relative;
   z-index: 10;
   display: grid;
+  /* one column exactly as wide as the box: an auto column grew to the widest
+     line and started at the box's left edge, so a cover narrower than its
+     longest line (the theme page's phone preview) sat off-centre */
+  grid-template-columns: minmax(0, 1fr);
   justify-items: center;
   gap: var(--dg-space-3);
   padding: var(--dg-space-5) var(--dg-gutter);
