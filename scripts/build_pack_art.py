@@ -1125,6 +1125,70 @@ PACKS = {
             'scatter': ('scatter-sheet.jpg', (43, 76, 182), 256, (26, 64), 2),
         },
     },
+    'fern': {
+        # Pakis Hutan (prompts/assets/PROMPT-FERN-ASSETS.md): a misty fern forest at dawn on deep
+        # forest green; cut-outs on magenta (#D01C8B asked, ~#C2237D delivered): a forest in mist pulls
+        # toward blue, and the palette has no pinks, so each piece keys off its own measured colour,
+        # with the magenta despill in the soft edge and demagenta over every piece (as pinisi).
+        # photo-ring-raw.jpg came with four loose maidenhair sprigs in its corners: flattened to the
+        # key (photo-ring.jpg). scatter-sheet-raw.jpg's bottom row sat across the lower third line:
+        # moved down 12 % (scatter-sheet.jpg), so the fixed 3 x 3 cut keeps each piece whole.
+        # Gemini painted cast shadows on the key under the props, the clasp's stone and the
+        # scatter pieces (dark magenta, solid by distance): magenta_fade lifts them and the pink
+        # rims out before the unmix.
+        'despill': 'magenta',
+        'demagenta': True,
+        'magenta_fade': (6, 22),
+        'opaque': [
+            ('cover-bg', 'cover-bg-portrait.jpg', 1080, ('avif', 'webp', 'jpg')),
+            ('cover-bg-desktop', 'cover-bg-desktop.jpg', 1920, ('avif', 'webp', 'jpg')),
+        ],
+        # hero.jpg: the canopy and its golden glow ~0-31 % (the left fronds to ~33 %); the fern bank
+        # rises from ~58 % at the sides and ~72 % in the middle (the mist). The bottom band starts at
+        # 60 % with a long fade (the side fronds' tips fade into it), so little of its plain ground is
+        # opaque and the far fern bank (parallax-back) shows above it.
+        'bands': [
+            ('hero-top', 'hero.jpg', 0.0, 0.37, 'bottom', 0.2, 1080),
+            ('hero-bottom', 'hero.jpg', 0.6, 1.0, 'top', 0.25, 1080),
+        ],
+        'keyed': [
+            # the fern-and-maidenhair oval, open between the two fiddleheads at the top; its opening
+            # ~x 27-73 %, y 19-72 % (the flowers and moss fill its lower left)
+            ('photo-ring', 'photo-ring.jpg', (189, 42, 124), 880, (26, 64), 2, False),
+            ('corner-tl', 'corner-tl.jpg', (194, 35, 126), 720, (26, 64), 2, False),
+            # depth: the far, pale fern bank from ~63 % down (a flat haze below it); near fronds at both edges
+            ('parallax-back', 'parallax-back.jpg', (198, 35, 126), 1080, (26, 64), 2, False, (0, 0.6, 1, 1)),
+            ('parallax-front', 'parallax-front.jpg', (196, 36, 128), 1080, (26, 64), 2, False),
+            # section art: a fern and maidenhair spray with anemones (~3-72 % wide), a fern garland
+            # with a moss knot (~25-72 % high), the fern wreath with fiddleheads, a maidenhair L
+            ('section-edge', 'section-edge.jpg', (193, 35, 125), 720, (26, 64), 2, False, (0, 0, 0.76, 1)),
+            ('section-garland', 'section-garland.jpg', (195, 35, 126), 1200, (26, 64), 2, False, (0, 0.22, 1, 0.76)),
+            ('monogram-wreath', 'monogram-wreath.jpg', (193, 40, 123), 640, (26, 64), 2, False),
+            ('card-corner', 'card-corner.jpg', (192, 35, 123), 360, (26, 64), 2, False, (0, 0, 0.66, 0.69)),
+        ],
+        # scene art: the stepping-stone path into the misty clearing (calm forest air ~24-76 % wide,
+        # 16-54 % high, above the mist) and the same clearing at night with fireflies and two lanterns
+        # (calm ~24-76 %, 16-64 %)
+        'scenes': [
+            ('scene-interlude', 'scene-interlude.jpg', 1080, (0.04, 0.04, 0.05, 0.04)),
+            ('closing-scene', 'closing-scene.jpg', 1080, (0.05, 0.04, 0.05, 0.04)),
+        ],
+        # a brass lantern with a candle / rings on moss in a wooden bowl / a kraft gift with a frond /
+        # an envelope with a moss-green seal. The lantern's glass shows the key: demagenta.
+        'props': ('props-sheet.jpg', (196, 33, 122), 360, (26, 64), 2, ('prop-1', 'prop-2', 'prop-3', 'prop-4')),
+        'props_demagenta': True,
+        'sprites': ('petals-sheet.jpg', (196, 37, 125), 'petal', 96, (26, 64), (2, 2, 2, 2, 2, 2), False),
+        'texture': ('texture.jpg', 512, 70),
+        'texture_tint': (30, 47, 37),   # the hero's ground, darker than the tile Gemini painted
+        # Opening art (prompts/openings/to-do/PROMPT-FERN-OPENING.md): two walls of fronds on their own
+        # dark green shade, with a clear gap ~45-56 %; a fern ring round a moss-green stone; nine pieces.
+        'opening': {
+            'curtain': ('opening-curtain.jpg', (183, 40, 118), (26, 64), 2, (0.40, 0.60)),
+            'seal': ('opening-seal.jpg', (196, 39, 124), 512, (26, 64), 2),
+            'scatter': ('scatter-sheet.jpg', (193, 37, 123), 256, (26, 64), 2),
+            'despill': 'magenta', 'edge_fill': False, 'demagenta': True, 'magenta_fade': (6, 22),
+        },
+    },
     'dayak': {
         # Cut-outs on magenta (#D01C8B asked): the beads include turquoise and the river is
         # grey-teal, so blue can't be keyed. The first chat delivered a duller ~#B5357E, the
@@ -1225,7 +1289,7 @@ def demagenta(img):
     return Image.fromarray(a.clip(0, 255).astype(np.uint8), 'RGBA')
 
 
-def key(img, bg, ramp, close, fill=False, despill=False, edge_fill=False, spill=(14, 40)):
+def key(img, bg, ramp, close, fill=False, despill=False, edge_fill=False, spill=(14, 40), fade=None):
     """RGBA cut-out of `img` from a flat background colour `bg`. `despill`
     (blue-screen art): cap blue at max(red, green), removing the background's
     tint from translucent watercolour. Only for palettes with no true blues.
@@ -1235,7 +1299,11 @@ def key(img, bg, ramp, close, fill=False, despill=False, edge_fill=False, spill=
     alpha is kept), for feathery art (pampas) whose hairs unmix to a dark fringe; with
     blue despill it also fades strokes that are clearly bluer than red or green, and with
     any other key, strokes whose colour leans towards the key's hue (`spill`: where the
-    fade starts and how wide it is; a pack whose art is far from the key can go tighter)."""
+    fade starts and how wide it is; a pack whose art is far from the key can go tighter).
+    `fade` (start, width), for a magenta key in a palette with no pinks, reds or purples:
+    painted colours whose red and blue both exceed green by more than `start` fade out over
+    `width`, so cast shadows painted on the key (dark magenta, solid by distance) and the
+    rims between art and key go, while kraft, gold and wood (blue under green) stay."""
     a = np.asarray(img.convert('RGB')).astype(np.float32)
     bg = np.array(bg, np.float32)
     dist = np.sqrt(((a - bg) ** 2).sum(2))
@@ -1258,6 +1326,8 @@ def key(img, bg, ramp, close, fill=False, despill=False, edge_fill=False, spill=
         k = bg - bg.mean()
         lean = ((a - a.mean(2, keepdims=True)) * (k / np.linalg.norm(k))).sum(2)
         alpha = np.minimum(alpha, np.clip(1 - (lean - spill[0]) / spill[1], 0, 1))
+    if fade:
+        alpha = np.minimum(alpha, np.clip(1 - (np.minimum(a[..., 0], a[..., 2]) - a[..., 1] - fade[0]) / fade[1], 0, 1))
     alpha = ndi.gaussian_filter(alpha, 0.6)
     # Unmix: observed = alpha*fg + (1-alpha)*bg  ->  fg = (observed - (1-alpha)*bg) / alpha
     safe = np.maximum(alpha, 1e-3)[..., None]
@@ -1284,7 +1354,7 @@ def build_opening(cfg, src, out):
     clean = demagenta if cfg.get('demagenta') else (lambda im: im)
     # Key settings: blue despill and edge fill by default (cobalt keys); a pack on another
     # key gives its own ('despill', 'edge_fill', 'spill'), as for its other cut-outs.
-    kk = (cfg.get('despill', True), cfg.get('edge_fill', True), cfg.get('spill', (14, 40)))
+    kk = (cfg.get('despill', True), cfg.get('edge_fill', True), cfg.get('spill', (14, 40)), cfg.get('magenta_fade'))
     if 'curtain' in cfg:
         master, bg, ramp, close, (g0, g1), *crop = cfg['curtain']
         raw = Image.open(src / master).convert('RGB')
@@ -1458,7 +1528,8 @@ def build(pack):
         # pieces painted on cobalt in a pack whose older cut-outs were keyed another way
         cobalt = name in cfg.get('despill_for', ())
         img = resize_w(key(raw, bg, ramp, close, fill, False if plain else (True if cobalt else cfg.get('despill', False)),
-                           False if plain else (True if cobalt else cfg.get('edge_fill', False)), cfg.get('spill', (14, 40))), width)
+                           False if plain else (True if cobalt else cfg.get('edge_fill', False)), cfg.get('spill', (14, 40)),
+                           cfg.get('magenta_fade')), width)
         if cfg.get('demagenta'):   # a magenta key in a palette with no pinks: clean the whole piece
             img = demagenta(img)
         if name in cfg.get('warm', {}):   # a pale far layer painted cool: keep its lightness, take
@@ -1505,7 +1576,7 @@ def build(pack):
             # cleans a magenta key's tint out of glass and edges (demagenta)
             pk = {'edge_fill': cfg.get('edge_fill', False), 'spill': cfg.get('spill', (14, 40)), **cfg.get('props_key', {})}
             prop = trim(key(quarter, bg, ramp, close, False, cfg.get('despill', False) or name in cfg.get('despill_for', ()),
-                            pk['edge_fill'], pk['spill']))
+                            pk['edge_fill'], pk['spill'], cfg.get('magenta_fade')))
             if cfg.get('props_demagenta'):
                 prop = demagenta(prop)
             written += save_all(resize_w(prop, width), out, name, ('avif', 'webp'))
@@ -1558,7 +1629,7 @@ def build(pack):
             pad = 40
             crop = (max(0, xs.start - pad), max(0, ys.start - pad), min(raw.width, xs.stop + pad), min(raw.height, ys.stop + pad))
             sprite = trim(key(raw.crop(crop), bg, ramp, closes[i - 1], fill=fill, despill=cfg.get('despill', False), edge_fill=cfg.get('edge_fill', False),
-                                 spill=cfg.get('spill', (14, 40))))
+                                 spill=cfg.get('spill', (14, 40)), fade=cfg.get('magenta_fade')))
             sprite.thumbnail((size, size), Image.LANCZOS)
             if cfg.get('demagenta'):
                 sprite = demagenta(sprite)
