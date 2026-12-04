@@ -782,6 +782,41 @@
       "pack": {
         "dir": "lineart"
       }
+    },
+    {
+      "id": "marble",
+      "name": "Marmer Emas",
+      "collection": "signature",
+      "kind": "pack",
+      "status": "active",
+      "tier": "premium",
+      "previewImage": "/theme-previews/marble.webp",
+      "previewVideo": {
+        "webm": "/theme-previews/marble.webm",
+        "mp4": "/theme-previews/marble.mp4"
+      },
+      "demoSlug": "demo-marmer-emas",
+      "demoTemporary": true,
+      "catalog": {
+        "desc": "Marmer putih berurat abu hangat, garis emas art-deco yang tipis, kipas emas, dan sedikit baby's breath.",
+        "category": "Modern & Minimalis",
+        "colors": [
+          "#f0ece6",
+          "#3a332d",
+          "#b8903f"
+        ],
+        "previewClass": null,
+        "swatch": "linear-gradient(135deg,#f5f0e9,#e6e0d7 50%,#b8903f 80%,#3a332d)",
+        "card": {
+          "bg": "#f0ece6",
+          "fg": "#3a332d",
+          "accent": "#8c6a2c"
+        },
+        "badge": null
+      },
+      "pack": {
+        "dir": "marble"
+      }
     }
   ]
 }

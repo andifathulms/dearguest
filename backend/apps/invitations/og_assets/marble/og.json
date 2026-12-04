@@ -1,0 +1,12 @@
+{
+  "box": [
+    330,
+    110,
+    870,
+    520
+  ],
+  "ink": "#3a332d",
+  "accent": "#8c6a2c",
+  "shadow": false,
+  "_generated": "GENERATED from frontend/src/themes/packs/marble/theme.json by scripts/sync_themes.py \u2014 do not edit by hand."
+}
