@@ -609,6 +609,41 @@
       }
     },
     {
+      "id": "fern",
+      "name": "Pakis Hutan",
+      "collection": "signature",
+      "kind": "pack",
+      "status": "active",
+      "tier": "premium",
+      "previewImage": "/theme-previews/fern.webp",
+      "previewVideo": {
+        "webm": "/theme-previews/fern.webm",
+        "mp4": "/theme-previews/fern.mp4"
+      },
+      "demoSlug": "demo-pakis-hutan",
+      "demoTemporary": true,
+      "catalog": {
+        "desc": "Hutan pakis berkabut di pagi hari: pakis muda yang masih menggulung, suplir, lumut di batu sungai, bunga putih kecil, dan cahaya keemasan dari sela dedaunan.",
+        "category": "Taman & Bunga",
+        "colors": [
+          "#1e2f25",
+          "#f3ecd6",
+          "#e8c46a"
+        ],
+        "previewClass": null,
+        "swatch": "linear-gradient(135deg,#1e2f25,#4f7a45 55%,#a9c25a 80%,#e8c46a)",
+        "card": {
+          "bg": "#1e2f25",
+          "fg": "#f3ecd6",
+          "accent": "#e8c46a"
+        },
+        "badge": null
+      },
+      "pack": {
+        "dir": "fern"
+      }
+    },
+    {
       "id": "betawi",
       "name": "Kembang Kelapa",
       "collection": "signature",

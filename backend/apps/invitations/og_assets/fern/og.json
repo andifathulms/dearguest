@@ -1,0 +1,12 @@
+{
+  "box": [
+    300,
+    80,
+    900,
+    540
+  ],
+  "ink": "#f3ecd6",
+  "accent": "#e8c46a",
+  "shadow": true,
+  "_generated": "GENERATED from frontend/src/themes/packs/fern/theme.json by scripts/sync_themes.py \u2014 do not edit by hand."
+}

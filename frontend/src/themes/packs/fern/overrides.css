@@ -1,0 +1,132 @@
+/* Fern — Pakis Hutan: what tokens can't express (cap: 150 lines). See DESIGN.md.
+   Relief (honey-lit titles, pressed panels, shadowed cut-outs) comes from "relief": true. */
+
+/* The page is the same deep forest green the paintings are on. */
+.pk-root[data-pack='fern'] {
+  background: var(--dg-bg) url('./assets/texture.webp') repeat;
+  background-size: 256px 256px;
+  font-feature-settings: 'kern', 'liga';
+}
+
+/* Names in Mea Culpa; section titles in Linden Hill's spaced capitals, like a botanical plate;
+   labels in honey-gold Ibarra Real Nova capitals. Light text gets a soft shade on the green. */
+.pk-root[data-pack='fern'] :is(.cover-names, .hero-names) {
+  font-family: var(--dg-font-script);
+  font-weight: 400;
+  letter-spacing: 0;
+  text-shadow: 0 2px 16px rgba(6, 14, 9, 0.6);
+}
+.pk-root[data-pack='fern'] .section-title {
+  font-family: var(--dg-font-display);
+  font-size: clamp(1.45rem, 5.9vw, 2.2rem);   /* Linden Hill's capitals are wide */
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  line-height: 1.2;
+}
+.pk-root[data-pack='fern'] :is(.cover-amp, .hero-ampersand) { font-family: var(--dg-font-body); font-style: italic; color: var(--dg-accent); }
+.pk-root[data-pack='fern'] :is(.cover-label, .hero-label, .cover-guest-to, .countdown-label, .event-date, .story-date) {
+  font-family: var(--dg-font-label);
+  font-weight: 600;
+  color: var(--dg-accent);
+}
+
+/* Cover: in the clearing's calm forest air (~22-80 % of the height), below the bright shafts of
+   light at its top, so the block sits a little low; the fronds rise at both sides. */
+.pk-root[data-pack='fern'] .pk-cover--painted { place-items: center; }
+.pk-root[data-pack='fern'] .pk-cover--painted .pk-cover-content { width: min(70vw, 25rem); gap: 0.35rem; padding-block: 14vh 6vh; }
+.pk-root[data-pack='fern'] .pk-cover--painted .cover-names { font-size: clamp(3.1rem, 14.5vw, 5.4rem); line-height: 1.12; margin: 0; }
+.pk-root[data-pack='fern'] .pk-cover .pk-monogram { display: none; }
+.pk-root[data-pack='fern'] .cover-guest { margin-top: 0.3rem; }
+.pk-root[data-pack='fern'] .cover-guest-to { letter-spacing: 0.14em; }
+.pk-root[data-pack='fern'] .cover-guest-name { font-family: var(--dg-font-body); font-style: italic; font-size: clamp(1.25rem, 5.2vw, 1.6rem); }
+.pk-root[data-pack='fern'] .pk-cover .pk-open-btn { margin-top: 0.6rem; }
+
+/* Honey-light pill buttons with forest-green lettering. */
+.pk-root[data-pack='fern'] :is(.pk-open-btn, .rsvp-submit, .wa-share-btn) {
+  border: 1px solid rgba(255, 246, 216, 0.55);
+  background: linear-gradient(180deg, #f6e3a6, #d9b45a);
+  color: var(--dg-on-accent);
+  font-family: var(--dg-font-label);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  box-shadow: inset 0 1px 0 rgba(255, 250, 230, 0.6), inset 0 -2px 0 rgba(96, 72, 20, 0.35), var(--dg-shadow-float);
+}
+.pk-root[data-pack='fern'] :is(.pk-open-btn, .rsvp-submit, .wa-share-btn):hover { background: #f8e9bd; color: var(--dg-on-accent); }
+.pk-root[data-pack='fern'] :is(.bank-copy-btn, .map-load, .rsvp-toggle-btn) { border-color: var(--dg-line-strong); color: var(--dg-ink); }
+.pk-root[data-pack='fern'] .rsvp-toggle-btn.active { background: var(--dg-accent); border-color: var(--dg-accent); color: var(--dg-on-accent); }
+
+/* Photo frames: ovals inside the fern wreath (photo-ring.webp). Its opening is x 27–73 %,
+   y 19–72 % of the art (the anemones and moss fill its lower left); the photo sits at
+   x 28–72 %, y 20–72 %, so the wreath extends past it by 63.6 % (sides), 38.5 % (top) and
+   53.8 % (bottom); --w is the photo width. */
+.pk-root[data-pack='fern'] .pk-photo-frame {
+  --w: min(36vw, 168px);
+  width: var(--w);
+  aspect-ratio: 0.68;
+  margin: calc(var(--w) * 0.6) auto calc(var(--w) * 0.82);
+}
+.pk-root[data-pack='fern'] .pk-photo-frame .profile-photo { border-radius: 50%; }
+.pk-root[data-pack='fern'] .pk-photo-ring { inset: -38.5% -63.6% -53.8%; }
+.pk-root[data-pack='fern'] .pk-photo-ring img { width: 100%; height: 100%; }
+
+/* Hero. Phones: content between the bands (the canopy and its glow end ~0.56 W below the top;
+   the fern bank rises ~0.5 W above the bottom in the middle, more at the sides). */
+.pk-root[data-pack='fern'] .pk-hero--framed { padding-block: 8rem 7rem; }
+@media (max-aspect-ratio: 1/1) {
+  .pk-root[data-pack='fern'] .pk-hero--framed[data-bands] { padding-block: 58vw 88vw; }
+}
+/* Depth, phones only: the far, pale fern bank (parallax-back) stands behind the bottom band,
+   its crests ~0.25 W above the band's opaque ground, rising as the band sinks (depth -0.1),
+   dimmed, and its flat haze faded out below the crests, so it reads as distant mist; the near fronds (parallax-front) are fitted to the width
+   and pushed past the edges. Wide screens show the desktop painting. */
+.pk-root[data-pack='fern'] .pk-hero .pk-parallax-back { inset: auto 0 9vw; opacity: 0.55; -webkit-mask-image: linear-gradient(#000 22%, transparent 70%); mask-image: linear-gradient(#000 22%, transparent 70%); }
+.pk-root[data-pack='fern'] .pk-hero .pk-parallax-back img { height: auto; }
+.pk-root[data-pack='fern'] .pk-hero .pk-parallax-front { inset: 0 -14vw; }
+.pk-root[data-pack='fern'] .pk-hero .pk-parallax-front img { object-fit: contain; object-position: 50% 0; }
+@media (min-aspect-ratio: 1/1) {
+  .pk-root[data-pack='fern'] .pk-hero :is(.pk-parallax-back, .pk-parallax-front) { display: none; }
+}
+.pk-root[data-pack='fern'] .pk-hero--framed .hero-content { gap: 0.5rem; }
+.pk-root[data-pack='fern'] .pk-hero-portrait { --w: min(34vw, 160px); }
+.pk-root[data-pack='fern'] :is(.hero-ornament, .pk-hero--framed .hero-scroll-cue) { display: none; }
+.pk-root[data-pack='fern'] .hero-bismillah { font-size: 1.2rem; color: var(--dg-accent); }
+
+/* Greeting, verse and closing in Ibarra Real Nova italic. */
+.pk-root[data-pack='fern'] :is(.greeting-text, .pk-closing p, .scripture-text) {
+  font-family: var(--dg-font-body);
+  font-style: italic;
+  font-size: calc(0.98rem + 0.25vw);  /* rem-led, so Ukuran teks scales it */
+  line-height: 1.6;
+  color: var(--dg-ink);
+}
+
+/* Cards: translucent forest shade with a honey hairline. */
+.pk-root[data-pack='fern'] :is(.event-card, .bank-card, .wish-card, .rsvp-success) {
+  background: var(--dg-surface);
+  border: 1px solid var(--dg-line);
+  border-radius: var(--dg-radius-card);
+  box-shadow: var(--dg-shadow-card);
+}
+.pk-root[data-pack='fern'] :is(.event-type, .profile-name, .map-event-label) {
+  font-family: var(--dg-font-script);
+  font-weight: 400;
+  font-size: clamp(2.6rem, 11vw, 3.3rem);
+  color: var(--dg-ink);
+}
+.pk-root[data-pack='fern'] .countdown-unit { border: 1px solid var(--dg-line-strong); border-radius: var(--dg-radius-card); background: var(--dg-surface); }
+.pk-root[data-pack='fern'] .countdown-value { font-family: var(--dg-font-display); color: var(--dg-ink); }
+.pk-root[data-pack='fern'] :is(.rsvp-input, .rsvp-textarea) { background: rgba(6, 14, 9, 0.3); border-color: var(--dg-line-strong); color: var(--dg-ink); }
+.pk-root[data-pack='fern'] :is(.rsvp-input, .rsvp-textarea)::placeholder { color: var(--dg-ink-faint); }
+
+/* The scene behind the countdown has misty light at its sides: the numbers sit on forest-shade panels. */
+.pk-root[data-pack='fern'] .pk-scene--scene-interlude .countdown-unit {
+  background: linear-gradient(180deg, rgba(24, 40, 30, 0.8), rgba(16, 28, 21, 0.88));
+}
+
+/* Closing: the clearing at night with fireflies and lanterns (closing-scene); the page deepens
+   into its night green. */
+.pk-root[data-pack='fern'] { --pk-closing-bg: #252c1f; }
+
+/* Section sprays, phones: smaller than the default, so the fronds stay clear of the wide spaced
+   titles they sit beside. */
+@media (max-aspect-ratio: 1/1) { .pk-root[data-pack='fern'] .pk-section-edge { height: 32vw; --pk-edge-x: -1vw; } }
