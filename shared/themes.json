@@ -248,6 +248,41 @@
       }
     },
     {
+      "id": "sumba",
+      "name": "Ikat Kombu",
+      "collection": "signature",
+      "kind": "pack",
+      "status": "active",
+      "tier": "premium",
+      "previewImage": "/theme-previews/sumba.webp",
+      "previewVideo": {
+        "webm": "/theme-previews/sumba.webm",
+        "mp4": "/theme-previews/sumba.mp4"
+      },
+      "demoSlug": "demo-ikat-kombu",
+      "demoTemporary": true,
+      "catalog": {
+        "desc": "Kain hinggi dan lau bermotif kuda dan ayam jantan dalam merah kombu dan nila, rumah uma beratap menara, dan sabana keemasan di atas kertas katun.",
+        "category": "Pesona Nusantara",
+        "colors": [
+          "#f8f1de",
+          "#8f3a22",
+          "#22304f"
+        ],
+        "previewClass": null,
+        "swatch": "linear-gradient(135deg,#f8f1de,#d7b46a 35%,#8f3a22 62%,#22304f)",
+        "card": {
+          "bg": "#f8f1de",
+          "fg": "#3b261a",
+          "accent": "#8f3a22"
+        },
+        "badge": null
+      },
+      "pack": {
+        "dir": "sumba"
+      }
+    },
+    {
       "id": "toraja",
       "name": "Ukir Tongkonan",
       "collection": "signature",

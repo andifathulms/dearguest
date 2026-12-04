@@ -1521,6 +1521,79 @@ PACKS = {
             'scatter': ('scatter-sheet.jpg', (39, 71, 180), 256, (26, 64), 2),
         },
     },
+    'sumba': {
+        # Ikat Kombu (prompts/assets/PROMPT-SUMBA-ASSETS.md): East Sumba hinggi and lau ikat in kombu
+        # rust and indigo, the uma and the golden savanna on undyed-cotton cream. Cut-outs on magenta
+        # (~#C2237A delivered): indigo is in the palette, so blue can't be keyed. Magenta despill and
+        # a whole-piece demagenta clean the edges; nothing in the palette has both red and blue above
+        # green. No edge_fill: with a magenta key it fades strokes leaning to the key's hue, and the
+        # kombu rust leans that way.
+        # attire-bride-raw.jpg came with a white sticker outline: grown out from the key over white and
+        # white-to-magenta blends (the cream thread, bluer than green nowhere, is untouched) into
+        # attire-bride.jpg. monogram-wreath-raw.jpg had a pale disc in the opening: flooded to the key.
+        # Unused retakes: petals-sheet-v1-stickers, parallax-back-v2-outlined, section-edge-v1-outlined.
+        'despill': 'magenta',
+        'demagenta': True,
+        # the props came with cast shadows in darker magenta, ringed by a dark line: set to the key
+        # before keying (unshadow)
+        'magenta_shadow': (14, 12),
+        'opaque': [
+            ('cover-bg', 'cover-bg-portrait.jpg', 1080, ('avif', 'webp', 'jpg')),
+            ('cover-bg-desktop', 'cover-bg-desktop.jpg', 1920, ('avif', 'webp', 'jpg')),
+        ],
+        # hero.jpg: the hanging hinggi and its tassels ~4-26 % (above it, stubs of the cover's side
+        # cloths: cropped away, so the band starts at the cloth); the savanna, an uma and lontar
+        # palms from ~67 %.
+        'bands': [
+            ('hero-top', 'hero.jpg', 0.035, 0.28, 'bottom', 0.08, 1080),
+            ('hero-bottom', 'hero.jpg', 0.65, 1.0, 'top', 0.1, 1080),
+        ],
+        'keyed': [
+            # the rectangular ikat-band frame with tassels; its opening ~x 21-79 %, y 19-73 %
+            ('photo-ring', 'photo-ring.jpg', (198, 38, 126), 880, (26, 64), 2, False),
+            ('corner-tl', 'corner-tl.jpg', (194, 36, 121), 720, (26, 64), 2, False, (0.03, 0.03, 1, 1)),
+            # depth: a pale savanna ridge with two far uma from ~43 %; the tall cream ground below
+            # it is cut at 70 % (the opaque bottom band covers the rest); near grass and a lontar
+            # leaf at both edges
+            ('parallax-back', 'parallax-back.jpg', (200, 32, 126), 1080, (26, 64), 2, False, (0, 0.4, 1, 0.7)),
+            ('parallax-front', 'parallax-front.jpg', (196, 35, 122), 1080, (26, 64), 2, False),
+            # section art: a hanging indigo hinggi with grass (~1-70 % wide, to ~86 % high), an ikat
+            # band garland with cotton (~31-61 % high), the ikat ring with cotton and tassels, an ikat L
+            ('section-edge', 'section-edge.jpg', (188, 34, 120), 720, (26, 64), 2, False, (0.012, 0, 0.74, 0.88)),
+            ('section-garland', 'section-garland.jpg', (191, 31, 121), 1200, (26, 64), 2, False, (0, 0.27, 1, 0.65)),
+            ('monogram-wreath', 'monogram-wreath.jpg', (194, 35, 122), 640, (26, 64), 2, False),
+            ('card-corner', 'card-corner.jpg', (193, 35, 122), 360, (26, 64), 2, False, (0.035, 0.035, 0.56, 0.69)),
+            # attire as objects: the bride's folded lau with a woven sash on a low stand; the groom's
+            # folded hinggi with a tiara headcloth on the same stand
+            ('attire-bride', 'attire-bride.jpg', (194, 35, 123), 640, (26, 64), 2, False),
+            ('attire-groom', 'attire-groom.jpg', (194, 36, 122), 640, (26, 64), 2, False),
+        ],
+        # scene art: cloths on a line between two posts over the savanna, an uma on the hill (painted
+        # as a panel under plain paper: the paper is lifted out, so the gold sky fades into the page;
+        # calm in the sky); the uma at dusk under the hanging hinggi, its doorway lit
+        'scenes': [
+            ('scene-interlude', 'scene-interlude.jpg', 1080, (0.03, 0.03, 0.03, 0.03), (248, 241, 222)),
+            ('closing-scene', 'closing-scene.jpg', 1080, (0.04, 0.03, 0.04, 0.03)),
+        ],
+        # a woven lontar box / folded ikat cloths / a gift wrapped in ikat / a tied envelope
+        'props': ('props-sheet.jpg', (194, 38, 122), 360, (26, 64), 2, ('prop-1', 'prop-2', 'prop-3', 'prop-4')),
+        # two tassels and a grass seed head / a wildflower, a cotton boll and a lontar leaflet
+        'sprites': ('petals-sheet.jpg', (200, 36, 124), 'petal', 96, (26, 64), (2, 2, 2, 2, 2, 2), False),
+        'texture': ('texture.jpg', 512, 70),
+        'texture_tint': (248, 241, 222),   # the paintings' cotton paper (lighter than the brief's #EBDDC3)
+        # Opening art (prompts/openings/PROMPT-SUMBA-OPENING.md): two hanging hinggi under a woven
+        # band with a gap at ~47-53 %, a woven clasp with a smooth wooden centre, nine pieces.
+        'opening': {
+            # the cloths end at ~85 % with key below: cropped under the tassels, so the closed veil
+            # covers the screen to the bottom
+            'curtain': ('opening-curtain.jpg', (193, 32, 124), (26, 64), 2, (0.40, 0.60), (0, 0, 1, 0.862)),
+            'seal': ('opening-seal.jpg', (203, 37, 125), 512, (26, 64), 2),
+            'scatter': ('scatter-sheet.jpg', (197, 42, 129), 256, (26, 64), 2),
+            # the top-left piece ends on the one-third line: cut at the gaps
+            'scatter_cuts': ((0.35, 0.65), (0.36, 0.64)),
+            'despill': 'magenta', 'edge_fill': False, 'demagenta': True,
+        },
+    },
     'dayak': {
         # Cut-outs on magenta (#D01C8B asked): the beads include turquoise and the river is
         # grey-teal, so blue can't be keyed. The first chat delivered a duller ~#B5357E, the
@@ -1637,6 +1710,21 @@ def demagenta(img):
     a[..., 0] = r - excess
     a[..., 2] = b - excess
     return Image.fromarray(a.clip(0, 255).astype(np.uint8), 'RGBA')
+
+
+def unshadow(raw, bg, fade):
+    """A magenta key's painted cast shadow (darker magenta under an object, ringed by a thin
+    dark line) is not the key colour, so the key keeps it. In a palette where nothing has both
+    red and blue above green, such pixels are key or shadow: on the raw painting, the clearly
+    magenta ones (min(red, blue) - green over fade[0]) and, grown from them for fade[1] pixels,
+    any that lean magenta at all (the shadow's outline) are set to the key colour."""
+    a = np.asarray(raw.convert('RGB')).astype(np.int16)
+    lean = np.minimum(a[..., 0], a[..., 2]) - a[..., 1]
+    mask = lean > fade[0]
+    for _ in range(fade[1]):
+        mask |= ndi.binary_dilation(mask) & (lean > 0)
+    a[mask] = bg
+    return Image.fromarray(a.astype(np.uint8))
 
 
 def key(img, bg, ramp, close, fill=False, despill=False, edge_fill=False, spill=(14, 40), fade=None):
@@ -1933,9 +2021,11 @@ def build(pack):
             # 'props_key' overrides the pack's key settings for the props; 'props_demagenta'
             # cleans a magenta key's tint out of glass and edges (demagenta)
             pk = {'edge_fill': cfg.get('edge_fill', False), 'spill': cfg.get('spill', (14, 40)), **cfg.get('props_key', {})}
+            if 'magenta_shadow' in cfg:   # the objects' painted cast shadows
+                quarter = unshadow(quarter, bg, cfg['magenta_shadow'])
             prop = trim(key(quarter, bg, ramp, close, False, cfg.get('despill', False) or name in cfg.get('despill_for', ()),
                             pk['edge_fill'], pk['spill'], cfg.get('magenta_fade')))
-            if cfg.get('props_demagenta'):
+            if cfg.get('props_demagenta') or 'magenta_shadow' in cfg:
                 prop = demagenta(prop)
             written += save_all(resize_w(prop, width), out, name, ('avif', 'webp'))
 
