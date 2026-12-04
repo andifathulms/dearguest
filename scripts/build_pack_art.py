@@ -1072,7 +1072,7 @@ PACKS = {
         # no blues -> despill, with edge_fill for the petals and fine strands.
         # photo-ring-raw.jpg came with a stray spray in each corner (removed: photo-ring.jpg);
         # scene-interlude-raw.jpg inside a torn-paper border (cropped). The opening's first curtain and clasp
-        # (opening-*-v1) came photographic, on a navy wall with a rod and a floor: waiting on repaints.
+        # (opening-*-v1) came photographic, on a navy wall with a rod and a floor: repainted.
         'despill': True,
         'edge_fill': True,
         # the gold thread and the petal rims are one-pixel blends with the key: unmixed to pale ivory-gold
@@ -1110,6 +1110,13 @@ PACKS = {
         'sprites': ('petals-sheet.jpg', (41, 73, 184), 'petal', 96, (26, 64), (2, 2, 2, 2, 2, 2), False),
         'texture': ('texture.jpg', 512, 70),
         'texture_tint': (247, 244, 234),   # the paintings' ivory
+        # Opening art, the repaint (prompts/openings/to-do/PROMPT-JASMINE-OPENING.md): two curtains of
+        # strands whose leaves meet across the top (cut at the seam there), a woven jasmine clasp with a
+        # deep-green centre. The scatter hasn't come (twice a wreath came instead: monogram-wreath-v2/v3).
+        'opening': {
+            'curtain': ('opening-curtain.jpg', (42, 72, 186), (26, 64), 2, (0.40, 0.60)),
+            'seal': ('opening-seal.jpg', (40, 72, 181), 512, (26, 64), 2),
+        },
     },
     'peranakan': {
         # Porselen Giok (prompts/assets/PROMPT-PERANAKAN-ASSETS.md): pale celadon porcelain, famille-rose

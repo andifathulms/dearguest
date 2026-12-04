@@ -6,7 +6,8 @@
   "opening": {
     "type": "css",
     "preset": "painted-bloom",
-    "durationMs": 2200
+    "durationMs": 2200,
+    "veil": "curtain"
   },
   "motion": {
     "exit": "curtain",
@@ -183,6 +184,24 @@
         0.78,
         0.72
       ]
+    },
+    "opening-curtain-l": {
+      "src": "assets/opening-curtain-l.webp",
+      "avif": "assets/opening-curtain-l.avif",
+      "width": 387,
+      "height": 1376
+    },
+    "opening-curtain-r": {
+      "src": "assets/opening-curtain-r.webp",
+      "avif": "assets/opening-curtain-r.avif",
+      "width": 388,
+      "height": 1376
+    },
+    "opening-seal": {
+      "src": "assets/opening-seal.webp",
+      "avif": "assets/opening-seal.avif",
+      "width": 512,
+      "height": 626
     }
   },
   "copyVariants": [
