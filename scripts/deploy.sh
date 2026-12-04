@@ -11,7 +11,8 @@
 #    SQL) unless --allow-destructive: the previous release must keep working
 #    on the new schema, or rolling back is impossible
 # 3. dump the database (kept in .deploy/, last 3)
-# 4. migrate, collect static files, switch every service to the new images
+# 4. migrate, collect static files, seed the theme demos, switch every service
+#    to the new images
 # 5. smoke checks; on failure roll back to the previous images automatically
 # 6. remove the images of releases older than the previous one
 #
@@ -74,6 +75,9 @@ ls -1t .deploy/pre-*.dump 2>/dev/null | tail -n +4 | xargs rm -f
 # --- 4. migrate and switch -----------------------------------------------------
 compose run --rm --no-deps -T backend python manage.py migrate --noinput
 compose run --rm --no-deps -T backend python manage.py collectstatic --noinput -v0
+# every theme in the registry gets its public demo (idempotent: a new theme's
+# /demo-<name> would otherwise 404 on its theme page until someone seeds it)
+compose run --rm --no-deps -T backend python manage.py seed_demos
 compose up -d --no-build --remove-orphans
 
 # --- 5. smoke checks, rollback on failure -------------------------------------
