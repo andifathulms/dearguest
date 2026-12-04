@@ -1115,6 +1115,62 @@ PACKS = {
             'scatter': ('scatter-sheet.jpg', (40, 74, 184), 256, (26, 64), 2),
         },
     },
+    'sasak': {
+        # Lumbung Songket (prompts/assets/to-do/PROMPT-SASAK-ASSETS.md): lumbung rice barns with their hat roofs,
+        # woven bamboo bedek, songket in black, red, gold and green, terraces and Rinjani in warm haze, on
+        # straw-cream paper; cut-outs on cobalt (~#2A4CB8 delivered), no blues -> despill, edge_fill for thatch.
+        # Fixed from the deliveries (the -raw.jpg files): the cover's songket bands came lettered with hex colour
+        # codes ("#C9A043", ...), refilled from the band's own colour; the sprites came as white-outlined
+        # stickers, the rim (2-10 px from the key) painted to the key; the scene sat inside a paper margin
+        # (cropped).
+        'despill': True,
+        'edge_fill': True,
+        'opaque': [
+            ('cover-bg', 'cover-bg-portrait.jpg', 1080, ('avif', 'webp', 'jpg')),
+            ('cover-bg-desktop', 'cover-bg-desktop.jpg', 1920, ('avif', 'webp', 'jpg')),
+        ],
+        # hero.jpg: the thatch eave with a songket valance and tassels ~0-29 %; palms and terraces from ~71 %.
+        'bands': [
+            ('hero-top', 'hero.jpg', 0.0, 0.32, 'bottom', 0.2, 1080),
+            ('hero-bottom', 'hero.jpg', 0.68, 1.0, 'top', 0.26, 1080),
+        ],
+        'keyed': [
+            # the woven bedek oval with songket bands and rice; opening ~x 21-78 %, y 19-81 %
+            ('photo-ring', 'photo-ring.jpg', (42, 75, 183), 880, (26, 64), 2, False),
+            ('corner-tl', 'corner-tl.jpg', (45, 76, 190), 720, (26, 64), 2, False),
+            # depth: Rinjani and the far terraces from ~63 %; near palms and rice at both edges (a cream
+            # strip painted down each side: cropped)
+            ('parallax-back', 'parallax-back.jpg', (38, 70, 179), 1080, (26, 64), 2, False, (0, 0.6, 1, 1)),
+            ('parallax-front', 'parallax-front.jpg', (36, 72, 184), 1080, (26, 64), 2, False, (0.054, 0, 0.946, 1)),
+            # section art: a bedek post with songket and rice (~0-78 % wide), a songket rod garland (~38-62 %
+            # high), the bedek wreath with rice, a bedek-and-songket L
+            ('section-edge', 'section-edge.jpg', (43, 78, 183), 720, (26, 64), 2, False, (0, 0, 0.82, 1)),
+            ('section-garland', 'section-garland.jpg', (40, 74, 182), 1200, (26, 64), 2, False, (0, 0.34, 1, 0.66)),
+            ('monogram-wreath', 'monogram-wreath.jpg', (44, 76, 184), 640, (26, 64), 2, False),
+            ('card-corner', 'card-corner.jpg', (39, 71, 182), 360, (26, 64), 2, False, (0, 0, 0.76, 0.76)),
+            # attire as objects: the bride's black lambung with songket and gold flower hairpins; the groom's
+            # sapuq and folded songket, on the same low tray-stand (no keris)
+            ('attire-bride', 'attire-bride.jpg', (39, 72, 185), 640, (26, 64), 2, False),
+            ('attire-groom', 'attire-groom.jpg', (37, 70, 184), 640, (26, 64), 2, False),
+        ],
+        # scene art: terraces and Rinjani between two lumbung; the village at dusk with lamps
+        'scenes': [
+            ('scene-interlude', 'scene-interlude.jpg', 1080, (0.03, 0.03, 0.03, 0.03)),
+            ('closing-scene', 'closing-scene.jpg', 1080, (0.04, 0.03, 0.04, 0.03)),
+        ],
+        # a woven sok basket / a Banyumulek clay jar / a songket-wrapped gift / an envelope tied with songket thread
+        'props': ('props-sheet.jpg', (40, 74, 187), 360, (26, 64), 2, ('prop-1', 'prop-2', 'prop-3', 'prop-4')),
+        'sprites': ('petals-sheet.jpg', (40, 76, 186), 'petal', 96, (26, 64), (2, 2, 2, 2, 2, 2), False),
+        'texture': ('texture.jpg', 512, 70),
+        'texture_tint': (243, 232, 207),   # the paintings' straw-cream paper
+        # Opening art (prompts/openings/to-do/PROMPT-SASAK-OPENING.md): two woven bedek panels with a songket
+        # band and a full-height gap, a rattan disc with a deep-red centre, nine pieces.
+        'opening': {
+            'curtain': ('opening-curtain.jpg', (42, 70, 180), (26, 64), 2, (0.40, 0.60)),
+            'seal': ('opening-seal.jpg', (40, 73, 184), 512, (26, 64), 2),
+            'scatter': ('scatter-sheet.jpg', (44, 76, 184), 256, (26, 64), 2),
+        },
+    },
     'jasmine': {
         # Melati Putih (prompts/assets/to-do/PROMPT-JASMINE-ASSETS.md): white jasmine ronce strands, glossy
         # leaves and a gold thread on warm ivory; cut-outs on cobalt (~#2A4AB7 delivered), and the palette has
