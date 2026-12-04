@@ -1,0 +1,12 @@
+{
+  "box": [
+    330,
+    90,
+    870,
+    520
+  ],
+  "ink": "#2b1d16",
+  "accent": "#8e2619",
+  "shadow": false,
+  "_generated": "GENERATED from frontend/src/themes/packs/toraja/theme.json by scripts/sync_themes.py \u2014 do not edit by hand."
+}
