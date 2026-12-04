@@ -1066,6 +1066,51 @@ PACKS = {
             'scatter': ('scatter-sheet.jpg', (34, 72, 197), 256, (26, 64), 2),
         },
     },
+    'jasmine': {
+        # Melati Putih (prompts/assets/to-do/PROMPT-JASMINE-ASSETS.md): white jasmine ronce strands, glossy
+        # leaves and a gold thread on warm ivory; cut-outs on cobalt (~#2A4AB7 delivered), and the palette has
+        # no blues -> despill, with edge_fill for the petals and fine strands.
+        # photo-ring-raw.jpg came with a stray spray in each corner (removed: photo-ring.jpg);
+        # scene-interlude-raw.jpg inside a torn-paper border (cropped). The opening's first curtain and clasp
+        # (opening-*-v1) came photographic, on a navy wall with a rod and a floor: waiting on repaints.
+        'despill': True,
+        'edge_fill': True,
+        # the gold thread and the petal rims are one-pixel blends with the key: unmixed to pale ivory-gold
+        'unmix': (238, 226, 196),
+        'opaque': [
+            ('cover-bg', 'cover-bg-portrait.jpg', 1080, ('avif', 'webp', 'jpg')),
+            ('cover-bg-desktop', 'cover-bg-desktop.jpg', 1920, ('avif', 'webp', 'jpg')),
+        ],
+        # hero.jpg: the hanging strands and their tassels ~0-31 %; jasmine sprays from ~72 %.
+        'bands': [
+            ('hero-top', 'hero.jpg', 0.0, 0.34, 'bottom', 0.2, 1080),
+            ('hero-bottom', 'hero.jpg', 0.7, 1.0, 'top', 0.26, 1080),
+        ],
+        'keyed': [
+            # the jasmine oval with a gold thread; opening ~x 24-75 %, y 22-78 %
+            ('photo-ring', 'photo-ring.jpg', (44, 78, 186), 880, (26, 64), 2, False),
+            ('corner-tl', 'corner-tl.jpg', (41, 75, 183), 720, (26, 64), 2, False),
+            # depth: far garden and pergola from ~70 %; near hanging sprays at both edges
+            ('parallax-back', 'parallax-back.jpg', (37, 70, 177), 1080, (26, 64), 2, False, (0, 0.67, 1, 1)),
+            ('parallax-front', 'parallax-front.jpg', (43, 76, 186), 1080, (26, 64), 2, False),
+            # section art: a hanging spray with strands (~0-70 % wide), a strand garland (~37-72 % high),
+            # the jasmine wreath with hanging buds (monogram-wreath-v2: a thinner gold ring, unused), a thread L
+            ('section-edge', 'section-edge.jpg', (40, 72, 179), 720, (26, 64), 2, False, (0, 0, 0.74, 1)),
+            ('section-garland', 'section-garland.jpg', (38, 71, 179), 1200, (26, 64), 2, False, (0, 0.33, 1, 0.76)),
+            ('monogram-wreath', 'monogram-wreath.jpg', (35, 71, 181), 640, (26, 64), 2, False),
+            ('card-corner', 'card-corner.jpg', (38, 72, 179), 360, (26, 64), 2, False),
+        ],
+        # scene art: a veranda hung with jasmine strands, a garden beyond; the same strands at night with lanterns
+        'scenes': [
+            ('scene-interlude', 'scene-interlude.jpg', 1080, (0.03, 0.03, 0.03, 0.03)),
+            ('closing-scene', 'closing-scene.jpg', 1080, (0.04, 0.03, 0.04, 0.03)),
+        ],
+        # a basket of jasmine / a dish with two rings / a gift in ivory cloth / a sealed envelope
+        'props': ('props-sheet.jpg', (40, 73, 183), 360, (26, 64), 2, ('prop-1', 'prop-2', 'prop-3', 'prop-4')),
+        'sprites': ('petals-sheet.jpg', (41, 73, 184), 'petal', 96, (26, 64), (2, 2, 2, 2, 2, 2), False),
+        'texture': ('texture.jpg', 512, 70),
+        'texture_tint': (247, 244, 234),   # the paintings' ivory
+    },
     'peranakan': {
         # Porselen Giok (prompts/assets/PROMPT-PERANAKAN-ASSETS.md): pale celadon porcelain, famille-rose
         # pinks, gilded carving on dark lacquer; cut-outs on cobalt (~#2949B5 delivered). The brief keeps
@@ -1269,6 +1314,24 @@ def resize_w(img, width):
     if img.width <= width:
         return img
     return img.resize((width, round(img.height * width / img.width)), Image.LANCZOS)
+
+
+def unmix(cut, raw, bg, colour, tol=28):
+    """Thin light strokes (a one-pixel gold thread, the soft rim of a white petal) are blends of the key
+    and one pale colour: on the line from the key to that colour, so the blue clean-up reads them as
+    spill and fades them. Where a pixel sits on that line (within `tol`), take `colour` with the share
+    of it the pixel holds as its alpha."""
+    a = np.asarray(raw.convert('RGB')).astype(np.float32)
+    bg = np.array(bg, np.float32)
+    v = np.array(colour, np.float32) - bg
+    d = a - bg
+    t = (d @ v) / (v @ v)
+    resid = np.linalg.norm(d - t[..., None] * v, axis=2)
+    on = (resid < tol) & (t > 0.06) & (t < 0.97)
+    rgba = np.asarray(cut).copy()
+    rgba[on, :3] = np.array(colour, np.uint8)
+    rgba[on, 3] = np.clip(t[on] * 255, 0, 255).astype(np.uint8)
+    return Image.fromarray(rgba)
 
 
 def demagenta(img):
@@ -1516,8 +1579,11 @@ def build(pack):
         plain = name in cfg.get('plain', ())   # art with real blues of its own (water, sky): no blue clean-up
         # pieces painted on cobalt in a pack whose older cut-outs were keyed another way
         cobalt = name in cfg.get('despill_for', ())
-        img = resize_w(key(raw, bg, ramp, close, fill, False if plain else (True if cobalt else cfg.get('despill', False)),
-                           False if plain else (True if cobalt else cfg.get('edge_fill', False)), cfg.get('spill', (14, 40))), width)
+        cut = key(raw, bg, ramp, close, fill, False if plain else (True if cobalt else cfg.get('despill', False)),
+                  False if plain else (True if cobalt else cfg.get('edge_fill', False)), cfg.get('spill', (14, 40)))
+        if 'unmix' in cfg:   # fine pale threads and petal rims: recovered from the key blend
+            cut = unmix(cut, raw, bg, cfg['unmix'])
+        img = resize_w(cut, width)
         if cfg.get('demagenta'):   # a magenta key in a palette with no pinks: clean the whole piece
             img = demagenta(img)
         if name in cfg.get('warm', {}):   # a pale far layer painted cool: keep its lightness, take
