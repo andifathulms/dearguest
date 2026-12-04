@@ -1,5 +1,5 @@
 // Theme previews for /tema and the landing page, captured from each active
-// theme's real demo invitation: a 720x1560 WebP still of the cover and a
+// theme's real demo invitation: a 540x1170 WebP still of the cover and a
 // 6-second muted loop at 390x844 (open the cover, scroll the first sections)
 // as WebM (VP9) and MP4 (H.264), each at most 1.5 MB.
 //
@@ -61,7 +61,8 @@ for (const theme of themes) {
   const url = `${BASE}/${theme.demoSlug}`
   const work = mkdtempSync(join(tmpdir(), `capture-${theme.id}-`))
 
-  // Still: the cover at 2x, scaled to 720x1560.
+  // Still: the cover at 2x, scaled to 540x1170: the cards are at most ~260 CSS px
+  // wide, so this is sharp on a 2x screen and still fine on a 3x phone.
   const still = await browser.newPage({ viewport: VIEW, deviceScaleFactor: 2 })
   await useBackend(still)
   await still.goto(url)
@@ -69,7 +70,7 @@ for (const theme of themes) {
   await still.waitForTimeout(2500)   // the cover's own entrance
   await still.screenshot({ path: join(work, 'still.png') })
   await still.close()
-  ffmpeg(['-i', join(work, 'still.png'), '-vf', 'scale=720:1560:flags=lanczos', '-c:v', 'libwebp', '-quality', '80', join(OUT, `${theme.id}.webp`)])
+  ffmpeg(['-i', join(work, 'still.png'), '-vf', 'scale=540:1170:flags=lanczos', '-c:v', 'libwebp', '-quality', '80', join(OUT, `${theme.id}.webp`)])
 
   // Loop: trimmed to start once the page is ready. Recorded at the viewport's
   // size: Playwright's frames are CSS pixels whatever the deviceScaleFactor, and
