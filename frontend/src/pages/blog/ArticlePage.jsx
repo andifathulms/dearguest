@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import api from '../../api/client.js'
-import { SiteFooter, SiteNav } from '../../brand/SiteChrome.jsx'
+import { SiteFooter, SiteNav, WaFloat } from '../../brand/SiteChrome.jsx'
 import { trackVisit } from '../../utils/funnel.js'
 import { ArticleCard, articleDate, countView, readers, usePageMeta } from './blogShared.jsx'
 import ShareButtons from './ShareButtons.jsx'
@@ -45,6 +45,7 @@ export default function ArticlePage() {
       )}
       {article && <Article a={article} />}
       <SiteFooter />
+      <WaFloat phone />
     </div>
   )
 }

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import api from '../../api/client.js'
-import { SiteFooter, SiteNav } from '../../brand/SiteChrome.jsx'
+import { SiteFooter, SiteNav, WaFloat } from '../../brand/SiteChrome.jsx'
 import { trackVisit } from '../../utils/funnel.js'
 import { ArticleCard, usePageMeta } from './blogShared.jsx'
 import '../../brand/brand.css'
@@ -85,6 +85,7 @@ export default function BlogPage() {
         )}
       </main>
       <SiteFooter />
+      <WaFloat phone />
     </div>
   )
 }

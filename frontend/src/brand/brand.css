@@ -128,7 +128,12 @@
 .dg-wa-float:hover { transform: translateY(-2px); box-shadow: 0 22px 44px -16px rgba(23, 17, 26, .5); }
 .dg-wa-float > svg { flex: none; width: 40px; height: 40px; padding: 9px; border-radius: 50%; background: var(--dg-wa); color: #fff; }
 .dg-wa-float small { display: block; font: 500 12px/1.2 var(--dg-f-ui); color: var(--dg-muted); }
-@media (max-width: 760px) { .dg-wa-float { display: none; } }
+@media (max-width: 760px) {
+  .dg-wa-float { display: none; }
+  .dg-wa-float.on-phone { display: inline-flex; padding: 0; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); right: max(16px, env(safe-area-inset-right, 0px)); }
+  .dg-wa-float.on-phone > svg { width: 54px; height: 54px; padding: 13px; }
+  .dg-wa-float.on-phone span { display: none; }
+}
 @media print { .dg-wa-float { display: none; } }
 .dg-link { color: var(--dg-ink); text-decoration: underline; text-decoration-color: var(--dg-line); text-underline-offset: 4px; font-weight: 500; }
 .dg-link:hover { text-decoration-color: var(--dg-prada-deep); }

@@ -45,6 +45,17 @@ export function SiteNav({ tone = 'dark' }) {
   )
 }
 
+// The admin's WhatsApp, floating bottom-right. Desktop only where the phones
+// have the sticky bar; `phone` keeps it on phones too, as a round button, for
+// pages without one (the blog).
+export function WaFloat({ phone = false }) {
+  return (
+    <a href={WA_HELP} target="_blank" rel="noopener noreferrer" className={`dg-wa-float ${phone ? 'on-phone' : ''}`} aria-label="Tanya Admin di WhatsApp">
+      {Icon.whatsapp}<span>Tanya Admin<small>Chat di WhatsApp</small></span>
+    </a>
+  )
+}
+
 // Phone-only bar that slides in once the visitor scrolls past the first
 // screen: the next step stays one thumb away. On wider screens, a floating
 // "Tanya Admin" button instead, so asking never takes a search.
@@ -59,10 +70,7 @@ export function StickyBar({ primary = { to: '/register', label: 'Buat Undangan' 
   const second = secondary || { href: WA_HELP, label: 'Tanya Admin' }
   return (
     <>
-    {/* desktop: the admin's WhatsApp, floating bottom-right on every marketing page */}
-    <a href={WA_HELP} target="_blank" rel="noopener noreferrer" className="dg-wa-float">
-      {Icon.whatsapp}<span>Tanya Admin<small>Chat di WhatsApp</small></span>
-    </a>
+    <WaFloat />
     <div className="dg-sticky" data-show={show} aria-hidden={!show}>
       <div className="dg-sticky-inner">
         {second.to
