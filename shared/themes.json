@@ -213,6 +213,41 @@
       }
     },
     {
+      "id": "aceh",
+      "name": "Kerawang Jeumpa",
+      "collection": "signature",
+      "kind": "pack",
+      "status": "active",
+      "tier": "premium",
+      "previewImage": "/theme-previews/aceh.webp",
+      "previewVideo": {
+        "webm": "/theme-previews/aceh.webm",
+        "mp4": "/theme-previews/aceh.mp4"
+      },
+      "demoSlug": "demo-kerawang-jeumpa",
+      "demoTemporary": true,
+      "catalog": {
+        "desc": "Pintu rumoh Aceh berukir, sulaman kerawang Gayo merah, kuning, dan hijau, filigri emas, dan bunga jeumpa putih di atas kertas krem.",
+        "category": "Pesona Nusantara",
+        "colors": [
+          "#f1e8d5",
+          "#16120f",
+          "#b0262b"
+        ],
+        "previewClass": null,
+        "swatch": "linear-gradient(135deg,#f1e8d5,#16120f 42%,#b0262b 62%,#e2b23a 80%,#3e7a3c)",
+        "card": {
+          "bg": "#f1e8d5",
+          "fg": "#33221a",
+          "accent": "#9e2328"
+        },
+        "badge": null
+      },
+      "pack": {
+        "dir": "aceh"
+      }
+    },
+    {
       "id": "toraja",
       "name": "Ukir Tongkonan",
       "collection": "signature",
@@ -245,41 +280,6 @@
       },
       "pack": {
         "dir": "toraja"
-      }
-    },
-    {
-      "id": "sasak",
-      "name": "Lumbung Songket",
-      "collection": "signature",
-      "kind": "pack",
-      "status": "active",
-      "tier": "premium",
-      "previewImage": "/theme-previews/sasak.webp",
-      "previewVideo": {
-        "webm": "/theme-previews/sasak.webm",
-        "mp4": "/theme-previews/sasak.mp4"
-      },
-      "demoSlug": "demo-lumbung-songket",
-      "demoTemporary": true,
-      "catalog": {
-        "desc": "Lumbung beratap jerami, dinding anyaman bambu, songket hitam-merah berbenang emas, sawah bertingkat, dan Rinjani berkabut.",
-        "category": "Pesona Nusantara",
-        "colors": [
-          "#ede6cb",
-          "#2a2018",
-          "#8c1d22"
-        ],
-        "previewClass": null,
-        "swatch": "linear-gradient(135deg,#ede6cb,#c9a043 40%,#8c1d22 70%,#2a2018)",
-        "card": {
-          "bg": "#ede6cb",
-          "fg": "#2a2018",
-          "accent": "#8c1d22"
-        },
-        "badge": null
-      },
-      "pack": {
-        "dir": "sasak"
       }
     },
     {
@@ -714,6 +714,41 @@
       }
     },
     {
+      "id": "fern",
+      "name": "Pakis Hutan",
+      "collection": "signature",
+      "kind": "pack",
+      "status": "active",
+      "tier": "premium",
+      "previewImage": "/theme-previews/fern.webp",
+      "previewVideo": {
+        "webm": "/theme-previews/fern.webm",
+        "mp4": "/theme-previews/fern.mp4"
+      },
+      "demoSlug": "demo-pakis-hutan",
+      "demoTemporary": true,
+      "catalog": {
+        "desc": "Hutan pakis berkabut di pagi hari: pakis muda yang masih menggulung, suplir, lumut di batu sungai, bunga putih kecil, dan cahaya keemasan dari sela dedaunan.",
+        "category": "Taman & Bunga",
+        "colors": [
+          "#1e2f25",
+          "#f3ecd6",
+          "#e8c46a"
+        ],
+        "previewClass": null,
+        "swatch": "linear-gradient(135deg,#1e2f25,#4f7a45 55%,#a9c25a 80%,#e8c46a)",
+        "card": {
+          "bg": "#1e2f25",
+          "fg": "#f3ecd6",
+          "accent": "#e8c46a"
+        },
+        "badge": null
+      },
+      "pack": {
+        "dir": "fern"
+      }
+    },
+    {
       "id": "betawi",
       "name": "Kembang Kelapa",
       "collection": "signature",
@@ -816,6 +851,76 @@
       },
       "pack": {
         "dir": "lineart"
+      }
+    },
+    {
+      "id": "terrazzo",
+      "name": "Teraso Senja",
+      "collection": "signature",
+      "kind": "pack",
+      "status": "active",
+      "tier": "premium",
+      "previewImage": "/theme-previews/terrazzo.webp",
+      "previewVideo": {
+        "webm": "/theme-previews/terrazzo.webm",
+        "mp4": "/theme-previews/terrazzo.mp4"
+      },
+      "demoSlug": "demo-teraso-senja",
+      "demoTemporary": true,
+      "catalog": {
+        "desc": "Lantai teraso berbintik terakota, sage, dan oker, blok warna lembut, vas keramik dengan daun palem kering, dan bayangan panjang cahaya senja di atas kertas pasir.",
+        "category": "Modern & Minimalis",
+        "colors": [
+          "#e9e0d0",
+          "#8f4a2b",
+          "#9aa98a"
+        ],
+        "previewClass": null,
+        "swatch": "linear-gradient(135deg,#e9e0d0,#f2b49a 40%,#c0613a 65%,#9aa98a)",
+        "card": {
+          "bg": "#e9e0d0",
+          "fg": "#2e2620",
+          "accent": "#8f4a2b"
+        },
+        "badge": null
+      },
+      "pack": {
+        "dir": "terrazzo"
+      }
+    },
+    {
+      "id": "sasak",
+      "name": "Lumbung Songket",
+      "collection": "signature",
+      "kind": "pack",
+      "status": "active",
+      "tier": "premium",
+      "previewImage": "/theme-previews/sasak.webp",
+      "previewVideo": {
+        "webm": "/theme-previews/sasak.webm",
+        "mp4": "/theme-previews/sasak.mp4"
+      },
+      "demoSlug": "demo-lumbung-songket",
+      "demoTemporary": true,
+      "catalog": {
+        "desc": "Lumbung beratap jerami, dinding anyaman bambu, songket hitam-merah berbenang emas, sawah bertingkat, dan Rinjani berkabut.",
+        "category": "Pesona Nusantara",
+        "colors": [
+          "#ede6cb",
+          "#2a2018",
+          "#8c1d22"
+        ],
+        "previewClass": null,
+        "swatch": "linear-gradient(135deg,#ede6cb,#c9a043 40%,#8c1d22 70%,#2a2018)",
+        "card": {
+          "bg": "#ede6cb",
+          "fg": "#2a2018",
+          "accent": "#8c1d22"
+        },
+        "badge": null
+      },
+      "pack": {
+        "dir": "sasak"
       }
     },
     {

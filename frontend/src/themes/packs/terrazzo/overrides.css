@@ -1,0 +1,125 @@
+/* Terrazzo — Teraso Senja: what tokens can't express (cap: 150 lines). See DESIGN.md.
+   Relief (pressed terracotta titles, stone panels, cut-outs casting a long shadow) comes from "relief": true. */
+
+/* The page is the same sand paper the paintings are on. */
+.pk-root[data-pack='terrazzo'] {
+  background: var(--dg-bg) url('./assets/texture.webp') repeat;
+  background-size: 256px 256px;
+  font-feature-settings: 'kern', 'liga';
+}
+
+/* Names and titles in Gloock, a curvy mid-century serif; labels in spaced Urbanist capitals in
+   terracotta; Yesteryear's 1950s brush script only for the ampersand and the event names. */
+.pk-root[data-pack='terrazzo'] :is(.cover-names, .hero-names) {
+  font-family: var(--dg-font-display);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  color: var(--dg-ink);
+}
+.pk-root[data-pack='terrazzo'] .section-title {
+  font-family: var(--dg-font-display);
+  font-size: var(--dg-fs-title);
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.15;
+}
+.pk-root[data-pack='terrazzo'] :is(.cover-amp, .hero-ampersand) { font-family: var(--dg-font-script); font-style: normal; color: var(--dg-accent); }
+.pk-root[data-pack='terrazzo'] :is(.cover-label, .hero-label, .cover-guest-to, .countdown-label, .event-date, .story-date) {
+  font-family: var(--dg-font-label);
+  font-weight: 600;
+  color: var(--dg-accent);
+}
+
+/* Cover: in the calm patch of late light between the hanging pills (to ~26 %) and the vase on its
+   pedestal (from ~58 % at the left); the label clears the peach circle, so the block sits a little
+   low and stays narrow. */
+.pk-root[data-pack='terrazzo'] .pk-cover--painted { place-items: center; }
+.pk-root[data-pack='terrazzo'] .pk-cover--painted .pk-cover-content { width: min(72vw, 24rem); gap: 0.3rem; padding-block: 11vh 7vh; }
+@media (min-aspect-ratio: 1/1) {
+  .pk-root[data-pack='terrazzo'] .pk-cover--painted .pk-cover-content { width: min(40vw, 26rem); padding-block: 0 10vh; }
+}
+.pk-root[data-pack='terrazzo'] .pk-cover--painted .cover-names { font-size: clamp(2.6rem, 12vw, 4.8rem); line-height: 1.02; margin: 0.1rem 0 0.3rem; }
+.pk-root[data-pack='terrazzo'] .pk-cover .pk-monogram { display: none; }
+.pk-root[data-pack='terrazzo'] .cover-guest { margin-top: 0.3rem; }
+.pk-root[data-pack='terrazzo'] .cover-guest-to { letter-spacing: 0.2em; }
+.pk-root[data-pack='terrazzo'] .cover-guest-name { font-family: var(--dg-font-display); font-size: clamp(1.3rem, 5.4vw, 1.65rem); }
+.pk-root[data-pack='terrazzo'] .pk-cover .pk-open-btn { margin-top: 0.7rem; white-space: nowrap; }
+
+/* Flat terracotta pills with cream capitals, a long soft shadow; outlines elsewhere. */
+.pk-root[data-pack='terrazzo'] :is(.pk-open-btn, .rsvp-submit, .wa-share-btn) {
+  border: 0;
+  background: var(--dg-accent);
+  color: var(--dg-on-accent);
+  font-family: var(--dg-font-label);
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  box-shadow: 6px 8px 18px rgba(92, 64, 42, 0.22);
+}
+.pk-root[data-pack='terrazzo'] :is(.pk-open-btn, .rsvp-submit, .wa-share-btn):hover { background: #a3532f; color: var(--dg-on-accent); }
+.pk-root[data-pack='terrazzo'] :is(.bank-copy-btn, .map-load, .rsvp-toggle-btn) { border-color: var(--dg-line-strong); color: var(--dg-ink); }
+.pk-root[data-pack='terrazzo'] .rsvp-toggle-btn.active { background: var(--dg-ink); border-color: var(--dg-ink); color: var(--dg-on-accent); }
+
+/* Photo frames: pills inside the terrazzo oval (photo-ring.webp). Its opening is x 26.6–73.4 %,
+   y 23.2–77 % of the art; the photo sits at x 28–72 %, y 24.5–76 %, so the ring extends past it
+   by 63.6 % (sides), 47.6 % (top) and 46.6 % (bottom); --w is the photo width. */
+.pk-root[data-pack='terrazzo'] .pk-photo-frame {
+  --w: min(36vw, 168px);
+  width: var(--w);
+  aspect-ratio: 0.688;
+  margin: calc(var(--w) * 0.72) auto calc(var(--w) * 0.72);
+}
+.pk-root[data-pack='terrazzo'] .pk-photo-frame .profile-photo { border-radius: 999px; }
+.pk-root[data-pack='terrazzo'] .pk-photo-ring { inset: -47.6% -63.6% -46.6%; }
+.pk-root[data-pack='terrazzo'] .pk-photo-ring img { width: 100%; height: 100%; }
+
+/* Hero. Phones: content between the bands (the circle, pill and slab end ~0.36 W below the top;
+   the vase and its palm leaf rise ~0.79 W above the bottom at the left, the bunny tails ~0.55 W at
+   the right, the floor ~0.29 W in the middle). The near palm leaves (parallax-front) are fitted to
+   the width and pushed past the edges. No far layer: the bottom band is opaque paper. Wide screens
+   show the desktop painting. */
+.pk-root[data-pack='terrazzo'] .pk-hero--framed { padding-block: 8rem 7rem; }
+@media (max-aspect-ratio: 1/1) {
+  .pk-root[data-pack='terrazzo'] .pk-hero--framed[data-bands] { padding-block: 44vw 80vw; }
+}
+.pk-root[data-pack='terrazzo'] .pk-hero .pk-parallax-front { inset: 0 -14vw; }
+.pk-root[data-pack='terrazzo'] .pk-hero .pk-parallax-front img { object-fit: contain; object-position: 50% 0; }
+@media (min-aspect-ratio: 1/1) {
+  .pk-root[data-pack='terrazzo'] .pk-hero .pk-parallax-front { display: none; }
+}
+.pk-root[data-pack='terrazzo'] .pk-hero--framed .hero-content { gap: 0.5rem; }
+.pk-root[data-pack='terrazzo'] .pk-hero-portrait { --w: min(32vw, 150px); }
+.pk-root[data-pack='terrazzo'] :is(.hero-ornament, .pk-hero--framed .hero-scroll-cue) { display: none; }
+.pk-root[data-pack='terrazzo'] .hero-bismillah { font-size: 1.2rem; color: var(--dg-accent); }
+
+/* Greeting, verse and closing in Urbanist italic, quiet and modern. */
+.pk-root[data-pack='terrazzo'] :is(.greeting-text, .pk-closing p, .scripture-text) {
+  font-family: var(--dg-font-body);
+  font-style: italic;
+  font-size: calc(0.98rem + 0.25vw);  /* rem-led, so Ukuran teks scales it */
+  line-height: 1.6;
+  color: var(--dg-ink);
+}
+
+/* Cards: soft stone panels with a hairline, rounded like the painted blocks. */
+.pk-root[data-pack='terrazzo'] :is(.event-card, .bank-card, .wish-card, .rsvp-success) {
+  background: var(--dg-surface);
+  border: 1px solid var(--dg-line);
+  border-radius: var(--dg-radius-card);
+  box-shadow: var(--dg-shadow-card);
+}
+.pk-root[data-pack='terrazzo'] :is(.event-type, .profile-name, .map-event-label) {
+  font-family: var(--dg-font-script);
+  font-weight: 400;
+  font-size: clamp(2.2rem, 9.5vw, 2.8rem);
+  color: var(--dg-accent);
+}
+.pk-root[data-pack='terrazzo'] .profile-name { font-family: var(--dg-font-display); color: var(--dg-ink); font-size: clamp(2rem, 8.5vw, 2.6rem); }
+.pk-root[data-pack='terrazzo'] .countdown-unit { border: 1px solid var(--dg-line-strong); border-radius: var(--dg-radius-card); background: var(--dg-surface); }
+.pk-root[data-pack='terrazzo'] .countdown-value { font-family: var(--dg-font-display); color: var(--dg-ink); }
+.pk-root[data-pack='terrazzo'] :is(.rsvp-input, .rsvp-textarea) { background: rgba(248, 243, 234, 0.9); border-color: var(--dg-line-strong); border-radius: 12px; color: var(--dg-ink); }
+.pk-root[data-pack='terrazzo'] :is(.rsvp-input, .rsvp-textarea)::placeholder { color: var(--dg-ink-faint); }
+
+/* Closing: the cover's room at night by a globe lamp (closing-scene). The page deepens into the
+   painting's dusk, and the last words turn to lamp-lit sand. */
+.pk-root[data-pack='terrazzo'] { --pk-closing-bg: #231c15; }
+.pk-root[data-pack='terrazzo'] .pk-closing[data-scene] { --dg-ink: #f4eadb; --dg-ink-muted: #dccdb8; --dg-accent: #e8a988; color: var(--dg-ink); }

@@ -1,0 +1,75 @@
+/* Aceh — Kerawang Jeumpa: tokens (see DESIGN.md). Every token in docs/theme-packs.md §2.
+   The page is the paintings' warm cream paper (#F1E8D5), so art and page meet without a seam; the
+   ink is the dark carved wood of the rumoh Aceh, the accent the kerawang's red thread taken deep
+   enough to read on cream, focus its green thread; the relief is the filigree's gold. No blue. */
+.pk-root[data-pack='aceh'] {
+  /* the opening's initials, on the medallion's black enamel centre: gold */
+  --pk-veil-ink: #eed38c;
+
+  /* colour */
+  --dg-bg: #f1e8d5;
+  --dg-bg-alt: rgba(176, 38, 43, 0.04);
+  --dg-surface: rgba(250, 245, 234, 0.78);
+  --dg-surface-raised: #faf5ea;
+  --dg-ink: #33221a;
+  --dg-ink-muted: #5e4a3c;
+  --dg-ink-faint: #8a7766;
+  --dg-accent: #9e2328;
+  --dg-on-accent: #faf5ea;
+  --dg-line: rgba(158, 35, 40, 0.2);
+  --dg-line-strong: rgba(158, 35, 40, 0.42);
+  --dg-scrim: linear-gradient(180deg, rgba(241, 232, 213, 0) 0%, rgba(241, 232, 213, 0) 40%, rgba(241, 232, 213, 0.55) 75%, rgba(241, 232, 213, 0.9) 100%);
+  --dg-focus: #3e7a3c;
+
+  /* type */
+  --dg-font-display: 'DG Aceh Display', 'Lustria', Georgia, serif;
+  --dg-font-body: 'DG Aceh Body', 'Faustina', Georgia, serif;
+  --dg-font-label: 'DG Aceh Label', 'Faustina', Georgia, serif;
+  --dg-font-script: 'DG Aceh Script', 'Luxurious Script', cursive;
+  --dg-fs-names: clamp(3.4rem, 15.5vw, 5.8rem);
+  --dg-fs-title: clamp(1.7rem, 6.6vw, 2.4rem);
+  --dg-fs-subtitle: 1.45rem;
+  --dg-fs-body: 1.02rem;
+  --dg-fs-small: 0.92rem;
+  --dg-fs-label: 0.7rem;
+  --dg-lh-tight: 1.08;
+  --dg-lh-body: 1.7;
+  --dg-tracking-label: 0.22em;
+  --dg-weight-display: 400;
+
+  /* shape */
+  --dg-radius-card: 6px;
+  --dg-radius-button: 999px;
+  --dg-radius-photo: 6px;   /* gallery; portraits take the oval in overrides.css */
+
+  /* space: 4 / 8 / 16 / 24 / 40 / 64 */
+  --dg-space-1: 0.25rem;
+  --dg-space-2: 0.5rem;
+  --dg-space-3: 1rem;
+  --dg-space-4: 1.5rem;
+  --dg-space-5: 2.5rem;
+  --dg-space-6: 4rem;
+  --dg-section-pad-y: clamp(4rem, 13vw, 7rem);
+  --dg-content-max: 720px;
+  --dg-gutter: 1.5rem;
+
+  /* depth */
+  --dg-shadow-card: 0 10px 28px rgba(51, 34, 26, 0.12);
+  --dg-shadow-float: 0 6px 18px rgba(51, 34, 26, 0.24);
+
+  /* motion */
+  --dg-dur-fast: 180ms;
+  --dg-dur-base: 800ms;
+  --dg-dur-slow: 2200ms;
+  --dg-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --dg-stagger: 90ms;
+
+  /* relief ("efek timbul", _base/variants.css): filigree gold, pressed cream panels */
+  --pk-relief-foil: linear-gradient(176deg, #dcb35a 8%, #a8792c 46%, #6f4e1a 62%, #c79a3f 92%);
+  --pk-relief-foil-shadow: drop-shadow(0 -1px 0 rgba(255, 251, 238, 0.9)) drop-shadow(0 1px 1px rgba(51, 34, 26, 0.42)) drop-shadow(0 4px 6px rgba(51, 34, 26, 0.16));
+  --pk-relief-night: linear-gradient(176deg, #f6e4b0 10%, #eed38c 50%, #c79a3f 66%, #f3dfa2 92%);
+  --pk-relief-panel: linear-gradient(180deg, #fdf9f0, var(--dg-surface) 60%, #e9dec6);
+  --pk-relief-panel-shadow: inset 0 1px 0 #fff, inset 0 -2px 0 rgba(51, 34, 26, 0.1), 0 2px 3px rgba(51, 34, 26, 0.1), 0 14px 30px rgba(51, 34, 26, 0.13);
+  --pk-relief-rule: rgba(199, 154, 63, 0.34);
+  --pk-relief-cut: drop-shadow(0 1px 1px rgba(51, 34, 26, 0.3)) drop-shadow(0 7px 9px rgba(51, 34, 26, 0.16));
+}

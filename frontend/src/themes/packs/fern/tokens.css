@@ -1,0 +1,75 @@
+/* Fern — Pakis Hutan: tokens (see DESIGN.md). Every token in docs/theme-packs.md §2.
+   The page green is sampled from the hero painting's ground (darker than the #1F3A2C asked
+   for) so art and page meet without a seam; the ink is the wood anemones' warm cream, the
+   accent the morning light's honey gold. Warmth comes from light, not metal: no blue anywhere. */
+.pk-root[data-pack='fern'] {
+  /* colour */
+  --dg-bg: #1e2f25;
+  --dg-bg-alt: rgba(8, 18, 12, 0.2);
+  --dg-surface: rgba(243, 236, 214, 0.05);
+  --dg-surface-raised: rgba(243, 236, 214, 0.09);
+  --dg-ink: #f3ecd6;
+  --dg-ink-muted: #d6d9c4;
+  --dg-ink-faint: #9fae94;
+  --dg-accent: #e8c46a;   /* the light through the canopy, 9:1 on the page */
+  --dg-on-accent: #1e2f25;
+  --dg-line: rgba(232, 196, 106, 0.22);
+  --dg-line-strong: rgba(232, 196, 106, 0.5);
+  --dg-scrim: linear-gradient(180deg, rgba(8, 18, 12, 0.25) 0%, rgba(8, 18, 12, 0) 25%, rgba(8, 18, 12, 0.45) 55%, rgba(8, 18, 12, 0.85) 100%);
+  --dg-focus: #f3dfa2;
+
+  /* type */
+  --dg-font-display: 'DG Fern Display', 'Linden Hill', Georgia, serif;
+  --dg-font-body: 'DG Fern Body', 'Ibarra Real Nova', Georgia, serif;
+  --dg-font-label: 'DG Fern Label', 'Ibarra Real Nova', Georgia, serif;
+  --dg-font-script: 'DG Fern Script', 'Mea Culpa', cursive;
+  --dg-fs-names: clamp(3.4rem, 16vw, 6rem);
+  --dg-fs-title: clamp(1.7rem, 6.6vw, 2.4rem);
+  --dg-fs-subtitle: 1.5rem;
+  --dg-fs-body: 1.04rem;
+  --dg-fs-small: 0.94rem;
+  --dg-fs-label: 0.7rem;
+  --dg-lh-tight: 1.08;
+  --dg-lh-body: 1.72;
+  --dg-tracking-label: 0.24em;
+  --dg-weight-display: 400;
+
+  /* shape */
+  --dg-radius-card: 10px;
+  --dg-radius-button: 999px;
+  --dg-radius-photo: 8px;   /* gallery; portraits are ovals in overrides.css */
+
+  /* space: 4 / 8 / 16 / 24 / 40 / 64 */
+  --dg-space-1: 0.25rem;
+  --dg-space-2: 0.5rem;
+  --dg-space-3: 1rem;
+  --dg-space-4: 1.5rem;
+  --dg-space-5: 2.5rem;
+  --dg-space-6: 4rem;
+  --dg-section-pad-y: clamp(4rem, 13vw, 7rem);
+  --dg-content-max: 720px;
+  --dg-gutter: 1.5rem;
+
+  /* depth */
+  --dg-shadow-card: 0 10px 30px rgba(6, 14, 9, 0.38);
+  --dg-shadow-float: 0 6px 20px rgba(6, 14, 9, 0.48);
+
+  /* motion */
+  --dg-dur-fast: 180ms;
+  --dg-dur-base: 800ms;
+  --dg-dur-slow: 2200ms;
+  --dg-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --dg-stagger: 90ms;
+
+  /* the opening's initials on the clasp's moss-green stone: honey light, 8.6:1 */
+  --pk-veil-ink: #f3dfa2;
+
+  /* relief ("efek timbul", _base/variants.css): titles lit like the fronds' sunlit edges (honey,
+     not polished metal), pressed panels of forest shade, cut-outs casting a soft shadow */
+  --pk-relief-foil: linear-gradient(176deg, #fff6d8 8%, #f3dfa2 38%, #d4ae55 62%, #f6e7b8 90%);
+  --pk-relief-foil-shadow: drop-shadow(0 -1px 0 rgba(255, 248, 224, 0.35)) drop-shadow(0 2px 1px rgba(6, 14, 9, 0.85)) drop-shadow(0 6px 10px rgba(6, 14, 9, 0.5));
+  --pk-relief-panel: linear-gradient(180deg, rgba(243, 236, 214, 0.09), rgba(243, 236, 214, 0.025) 55%, rgba(6, 14, 9, 0.18));
+  --pk-relief-panel-shadow: inset 0 1px 0 rgba(255, 248, 224, 0.16), inset 0 -2px 0 rgba(6, 14, 9, 0.45), 0 2px 3px rgba(6, 14, 9, 0.4), 0 16px 34px rgba(6, 14, 9, 0.5);
+  --pk-relief-rule: rgba(232, 196, 106, 0.28);
+  --pk-relief-cut: drop-shadow(0 1px 1px rgba(6, 14, 9, 0.6)) drop-shadow(0 8px 10px rgba(6, 14, 9, 0.5));
+}

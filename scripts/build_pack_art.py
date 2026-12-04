@@ -1341,6 +1341,186 @@ PACKS = {
             'scatter': ('scatter-sheet.jpg', (39, 75, 189), 256, (26, 64), 2),
         },
     },
+    'aceh': {
+        # Kerawang Jeumpa (prompts/assets/PROMPT-ACEH-ASSETS.md): black kerawang Gayo embroidery,
+        # carved rumoh Aceh wood, white bungong jeumpa and gold filigree on warm cream; cut-outs on
+        # cobalt (~#2648B7 delivered). The brief keeps blue out of the art (the hills are warm
+        # grey-green), so the blue despill is safe, with edge_fill for the filigree wire and fringe.
+        # monogram-wreath-raw.jpg came with a white paper disc in the opening: flooded to the key
+        # (monogram-wreath.jpg).
+        'despill': True,
+        'edge_fill': True,
+        'opaque': [
+            ('cover-bg', 'cover-bg-portrait.jpg', 1080, ('avif', 'webp', 'jpg')),
+            ('cover-bg-desktop', 'cover-bg-desktop.jpg', 1920, ('avif', 'webp', 'jpg')),
+        ],
+        # hero.jpg: the carved eave, the kerawang swag and its hanging jeumpa ~0-35 % (deeper than
+        # the 22 % asked); the veranda railing with a black runner from ~66 %.
+        'bands': [
+            ('hero-top', 'hero.jpg', 0.0, 0.37, 'bottom', 0.1, 1080),
+            ('hero-bottom', 'hero.jpg', 0.645, 1.0, 'top', 0.08, 1080),
+        ],
+        'keyed': [
+            # the kerawang oval with gold wire; its opening ~x 21.6-78.2 %, y 19.8-79.8 %
+            ('photo-ring', 'photo-ring.jpg', (37, 72, 183), 880, (26, 64), 2, False),
+            # the carved bracket stands ~8 % in from both edges: cropped into the corner
+            ('corner-tl', 'corner-tl.jpg', (39, 73, 184), 720, (26, 64), 2, False, (0.078, 0.08, 1, 1)),
+            # depth: the far row of rumoh Aceh and palms from ~69 %; near jeumpa branches at both edges
+            ('parallax-back', 'parallax-back.jpg', (37, 68, 176), 1080, (26, 64), 2, False, (0, 0.66, 1, 1)),
+            ('parallax-front', 'parallax-front.jpg', (40, 74, 181), 1080, (26, 64), 2, False),
+            # section art: a kerawang strip with a jeumpa spray from the left (~3-76 % wide, to ~80 %
+            # high), a kerawang rod garland with a jeumpa (~30-70 % high), the filigree wreath, a
+            # kerawang L (~8 % in from the edges, like the corner)
+            ('section-edge', 'section-edge.jpg', (42, 77, 184), 720, (26, 64), 2, False, (0.025, 0, 0.8, 0.84)),
+            ('section-garland', 'section-garland.jpg', (37, 74, 183), 1200, (26, 64), 2, False, (0, 0.27, 1, 0.73)),
+            ('monogram-wreath', 'monogram-wreath.jpg', (39, 71, 182), 640, (26, 64), 2, False),
+            ('card-corner', 'card-corner.jpg', (40, 71, 181), 360, (26, 64), 2, False, (0.075, 0.077, 0.62, 0.61)),
+            # attire as objects: the bride's patam dhoe and gold jewellery on a folded kerawang on a
+            # carved stand; the groom's kupiah meukeutop on the same stand (no rencong)
+            ('attire-bride', 'attire-bride.jpg', (40, 75, 187), 640, (26, 64), 2, False),
+            ('attire-groom', 'attire-groom.jpg', (37, 72, 185), 640, (26, 64), 2, False),
+        ],
+        # scene art: from the carved veranda over the rice fields to a far rumoh Aceh; the veranda
+        # at night under the fringed swag, lit by small brass oil lamps
+        'scenes': [
+            ('scene-interlude', 'scene-interlude.jpg', 1080, (0.03, 0.03, 0.03, 0.03)),
+            ('closing-scene', 'closing-scene.jpg', 1080, (0.04, 0.03, 0.04, 0.03)),
+        ],
+        # a carved kerawang box / a brass puan with sirih leaves / a gift in kerawang / a sealed envelope
+        'props': ('props-sheet.jpg', (43, 76, 189), 360, (26, 64), 2, ('prop-1', 'prop-2', 'prop-3', 'prop-4')),
+        # jeumpa, a bud, a curled petal / a leaf, a filigree rosette, a kerawang scrap
+        'sprites': ('petals-sheet.jpg', (41, 76, 186), 'petal', 96, (26, 64), (2, 2, 2, 2, 2, 2), False),
+        'texture': ('texture.jpg', 512, 70),
+        'texture_tint': (241, 233, 214),   # the paintings' cream paper
+        # Opening art (prompts/openings/PROMPT-ACEH-OPENING.md): two carved door leaves with a
+        # kerawang band, a gap at ~47-54 %; a gold filigree medallion with a black enamel centre;
+        # nine pieces.
+        'opening': {
+            'curtain': ('opening-curtain.jpg', (40, 68, 177), (26, 64), 2, (0.40, 0.60)),
+            'seal': ('opening-seal.jpg', (39, 74, 183), 512, (26, 64), 2),
+            'scatter': ('scatter-sheet.jpg', (43, 75, 183), 256, (26, 64), 2),
+            # the jeumpa (to ~35 % wide) and the leaf pair (to ~34 %) cross the thirds
+            'scatter_cuts': ((0.375, 0.68), (0.355, 0.617)),
+        },
+    },
+    'fern': {
+        # Pakis Hutan (prompts/assets/PROMPT-FERN-ASSETS.md): a misty fern forest at dawn on deep
+        # forest green; cut-outs on magenta (#D01C8B asked, ~#C2237D delivered): a forest in mist pulls
+        # toward blue, and the palette has no pinks, so each piece keys off its own measured colour,
+        # with the magenta despill in the soft edge and demagenta over every piece (as pinisi).
+        # photo-ring-raw.jpg came with four loose maidenhair sprigs in its corners: flattened to the
+        # key (photo-ring.jpg). scatter-sheet-raw.jpg's bottom row sat across the lower third line:
+        # moved down 12 % (scatter-sheet.jpg), so the fixed 3 x 3 cut keeps each piece whole.
+        # Gemini painted cast shadows on the key under the props, the clasp's stone and the
+        # scatter pieces (dark magenta, solid by distance): magenta_fade lifts them and the pink
+        # rims out before the unmix.
+        'despill': 'magenta',
+        'demagenta': True,
+        'magenta_fade': (6, 22),
+        'opaque': [
+            ('cover-bg', 'cover-bg-portrait.jpg', 1080, ('avif', 'webp', 'jpg')),
+            ('cover-bg-desktop', 'cover-bg-desktop.jpg', 1920, ('avif', 'webp', 'jpg')),
+        ],
+        # hero.jpg: the canopy and its golden glow ~0-31 % (the left fronds to ~33 %); the fern bank
+        # rises from ~58 % at the sides and ~72 % in the middle (the mist). The bottom band starts at
+        # 60 % with a long fade (the side fronds' tips fade into it), so little of its plain ground is
+        # opaque and the far fern bank (parallax-back) shows above it.
+        'bands': [
+            ('hero-top', 'hero.jpg', 0.0, 0.37, 'bottom', 0.2, 1080),
+            ('hero-bottom', 'hero.jpg', 0.6, 1.0, 'top', 0.25, 1080),
+        ],
+        'keyed': [
+            # the fern-and-maidenhair oval, open between the two fiddleheads at the top; its opening
+            # ~x 27-73 %, y 19-72 % (the flowers and moss fill its lower left)
+            ('photo-ring', 'photo-ring.jpg', (189, 42, 124), 880, (26, 64), 2, False),
+            ('corner-tl', 'corner-tl.jpg', (194, 35, 126), 720, (26, 64), 2, False),
+            # depth: the far, pale fern bank from ~63 % down (a flat haze below it); near fronds at both edges
+            ('parallax-back', 'parallax-back.jpg', (198, 35, 126), 1080, (26, 64), 2, False, (0, 0.6, 1, 1)),
+            ('parallax-front', 'parallax-front.jpg', (196, 36, 128), 1080, (26, 64), 2, False),
+            # section art: a fern and maidenhair spray with anemones (~3-72 % wide), a fern garland
+            # with a moss knot (~25-72 % high), the fern wreath with fiddleheads, a maidenhair L
+            ('section-edge', 'section-edge.jpg', (193, 35, 125), 720, (26, 64), 2, False, (0, 0, 0.76, 1)),
+            ('section-garland', 'section-garland.jpg', (195, 35, 126), 1200, (26, 64), 2, False, (0, 0.22, 1, 0.76)),
+            ('monogram-wreath', 'monogram-wreath.jpg', (193, 40, 123), 640, (26, 64), 2, False),
+            ('card-corner', 'card-corner.jpg', (192, 35, 123), 360, (26, 64), 2, False, (0, 0, 0.66, 0.69)),
+        ],
+        # scene art: the stepping-stone path into the misty clearing (calm forest air ~24-76 % wide,
+        # 16-54 % high, above the mist) and the same clearing at night with fireflies and two lanterns
+        # (calm ~24-76 %, 16-64 %)
+        'scenes': [
+            ('scene-interlude', 'scene-interlude.jpg', 1080, (0.04, 0.04, 0.05, 0.04)),
+            ('closing-scene', 'closing-scene.jpg', 1080, (0.05, 0.04, 0.05, 0.04)),
+        ],
+        # a brass lantern with a candle / rings on moss in a wooden bowl / a kraft gift with a frond /
+        # an envelope with a moss-green seal. The lantern's glass shows the key: demagenta.
+        'props': ('props-sheet.jpg', (196, 33, 122), 360, (26, 64), 2, ('prop-1', 'prop-2', 'prop-3', 'prop-4')),
+        'props_demagenta': True,
+        'sprites': ('petals-sheet.jpg', (196, 37, 125), 'petal', 96, (26, 64), (2, 2, 2, 2, 2, 2), False),
+        'texture': ('texture.jpg', 512, 70),
+        'texture_tint': (30, 47, 37),   # the hero's ground, darker than the tile Gemini painted
+        # Opening art (prompts/openings/to-do/PROMPT-FERN-OPENING.md): two walls of fronds on their own
+        # dark green shade, with a clear gap ~45-56 %; a fern ring round a moss-green stone; nine pieces.
+        'opening': {
+            'curtain': ('opening-curtain.jpg', (183, 40, 118), (26, 64), 2, (0.40, 0.60)),
+            'seal': ('opening-seal.jpg', (196, 39, 124), 512, (26, 64), 2),
+            'scatter': ('scatter-sheet.jpg', (193, 37, 123), 256, (26, 64), 2),
+            'despill': 'magenta', 'edge_fill': False, 'demagenta': True, 'magenta_fade': (6, 22),
+        },
+    },
+    'terrazzo': {
+        # Teraso Senja (prompts/assets/PROMPT-TERRAZZO-ASSETS.md): mid-century calm at dusk on warm sand
+        # paper; terrazzo, flat colour blocks (terracotta, sage, sand, peach), pills and circles, dried
+        # fan-palm leaves. Cut-outs on cobalt (~#2747B6 delivered), and the palette has no blues ->
+        # despill, with edge_fill for the palm fibres and bunny-tail grass. cover-bg-desktop came with an
+        # arched niche (the brief rules arches out): built as delivered, waiting on a repaint.
+        'despill': True,
+        'edge_fill': True,
+        'opaque': [
+            ('cover-bg', 'cover-bg-portrait.jpg', 1080, ('avif', 'webp', 'jpg')),
+            ('cover-bg-desktop', 'cover-bg-desktop.jpg', 1920, ('avif', 'webp', 'jpg')),
+        ],
+        # hero.jpg: the circle, pill and half circle on a slab ~0-20 %; a vase on a pedestal (left) and
+        # bunny tails (right) from ~56 %, the terrazzo floor from ~84 %.
+        'bands': [
+            ('hero-top', 'hero.jpg', 0.0, 0.25, 'bottom', 0.2, 1080),
+            ('hero-bottom', 'hero.jpg', 0.53, 1.0, 'top', 0.1, 1080),
+        ],
+        'keyed': [
+            # the terrazzo oval with a terracotta disc and fan-palm leaves; opening ~x 27-73 %, y 23-77 %
+            ('photo-ring', 'photo-ring.jpg', (39, 71, 184), 880, (26, 64), 2, False),
+            ('corner-tl', 'corner-tl.jpg', (38, 70, 181), 720, (26, 64), 2, False),
+            # depth: near palm leaves at both edges. The far courtyard wall (parallax-back.jpg, kept) isn't
+            # used: the hero's bottom band is opaque sand paper up to ~0.8 W, and lifting the paper out would
+            # also lift the pale terrazzo floor, pedestal and white vases.
+            ('parallax-front', 'parallax-front.jpg', (39, 71, 179), 1080, (26, 64), 2, False),
+            # section art: a terrazzo pill and a sage block with palm leaves (~7-60 % wide), a terrazzo
+            # bar with palms and a terracotta disc (~40-60 % high), the terrazzo ring, a terrazzo-and-sage L
+            ('section-edge', 'section-edge.jpg', (39, 71, 178), 720, (26, 64), 2, False, (0, 0, 0.66, 1)),
+            ('section-garland', 'section-garland.jpg', (37, 70, 178), 1200, (26, 64), 2, False, (0, 0.34, 1, 0.66)),
+            ('monogram-wreath', 'monogram-wreath.jpg', (37, 71, 178), 640, (26, 64), 2, False),
+            ('card-corner', 'card-corner.jpg', (39, 70, 178), 360, (26, 64), 2, False, (0, 0, 0.62, 0.7)),
+        ],
+        # scene art: a sunlit room with a long rounded window (calm ~20-80 % wide, 20-48 % high) and the
+        # cover's room at night by a globe lamp (calm ~20-80 %, 28-60 %)
+        'scenes': [
+            ('scene-interlude', 'scene-interlude.jpg', 1080, (0.03, 0.03, 0.06, 0.03)),
+            ('closing-scene', 'closing-scene.jpg', 1080, (0.04, 0.03, 0.04, 0.03)),
+        ],
+        # a terracotta vase with a rose and bunny tails / rings on a terrazzo dish / a sage-and-terracotta
+        # gift with a palm leaf / an envelope with an ochre seal
+        'props': ('props-sheet.jpg', (38, 72, 179), 360, (26, 64), 2, ('prop-1', 'prop-2', 'prop-3', 'prop-4')),
+        'sprites': ('petals-sheet.jpg', (38, 70, 181), 'petal', 96, (26, 64), (2, 2, 2, 2, 2, 2), False),
+        'texture': ('texture.jpg', 512, 70),
+        'texture_tint': (233, 224, 208),   # the hero's sand paper
+        # Opening art (prompts/openings/PROMPT-TERRAZZO-OPENING.md): two terrazzo slabs with colour blocks
+        # and a wide gap (~41-61 %), a terrazzo disc with a charcoal centre, nine pieces. scatter-6 (a
+        # scored peach pill) read as a medicine tablet: theme.json lists scatter-3 in its place.
+        'opening': {
+            'curtain': ('opening-curtain.jpg', (39, 70, 176), (26, 64), 2, (0.38, 0.64)),
+            'seal': ('opening-seal.jpg', (36, 66, 180), 512, (26, 64), 2),
+            'scatter': ('scatter-sheet.jpg', (39, 71, 180), 256, (26, 64), 2),
+        },
+    },
     'dayak': {
         # Cut-outs on magenta (#D01C8B asked): the beads include turquoise and the river is
         # grey-teal, so blue can't be keyed. The first chat delivered a duller ~#B5357E, the
@@ -1459,7 +1639,7 @@ def demagenta(img):
     return Image.fromarray(a.clip(0, 255).astype(np.uint8), 'RGBA')
 
 
-def key(img, bg, ramp, close, fill=False, despill=False, edge_fill=False, spill=(14, 40)):
+def key(img, bg, ramp, close, fill=False, despill=False, edge_fill=False, spill=(14, 40), fade=None):
     """RGBA cut-out of `img` from a flat background colour `bg`. `despill`
     (blue-screen art): cap blue at max(red, green), removing the background's
     tint from translucent watercolour. Only for palettes with no true blues.
@@ -1469,7 +1649,11 @@ def key(img, bg, ramp, close, fill=False, despill=False, edge_fill=False, spill=
     alpha is kept), for feathery art (pampas) whose hairs unmix to a dark fringe; with
     blue despill it also fades strokes that are clearly bluer than red or green, and with
     any other key, strokes whose colour leans towards the key's hue (`spill`: where the
-    fade starts and how wide it is; a pack whose art is far from the key can go tighter)."""
+    fade starts and how wide it is; a pack whose art is far from the key can go tighter).
+    `fade` (start, width), for a magenta key in a palette with no pinks, reds or purples:
+    painted colours whose red and blue both exceed green by more than `start` fade out over
+    `width`, so cast shadows painted on the key (dark magenta, solid by distance) and the
+    rims between art and key go, while kraft, gold and wood (blue under green) stay."""
     a = np.asarray(img.convert('RGB')).astype(np.float32)
     bg = np.array(bg, np.float32)
     dist = np.sqrt(((a - bg) ** 2).sum(2))
@@ -1492,6 +1676,8 @@ def key(img, bg, ramp, close, fill=False, despill=False, edge_fill=False, spill=
         k = bg - bg.mean()
         lean = ((a - a.mean(2, keepdims=True)) * (k / np.linalg.norm(k))).sum(2)
         alpha = np.minimum(alpha, np.clip(1 - (lean - spill[0]) / spill[1], 0, 1))
+    if fade:
+        alpha = np.minimum(alpha, np.clip(1 - (np.minimum(a[..., 0], a[..., 2]) - a[..., 1] - fade[0]) / fade[1], 0, 1))
     alpha = ndi.gaussian_filter(alpha, 0.6)
     # Unmix: observed = alpha*fg + (1-alpha)*bg  ->  fg = (observed - (1-alpha)*bg) / alpha
     safe = np.maximum(alpha, 1e-3)[..., None]
@@ -1518,7 +1704,7 @@ def build_opening(cfg, src, out):
     clean = demagenta if cfg.get('demagenta') else (lambda im: im)
     # Key settings: blue despill and edge fill by default (cobalt keys); a pack on another
     # key gives its own ('despill', 'edge_fill', 'spill'), as for its other cut-outs.
-    kk = (cfg.get('despill', True), cfg.get('edge_fill', True), cfg.get('spill', (14, 40)))
+    kk = (cfg.get('despill', True), cfg.get('edge_fill', True), cfg.get('spill', (14, 40)), cfg.get('magenta_fade'))
     if 'curtain' in cfg:
         master, bg, ramp, close, (g0, g1), *crop = cfg['curtain']
         raw = Image.open(src / master).convert('RGB')
@@ -1584,9 +1770,14 @@ def build_opening(cfg, src, out):
         cw, ch = raw.width // 3, raw.height // 3
         # 'scatter_inset' (fraction of a cell): skip lines painted between the cells
         ix, iy = round(cfg.get('scatter_inset', 0) * cw), round(cfg.get('scatter_inset', 0) * ch)
+        # 'scatter_cuts': ((x1, x2), (y1, y2)) fractions, for a sheet whose pieces cross the thirds;
+        # the cells are then split at those gaps instead
+        xs, ys = cfg.get('scatter_cuts', ((1 / 3, 2 / 3), (1 / 3, 2 / 3)))
+        xs = [0, *(round(f * raw.width) for f in xs), raw.width]
+        ys = [0, *(round(f * raw.height) for f in ys), raw.height]
         for i in range(9):
-            x, y = (i % 3) * cw, (i // 3) * ch
-            piece = clean(trim(key(raw.crop((x + ix, y + iy, x + cw - ix, y + ch - iy)), bg, ramp, close, False, *kk)))
+            x, y, x1, y1 = xs[i % 3], ys[i // 3], xs[i % 3 + 1], ys[i // 3 + 1]
+            piece = clean(trim(key(raw.crop((x + ix, y + iy, x1 - ix, y1 - iy)), bg, ramp, close, False, *kk)))
             piece.thumbnail((size, size), Image.LANCZOS)
             written += save_all(piece, out, f'scatter-{i + 1}', ('avif', 'webp'))
             info[f'scatter-{i + 1}'] = piece.size
@@ -1692,7 +1883,8 @@ def build(pack):
         # pieces painted on cobalt in a pack whose older cut-outs were keyed another way
         cobalt = name in cfg.get('despill_for', ())
         cut = key(raw, bg, ramp, close, fill, False if plain else (True if cobalt else cfg.get('despill', False)),
-                  False if plain else (True if cobalt else cfg.get('edge_fill', False)), cfg.get('spill', (14, 40)))
+                  False if plain else (True if cobalt else cfg.get('edge_fill', False)), cfg.get('spill', (14, 40)),
+                  cfg.get('magenta_fade'))
         if 'unmix' in cfg:   # fine pale threads and petal rims: recovered from the key blend
             cut = unmix(cut, raw, bg, cfg['unmix'])
         img = resize_w(cut, width)
@@ -1742,7 +1934,7 @@ def build(pack):
             # cleans a magenta key's tint out of glass and edges (demagenta)
             pk = {'edge_fill': cfg.get('edge_fill', False), 'spill': cfg.get('spill', (14, 40)), **cfg.get('props_key', {})}
             prop = trim(key(quarter, bg, ramp, close, False, cfg.get('despill', False) or name in cfg.get('despill_for', ()),
-                            pk['edge_fill'], pk['spill']))
+                            pk['edge_fill'], pk['spill'], cfg.get('magenta_fade')))
             if cfg.get('props_demagenta'):
                 prop = demagenta(prop)
             written += save_all(resize_w(prop, width), out, name, ('avif', 'webp'))
@@ -1795,7 +1987,7 @@ def build(pack):
             pad = 40
             crop = (max(0, xs.start - pad), max(0, ys.start - pad), min(raw.width, xs.stop + pad), min(raw.height, ys.stop + pad))
             sprite = trim(key(raw.crop(crop), bg, ramp, closes[i - 1], fill=fill, despill=cfg.get('despill', False), edge_fill=cfg.get('edge_fill', False),
-                                 spill=cfg.get('spill', (14, 40))))
+                                 spill=cfg.get('spill', (14, 40)), fade=cfg.get('magenta_fade')))
             sprite.thumbnail((size, size), Image.LANCZOS)
             if cfg.get('demagenta'):
                 sprite = demagenta(sprite)
