@@ -853,6 +853,41 @@
       "pack": {
         "dir": "lineart"
       }
+    },
+    {
+      "id": "terrazzo",
+      "name": "Teraso Senja",
+      "collection": "signature",
+      "kind": "pack",
+      "status": "active",
+      "tier": "premium",
+      "previewImage": "/theme-previews/terrazzo.webp",
+      "previewVideo": {
+        "webm": "/theme-previews/terrazzo.webm",
+        "mp4": "/theme-previews/terrazzo.mp4"
+      },
+      "demoSlug": "demo-teraso-senja",
+      "demoTemporary": true,
+      "catalog": {
+        "desc": "Lantai teraso berbintik terakota, sage, dan oker, blok warna lembut, vas keramik dengan daun palem kering, dan bayangan panjang cahaya senja di atas kertas pasir.",
+        "category": "Modern & Minimalis",
+        "colors": [
+          "#e9e0d0",
+          "#8f4a2b",
+          "#9aa98a"
+        ],
+        "previewClass": null,
+        "swatch": "linear-gradient(135deg,#e9e0d0,#f2b49a 40%,#c0613a 65%,#9aa98a)",
+        "card": {
+          "bg": "#e9e0d0",
+          "fg": "#2e2620",
+          "accent": "#8f4a2b"
+        },
+        "badge": null
+      },
+      "pack": {
+        "dir": "terrazzo"
+      }
     }
   ]
 }
