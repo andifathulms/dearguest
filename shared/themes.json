@@ -213,6 +213,41 @@
       }
     },
     {
+      "id": "toraja",
+      "name": "Ukir Tongkonan",
+      "collection": "signature",
+      "kind": "pack",
+      "status": "active",
+      "tier": "premium",
+      "previewImage": "/theme-previews/toraja.webp",
+      "previewVideo": {
+        "webm": "/theme-previews/toraja.webm",
+        "mp4": "/theme-previews/toraja.mp4"
+      },
+      "demoSlug": "demo-ukir-tongkonan",
+      "demoTemporary": true,
+      "catalog": {
+        "desc": "Atap tongkonan yang menjulang, ukiran pa'ssura' merah, hitam, kuning, dan putih, lumbung alang, sawah bertingkat, dan bambu di atas kertas oker.",
+        "category": "Pesona Nusantara",
+        "colors": [
+          "#dfbe76",
+          "#2b1d16",
+          "#8e2619"
+        ],
+        "previewClass": null,
+        "swatch": "linear-gradient(135deg,#dfbe76,#c9952f 45%,#9c2a1e 75%,#1b1512)",
+        "card": {
+          "bg": "#dfbe76",
+          "fg": "#2b1d16",
+          "accent": "#8e2619"
+        },
+        "badge": null
+      },
+      "pack": {
+        "dir": "toraja"
+      }
+    },
+    {
       "id": "sunda",
       "name": "Siger Mega Mendung",
       "collection": "signature",
