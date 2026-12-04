@@ -179,6 +179,41 @@
       }
     },
     {
+      "id": "peranakan",
+      "name": "Porselen Giok",
+      "collection": "signature",
+      "kind": "pack",
+      "status": "active",
+      "tier": "premium",
+      "previewImage": "/theme-previews/peranakan.webp",
+      "previewVideo": {
+        "webm": "/theme-previews/peranakan.webm",
+        "mp4": "/theme-previews/peranakan.mp4"
+      },
+      "demoSlug": "demo-porselen-giok",
+      "demoTemporary": true,
+      "catalog": {
+        "desc": "Pintu pagar berukir emas, guci kamcheng merah muda dan kuning, batik encim, ubin tegel pastel, dan peoni di atas porselen seladon.",
+        "category": "Pesona Nusantara",
+        "colors": [
+          "#e8eee3",
+          "#3d6c52",
+          "#e2837a"
+        ],
+        "previewClass": null,
+        "swatch": "linear-gradient(135deg,#e8eee3,#f1b7b0 45%,#4e8466 75%,#c49a45)",
+        "card": {
+          "bg": "#e8eee3",
+          "fg": "#3a2a22",
+          "accent": "#3d6c52"
+        },
+        "badge": null
+      },
+      "pack": {
+        "dir": "peranakan"
+      }
+    },
+    {
       "id": "sunda",
       "name": "Siger Mega Mendung",
       "collection": "signature",
