@@ -1,0 +1,117 @@
+/* Sasak — Lumbung Songket: what tokens can't express (cap: 150 lines). See DESIGN.md.
+   Relief (songket-gold titles, pressed paper panels, shadowed cut-outs) comes from "relief": true. */
+
+/* The page is the paintings' straw-cream paper. */
+.pk-root[data-pack='sasak'] {
+  background: var(--dg-bg) url('./assets/texture.webp') repeat;
+  background-size: 256px 256px;
+  font-feature-settings: 'kern', 'liga';
+}
+
+/* Names and section titles in script, in the songket's black-brown; labels in spaced red capitals. */
+.pk-root[data-pack='sasak'] :is(.cover-names, .hero-names, .section-title) {
+  font-family: var(--dg-font-script);
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--dg-ink);
+}
+.pk-root[data-pack='sasak'] .section-title { font-size: clamp(2.5rem, 10.5vw, 3.5rem); line-height: 1.2; }
+.pk-root[data-pack='sasak'] :is(.cover-amp, .hero-ampersand) { font-family: var(--dg-font-display); color: var(--dg-accent); }
+.pk-root[data-pack='sasak'] :is(.cover-label, .hero-label, .cover-guest-to, .countdown-label, .event-date, .story-date) {
+  font-family: var(--dg-font-label);
+  font-weight: 600;
+  color: var(--dg-accent);
+}
+
+/* Cover: between the two woven bedek posts (~15 % each side), under the lumbung (to ~32 %), above
+   the terraces (from ~82 %). Symmetrical, for the gate exit. */
+.pk-root[data-pack='sasak'] .pk-cover--painted { place-items: center; }
+.pk-root[data-pack='sasak'] .pk-cover--painted .pk-cover-content { width: min(66vw, 23rem); gap: 0.3rem; padding-block: 18vh 8vh; }
+.pk-root[data-pack='sasak'] .pk-cover :is(.cover-label, .cover-guest-to) { letter-spacing: 0.16em; }
+.pk-root[data-pack='sasak'] .pk-cover .pk-open-btn { white-space: nowrap; }
+.pk-root[data-pack='sasak'] .pk-cover--painted .cover-names { font-size: clamp(2.8rem, 12.5vw, 5rem); line-height: 1.12; margin: 0; }
+.pk-root[data-pack='sasak'] .pk-cover .pk-monogram { display: none; }
+.pk-root[data-pack='sasak'] .cover-guest { margin-top: 0.3rem; }
+.pk-root[data-pack='sasak'] .cover-guest-name { font-family: var(--dg-font-body); font-style: italic; font-size: clamp(1.2rem, 5vw, 1.55rem); color: var(--dg-ink); }
+.pk-root[data-pack='sasak'] .pk-cover .pk-open-btn { margin-top: 0.6rem; }
+
+/* Songket-black pills with gold lettering and a red-and-gold edge. */
+.pk-root[data-pack='sasak'] :is(.pk-open-btn, .rsvp-submit, .wa-share-btn) {
+  border: 1px solid #c9a043;
+  background: linear-gradient(180deg, #3a2c20, #1e1610);
+  color: #e9cf86;
+  font-family: var(--dg-font-label);
+  font-weight: 600;
+  box-shadow: inset 0 0 0 3px #1e1610, inset 0 0 0 4px rgba(140, 29, 34, 0.8), var(--dg-shadow-float);
+}
+.pk-root[data-pack='sasak'] :is(.pk-open-btn, .rsvp-submit, .wa-share-btn):hover { background: #3a2c20; color: #f3dc94; }
+.pk-root[data-pack='sasak'] :is(.bank-copy-btn, .map-load, .rsvp-toggle-btn) { border-color: var(--dg-line-strong); color: var(--dg-ink); }
+.pk-root[data-pack='sasak'] .rsvp-toggle-btn.active { background: var(--dg-accent); border-color: var(--dg-accent); color: var(--dg-on-accent); }
+
+/* Photo frames: ovals inside the woven bedek oval with its songket bands (photo-ring.webp). Its
+   opening is x 21.3–78.4 %, y 18.5–81.1 % of the art, so the ring extends past the photo by 29.5 %
+   (top), 30.2 % (bottom) and ~37.5 % (sides); --w is the photo width. */
+.pk-root[data-pack='sasak'] .pk-photo-frame {
+  --w: min(44vw, 204px);
+  width: var(--w);
+  aspect-ratio: 0.735;
+  margin: calc(var(--w) * 0.44) auto calc(var(--w) * 0.46);
+}
+.pk-root[data-pack='sasak'] .pk-photo-frame .profile-photo { border-radius: 50%; }
+.pk-root[data-pack='sasak'] .pk-photo-ring { inset: -29.5% -37.8% -30.2% -37.3%; }
+.pk-root[data-pack='sasak'] .pk-photo-ring img { width: 100%; height: 100%; }
+
+/* Hero. Phones: content between the bands (the thatch eave and its songket valance end ~0.52 W
+   below the top; the palms and terraces rise ~0.52 W above the bottom, the far terraces and Rinjani
+   ~0.25 W more). */
+.pk-root[data-pack='sasak'] .pk-hero--framed { padding-block: 8rem 7rem; }
+@media (max-aspect-ratio: 1/1) {
+  .pk-root[data-pack='sasak'] .pk-hero--framed[data-bands] { padding-block: 56vw 80vw; }
+}
+/* Depth, phones only: Rinjani and the far terraces in warm haze (parallax-back) stand behind the
+   bottom band, ~0.25 W above it, rising as the band sinks (depth -0.1); the near palms and rice
+   (parallax-front) are fitted to the width and pushed past the edges. Wide screens show the desktop
+   painting. */
+.pk-root[data-pack='sasak'] .pk-hero .pk-parallax-back { inset: auto 0 3vw; opacity: 0.9; }
+.pk-root[data-pack='sasak'] .pk-hero .pk-parallax-back img { height: auto; }
+.pk-root[data-pack='sasak'] .pk-hero .pk-parallax-front { inset: 0 -14vw; }
+.pk-root[data-pack='sasak'] .pk-hero .pk-parallax-front img { object-fit: contain; object-position: 50% 0; }
+@media (min-aspect-ratio: 1/1) {
+  .pk-root[data-pack='sasak'] .pk-hero :is(.pk-parallax-back, .pk-parallax-front) { display: none; }
+}
+.pk-root[data-pack='sasak'] .pk-hero--framed .hero-content { gap: 0.5rem; }
+.pk-root[data-pack='sasak'] .pk-hero-portrait { --w: min(34vw, 160px); }
+.pk-root[data-pack='sasak'] :is(.hero-ornament, .pk-hero--framed .hero-scroll-cue) { display: none; }
+.pk-root[data-pack='sasak'] .hero-bismillah { font-size: 1.2rem; color: var(--dg-accent); }
+
+/* Greeting, verse and closing in Rasa italic. */
+.pk-root[data-pack='sasak'] :is(.greeting-text, .pk-closing p, .scripture-text) {
+  font-family: var(--dg-font-body);
+  font-style: italic;
+  font-size: calc(0.98rem + 0.25vw);  /* rem-led, so Ukuran teks scales it */
+  line-height: 1.6;
+  color: var(--dg-ink);
+}
+
+/* Cards: pale paper panels with a black-brown hairline. */
+.pk-root[data-pack='sasak'] :is(.event-card, .bank-card, .wish-card, .rsvp-success) {
+  background: var(--dg-surface);
+  border: 1px solid var(--dg-line);
+  border-radius: var(--dg-radius-card);
+  box-shadow: var(--dg-shadow-card);
+}
+.pk-root[data-pack='sasak'] :is(.event-type, .profile-name, .map-event-label) {
+  font-family: var(--dg-font-script);
+  font-weight: 400;
+  font-size: clamp(2.2rem, 9.5vw, 2.9rem);
+  color: var(--dg-ink);
+}
+.pk-root[data-pack='sasak'] .countdown-unit { border: 1px solid var(--dg-line-strong); border-radius: var(--dg-radius-card); background: var(--dg-surface); }
+.pk-root[data-pack='sasak'] .countdown-value { font-family: var(--dg-font-display); color: var(--dg-ink); }
+.pk-root[data-pack='sasak'] :is(.rsvp-input, .rsvp-textarea) { background: rgba(248, 243, 226, 0.88); border-color: var(--dg-line-strong); color: var(--dg-ink); }
+.pk-root[data-pack='sasak'] :is(.rsvp-input, .rsvp-textarea)::placeholder { color: var(--dg-ink-faint); }
+
+/* Closing: the village at dusk, the lumbung lit by small lamps (closing-scene); the page deepens
+   into its night and the words turn to pale straw with gold. */
+.pk-root[data-pack='sasak'] { --pk-closing-bg: #221a16; }
+.pk-root[data-pack='sasak'] .pk-closing[data-scene] { --dg-ink: #f6eed6; --dg-ink-muted: #e4d8b8; --dg-accent: #e9cf86; color: var(--dg-ink); }

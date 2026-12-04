@@ -248,6 +248,41 @@
       }
     },
     {
+      "id": "sasak",
+      "name": "Lumbung Songket",
+      "collection": "signature",
+      "kind": "pack",
+      "status": "active",
+      "tier": "premium",
+      "previewImage": "/theme-previews/sasak.webp",
+      "previewVideo": {
+        "webm": "/theme-previews/sasak.webm",
+        "mp4": "/theme-previews/sasak.mp4"
+      },
+      "demoSlug": "demo-lumbung-songket",
+      "demoTemporary": true,
+      "catalog": {
+        "desc": "Lumbung beratap jerami, dinding anyaman bambu, songket hitam-merah berbenang emas, sawah bertingkat, dan Rinjani berkabut.",
+        "category": "Pesona Nusantara",
+        "colors": [
+          "#ede6cb",
+          "#2a2018",
+          "#8c1d22"
+        ],
+        "previewClass": null,
+        "swatch": "linear-gradient(135deg,#ede6cb,#c9a043 40%,#8c1d22 70%,#2a2018)",
+        "card": {
+          "bg": "#ede6cb",
+          "fg": "#2a2018",
+          "accent": "#8c1d22"
+        },
+        "badge": null
+      },
+      "pack": {
+        "dir": "sasak"
+      }
+    },
+    {
       "id": "sunda",
       "name": "Siger Mega Mendung",
       "collection": "signature",

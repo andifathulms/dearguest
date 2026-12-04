@@ -1,0 +1,12 @@
+{
+  "box": [
+    330,
+    110,
+    870,
+    520
+  ],
+  "ink": "#2a2018",
+  "accent": "#8c1d22",
+  "shadow": false,
+  "_generated": "GENERATED from frontend/src/themes/packs/sasak/theme.json by scripts/sync_themes.py \u2014 do not edit by hand."
+}

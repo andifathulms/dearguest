@@ -1,0 +1,73 @@
+/* Sasak — Lumbung Songket: tokens (see DESIGN.md). Every token in docs/theme-packs.md §2.
+   The page is the paintings' straw-cream paper (#EDE6CB), so art and page meet without a seam; the
+   ink is the songket's black-brown, the accent its deep red; the relief is the songket's gold thread.
+   No blue anywhere. */
+.pk-root[data-pack='sasak'] {
+
+  /* colour */
+  --dg-bg: #ede6cb;
+  --dg-bg-alt: rgba(140, 29, 34, 0.04);
+  --dg-surface: rgba(248, 243, 226, 0.74);
+  --dg-surface-raised: #f8f3e2;
+  --dg-ink: #2a2018;
+  --dg-ink-muted: #4f4234;
+  --dg-ink-faint: #85775f;
+  --dg-accent: #8c1d22;
+  --dg-on-accent: #f8f3e2;
+  --dg-line: rgba(42, 32, 24, 0.2);
+  --dg-line-strong: rgba(42, 32, 24, 0.42);
+  --dg-scrim: linear-gradient(180deg, rgba(237, 230, 203, 0) 0%, rgba(237, 230, 203, 0) 40%, rgba(237, 230, 203, 0.55) 75%, rgba(237, 230, 203, 0.9) 100%);
+  --dg-focus: #8c1d22;
+
+  /* type */
+  --dg-font-display: 'DG Sasak Display', 'Eczar', Georgia, serif;
+  --dg-font-body: 'DG Sasak Body', 'Rasa', Georgia, serif;
+  --dg-font-label: 'DG Sasak Label', 'Rasa', Georgia, serif;
+  --dg-font-script: 'DG Sasak Script', 'Courgette', cursive;
+  --dg-fs-names: clamp(3.4rem, 15.5vw, 5.8rem);
+  --dg-fs-title: clamp(1.7rem, 6.6vw, 2.4rem);
+  --dg-fs-subtitle: 1.45rem;
+  --dg-fs-body: 1.02rem;
+  --dg-fs-small: 0.92rem;
+  --dg-fs-label: 0.7rem;
+  --dg-lh-tight: 1.08;
+  --dg-lh-body: 1.7;
+  --dg-tracking-label: 0.24em;
+  --dg-weight-display: 500;
+
+  /* shape */
+  --dg-radius-card: 10px;
+  --dg-radius-button: 999px;
+  --dg-radius-photo: 6px;   /* gallery; portraits take the oval in overrides.css */
+
+  /* space: 4 / 8 / 16 / 24 / 40 / 64 */
+  --dg-space-1: 0.25rem;
+  --dg-space-2: 0.5rem;
+  --dg-space-3: 1rem;
+  --dg-space-4: 1.5rem;
+  --dg-space-5: 2.5rem;
+  --dg-space-6: 4rem;
+  --dg-section-pad-y: clamp(4rem, 13vw, 7rem);
+  --dg-content-max: 720px;
+  --dg-gutter: 1.5rem;
+
+  /* depth */
+  --dg-shadow-card: 0 10px 28px rgba(60, 44, 24, 0.12);
+  --dg-shadow-float: 0 6px 18px rgba(60, 44, 24, 0.22);
+
+  /* motion */
+  --dg-dur-fast: 180ms;
+  --dg-dur-base: 800ms;
+  --dg-dur-slow: 2200ms;
+  --dg-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --dg-stagger: 90ms;
+
+  /* relief ("efek timbul", _base/variants.css): songket gold thread, pressed panels */
+  --pk-relief-foil: linear-gradient(176deg, #c99a2e 8%, #8a640e 46%, #5f4408 62%, #b8892a 92%);
+  --pk-relief-foil-shadow: drop-shadow(0 -1px 0 rgba(255, 252, 240, 0.9)) drop-shadow(0 1px 1px rgba(60, 44, 24, 0.4)) drop-shadow(0 4px 6px rgba(60, 44, 24, 0.16));
+  --pk-relief-night: linear-gradient(176deg, #fbeab4 10%, #e2b850 50%, #b5850f 66%, #f3d98a 92%);
+  --pk-relief-panel: linear-gradient(180deg, #fbf8ec, var(--dg-surface) 60%, #e2d6b2);
+  --pk-relief-panel-shadow: inset 0 1px 0 #fff, inset 0 -2px 0 rgba(60, 44, 24, 0.1), 0 2px 3px rgba(60, 44, 24, 0.1), 0 14px 30px rgba(60, 44, 24, 0.13);
+  --pk-relief-rule: rgba(140, 29, 34, 0.26);
+  --pk-relief-cut: drop-shadow(0 1px 1px rgba(60, 44, 24, 0.3)) drop-shadow(0 7px 9px rgba(60, 44, 24, 0.16));
+}
