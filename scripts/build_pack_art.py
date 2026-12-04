@@ -1355,6 +1355,60 @@ PACKS = {
             'despill': 'magenta', 'edge_fill': False, 'demagenta': True, 'magenta_fade': (6, 22),
         },
     },
+    'terrazzo': {
+        # Teraso Senja (prompts/assets/PROMPT-TERRAZZO-ASSETS.md): mid-century calm at dusk on warm sand
+        # paper; terrazzo, flat colour blocks (terracotta, sage, sand, peach), pills and circles, dried
+        # fan-palm leaves. Cut-outs on cobalt (~#2747B6 delivered), and the palette has no blues ->
+        # despill, with edge_fill for the palm fibres and bunny-tail grass. cover-bg-desktop came with an
+        # arched niche (the brief rules arches out): built as delivered, waiting on a repaint.
+        'despill': True,
+        'edge_fill': True,
+        'opaque': [
+            ('cover-bg', 'cover-bg-portrait.jpg', 1080, ('avif', 'webp', 'jpg')),
+            ('cover-bg-desktop', 'cover-bg-desktop.jpg', 1920, ('avif', 'webp', 'jpg')),
+        ],
+        # hero.jpg: the circle, pill and half circle on a slab ~0-20 %; a vase on a pedestal (left) and
+        # bunny tails (right) from ~56 %, the terrazzo floor from ~84 %.
+        'bands': [
+            ('hero-top', 'hero.jpg', 0.0, 0.25, 'bottom', 0.2, 1080),
+            ('hero-bottom', 'hero.jpg', 0.53, 1.0, 'top', 0.1, 1080),
+        ],
+        'keyed': [
+            # the terrazzo oval with a terracotta disc and fan-palm leaves; opening ~x 27-73 %, y 23-77 %
+            ('photo-ring', 'photo-ring.jpg', (39, 71, 184), 880, (26, 64), 2, False),
+            ('corner-tl', 'corner-tl.jpg', (38, 70, 181), 720, (26, 64), 2, False),
+            # depth: near palm leaves at both edges. The far courtyard wall (parallax-back.jpg, kept) isn't
+            # used: the hero's bottom band is opaque sand paper up to ~0.8 W, and lifting the paper out would
+            # also lift the pale terrazzo floor, pedestal and white vases.
+            ('parallax-front', 'parallax-front.jpg', (39, 71, 179), 1080, (26, 64), 2, False),
+            # section art: a terrazzo pill and a sage block with palm leaves (~7-60 % wide), a terrazzo
+            # bar with palms and a terracotta disc (~40-60 % high), the terrazzo ring, a terrazzo-and-sage L
+            ('section-edge', 'section-edge.jpg', (39, 71, 178), 720, (26, 64), 2, False, (0, 0, 0.66, 1)),
+            ('section-garland', 'section-garland.jpg', (37, 70, 178), 1200, (26, 64), 2, False, (0, 0.34, 1, 0.66)),
+            ('monogram-wreath', 'monogram-wreath.jpg', (37, 71, 178), 640, (26, 64), 2, False),
+            ('card-corner', 'card-corner.jpg', (39, 70, 178), 360, (26, 64), 2, False, (0, 0, 0.62, 0.7)),
+        ],
+        # scene art: a sunlit room with a long rounded window (calm ~20-80 % wide, 20-48 % high) and the
+        # cover's room at night by a globe lamp (calm ~20-80 %, 28-60 %)
+        'scenes': [
+            ('scene-interlude', 'scene-interlude.jpg', 1080, (0.03, 0.03, 0.06, 0.03)),
+            ('closing-scene', 'closing-scene.jpg', 1080, (0.04, 0.03, 0.04, 0.03)),
+        ],
+        # a terracotta vase with a rose and bunny tails / rings on a terrazzo dish / a sage-and-terracotta
+        # gift with a palm leaf / an envelope with an ochre seal
+        'props': ('props-sheet.jpg', (38, 72, 179), 360, (26, 64), 2, ('prop-1', 'prop-2', 'prop-3', 'prop-4')),
+        'sprites': ('petals-sheet.jpg', (38, 70, 181), 'petal', 96, (26, 64), (2, 2, 2, 2, 2, 2), False),
+        'texture': ('texture.jpg', 512, 70),
+        'texture_tint': (233, 224, 208),   # the hero's sand paper
+        # Opening art (prompts/openings/PROMPT-TERRAZZO-OPENING.md): two terrazzo slabs with colour blocks
+        # and a wide gap (~41-61 %), a terrazzo disc with a charcoal centre, nine pieces. scatter-6 (a
+        # scored peach pill) read as a medicine tablet: theme.json lists scatter-3 in its place.
+        'opening': {
+            'curtain': ('opening-curtain.jpg', (39, 70, 176), (26, 64), 2, (0.38, 0.64)),
+            'seal': ('opening-seal.jpg', (36, 66, 180), 512, (26, 64), 2),
+            'scatter': ('scatter-sheet.jpg', (39, 71, 180), 256, (26, 64), 2),
+        },
+    },
     'dayak': {
         # Cut-outs on magenta (#D01C8B asked): the beads include turquoise and the river is
         # grey-teal, so blue can't be keyed. The first chat delivered a duller ~#B5357E, the
