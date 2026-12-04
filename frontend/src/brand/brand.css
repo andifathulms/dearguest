@@ -238,6 +238,14 @@
   --dg-leaf: url('./art/gold-leaf.webp') 50% 50% / cover;
 }
 .dg-dark, .dg-footer { background: var(--dg-cloth), var(--dg-malam); }
+/* Safari (WebKit) sometimes leaves light text unpainted in a large dark band, until a
+   click repaints it: the theme picker's name and chips, a button's label, the footer.
+   Its own compositing layer paints it reliably. Kept to the marketing pages' bands,
+   whose children never use position: fixed (a transform would trap them). */
+.dg-footer, section.dg-dark, header.tg-header, header.bl-header,
+.hm-stage, .hm-plan.featured, .bl-theme { transform: translateZ(0); }
+/* the same for dark pills and buttons on the light pages (their light label went missing) */
+.dg-btn, .dg-chip[aria-pressed="true"], .dg-chip.active { will-change: transform; }
 /* the leaf sheen: a soft band of light that crosses the gold now and then */
 .dg-foil, .dg-dark .dg-display em, .dg-dark .dg-h2 em, .dg-dark .dg-h3 em {
   color: var(--dg-prada);
