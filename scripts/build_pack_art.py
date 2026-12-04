@@ -1066,6 +1066,65 @@ PACKS = {
             'scatter': ('scatter-sheet.jpg', (34, 72, 197), 256, (26, 64), 2),
         },
     },
+    'peranakan': {
+        # Porselen Giok (prompts/assets/PROMPT-PERANAKAN-ASSETS.md): pale celadon porcelain, famille-rose
+        # pinks, gilded carving on dark lacquer; cut-outs on cobalt (~#2949B5 delivered). The brief keeps
+        # blue out of the art (no blue-and-white ware, no turquoise), so the blue despill is safe, with
+        # edge_fill for the gilded fretwork and tassel threads.
+        'despill': True,
+        'edge_fill': True,
+        'opaque': [
+            ('cover-bg', 'cover-bg-portrait.jpg', 1080, ('avif', 'webp', 'jpg')),
+            ('cover-bg-desktop', 'cover-bg-desktop.jpg', 1920, ('avif', 'webp', 'jpg')),
+        ],
+        # hero.jpg: the gilded transom and the batik swag with tassels ~0-36 %; peonies, chrysanthemums
+        # and a small kamcheng on the tegel from ~72 %.
+        'bands': [
+            ('hero-top', 'hero.jpg', 0.0, 0.39, 'bottom', 0.18, 1080),
+            ('hero-bottom', 'hero.jpg', 0.7, 1.0, 'top', 0.24, 1080),
+        ],
+        'keyed': [
+            # the gilded oval with a peony spray; its opening ~x 27-73 %, y 20-78 % (the peonies
+            # overlap the oval's lower edge)
+            ('photo-ring', 'photo-ring.jpg', (41, 74, 181), 880, (26, 64), 2, False),
+            ('corner-tl', 'corner-tl.jpg', (41, 73, 181), 720, (26, 64), 2, False),
+            # depth: the far row of pastel shophouses from ~53 %; near peonies at both edges
+            ('parallax-back', 'parallax-back.jpg', (35, 68, 179), 1080, (26, 64), 2, False, (0, 0.5, 1, 1)),
+            ('parallax-front', 'parallax-front.jpg', (37, 70, 178), 1080, (26, 64), 2, False),
+            # section art: a peony, chrysanthemum and magnolia spray from the left with a fretwork
+            # corner and tassel (~0-86 % wide), a gilded rod garland with a tassel (~39-76 % high), the
+            # gilded wreath with phoenixes, a fretwork L
+            ('section-edge', 'section-edge.jpg', (40, 74, 176), 720, (26, 64), 2, False, (0, 0, 0.9, 1)),
+            ('section-garland', 'section-garland.jpg', (41, 74, 179), 1200, (26, 64), 2, False, (0, 0.35, 1, 0.8)),
+            ('monogram-wreath', 'monogram-wreath.jpg', (37, 71, 178), 640, (26, 64), 2, False),
+            ('card-corner', 'card-corner.jpg', (37, 71, 180), 360, (26, 64), 2, False, (0, 0, 0.52, 0.52)),
+            # attire as objects: the bride's kebaya encim on a carved stand with beaded slippers; the
+            # groom's jade jacket with a red silk sash and peony
+            ('attire-bride', 'attire-bride.jpg', (42, 74, 183), 640, (26, 64), 2, False),
+            ('attire-groom', 'attire-groom.jpg', (39, 69, 176), 640, (26, 64), 2, False),
+        ],
+        # scene art: through the open pintu pagar to the courtyard, and the doorway at night with lanterns
+        'scenes': [
+            ('scene-interlude', 'scene-interlude.jpg', 1080, (0.03, 0.02, 0.03, 0.02)),
+            ('closing-scene', 'closing-scene.jpg', 1080, (0.04, 0.03, 0.04, 0.03)),
+        ],
+        # a kamcheng / beaded slippers / a lacquered bakul sia / a tiffin carrier
+        'props': ('props-sheet.jpg', (41, 72, 180), 360, (26, 64), 2, ('prop-1', 'prop-2', 'prop-3', 'prop-4')),
+        'sprites': ('petals-sheet.jpg', (42, 74, 183), 'petal', 96, (26, 64), (2, 2, 2, 2, 2, 2), False),
+        'texture': ('texture.jpg', 512, 70),
+        'texture_tint': (238, 241, 228),   # the brief's celadon (#EEF1E4)
+        # Opening art (prompts/openings/PROMPT-PERANAKAN-OPENING.md): the gilded pintu pagar leaves
+        # with a gap, a famille-rose kamcheng lid with a dark jade centre, nine pieces.
+        'opening': {
+            # the gap's cobalt is darker than the sheets' (~#213891). Only the leaves are kept: the
+            # carved transom runs unbroken across the top (to ~15 %; the cover has its own) and the
+            # tegel floor is painted under them (from ~82 %), so neither swings open with the doors,
+            # and with no transom over the gap the leaves meet edge to edge when closed.
+            'curtain': ('opening-curtain.jpg', (33, 56, 145), (26, 64), 2, (0.40, 0.60), (0, 0.16, 1, 0.82)),
+            'seal': ('opening-seal.jpg', (36, 70, 174), 512, (26, 64), 2),
+            'scatter': ('scatter-sheet.jpg', (43, 76, 182), 256, (26, 64), 2),
+        },
+    },
     'dayak': {
         # Cut-outs on magenta (#D01C8B asked): the beads include turquoise and the river is
         # grey-teal, so blue can't be keyed. The first chat delivered a duller ~#B5357E, the
