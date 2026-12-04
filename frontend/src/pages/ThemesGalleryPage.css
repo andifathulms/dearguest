@@ -1,5 +1,15 @@
 /* ===== /tema: the gallery wall, on the brand layer ===== */
-.tg-header { background: radial-gradient(110% 120% at 85% 0%, #2E2131 0%, var(--dg-malam) 60%); padding-block: clamp(48px, 7vw, 96px) clamp(40px, 6vw, 72px); }
+/* the gallery opens on its curtain: the plum drape with its gilded hem along the foot,
+   the light pooled to the right, the heading on the dark folds at the left */
+.tg-header {
+  background:
+    linear-gradient(90deg, rgba(23, 17, 26, .92) 0, rgba(23, 17, 26, .7) 38%, rgba(23, 17, 26, .1) 78%),
+    url('../brand/art/stage-drape.webp') 70% 100% / cover no-repeat, var(--dg-malam);
+  padding-block: clamp(48px, 7vw, 96px) clamp(64px, 8vw, 112px);
+}
+@media (max-width: 760px) {
+  .tg-header { background: linear-gradient(rgba(23, 17, 26, .55), rgba(23, 17, 26, .8)), url('../brand/art/stage-drape.webp') 62% 100% / cover no-repeat, var(--dg-malam); }
+}
 .tg-header-inner { display: grid; gap: 18px; }
 
 .tg-filter-wrap {

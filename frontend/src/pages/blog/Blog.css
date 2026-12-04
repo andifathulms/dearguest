@@ -2,7 +2,16 @@
    Reading happens on porcelain in a narrow column; the dark "malam" stage
    frames the header, the related theme's cover and the call to action. */
 
-.bl-header { background: radial-gradient(110% 120% at 85% 0%, #2E2131 0%, var(--dg-malam) 60%); padding-block: clamp(48px, 7vw, 96px) clamp(40px, 6vw, 72px); }
+/* the reading room: the gilded silk and its jasmine string falling down the right edge */
+.bl-header {
+  background:
+    linear-gradient(90deg, var(--dg-malam) 0, rgba(23, 17, 26, .85) 45%, rgba(23, 17, 26, 0) 72%),
+    url('../../brand/art/hero-bg-desktop.webp') 100% 38% / auto 165% no-repeat, var(--dg-cloth), var(--dg-malam);
+  padding-block: clamp(48px, 7vw, 96px) clamp(40px, 6vw, 72px);
+}
+@media (max-width: 760px) {
+  .bl-header { background: linear-gradient(90deg, rgba(23, 17, 26, .9) 0, rgba(23, 17, 26, .55) 100%), url('../../brand/art/hero-bg-desktop.webp') 100% 30% / auto 130% no-repeat, var(--dg-malam); }
+}
 .bl-header-inner { display: grid; gap: 18px; }
 .bl-main { padding-block: 28px 96px; display: grid; gap: 32px; }
 .bl-pad { padding-block: 64px; }
