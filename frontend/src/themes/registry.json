@@ -214,6 +214,41 @@
       }
     },
     {
+      "id": "aceh",
+      "name": "Kerawang Jeumpa",
+      "collection": "signature",
+      "kind": "pack",
+      "status": "active",
+      "tier": "premium",
+      "previewImage": "/theme-previews/aceh.webp",
+      "previewVideo": {
+        "webm": "/theme-previews/aceh.webm",
+        "mp4": "/theme-previews/aceh.mp4"
+      },
+      "demoSlug": "demo-kerawang-jeumpa",
+      "demoTemporary": true,
+      "catalog": {
+        "desc": "Pintu rumoh Aceh berukir, sulaman kerawang Gayo merah, kuning, dan hijau, filigri emas, dan bunga jeumpa putih di atas kertas krem.",
+        "category": "Pesona Nusantara",
+        "colors": [
+          "#f1e8d5",
+          "#16120f",
+          "#b0262b"
+        ],
+        "previewClass": null,
+        "swatch": "linear-gradient(135deg,#f1e8d5,#16120f 42%,#b0262b 62%,#e2b23a 80%,#3e7a3c)",
+        "card": {
+          "bg": "#f1e8d5",
+          "fg": "#33221a",
+          "accent": "#9e2328"
+        },
+        "badge": null
+      },
+      "pack": {
+        "dir": "aceh"
+      }
+    },
+    {
       "id": "toraja",
       "name": "Ukir Tongkonan",
       "collection": "signature",

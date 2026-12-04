@@ -1,0 +1,116 @@
+/* Aceh — Kerawang Jeumpa: what tokens can't express (cap: 150 lines). See DESIGN.md.
+   Relief (filigree-gold titles, pressed cream panels, shadowed cut-outs) comes from "relief": true. */
+
+/* The page is the paintings' warm cream paper. */
+.pk-root[data-pack='aceh'] {
+  background: var(--dg-bg) url('./assets/texture.webp') repeat;
+  background-size: 256px 256px;
+  font-feature-settings: 'kern', 'liga';
+}
+
+/* Names and section titles in script, in the carved wood's dark brown; labels in spaced red capitals. */
+.pk-root[data-pack='aceh'] :is(.cover-names, .hero-names, .section-title) {
+  font-family: var(--dg-font-script);
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--dg-ink);
+}
+.pk-root[data-pack='aceh'] .section-title { font-size: clamp(2.6rem, 11vw, 3.6rem); line-height: 1.2; }
+.pk-root[data-pack='aceh'] :is(.cover-amp, .hero-ampersand) { font-family: var(--dg-font-display); color: var(--dg-accent); }
+.pk-root[data-pack='aceh'] :is(.cover-label, .hero-label, .cover-guest-to, .countdown-label, .event-date, .story-date) {
+  font-family: var(--dg-font-label);
+  font-weight: 600;
+  color: var(--dg-accent);
+}
+
+/* Cover: in the open doorway, between the carved door leaves (~0-15 % and 85-100 % of a phone's
+   crop), under the kerawang band's gold fringe (~26 %), above the threshold (~78 %). Symmetrical. */
+.pk-root[data-pack='aceh'] .pk-cover--painted { place-items: center; }
+.pk-root[data-pack='aceh'] .pk-cover--painted .pk-cover-content { width: min(62vw, 22rem); gap: 0.35rem; padding-block: 10vh 8vh; }
+.pk-root[data-pack='aceh'] .pk-cover :is(.cover-label, .cover-guest-to) { letter-spacing: 0.16em; }
+.pk-root[data-pack='aceh'] .pk-cover .pk-open-btn { white-space: nowrap; margin-top: 0.6rem; }
+.pk-root[data-pack='aceh'] .pk-cover--painted .cover-names { font-size: clamp(3rem, 13.5vw, 5.4rem); line-height: 1.15; margin: 0; }
+.pk-root[data-pack='aceh'] .pk-cover .pk-monogram { display: none; }
+.pk-root[data-pack='aceh'] .cover-guest { margin-top: 0.3rem; }
+.pk-root[data-pack='aceh'] .cover-guest-name { font-family: var(--dg-font-body); font-style: italic; font-size: clamp(1.2rem, 5vw, 1.55rem); color: var(--dg-ink); }
+
+/* Black kerawang-cloth pills with gold lettering, a gold edge and a hairline of the red thread. */
+.pk-root[data-pack='aceh'] :is(.pk-open-btn, .rsvp-submit, .wa-share-btn) {
+  border: 1px solid #c79a3f;
+  background: linear-gradient(180deg, #2a201a, #16120f);
+  color: #eed38c;
+  font-family: var(--dg-font-label);
+  font-weight: 600;
+  box-shadow: inset 0 0 0 3px #16120f, inset 0 0 0 4px rgba(176, 38, 43, 0.75), var(--dg-shadow-float);
+}
+.pk-root[data-pack='aceh'] :is(.pk-open-btn, .rsvp-submit, .wa-share-btn):hover { background: #2a201a; color: #f6e4b0; }
+.pk-root[data-pack='aceh'] :is(.bank-copy-btn, .map-load, .rsvp-toggle-btn) { border-color: var(--dg-line-strong); color: var(--dg-ink); }
+.pk-root[data-pack='aceh'] .rsvp-toggle-btn.active { background: var(--dg-accent); border-color: var(--dg-accent); color: var(--dg-on-accent); }
+
+/* Photo frames: ovals inside the kerawang oval (photo-ring.webp). Its opening is
+   x 21.6–78.2 %, y 19.8–79.8 % of the art, so the ring extends past the photo by 33 % (top),
+   33.7 % (bottom) and ~38 % (sides); --w is the photo width. */
+.pk-root[data-pack='aceh'] .pk-photo-frame {
+  --w: min(40vw, 184px);
+  width: var(--w);
+  aspect-ratio: 0.76;
+  margin: calc(var(--w) * 0.38) auto calc(var(--w) * 0.38);
+}
+.pk-root[data-pack='aceh'] .pk-photo-frame .profile-photo { border-radius: 50%; }
+.pk-root[data-pack='aceh'] .pk-photo-ring { inset: -32.4% -37.6% -33.1% -37.3%; }
+.pk-root[data-pack='aceh'] .pk-photo-ring img { width: 100%; height: 100%; }
+
+/* Hero. Phones: content between the bands (the eave, the kerawang swag and its hanging jeumpa
+   end ~0.62 W below the top; the veranda railing rises ~0.6 W above the bottom, the far rumoh
+   Aceh ~0.25 W more). */
+.pk-root[data-pack='aceh'] .pk-hero--framed { padding-block: 8rem 7rem; }
+@media (max-aspect-ratio: 1/1) {
+  .pk-root[data-pack='aceh'] .pk-hero--framed[data-bands] { padding-block: 64vw 92vw; }
+}
+/* Depth, phones only: the far row of rumoh Aceh and palms (parallax-back), already pale, stands
+   behind the railing with its roofs ~0.25 W above it, rising as the band sinks (depth -0.1). The
+   near jeumpa branches (parallax-front) are fitted to the width and pushed past the edges. Wide
+   screens show the desktop painting. */
+.pk-root[data-pack='aceh'] .pk-hero .pk-parallax-back { inset: auto 0 29vw; opacity: 0.75; }
+.pk-root[data-pack='aceh'] .pk-hero .pk-parallax-back img { height: auto; }
+.pk-root[data-pack='aceh'] .pk-hero .pk-parallax-front { inset: 0 -12vw; }
+.pk-root[data-pack='aceh'] .pk-hero .pk-parallax-front img { object-fit: contain; object-position: 50% 0; }
+@media (min-aspect-ratio: 1/1) {
+  .pk-root[data-pack='aceh'] .pk-hero :is(.pk-parallax-back, .pk-parallax-front) { display: none; }
+}
+.pk-root[data-pack='aceh'] .pk-hero--framed .hero-content { gap: 0.5rem; }
+.pk-root[data-pack='aceh'] .pk-hero-portrait { --w: min(38vw, 176px); }
+.pk-root[data-pack='aceh'] :is(.hero-ornament, .pk-hero--framed .hero-scroll-cue) { display: none; }
+.pk-root[data-pack='aceh'] .hero-bismillah { font-size: 1.2rem; color: var(--dg-accent); }
+
+/* Greeting, verse and closing in Faustina italic. */
+.pk-root[data-pack='aceh'] :is(.greeting-text, .pk-closing p, .scripture-text) {
+  font-family: var(--dg-font-body);
+  font-style: italic;
+  font-size: calc(0.98rem + 0.25vw);  /* rem-led, so Ukuran teks scales it */
+  line-height: 1.6;
+  color: var(--dg-ink);
+}
+
+/* Cards: cream panels with a red-thread hairline. */
+.pk-root[data-pack='aceh'] :is(.event-card, .bank-card, .wish-card, .rsvp-success) {
+  background: var(--dg-surface);
+  border: 1px solid var(--dg-line);
+  border-radius: var(--dg-radius-card);
+  box-shadow: var(--dg-shadow-card);
+}
+.pk-root[data-pack='aceh'] :is(.event-type, .profile-name, .map-event-label) {
+  font-family: var(--dg-font-script);
+  font-weight: 400;
+  font-size: clamp(2.3rem, 10vw, 3rem);
+  color: var(--dg-ink);
+}
+.pk-root[data-pack='aceh'] .countdown-unit { border: 1px solid var(--dg-line-strong); border-radius: var(--dg-radius-card); background: var(--dg-surface); }
+.pk-root[data-pack='aceh'] .countdown-value { font-family: var(--dg-font-display); color: var(--dg-ink); }
+.pk-root[data-pack='aceh'] :is(.rsvp-input, .rsvp-textarea) { background: rgba(250, 245, 234, 0.85); border-color: var(--dg-line-strong); color: var(--dg-ink); }
+.pk-root[data-pack='aceh'] :is(.rsvp-input, .rsvp-textarea)::placeholder { color: var(--dg-ink-faint); }
+
+/* Closing: the veranda at night under the fringed swag, lit by brass oil lamps (closing-scene);
+   the page deepens into its warm black and the words turn to cream with gold. */
+.pk-root[data-pack='aceh'] { --pk-closing-bg: #18140f; }
+.pk-root[data-pack='aceh'] .pk-closing[data-scene] { --dg-ink: #f5eedc; --dg-ink-muted: #e3d9c3; --dg-accent: #eed38c; color: var(--dg-ink); }

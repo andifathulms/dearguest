@@ -1229,6 +1229,68 @@ PACKS = {
             'scatter': ('scatter-sheet.jpg', (39, 75, 189), 256, (26, 64), 2),
         },
     },
+    'aceh': {
+        # Kerawang Jeumpa (prompts/assets/PROMPT-ACEH-ASSETS.md): black kerawang Gayo embroidery,
+        # carved rumoh Aceh wood, white bungong jeumpa and gold filigree on warm cream; cut-outs on
+        # cobalt (~#2648B7 delivered). The brief keeps blue out of the art (the hills are warm
+        # grey-green), so the blue despill is safe, with edge_fill for the filigree wire and fringe.
+        # monogram-wreath-raw.jpg came with a white paper disc in the opening: flooded to the key
+        # (monogram-wreath.jpg).
+        'despill': True,
+        'edge_fill': True,
+        'opaque': [
+            ('cover-bg', 'cover-bg-portrait.jpg', 1080, ('avif', 'webp', 'jpg')),
+            ('cover-bg-desktop', 'cover-bg-desktop.jpg', 1920, ('avif', 'webp', 'jpg')),
+        ],
+        # hero.jpg: the carved eave, the kerawang swag and its hanging jeumpa ~0-35 % (deeper than
+        # the 22 % asked); the veranda railing with a black runner from ~66 %.
+        'bands': [
+            ('hero-top', 'hero.jpg', 0.0, 0.37, 'bottom', 0.1, 1080),
+            ('hero-bottom', 'hero.jpg', 0.645, 1.0, 'top', 0.08, 1080),
+        ],
+        'keyed': [
+            # the kerawang oval with gold wire; its opening ~x 21.6-78.2 %, y 19.8-79.8 %
+            ('photo-ring', 'photo-ring.jpg', (37, 72, 183), 880, (26, 64), 2, False),
+            # the carved bracket stands ~8 % in from both edges: cropped into the corner
+            ('corner-tl', 'corner-tl.jpg', (39, 73, 184), 720, (26, 64), 2, False, (0.078, 0.08, 1, 1)),
+            # depth: the far row of rumoh Aceh and palms from ~69 %; near jeumpa branches at both edges
+            ('parallax-back', 'parallax-back.jpg', (37, 68, 176), 1080, (26, 64), 2, False, (0, 0.66, 1, 1)),
+            ('parallax-front', 'parallax-front.jpg', (40, 74, 181), 1080, (26, 64), 2, False),
+            # section art: a kerawang strip with a jeumpa spray from the left (~3-76 % wide, to ~80 %
+            # high), a kerawang rod garland with a jeumpa (~30-70 % high), the filigree wreath, a
+            # kerawang L (~8 % in from the edges, like the corner)
+            ('section-edge', 'section-edge.jpg', (42, 77, 184), 720, (26, 64), 2, False, (0.025, 0, 0.8, 0.84)),
+            ('section-garland', 'section-garland.jpg', (37, 74, 183), 1200, (26, 64), 2, False, (0, 0.27, 1, 0.73)),
+            ('monogram-wreath', 'monogram-wreath.jpg', (39, 71, 182), 640, (26, 64), 2, False),
+            ('card-corner', 'card-corner.jpg', (40, 71, 181), 360, (26, 64), 2, False, (0.075, 0.077, 0.62, 0.61)),
+            # attire as objects: the bride's patam dhoe and gold jewellery on a folded kerawang on a
+            # carved stand; the groom's kupiah meukeutop on the same stand (no rencong)
+            ('attire-bride', 'attire-bride.jpg', (40, 75, 187), 640, (26, 64), 2, False),
+            ('attire-groom', 'attire-groom.jpg', (37, 72, 185), 640, (26, 64), 2, False),
+        ],
+        # scene art: from the carved veranda over the rice fields to a far rumoh Aceh; the veranda
+        # at night under the fringed swag, lit by small brass oil lamps
+        'scenes': [
+            ('scene-interlude', 'scene-interlude.jpg', 1080, (0.03, 0.03, 0.03, 0.03)),
+            ('closing-scene', 'closing-scene.jpg', 1080, (0.04, 0.03, 0.04, 0.03)),
+        ],
+        # a carved kerawang box / a brass puan with sirih leaves / a gift in kerawang / a sealed envelope
+        'props': ('props-sheet.jpg', (43, 76, 189), 360, (26, 64), 2, ('prop-1', 'prop-2', 'prop-3', 'prop-4')),
+        # jeumpa, a bud, a curled petal / a leaf, a filigree rosette, a kerawang scrap
+        'sprites': ('petals-sheet.jpg', (41, 76, 186), 'petal', 96, (26, 64), (2, 2, 2, 2, 2, 2), False),
+        'texture': ('texture.jpg', 512, 70),
+        'texture_tint': (241, 233, 214),   # the paintings' cream paper
+        # Opening art (prompts/openings/PROMPT-ACEH-OPENING.md): two carved door leaves with a
+        # kerawang band, a gap at ~47-54 %; a gold filigree medallion with a black enamel centre;
+        # nine pieces.
+        'opening': {
+            'curtain': ('opening-curtain.jpg', (40, 68, 177), (26, 64), 2, (0.40, 0.60)),
+            'seal': ('opening-seal.jpg', (39, 74, 183), 512, (26, 64), 2),
+            'scatter': ('scatter-sheet.jpg', (43, 75, 183), 256, (26, 64), 2),
+            # the jeumpa (to ~35 % wide) and the leaf pair (to ~34 %) cross the thirds
+            'scatter_cuts': ((0.375, 0.68), (0.355, 0.617)),
+        },
+    },
     'fern': {
         # Pakis Hutan (prompts/assets/PROMPT-FERN-ASSETS.md): a misty fern forest at dawn on deep
         # forest green; cut-outs on magenta (#D01C8B asked, ~#C2237D delivered): a forest in mist pulls
@@ -1542,9 +1604,14 @@ def build_opening(cfg, src, out):
         cw, ch = raw.width // 3, raw.height // 3
         # 'scatter_inset' (fraction of a cell): skip lines painted between the cells
         ix, iy = round(cfg.get('scatter_inset', 0) * cw), round(cfg.get('scatter_inset', 0) * ch)
+        # 'scatter_cuts': ((x1, x2), (y1, y2)) fractions, for a sheet whose pieces cross the thirds;
+        # the cells are then split at those gaps instead
+        xs, ys = cfg.get('scatter_cuts', ((1 / 3, 2 / 3), (1 / 3, 2 / 3)))
+        xs = [0, *(round(f * raw.width) for f in xs), raw.width]
+        ys = [0, *(round(f * raw.height) for f in ys), raw.height]
         for i in range(9):
-            x, y = (i % 3) * cw, (i // 3) * ch
-            piece = clean(trim(key(raw.crop((x + ix, y + iy, x + cw - ix, y + ch - iy)), bg, ramp, close, False, *kk)))
+            x, y, x1, y1 = xs[i % 3], ys[i // 3], xs[i % 3 + 1], ys[i // 3 + 1]
+            piece = clean(trim(key(raw.crop((x + ix, y + iy, x1 - ix, y1 - iy)), bg, ramp, close, False, *kk)))
             piece.thumbnail((size, size), Image.LANCZOS)
             written += save_all(piece, out, f'scatter-{i + 1}', ('avif', 'webp'))
             info[f'scatter-{i + 1}'] = piece.size
