@@ -9,7 +9,7 @@ import { rememberTheme } from '../utils/themeChoice.js'
 import { useSession } from '../api/session.js'
 import { SiteNav, SiteFooter, StickyBar, useHashScroll } from '../brand/SiteChrome.jsx'
 import { Icon } from '../brand/icons.jsx'
-import { WA_HELP, waLink } from '../brand/site.js'
+import { WA_DISPLAY, WA_HELP, waLink } from '../brand/site.js'
 import { DEFAULT_ADDONS, DEFAULT_PLANS, formatRp } from '../brand/plans.js'
 import { ArticleCard } from './blog/blogShared.jsx'
 import './blog/Blog.css'
@@ -19,6 +19,12 @@ import shotLive from '../brand/shots/editor-live.webp'
 import shotThemes from '../brand/shots/editor-themes.webp'
 import shotPhoneEdit from '../brand/shots/phone-edit.webp'
 import shotPhonePreview from '../brand/shots/phone-preview.webp'
+import shotCover from '../brand/shots/product-cover.webp'
+import shotGift from '../brand/shots/product-gift.webp'
+import shotGuests from '../brand/shots/product-guests.webp'
+import shotUsher from '../brand/shots/product-usher.webp'
+import shotSend from '../brand/shots/product-send.webp'
+import shotEdit from '../brand/shots/product-edit.webp'
 
 // Everything theme-related reads the registry, so a new pack shows up here
 // (counts, categories, picker, hero) without touching this file.
@@ -39,27 +45,31 @@ const joinId = list => list.length > 1 ? `${list.slice(0, -1).join(', ')} dan ${
 
 const GROUPS = [
   {
-    who: 'Untuk tamu', title: 'Dibuka, lalu dikenang',
+    who: 'Untuk tamu', title: 'Dibuka, lalu dikenang', shot: shotCover,
+    alt: 'Sampul undangan dengan nama tamu: Kepada Yth. Bapak Ahmad Fauzi',
     items: ['Nama tamu tampil di sampul undangan', 'Tautan web biasa, bukan file APK', 'Peta lokasi dan "Simpan ke Kalender"'],
   },
   {
-    who: 'Untuk kalian', title: 'Tahu siapa yang datang',
+    who: 'Untuk kalian', title: 'Tahu siapa yang datang', shot: shotGuests,
+    alt: 'Daftar tamu: berapa yang sudah dikirimi, membuka undangan, dan RSVP',
     items: ['RSVP dan jumlah tamu langsung masuk', 'Kirim ke daftar tamu lewat WhatsApp', 'Lihat siapa yang sudah membuka undangan'],
   },
   {
-    who: 'Untuk keluarga', title: 'Doa dan hadiah, tersimpan rapi',
+    who: 'Untuk keluarga', title: 'Doa dan hadiah, tersimpan rapi', shot: shotGift,
+    alt: 'Amplop digital di undangan: rekening dengan tombol Salin Nomor',
     items: ['Amplop digital, salin rekening sekali tap', 'Dinding ucapan yang bisa kalian saring', `Teks ${joinId(VARIANTS.map(v => v.label))}`],
   },
   {
-    who: 'Untuk hari-H', title: 'Penerima tamu tanpa buku tamu',
+    who: 'Untuk hari-H', title: 'Penerima tamu tanpa buku tamu', shot: shotUsher,
+    alt: 'Mode penerima tamu: jumlah yang hadir, tombol Scan QR tamu, dan daftar tamu',
     items: ['Pindai QR tamu di meja penerima, cukup dari ponsel', 'Catat jumlah yang datang, meja, dan nomor amplop', 'Stok suvenir terhitung otomatis'],
   },
 ]
 
 const STEPS = [
-  { title: 'Pilih tema, isi data', desc: 'Nama mempelai, acara, foto, dan rekening amplop. Pratinjaunya tampil langsung saat kalian mengisi.' },
-  { title: 'Aktifkan', desc: 'Coba gratis dulu. Bayar sekali saat sudah yakin, tanpa biaya bulanan.' },
-  { title: 'Kirim ke tamu', desc: 'Masukkan daftar tamu, lalu kirim tautan pribadi satu per satu lewat WhatsApp.' },
+  { key: 'isi', title: 'Pilih tema, isi data', desc: 'Nama mempelai, acara, foto, dan rekening amplop. Pratinjaunya tampil langsung saat kalian mengisi.' },
+  { key: 'aktif', title: 'Aktifkan', desc: 'Coba gratis dulu. Bayar sekali saat sudah yakin, tanpa biaya bulanan.' },
+  { key: 'kirim', title: 'Kirim ke tamu', desc: 'Masukkan daftar tamu, lalu kirim tautan pribadi satu per satu lewat WhatsApp.' },
 ]
 
 const FAQS = [
@@ -286,6 +296,59 @@ function ThemePicker() {
   )
 }
 
+// A real phone screen (scripts/capture-landing.mjs, demo data) in a display case.
+function Vitrine({ src, alt, short = false }) {
+  const ref = useReveal()
+  return (
+    <figure ref={ref} className={`hm-vitrine ${short ? 'short' : ''}`}>
+      <img src={src} alt={alt} width="520" height="800" loading="lazy" decoding="async" />
+    </figure>
+  )
+}
+
+// Step 2 shows the price itself: trying costs nothing, the invitation is paid once.
+function PriceTicket({ plans }) {
+  const ref = useReveal()
+  const paid = plans.find(p => p.is_featured) || plans.find(p => p.price > 0)
+  return (
+    <figure ref={ref} className="hm-vitrine short hm-ticket" aria-label="Harga">
+      <div className="hm-ticket-row">
+        <span>Coba &amp; pratinjau</span>
+        <b className="dg-num">Rp0</b>
+        <small>Isi semuanya dulu, sepuasnya</small>
+      </div>
+      <div className="hm-ticket-cut" aria-hidden="true" />
+      {paid && (
+        <div className="hm-ticket-row">
+          <span>Aktifkan</span>
+          <b className="dg-num">{formatRp(paid.price)}</b>
+          <small>Sekali bayar, tanpa biaya bulanan</small>
+        </div>
+      )}
+    </figure>
+  )
+}
+
+// "Lebih suka dibantu?": the admin's WhatsApp, as a button nobody can miss.
+function HelpCard() {
+  return (
+    <div className="hm-helpcard dg-dark">
+      <div className="hm-helpcard-text">
+        <p className="dg-eyebrow">Lebih suka dibantu?</p>
+        <h3 className="dg-h3">Tanya admin dulu, <em>gratis</em>.</h3>
+        <p>
+          Bingung memilih tema, soal harga, atau cara mengisi? Chat saja. Mau terima beres, kirim data dan
+          foto kalian, admin yang menyiapkan undangannya (tambahan Kami Bantu Isi).
+        </p>
+      </div>
+      <div className="hm-helpcard-act">
+        <a href={WA_HELP} target="_blank" rel="noopener noreferrer" className="dg-btn dg-btn-wa-solid">{Icon.whatsapp}Chat Admin di WhatsApp</a>
+        <small>WhatsApp {WA_DISPLAY}</small>
+      </div>
+    </div>
+  )
+}
+
 function Features() {
   return (
     <section className="dg-band" id="fitur">
@@ -297,6 +360,7 @@ function Features() {
         <div className="hm-groups">
           {GROUPS.map(g => (
             <div className="hm-group" key={g.who}>
+              <Vitrine src={g.shot} alt={g.alt} />
               <p className="hm-who">{g.who}</p>
               <h3 className="dg-h3">{g.title}</h3>
               <ul>{g.items.map(i => <li key={i}>{Icon.check}<span>{i}</span></li>)}</ul>
@@ -308,7 +372,12 @@ function Features() {
   )
 }
 
-function Steps() {
+function Steps({ plans }) {
+  const media = {
+    isi: <Vitrine short src={shotEdit} alt="Editor di ponsel: memilih tema, nama kalian sudah di setiap sampul" />,
+    aktif: <PriceTicket plans={plans} />,
+    kirim: <Vitrine short src={shotSend} alt="Antrean kirim: pesan untuk tamu berikutnya dan tombol Kirim via WhatsApp" />,
+  }
   return (
     <section className="dg-band paper" id="cara-kerja">
       <div className="dg-container">
@@ -318,17 +387,15 @@ function Steps() {
         </div>
         <ol className="hm-steps">
           {STEPS.map((s, i) => (
-            <li key={s.title}>
-              <span className="hm-step-n dg-num">{i + 1}</span>
+            <li key={s.key}>
+              <span className="hm-seal" aria-hidden="true"><i>{i + 1}</i></span>
               <h3>{s.title}</h3>
               <p>{s.desc}</p>
+              {media[s.key]}
             </li>
           ))}
         </ol>
-        <p className="hm-help">
-          Lebih suka dibantu? Admin kami bisa menyiapkan undangan untuk kalian.{' '}
-          <a href={WA_HELP} target="_blank" rel="noopener noreferrer" className="dg-link">Chat lewat WhatsApp</a>
-        </p>
+        <HelpCard />
       </div>
     </section>
   )
@@ -511,7 +578,10 @@ function Faq() {
         <div className="dg-head">
           <p className="dg-eyebrow">FAQ</p>
           <h2 className="dg-h2">Yang sering <em>ditanyakan</em>.</h2>
-          <p className="dg-small">Belum terjawab? <a href={WA_HELP} target="_blank" rel="noopener noreferrer" className="dg-link">Tanya admin</a></p>
+          <div className="hm-faq-ask">
+            <p>Belum terjawab? Tanyakan saja ke admin lewat WhatsApp.</p>
+            <a href={WA_HELP} target="_blank" rel="noopener noreferrer" className="dg-btn dg-btn-wa-solid">{Icon.whatsapp}Tanya Admin</a>
+          </div>
         </div>
         <div className="hm-faq">
           {FAQS.map((f, i) => (
@@ -560,7 +630,7 @@ export default function LandingPage() {
         <ThemePicker />
         <Why />
         <Features />
-        <Steps />
+        <Steps plans={plans} />
         <Pricing plans={plans} addons={addons} />
         <Testimonials items={testimonials} />
         <FromTheBlog />

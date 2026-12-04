@@ -86,6 +86,13 @@ SHOTS = [
     ('editor-themes', 'editor-themes.png', None, 1600),
     ('phone-edit', 'editor-phone.png', None, 560),
     ('phone-preview', 'editor-phone-preview.png', None, 560),
+    # the product behind the features and the steps: the top of each phone screen (CSS px)
+    ('product-cover', 'product-cover.png', (0, 60, 390, 660), 520),
+    ('product-gift', 'product-gift.png', (0, 0, 390, 600), 520),
+    ('product-guests', 'product-guests.png', (0, 0, 390, 600), 520),
+    ('product-usher', 'product-usher.png', (0, 0, 390, 600), 520),
+    ('product-send', 'product-send.png', (0, 0, 390, 600), 520),
+    ('product-edit', 'editor-phone.png', (0, 282, 390, 842), 520),
 ]
 
 
