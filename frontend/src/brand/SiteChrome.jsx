@@ -46,7 +46,8 @@ export function SiteNav({ tone = 'dark' }) {
 }
 
 // Phone-only bar that slides in once the visitor scrolls past the first
-// screen: the next step stays one thumb away.
+// screen: the next step stays one thumb away. On wider screens, a floating
+// "Tanya Admin" button instead, so asking never takes a search.
 export function StickyBar({ primary = { to: '/register', label: 'Buat Undangan' }, secondary }) {
   const [show, setShow] = useState(false)
   useEffect(() => {
@@ -57,14 +58,20 @@ export function StickyBar({ primary = { to: '/register', label: 'Buat Undangan' 
   }, [])
   const second = secondary || { href: WA_HELP, label: 'Tanya Admin' }
   return (
+    <>
+    {/* desktop: the admin's WhatsApp, floating bottom-right on every marketing page */}
+    <a href={WA_HELP} target="_blank" rel="noopener noreferrer" className="dg-wa-float">
+      {Icon.whatsapp}<span>Tanya Admin<small>Chat di WhatsApp</small></span>
+    </a>
     <div className="dg-sticky" data-show={show} aria-hidden={!show}>
       <div className="dg-sticky-inner">
         {second.to
           ? <Link to={second.to} className="dg-btn dg-btn-line" tabIndex={show ? 0 : -1}>{second.label}</Link>
-          : <a href={second.href} target="_blank" rel="noopener noreferrer" className="dg-btn dg-btn-wa" tabIndex={show ? 0 : -1}>{Icon.whatsapp}{second.label}</a>}
+          : <a href={second.href} target="_blank" rel="noopener noreferrer" className="dg-btn dg-btn-wa-solid" tabIndex={show ? 0 : -1}>{Icon.whatsapp}{second.label}</a>}
         <Link to={primary.to} className="dg-btn dg-btn-ink" tabIndex={show ? 0 : -1}>{primary.label}</Link>
       </div>
     </div>
+    </>
   )
 }
 
