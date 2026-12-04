@@ -1066,6 +1066,55 @@ PACKS = {
             'scatter': ('scatter-sheet.jpg', (34, 72, 197), 256, (26, 64), 2),
         },
     },
+    'marble': {
+        # Marmer Emas (prompts/assets/to-do/PROMPT-MARBLE-ASSETS.md): warm white marble with warm-grey veins
+        # and fine gold-leaf art-deco line work; cut-outs on cobalt (~#2646B7 delivered), and the palette has
+        # no blues -> despill, with edge_fill; the thin gold lines are blends with the key, recovered by unmix.
+        'despill': True,
+        'edge_fill': True,
+        'unmix': (192, 154, 74),
+        'opaque': [
+            ('cover-bg', 'cover-bg-portrait.jpg', 1080, ('avif', 'webp', 'jpg')),
+            ('cover-bg-desktop', 'cover-bg-desktop.jpg', 1920, ('avif', 'webp', 'jpg')),
+        ],
+        # hero.jpg: the stepped gold frame and sunburst ~0-22 %; plinths with baby's breath and a
+        # ranunculus from ~69 %.
+        'bands': [
+            ('hero-top', 'hero.jpg', 0.0, 0.25, 'bottom', 0.22, 1080),
+            ('hero-bottom', 'hero.jpg', 0.66, 1.0, 'top', 0.26, 1080),
+        ],
+        'keyed': [
+            # the marble oval with gold rims and a fan; opening ~x 20-80 %, y 17-83 %
+            ('photo-ring', 'photo-ring.jpg', (38, 71, 181), 880, (26, 64), 2, False),
+            ('corner-tl', 'corner-tl.jpg', (38, 70, 183), 720, (26, 64), 2, False),
+            # depth: far marble blocks from ~67 %; near baby's breath, ranunculus and gold leaf at the edges
+            ('parallax-back', 'parallax-back.jpg', (41, 72, 181), 1080, (26, 64), 2, False, (0, 0.64, 1, 1)),
+            ('parallax-front', 'parallax-front.jpg', (39, 72, 182), 1080, (26, 64), 2, False),
+            # section art: a marble pilaster with a gold fan (~7-60 % wide), a gold-line divider with a marble
+            # lozenge (~33-67 % high), the marble ring with a fan, a stepped gold-line L
+            ('section-edge', 'section-edge.jpg', (38, 70, 179), 720, (26, 64), 2, False, (0, 0, 0.66, 1)),
+            ('section-garland', 'section-garland.jpg', (38, 70, 180), 1200, (26, 64), 2, False, (0, 0.3, 1, 0.7)),
+            ('monogram-wreath', 'monogram-wreath.jpg', (39, 72, 185), 640, (26, 64), 2, False),
+            ('card-corner', 'card-corner.jpg', (38, 69, 180), 360, (26, 64), 2, False),
+        ],
+        # scene art: a marble hall with gold line panels and a plinth; the cover's wall at night with lamps
+        'scenes': [
+            ('scene-interlude', 'scene-interlude.jpg', 1080, (0.03, 0.03, 0.03, 0.03)),
+            ('closing-scene', 'closing-scene.jpg', 1080, (0.04, 0.03, 0.04, 0.03)),
+        ],
+        # a marble ring box / a tray with two rings / a white gift with a gold ribbon / an envelope with a gold seal
+        'props': ('props-sheet.jpg', (41, 72, 187), 360, (26, 64), 2, ('prop-1', 'prop-2', 'prop-3', 'prop-4')),
+        'sprites': ('petals-sheet.jpg', (42, 75, 183), 'petal', 96, (26, 64), (2, 2, 2, 2, 2, 2), False),
+        'texture': ('texture.jpg', 512, 70),
+        'texture_tint': (245, 240, 233),   # the brief's warm white marble (#F5F0E9)
+        # Opening art (prompts/openings/to-do/PROMPT-MARBLE-OPENING.md): two marble door leaves with gold
+        # art-deco inlay and a slim full-height gap, a gold-rimmed marble medallion, nine pieces.
+        'opening': {
+            'curtain': ('opening-curtain.jpg', (44, 69, 189), (26, 64), 2, (0.40, 0.60)),
+            'seal': ('opening-seal.jpg', (42, 74, 185), 512, (26, 64), 2),
+            'scatter': ('scatter-sheet.jpg', (40, 74, 184), 256, (26, 64), 2),
+        },
+    },
     'jasmine': {
         # Melati Putih (prompts/assets/to-do/PROMPT-JASMINE-ASSETS.md): white jasmine ronce strands, glossy
         # leaves and a gold thread on warm ivory; cut-outs on cobalt (~#2A4AB7 delivered), and the palette has
