@@ -26,7 +26,8 @@ ROOT = Path(__file__).resolve().parent.parent
 
 PACKS = {
     'floral': {
-        # the painted couple: figures.jpg (5 Dec) has the veil touching the groom; waiting for a repaint with a clear gap
+        # the painted couple (prompts/figures), keyed flat: build with --figures-only floral
+        'figures': [('', 'figures.jpg', (42, 74, 181), 900, {'despill': True})],   # no blues in the palette: despill the sheer veil
         'opaque': [
             # name, master, width, formats
             ('cover-bg', 'cover-bg-portrait.jpg', 1080, ('avif', 'webp', 'jpg')),
@@ -1807,6 +1808,34 @@ def key(img, bg, ramp, close, fill=False, despill=False, edge_fill=False, spill=
     return Image.fromarray(rgba)
 
 
+def split_by_shape(cut):
+    """The bride (left) and groom (right) of a figures cut-out as two images, by their
+    separate shapes; None when they touch (one shape holds most of the art)."""
+    from scipy import ndimage
+    mask = np.asarray(cut.getchannel('A')) > 40
+    labels, n = ndimage.label(mask)
+    if n < 2:
+        return None
+    sizes = ndimage.sum(mask, labels, range(1, n + 1))
+    big = np.argsort(sizes)[::-1][:2] + 1
+    if sizes[big[1] - 1] < 0.2 * sizes[big[0] - 1]:
+        return None   # the second shape is a scrap, not a person: they touch
+    cx = [ndimage.center_of_mass(mask, labels, i)[1] for i in big]
+    left, right = (big if cx[0] < cx[1] else big[::-1])
+    # every other patch (a loose flower, a veil wisp) joins the nearer of the two
+    dl = ndimage.distance_transform_edt(labels != left)
+    dr = ndimage.distance_transform_edt(labels != right)
+    owner = np.where(dl <= dr, left, right)
+    a = np.asarray(cut)
+    out = []
+    for who in (left, right):
+        keep = (owner == who) & mask
+        img = a.copy()
+        img[..., 3] = np.where(owner == who, a[..., 3], 0)
+        out.append(Image.fromarray(img))
+    return out
+
+
 def build_figures(cfg, src, out):
     """The painted bride and groom (prompts/figures): per set ('' or '-hijab'), one
     painting of the bride (left) and groom (right) standing apart on the key colour.
@@ -1826,7 +1855,16 @@ def build_figures(cfg, src, out):
         mid = slice(round(w * 0.3), round(w * 0.7))   # the gap is near the middle, not at the margins
         empty = filled[mid] <= 2
         if not empty.any():
-            raise SystemExit(f'{master}: the two figures touch; ask Gemini for a clear gap between them')
+            # no straight empty column (a veil flaring under the groom's arm): split by shape
+            # instead, when the two figures don't touch: each separate patch of art goes to
+            # whichever of the two largest shapes is nearer, left = bride
+            parts = split_by_shape(cut)
+            if not parts:
+                raise SystemExit(f'{master}: the two figures touch; ask Gemini for a clear gap between them')
+            written += save_all(resize_w(trim(cut), width), out, f'figure-couple{suffix}', ('avif', 'webp'))
+            for part, img in zip(('bride', 'groom'), parts):
+                written += save_all(resize_w(trim(img), width // 2), out, f'figure-{part}{suffix}', ('avif', 'webp'))
+            continue
         runs, start = [], None   # runs of empty columns: (length, start, end)
         for i, e in enumerate(list(empty) + [False]):
             if e and start is None:
