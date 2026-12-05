@@ -14,15 +14,17 @@ export const SECTIONS = [
 ]
 
 // The six things an invitation needs before it's worth sharing. `target` is
-// the element a "missing" link scrolls to and focuses.
-export function checksFor(inv) {
+// the element a "missing" link scrolls to and focuses. `figures`: the theme's
+// painted couple shows in place of the photos (_system/figures.js), so the
+// couple's portraits are covered without uploading any.
+export function checksFor(inv, { figures = false } = {}) {
   const c = inv.couple || {}
   const events = inv.events || []
   return [
     { key: 'names', section: 'mempelai', target: 'cpl-bride-name', ok: Boolean(c.bride_name && c.groom_name), label: 'Nama kedua mempelai' },
     { key: 'primary', section: 'acara', target: 'sec-acara', ok: events.some(e => e.is_primary && e.start), label: 'Acara utama & tanggalnya' },
     { key: 'venues', section: 'acara', target: 'sec-acara', ok: events.length > 0 && events.every(e => e.venue_name), label: 'Tempat setiap acara' },
-    { key: 'photo', section: 'mempelai', target: 'cpl-bride-photo', ok: Boolean(c.bride_photo || c.groom_photo), label: 'Foto mempelai' },
+    { key: 'photo', section: 'mempelai', target: 'cpl-bride-photo', ok: Boolean(c.bride_photo || c.groom_photo) || figures, label: 'Foto mempelai' },
     { key: 'gallery', section: 'galeri', target: 'sec-galeri', ok: (inv.photos || []).length > 0, label: 'Foto galeri' },
     { key: 'gifts', section: 'amplop', target: 'sec-amplop', ok: (inv.bank_accounts || []).length > 0 || Boolean(inv.wishlist_url), label: 'Amplop digital atau wishlist' },
   ]

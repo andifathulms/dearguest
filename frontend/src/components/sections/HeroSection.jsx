@@ -5,6 +5,7 @@ import { usePack } from '../../themes/packs/_system/ThemeContext.jsx'
 import ThemeAsset from '../../themes/packs/_system/ThemeAsset.jsx'
 import { ParallaxLayer, useHeroScroll } from '../../themes/packs/_system/HeroMotion.jsx'
 import { useCopy } from '../../copy/CopyContext.jsx'
+import { figureSet, figureSlot, hasCouplePhotos } from '../../themes/packs/_system/figures.js'
 import { blessingFor } from '../../copy/copy.js'
 
 // In a theme pack the photo is a real <img fetchpriority="high"> (the hero is
@@ -41,6 +42,16 @@ function FramedPortrait({ heroPhoto, style }) {
   )
 }
 
+// The theme's painted couple in place of the hero photo (portrait_style,
+// _system/figures.js), tilting back with the scroll like the portrait.
+function HeroFigure({ slot, style }) {
+  return (
+    <motion.div className="pk-hero-figure" style={style}>
+      <ThemeAsset slot={slot} />
+    </motion.div>
+  )
+}
+
 // The url of a raster slot's main file, as a CSS url() (the shimmer signature masks its sheen with it).
 function maskOf(pack, slot) {
   const spec = pack.pack.manifest.slots?.[slot]
@@ -50,6 +61,7 @@ function maskOf(pack, slot) {
 
 export default function HeroSection({ brideName, groomName, weddingDate, heroPhoto }) {
   const pack = usePack()
+  const { invitation } = useCopy()
   const ref = useRef(null)
   const m = useHeroScroll(ref)
   const formatted = weddingDate
@@ -65,6 +77,8 @@ export default function HeroSection({ brideName, groomName, weddingDate, heroPho
   if (pack?.pack.manifest.hero === 'framed') {
     const bands = Boolean(pack.pack.manifest.slots?.['hero-top'])
     const masks = { '--pk-band-mask': maskOf(pack, 'hero-top'), '--pk-ring-mask': maskOf(pack, 'photo-ring') }
+    const manifest = pack.pack.manifest
+    const figure = figureSlot(manifest, figureSet(manifest, invitation?.portrait_style, hasCouplePhotos(invitation)), 'couple')
     return (
       <section ref={ref} className="hero-section pk-hero pk-hero--framed" data-bands={bands || undefined} style={masks}>
         <motion.div className="pk-hero-bg" style={m.bg}><ThemeAsset slot="hero-bg" /></motion.div>
@@ -74,7 +88,8 @@ export default function HeroSection({ brideName, groomName, weddingDate, heroPho
         {bands && <motion.div className="pk-hero-band pk-hero-band--bottom" style={m.bottom}><ThemeAsset slot="hero-bottom" /></motion.div>}
         <ParallaxLayer slot="parallax-front" motionState={m} />
         <HeroContent brideName={brideName} groomName={groomName} formatted={formatted}
-          portrait={heroPhoto && <FramedPortrait heroPhoto={heroPhoto} style={m.portrait} />} />
+          portrait={figure ? <HeroFigure slot={figure} style={m.portrait} />
+            : heroPhoto && <FramedPortrait heroPhoto={heroPhoto} style={m.portrait} />} />
       </section>
     )
   }

@@ -2029,6 +2029,34 @@ def build(pack):
                 prop = demagenta(prop)
             written += save_all(resize_w(prop, width), out, name, ('avif', 'webp'))
 
+    # Figures (prompts/figures): one painting of the bride (left) and groom (right)
+    # standing apart on the key colour, per set ('' or '-hijab'). Kept whole as the
+    # couple for the hero, then split at the widest empty column near the middle for
+    # the profiles. Entries: (suffix, master, key rgb, width).
+    for suffix, master, bg, width in cfg.get('figures', []):
+        raw = Image.open(src / master).convert('RGB')
+        cut = key(raw, bg, (26, 64), 2, False, cfg.get('despill', False), cfg.get('edge_fill', False), cfg.get('spill', (14, 40)))
+        if 'magenta_shadow' in cfg or cfg.get('props_demagenta'):
+            cut = demagenta(cut)
+        written += save_all(resize_w(trim(cut), width), out, f'figure-couple{suffix}', ('avif', 'webp'))
+        filled = (np.asarray(cut.getchannel('A')) > 40).sum(0)
+        w = len(filled)
+        mid = slice(round(w * 0.3), round(w * 0.7))   # the gap is near the middle, not at the margins
+        empty = filled[mid] <= 2
+        if not empty.any():
+            raise SystemExit(f'{master}: the two figures touch; ask Gemini for a clear gap between them')
+        runs, start = [], None   # runs of empty columns: (length, start, end)
+        for i, e in enumerate(list(empty) + [False]):
+            if e and start is None:
+                start = i
+            elif not e and start is not None:
+                runs.append((i - start, start, i))
+                start = None
+        _, a0, a1 = max(runs)
+        split = mid.start + (a0 + a1) // 2
+        for part, box in (('bride', (0, 0, split, cut.height)), ('groom', (split, 0, cut.width, cut.height))):
+            written += save_all(resize_w(trim(cut.crop(box)), width // 2), out, f'figure-{part}{suffix}', ('avif', 'webp'))
+
     if 'sprites' in cfg:
         master, bg, prefix, size, ramp, closes, *rest = cfg['sprites']
         fill = rest[0] if rest else True

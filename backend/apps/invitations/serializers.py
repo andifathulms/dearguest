@@ -332,7 +332,7 @@ class InvitationPublicSerializer(serializers.ModelSerializer):
         model = Invitation
         fields = [
             'slug', 'theme', 'wedding_date', 'expires_at',
-            'opening_text', 'closing_text', 'dress_code', 'photo_filter', 'watermark', 'music_file',
+            'opening_text', 'closing_text', 'dress_code', 'photo_filter', 'portrait_style', 'watermark', 'music_file',
             'hero_photo', 'hero_photo_meta', 'livestream_url', 'wishlist_url', 'gift_confirm', 'default_max_pax', 'font_choice', 'text_scale',
             'copy_variant', 'scripture_mode', 'scripture_ref', 'scripture_text',
             'gift_recipient', 'gift_address', 'gift_phone',
@@ -486,7 +486,7 @@ class InvitationSettingsSerializer(serializers.ModelSerializer):
     class Meta:
         model = Invitation
         fields = [
-            'slug', 'theme', 'wedding_date', 'opening_text', 'closing_text', 'dress_code', 'photo_filter',
+            'slug', 'theme', 'wedding_date', 'opening_text', 'closing_text', 'dress_code', 'photo_filter', 'portrait_style',
             'copy_variant', 'scripture_mode', 'scripture_ref', 'scripture_text',
             'gift_recipient', 'gift_address', 'gift_phone', 'wishes_require_approval', 'wish_blocklist',
             'music_file', 'hero_photo', 'livestream_url', 'wishlist_url', 'gift_confirm', 'default_max_pax', 'font_choice', 'text_scale', 'is_active', 'watermark', 'expires_at',
@@ -613,7 +613,7 @@ class EditorInvitationSerializer(serializers.ModelSerializer):
         model = Invitation
         fields = [
             'slug', 'theme', 'tier', 'wedding_date', 'expires_at',
-            'opening_text', 'closing_text', 'dress_code', 'photo_filter', 'watermark', 'is_active',
+            'opening_text', 'closing_text', 'dress_code', 'photo_filter', 'portrait_style', 'watermark', 'is_active',
             'copy_variant', 'scripture_mode', 'scripture_ref', 'scripture_text',
             'gift_recipient', 'gift_address', 'gift_phone', 'wishes_require_approval', 'wish_blocklist',
             'activation_requested', 'has_activation_code', 'addons', 'requested_addons',

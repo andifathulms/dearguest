@@ -4,6 +4,7 @@ import { usePack } from '../../themes/packs/_system/ThemeContext.jsx'
 import ThemeAsset from '../../themes/packs/_system/ThemeAsset.jsx'
 import Monogram from '../../themes/packs/_system/Monogram.jsx'
 import { useCopy } from '../../copy/CopyContext.jsx'
+import { figureSet, figureSlot, hasCouplePhotos } from '../../themes/packs/_system/figures.js'
 import ResponsiveImg from '../ui/ResponsiveImg.jsx'
 import { people } from '../../utils/coupleOrder.js'
 
@@ -22,7 +23,7 @@ function parentsLine(couple, person, t) {
 
 function PersonCard({ couple, person, delay }) {
   const pack = usePack()
-  const { t } = useCopy()
+  const { t, invitation } = useCopy()
   const name = couple[`${person}_name`]
   const photo = couple[`${person}_photo`]
   const bio = couple[`${person}_bio`]
@@ -30,6 +31,9 @@ function PersonCard({ couple, person, delay }) {
   const order = couple[`${person}_child_order`]
   const parents = parentsLine(couple, person, t)
   const attire = pack?.pack.manifest.slots?.[`attire-${person}`]
+  // The theme's painted bride or groom instead of the photo (portrait_style, _system/figures.js).
+  const manifest = pack?.pack.manifest
+  const figure = figureSlot(manifest, figureSet(manifest, invitation?.portrait_style, hasCouplePhotos(invitation)), person)
   // Wording follows who the person is, not a "Putri/Putra" compromise.
   const childOf = person === 'bride'
     ? (order ? t('profile.daughterOf', { order }) : t('profile.daughterOfNoOrder'))
@@ -45,7 +49,8 @@ function PersonCard({ couple, person, delay }) {
       transition={{ duration: 0.7, delay }}
     >
       {/* Packs frame the photo (photo-mask / photo-ring slots); legacy gets the bare <img>. */}
-      {photo && (pack ? (
+      {figure && <ThemeAsset slot={figure} className="pk-figure" />}
+      {!figure && photo && (pack ? (
         <div className="pk-photo-frame">
           {img}
           <ThemeAsset slot="photo-ring" className="pk-photo-ring" />
@@ -54,7 +59,7 @@ function PersonCard({ couple, person, delay }) {
         <ResponsiveImg src={photo} meta={meta} sizes="(min-width: 640px) 280px, 60vw" alt={name} className="profile-photo" />
       ))}
       {/* Without a photo, a pack's painted attire (prompts/scenes) stands in for the portrait. */}
-      {!photo && attire && <ThemeAsset slot={`attire-${person}`} className="pk-attire" />}
+      {!figure && !photo && attire && <ThemeAsset slot={`attire-${person}`} className="pk-attire" />}
       {/* The full name, when given, under the photo; the short one is the cover's. */}
       <h3 className="profile-name">{couple[`${person}_full_name`] || name}</h3>
       {parents && parents !== '-' && <p className="profile-parents">{childOf}<br />{parents}</p>}

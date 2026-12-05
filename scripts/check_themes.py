@@ -62,6 +62,8 @@ SLOTS = {
     'scene-interlude', 'closing-scene', 'attire-bride', 'attire-groom', 'prop-1', 'prop-2', 'prop-3', 'prop-4',
     # opening art (prompts/openings)
     'opening-curtain-l', 'opening-curtain-r', 'opening-seal', 'scatter',
+    # the painted bride and groom (prompts/figures, frontend/src/themes/packs/_system/figures.js)
+    'figure-couple', 'figure-bride', 'figure-groom', 'figure-couple-hijab', 'figure-bride-hijab', 'figure-groom-hijab',
 }
 LAYOUTS = {'framed-card', 'full-bleed', 'arch', 'painted'}
 HEROES = {'photo', 'framed'}

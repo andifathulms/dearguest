@@ -645,3 +645,12 @@ span.pk-slot > svg { width: var(--slot-w); max-width: 100%; height: auto; margin
 .pk-root .live-play-icon::after { content: ''; margin-left: 0.3rem; border-style: solid; border-width: 0.75rem 0 0.75rem 1.2rem; border-color: transparent transparent transparent currentColor; }
 .pk-root .live-play:hover .live-play-icon, .pk-root .live-play:focus-visible .live-play-icon { background: color-mix(in srgb, currentColor 15%, transparent); }
 .pk-root .live-open { font-family: var(--dg-font-label); font-size: var(--dg-fs-small); color: var(--dg-accent); text-decoration: underline; text-underline-offset: 0.2em; }
+
+/* The painted bride and groom (prompts/figures, _system/figures.js) in place of the
+   photos: each above their name, the two together in the hero above the names.
+   A full-length figure is tall and narrow, so both are sized by height. */
+.pk-figure { display: block; margin-bottom: var(--dg-space-2); }
+.pk-figure img { width: auto; height: min(52vh, 320px); margin-inline: auto; }
+.pk-hero-figure { margin-inline: auto; transform-origin: 50% 100%; }
+.pk-hero-figure .pk-slot { display: block; }
+.pk-hero-figure img { width: auto; max-width: min(80vw, 340px); height: auto; max-height: min(46vh, 380px); margin-inline: auto; }

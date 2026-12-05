@@ -44,6 +44,16 @@ class Invitation(models.Model):
         ('soft-warm', 'Hangat lembut'),
         ('bw', 'Hitam putih'),
     ]
+    # How the couple appear (prompts/figures): 'auto' shows their photos once they
+    # upload some, and until then the theme's painted bride and groom; 'photo' and
+    # the two figure sets are the couple's own choice. A theme without painted
+    # figures shows the photos, or its attire objects, as before.
+    PORTRAIT_STYLES = [
+        ('auto', 'Otomatis'),
+        ('photo', 'Foto'),
+        ('figure', 'Ilustrasi'),
+        ('figure_hijab', 'Ilustrasi berhijab'),
+    ]
     # Scripture block: the variant's default verse, the couple's own, or none.
     SCRIPTURE_MODES = [
         ('default', 'Ayat bawaan'),
@@ -67,6 +77,7 @@ class Invitation(models.Model):
     closing_text = models.TextField(blank=True)
     dress_code = models.CharField(max_length=200, blank=True)
     photo_filter = models.CharField(max_length=12, choices=PHOTO_FILTER_CHOICES, default='none')
+    portrait_style = models.CharField(max_length=12, choices=PORTRAIT_STYLES, default='auto')
     # Copy variant (shared/copy/copy.json: islam, kristen, katolik, umum, ...). Ids
     # are data, like themes, so a new variant needs no migration.
     copy_variant = models.CharField(max_length=20, default=DEFAULT_VARIANT, validators=[validate_variant])

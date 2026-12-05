@@ -18,10 +18,22 @@ const PACK_MANIFESTS = Object.fromEntries(
     .map(([path, manifest]) => [path.split('/').at(-2), manifest]),
 )
 const FILTER_LABELS = { none: 'Asli', 'soft-warm': 'Hangat lembut', bw: 'Hitam putih' }
+const manifestFor = themeId => {
+  const entry = getTheme(themeId)
+  return entry?.kind === 'pack' ? PACK_MANIFESTS[entry.pack.dir] : null
+}
+// Tampilan mempelai (portrait_style, _system/figures.js): offered once a theme has painted figures.
+const PORTRAIT_LABELS = {
+  auto: 'Otomatis: ilustrasi tema sampai kalian mengunggah foto',
+  photo: 'Foto kami',
+  figure: 'Ilustrasi pengantin',
+  figure_hijab: 'Ilustrasi pengantin (berhijab)',
+}
 const photoFiltersFor = themeId => {
   const entry = getTheme(themeId)
   return entry?.kind === 'pack' ? PACK_MANIFESTS[entry.pack.dir]?.photoFilters || [] : []
 }
+import { figureSet, figureSets, hasCouplePhotos } from '../themes/packs/_system/figures.js'
 import ImageCropper from '../components/ui/ImageCropper.jsx'
 import { compressImage } from '../utils/compressImage.js'
 import '../brand/brand.css'
@@ -61,7 +73,8 @@ function useInvFields(inv, key, keys, patchInv) {
 
 /* Tema & tampilan: theme, photo filter, hero photo, music. */
 function ThemeSection({ inv, patchInv, notify }) {
-  const { f, set } = useInvFields(inv, 'tema', [['theme', ''], ['photo_filter', 'none'], ['font_choice', ''], ['text_scale', 100]], patchInv)
+  const { f, set } = useInvFields(inv, 'tema', [['theme', ''], ['photo_filter', 'none'], ['portrait_style', 'auto'], ['font_choice', ''], ['text_scale', 100]], patchInv)
+  const figureChoices = figureSets(manifestFor(f.theme))
   const coupleNames = orderedNames(inv.couple).filter(Boolean).join(' & ')
   const { track } = useEditor()
   const [uploading, setUploading] = useState({})   // field → File, while it uploads
@@ -103,6 +116,15 @@ function ThemeSection({ inv, patchInv, notify }) {
           {TEXT_SCALES.map(([v, label]) => <option key={v} value={v}>{label}</option>)}
         </select>
       </div>
+      {figureChoices.length > 0 && (
+        <div className="ed-field">
+          <label htmlFor="set-portrait">Tampilan mempelai</label>
+          <select id="set-portrait" className="ed-select" value={f.portrait_style || 'auto'} onChange={e => set('portrait_style', e.target.value)}>
+            {['auto', 'photo', ...figureChoices].map(v => <option key={v} value={v}>{PORTRAIT_LABELS[v]}</option>)}
+          </select>
+          <p className="ed-hint">Ilustrasi pengantin dari tema ini tampil di hero dan profil, menggantikan foto.</p>
+        </div>
+      )}
       {photoFiltersFor(f.theme).length > 0 && (
         <div className="ed-field">
           <label htmlFor="set-filter">Filter foto</label>
@@ -951,7 +973,7 @@ export default function EditorPage() {
     copyText(invitationUrl(inv.slug)).then(() => notify('Link undangan disalin'))
   }
 
-  const checks = inv ? checksFor(inv) : []
+  const checks = inv ? checksFor(inv, { figures: Boolean(figureSet(manifestFor(inv.theme), inv.portrait_style, hasCouplePhotos(inv))) }) : []
   if (status === 'loading') return <div className="dg ed ed-state"><p>Memuat editor…</p></div>
   if (status === 'error') return <div className="dg ed ed-state"><p>Gagal memuat. Coba muat ulang.</p></div>
 
