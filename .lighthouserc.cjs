@@ -18,7 +18,10 @@ const page = (path, budgets) => ({ url: `${BASE}${path}`, budgets })
 //               6 December: ~4.07 MB with 32 themes. Since then a still loads only near the
 //               screen and a phone's preview video only after the visitor scrolls or touches
 //               (ThemePreview.jsx): ~0.3 MB of previews before any interaction, whatever the
-//               number of themes. Tighten this once CI has measured it.
+//               number of themes. CI then measured 647 KB (runs 47542344410, 47547965435);
+//               its simulated LCP rose from 2.26 s to 2.85 s, while the observed LCP fell
+//               from 403 ms to 255 ms: Lantern now chains the first stills behind the script
+//               that mounts them. Budget: 3.0 s and 720 KB (+10 %).
 //   invitation  LCP 4.37 s -> 4.8 s,  1304 KB -> 1440 KB. The LCP moved from 3.3 s
 //               when the opening veil began to play on every visit (the doors
 //               over Taman Sage's cover, 3-4 December): the cover paints once the
@@ -33,7 +36,7 @@ const budget = (lcp, bytes) => ({
 const invitation = budget(4800, 1440)
 const pages = [
   page('/', budget(3600, 1300)),
-  page('/tema', budget(2600, 3850)),
+  page('/tema', budget(3000, 720)),
   page('/demo-taman-sage', invitation),
   page('/demo-taman-sage/LHC2PQ', invitation),
 ]
