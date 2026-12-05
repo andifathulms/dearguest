@@ -36,13 +36,15 @@ function whenEngaged(fn) {
   return () => waiters.delete(fn)
 }
 
-export default function ThemePreview({ theme, className = '', badge, loop = false }) {
+// `eager`: a card that shows on first paint (the first row) loads its still at once,
+// so the page's largest image isn't held back; 'high' also asks for it first.
+export default function ThemePreview({ theme, className = '', badge, loop = false, eager = false }) {
   const label = badge ?? theme.badge
   const video = loop && theme.previewVideo ? theme.previewVideo : null
   const ref = useRef(null)
   const [playing, setPlaying] = useState(false)
   const box = useRef(null)
-  const [near, setNear] = useState(false)
+  const [near, setNear] = useState(Boolean(eager))
 
   // The still: fetched once the card is about to scroll into view.
   useEffect(() => {
@@ -103,7 +105,7 @@ export default function ThemePreview({ theme, className = '', badge, loop = fals
         style={theme.card ? { background: theme.card.bg } : undefined}
         onMouseEnter={video ? play : undefined} onMouseLeave={video ? stop : undefined}>
         {label && <span className="tp-badge">{label}</span>}
-        {near && <img className="tp-image" src={theme.previewImage} alt={`Pratinjau tema ${theme.name}`} decoding="async" />}
+        {near && <img className="tp-image" src={theme.previewImage} alt={`Pratinjau tema ${theme.name}`} decoding="async" fetchpriority={eager === 'high' ? 'high' : undefined} />}
         {video && (
           <video ref={ref} className="tp-video" muted loop playsInline preload="none" poster={near ? theme.previewImage : undefined} aria-hidden="true" tabIndex={-1} />
         )}

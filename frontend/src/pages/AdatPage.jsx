@@ -56,10 +56,10 @@ export default function AdatPage() {
 
       <main className="dg-container tg-main">
         <div className="tg-grid">
-          {adat.themes.map(t => (
+          {adat.themes.map((t, i) => (
             <article className="lp-theme-card" key={t.id}>
               <Link to={`/tema/${t.id}`} className="tg-card-link" aria-label={`Lihat tema ${t.name}`}>
-                <ThemePreview theme={t} loop />
+                <ThemePreview theme={t} loop eager={i < 2 ? 'high' : i < 4} />
               </Link>
               <div className="tg-card-body">
                 <h2><Link to={`/tema/${t.id}`}>{t.name}</Link></h2>

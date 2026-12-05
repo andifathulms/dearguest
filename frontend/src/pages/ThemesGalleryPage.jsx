@@ -90,12 +90,12 @@ export default function ThemesGalleryPage() {
           </div>
         ) : (
           <div className="tg-grid">
-            {list.map(t => {
+            {list.map((t, i) => {
               const soon = t.status === 'coming' || !t.demo
               return (
                 <article className="lp-theme-card" key={t.id}>
                   <Link to={`/tema/${t.id}`} className="tg-card-link" aria-label={`Lihat tema ${t.name}`}>
-                    <ThemePreview theme={t} loop badge={soon ? 'Segera hadir' : undefined} />
+                    <ThemePreview theme={t} loop badge={soon ? 'Segera hadir' : undefined} eager={i < 2 ? 'high' : i < 4} />
                   </Link>
                   <div className="tg-card-body">
                     <h2><Link to={`/tema/${t.id}`}>{t.name}</Link></h2>
