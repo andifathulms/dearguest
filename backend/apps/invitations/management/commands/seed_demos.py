@@ -1,5 +1,6 @@
 """Seed one public demo invitation per theme so the landing page can link to
 live examples. Idempotent — safe to run repeatedly."""
+import hashlib
 import os
 from datetime import date, datetime
 from decimal import Decimal
@@ -13,11 +14,42 @@ ASSETS = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))
 GALLERY = ['gallery-1.jpg', 'gallery-2.jpg', 'gallery-3.jpg', 'gallery-4.jpg', 'gallery-5.jpg']
 
 
-def _attach(field, fname, savename):
-    src = os.path.join(ASSETS, fname)
+def _attach(field, fname, savename, folder=ASSETS):
+    src = os.path.join(folder, fname)
     if os.path.exists(src):
         with open(src, 'rb') as fh:
             field.save(savename, File(fh), save=True)
+
+
+def _photo_dir(theme):
+    """The theme's own demo photos (seed_assets/themes/<id>/, prompts/photos: a couple in
+    that theme's wedding dress), else the shared ones."""
+    own = os.path.join(ASSETS, 'themes', theme)
+    return own if os.path.exists(os.path.join(own, 'hero.jpg')) else ASSETS
+
+
+def _tag(folder, fname):
+    """A short fingerprint of a source photo, carried in the stored file's name, so a
+    demo whose photos changed gets the new ones on the next run (and only then)."""
+    path = os.path.join(folder, fname)
+    if not os.path.exists(path):
+        return ''
+    with open(path, 'rb') as fh:
+        return hashlib.sha1(fh.read()).hexdigest()[:8]
+
+
+def _current(field, tag):
+    return bool(field) and f'-{tag}' in os.path.basename(field.name)
+
+
+def _put(field, folder, fname, savename):
+    """Attach `fname` unless the field already holds this exact photo; replaces an older one."""
+    tag = _tag(folder, fname)
+    if not tag or _current(field, tag):
+        return
+    if field:
+        field.delete(save=False)
+    _attach(field, fname, f'{savename}-{tag}.jpg', folder)
 
 def demo_themes():
     """(theme id, demo slug) for every registry entry with a demo. Packs that are
@@ -71,18 +103,23 @@ class Command(BaseCommand):
                 groom_father='Hartono', groom_mother='Wulandari', groom_child_order='kedua',
                 groom_bio='Putra kedua yang penuh tanggung jawab.',
             ))
-            # Tasteful sample photos (idempotent — only attach when missing).
-            if not inv.hero_photo:
-                _attach(inv.hero_photo, 'hero.jpg', f'{slug}-hero.jpg')
-            if not couple.bride_photo:
-                _attach(couple.bride_photo, 'bride.jpg', f'{slug}-bride.jpg')
-            if not couple.groom_photo:
-                _attach(couple.groom_photo, 'groom.jpg', f'{slug}-groom.jpg')
-            if inv.photos.count() == 0:
+            # Sample photos: the theme's own couple when it has them. Idempotent: a
+            # photo is (re)attached only when its source changed (_put).
+            folder = _photo_dir(theme)
+            _put(inv.hero_photo, folder, 'hero.jpg', f'{slug}-hero')
+            _put(couple.bride_photo, folder, 'bride.jpg', f'{slug}-bride')
+            _put(couple.groom_photo, folder, 'groom.jpg', f'{slug}-groom')
+            tags = [_tag(folder, fname) for fname in GALLERY]
+            have = list(inv.photos.order_by('order'))
+            wanted = [t for t in tags if t]
+            if len(have) != len(wanted) or any(not _current(p.image, t) for p, t in zip(have, wanted)):
+                for p in have:
+                    p.image.delete(save=False)
+                    p.delete()
                 for n, fname in enumerate(GALLERY):
-                    if os.path.exists(os.path.join(ASSETS, fname)):
+                    if tags[n]:
                         photo = Photo(invitation=inv, caption='', order=n)
-                        _attach(photo.image, fname, f'{slug}-g{n + 1}.jpg')
+                        _attach(photo.image, fname, f'{slug}-g{n + 1}-{tags[n]}.jpg', folder)
             inv.events.all().delete()
             wib = ZoneInfo('Asia/Jakarta')
             Event.objects.create(invitation=inv, event_type='akad', start=datetime(2026, 12, 12, 8, 0, tzinfo=wib),
