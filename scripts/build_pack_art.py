@@ -1432,6 +1432,62 @@ PACKS = {
             'scatter_cuts': ((0.375, 0.68), (0.355, 0.617)),
         },
     },
+    'banjar': {
+        # Sasirangan Emas (prompts/assets/to-do/PROMPT-BANJAR-ASSETS.md): sasirangan in Banjar
+        # yellow, green and red, the rumah Bubungan Tinggi in carved wood, the river and its
+        # boats, melati and kembang goyang gold on warm cream; cut-outs on cobalt (~#2848B8
+        # delivered). No blue in the art (the river is tea-brown), so the blue despill is safe.
+        'figures': [('', 'figures.jpg', (43, 75, 189), 900), ('-hijab', 'figures-hijab.jpg', (45, 77, 182), 900)],
+        'despill': True,
+        'edge_fill': True,
+        'opaque': [
+            ('cover-bg', 'cover-bg-portrait.jpg', 1080, ('avif', 'webp', 'jpg')),
+            ('cover-bg-desktop', 'cover-bg-desktop.jpg', 1920, ('avif', 'webp', 'jpg')),
+        ],
+        # hero.jpg: the carved eave, the yellow sasirangan valance and its gold pendants ~0-36 %;
+        # the palms, the boats and the river from ~62 %.
+        'bands': [
+            ('hero-top', 'hero.jpg', 0.0, 0.37, 'bottom', 0.1, 1080),
+            ('hero-bottom', 'hero.jpg', 0.60, 1.0, 'top', 0.08, 1080),
+        ],
+        'keyed': [
+            # the carved oval with a sasirangan sash and melati; its opening ~x 22.8-76.9 %, y 21.3-78.6 %
+            ('photo-ring', 'photo-ring.jpg', (40, 72, 183), 880, (26, 64), 2, False),
+            # the carved bracket with a sasirangan band, from ~1 % of the edges
+            ('corner-tl', 'corner-tl.jpg', (42, 76, 187), 720, (26, 64), 2, False, (0.01, 0.02, 1, 1)),
+            # depth: the far riverside row of high-roofed houses from ~64 %; near palms and melati at the edges
+            ('parallax-back', 'parallax-back.jpg', (39, 71, 178), 1080, (26, 64), 2, False, (0, 0.62, 1, 1)),
+            ('parallax-front', 'parallax-front.jpg', (41, 73, 182), 1080, (26, 64), 2, False),
+            # section art: a sasirangan length with palm and melati from the left; a melati garland
+            # with sasirangan beads (~40-60 % high); the carved wreath; a small sasirangan L
+            ('section-edge', 'section-edge.jpg', (39, 72, 180), 720, (26, 64), 2, False, (0, 0, 0.9, 0.97)),
+            ('section-garland', 'section-garland.jpg', (39, 73, 181), 1200, (26, 64), 2, False, (0, 0.36, 1, 0.64)),
+            ('monogram-wreath', 'monogram-wreath.jpg', (38, 72, 180), 640, (26, 64), 2, False),
+            ('card-corner', 'card-corner.jpg', (38, 70, 178), 360, (26, 64), 2, False, (0.05, 0.04, 0.46, 0.43)),
+            # attire as objects: the bride's yellow dress and kembang goyang on a wooden tray; the
+            # groom's yellow headcloth and folded cloth on the same tray (no weapon)
+            ('attire-bride', 'attire-bride.jpg', (40, 74, 183), 640, (26, 64), 2, False),
+            ('attire-groom', 'attire-groom.jpg', (36, 69, 177), 640, (26, 64), 2, False),
+        ],
+        # scene art: the riverside at night, the hanging cloths and lamps; the mid-page scene
+        # (scene-interlude, C1) isn't painted yet
+        'scenes': [
+            ('closing-scene', 'closing-scene.jpg', 1080, (0.04, 0.03, 0.04, 0.03)),
+        ],
+        # a tanggui hat with melati / a market boat with fruit / a gift in sasirangan / a sealed envelope
+        'props': ('props-sheet.jpg', (36, 73, 183), 360, (26, 64), 2, ('prop-1', 'prop-2', 'prop-3', 'prop-4')),
+        # melati, a bud, a kembang goyang / a nipah leaf, a sasirangan square, a sasirangan ribbon
+        'sprites': ('petals-sheet.jpg', (42, 74, 186), 'petal', 96, (26, 64), (2, 2, 2, 2, 2, 2), False),
+        'texture': ('texture.jpg', 512, 70),
+        'texture_tint': (239, 229, 206),   # the paintings' cream paper
+        # Opening (prompts/openings/to-do/PROMPT-BANJAR-OPENING.md): the carved doors of a Bubungan
+        # Tinggi with melati strands, the gap at ~49-52 %; a gold kembang-goyang medallion with a
+        # deep red centre. The scatter sheet (O6) isn't painted yet.
+        'opening': {
+            'curtain': ('opening-curtain.jpg', (51, 76, 201), (26, 64), 2, (0.40, 0.60)),
+            'seal': ('opening-seal.jpg', (38, 71, 185), 512, (26, 64), 2),
+        },
+    },
     'fern': {
         # the painted couple (prompts/figures), keyed flat: build with --figures-only fern
         'figures': [('', 'figures.jpg', (201, 40, 128), 900), ('-hijab', 'figures-hijab.jpg', (197, 39, 123), 900)],
