@@ -29,6 +29,7 @@
     "soft-warm",
     "bw"
   ],
+  "figureDefault": "figure_hijab",
   "slots": {
     "cover-bg": {
       "src": "assets/cover-bg.webp",
@@ -227,7 +228,13 @@
       "avif": "assets/attire-groom.avif",
       "width": 640,
       "height": 640
-    }
+    },
+    "figure-couple": { "src": "assets/figure-couple.webp", "avif": "assets/figure-couple.avif", "width": 639, "height": 1048 },
+    "figure-bride": { "src": "assets/figure-bride.webp", "avif": "assets/figure-bride.avif", "width": 298, "height": 999 },
+    "figure-groom": { "src": "assets/figure-groom.webp", "avif": "assets/figure-groom.avif", "width": 305, "height": 1046 },
+    "figure-couple-hijab": { "src": "assets/figure-couple-hijab.webp", "avif": "assets/figure-couple-hijab.avif", "width": 639, "height": 1047 },
+    "figure-bride-hijab": { "src": "assets/figure-bride-hijab.webp", "avif": "assets/figure-bride-hijab.avif", "width": 300, "height": 998 },
+    "figure-groom-hijab": { "src": "assets/figure-groom-hijab.webp", "avif": "assets/figure-groom-hijab.avif", "width": 304, "height": 1045 }
   },
   "copyVariants": [
     "islam",

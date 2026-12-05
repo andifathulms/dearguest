@@ -88,7 +88,10 @@
     "opening-curtain-l": { "src": "assets/opening-curtain-l.webp", "avif": "assets/opening-curtain-l.avif", "width": 388, "height": 1376 },
     "opening-curtain-r": { "src": "assets/opening-curtain-r.webp", "avif": "assets/opening-curtain-r.avif", "width": 387, "height": 1376 },
     "opening-seal": { "src": "assets/opening-seal.webp", "avif": "assets/opening-seal.avif", "width": 512, "height": 490 },
-    "scatter": { "frames": ["assets/scatter-1.webp", "assets/scatter-2.webp", "assets/scatter-3.webp", "assets/scatter-4.webp", "assets/scatter-5.webp", "assets/scatter-6.webp", "assets/scatter-7.webp", "assets/scatter-8.webp", "assets/scatter-9.webp"] }
+    "scatter": { "frames": ["assets/scatter-1.webp", "assets/scatter-2.webp", "assets/scatter-3.webp", "assets/scatter-4.webp", "assets/scatter-5.webp", "assets/scatter-6.webp", "assets/scatter-7.webp", "assets/scatter-8.webp", "assets/scatter-9.webp"] },
+    "figure-couple": { "src": "assets/figure-couple.webp", "avif": "assets/figure-couple.avif", "width": 645, "height": 1025 },
+    "figure-bride": { "src": "assets/figure-bride.webp", "avif": "assets/figure-bride.avif", "width": 287, "height": 1023 },
+    "figure-groom": { "src": "assets/figure-groom.webp", "avif": "assets/figure-groom.avif", "width": 329, "height": 1006 }
   },
   "copyVariants": ["islam", "kristen", "katolik", "umum"],
   "eventTypes": ["akad", "pemberkatan", "sakramen", "resepsi", "adat", "ngunduh_mantu", "lainnya"],

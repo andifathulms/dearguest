@@ -121,7 +121,10 @@
     "opening-curtain-l": { "src": "assets/opening-curtain-l.webp", "avif": "assets/opening-curtain-l.avif", "width": 330, "height": 1308 },
     "opening-curtain-r": { "src": "assets/opening-curtain-r.webp", "avif": "assets/opening-curtain-r.avif", "width": 331, "height": 1308 },
     "opening-seal": { "src": "assets/opening-seal.webp", "avif": "assets/opening-seal.avif", "width": 512, "height": 493 },
-    "scatter": { "frames": ["assets/scatter-1.webp", "assets/scatter-2.webp", "assets/scatter-3.webp", "assets/scatter-4.webp", "assets/scatter-5.webp", "assets/scatter-6.webp", "assets/scatter-7.webp", "assets/scatter-8.webp", "assets/scatter-9.webp"] }
+    "scatter": { "frames": ["assets/scatter-1.webp", "assets/scatter-2.webp", "assets/scatter-3.webp", "assets/scatter-4.webp", "assets/scatter-5.webp", "assets/scatter-6.webp", "assets/scatter-7.webp", "assets/scatter-8.webp", "assets/scatter-9.webp"] },
+    "figure-couple": { "src": "assets/figure-couple.webp", "avif": "assets/figure-couple.avif", "width": 638, "height": 1015 },
+    "figure-bride": { "src": "assets/figure-bride.webp", "avif": "assets/figure-bride.avif", "width": 279, "height": 1001 },
+    "figure-groom": { "src": "assets/figure-groom.webp", "avif": "assets/figure-groom.avif", "width": 309, "height": 1015 }
   },
   "copyVariants": [
     "islam",

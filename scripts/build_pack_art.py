@@ -26,6 +26,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 PACKS = {
     'floral': {
+        # the painted couple: figures.jpg (5 Dec) has the veil touching the groom; waiting for a repaint with a clear gap
         'opaque': [
             # name, master, width, formats
             ('cover-bg', 'cover-bg-portrait.jpg', 1080, ('avif', 'webp', 'jpg')),
@@ -89,6 +90,8 @@ PACKS = {
         },
     },
     'javanese': {
+        # the painted couple (prompts/figures), keyed flat: build with --figures-only javanese
+        'figures': [('', 'figures.jpg', (43, 135, 139), 900, {'despill': False})],
         # Cut-outs on flat teal (#1E8C8C asked; ~#248788 delivered): far from every colour in
         # the art, so no hole filling is needed -- and it would be wrong here, because the
         # melati strings form closed loops that must stay open.
@@ -188,6 +191,8 @@ PACKS = {
         },
     },
     'bugis': {
+        # the painted couple (prompts/figures), keyed flat: build with --figures-only bugis
+        'figures': [('', 'figures.jpg', (40, 74, 185), 900), ('-hijab', 'figures-hijab.jpg', (42, 75, 181), 900)],
         # Cut-outs on cobalt (~#2144B8 delivered). No blues in the palette -> despill.
         'despill': True,
         'opaque': [
@@ -403,6 +408,8 @@ PACKS = {
         },
     },
     'batak': {
+        # the painted couple (prompts/figures), keyed flat: build with --figures-only batak
+        'figures': [('', 'figures.jpg', (42, 75, 186), 900)],
         # Cut-outs on cobalt (~#2546BE delivered). The ornament has no blues -> despill, and
         # edge_fill keeps the ulos fringe threads free of a cobalt outline.
         'despill': True,
@@ -517,6 +524,8 @@ PACKS = {
         },
     },
     'bali': {
+        # the painted couple (prompts/figures), keyed flat: build with --figures-only bali
+        'figures': [('', 'figures.jpg', (39, 73, 185), 900)],
         # Cut-outs on cobalt (~#2443BB delivered); the palette is warm (brick, paras,
         # prada gold, cream, green) with no blues -> despill, and edge_fill for the janur
         # strips and petal edges.
@@ -731,6 +740,8 @@ PACKS = {
         },
     },
     'betawi': {
+        # the painted couple (prompts/figures), keyed flat: build with --figures-only betawi
+        'figures': [('', 'figures.jpg', (39, 72, 182), 900), ('-hijab', 'figures-hijab.jpg', (41, 73, 175), 900)],
         # Cut-outs on cobalt (~#1E46BE delivered); jade, red, cerise, marigold and gold have
         # no blues -> despill, and edge_fill for the kembang kelapa's thin streamers.
         'despill': True,
@@ -792,6 +803,8 @@ PACKS = {
         },
     },
     'arch': {
+        # the painted couple (prompts/figures), keyed flat: build with --figures-only arch
+        'figures': [('', 'figures.jpg', (41, 73, 185), 900), ('-hijab', 'figures-hijab.jpg', (42, 74, 178), 900)],
         # Cut-outs on cobalt (~#2346BA delivered); sand, olive, terracotta and charcoal have
         # no blues -> despill, and edge_fill for the fine olive line work.
         'despill': True,
@@ -1172,6 +1185,8 @@ PACKS = {
         },
     },
     'jasmine': {
+        # the painted couple (prompts/figures), keyed flat: build with --figures-only jasmine
+        'figures': [('', 'figures.jpg', (40, 74, 181), 900)],
         # Melati Putih (prompts/assets/to-do/PROMPT-JASMINE-ASSETS.md): white jasmine ronce strands, glossy
         # leaves and a gold thread on warm ivory; cut-outs on cobalt (~#2A4AB7 delivered), and the palette has
         # no blues -> despill, with edge_fill for the petals and fine strands.
@@ -1342,6 +1357,8 @@ PACKS = {
         },
     },
     'aceh': {
+        # the painted couple (prompts/figures), keyed flat: build with --figures-only aceh
+        'figures': [('', 'figures.jpg', (42, 75, 188), 900), ('-hijab', 'figures-hijab.jpg', (44, 77, 182), 900)],
         # Kerawang Jeumpa (prompts/assets/PROMPT-ACEH-ASSETS.md): black kerawang Gayo embroidery,
         # carved rumoh Aceh wood, white bungong jeumpa and gold filigree on warm cream; cut-outs on
         # cobalt (~#2648B7 delivered). The brief keeps blue out of the art (the hills are warm
@@ -1404,6 +1421,8 @@ PACKS = {
         },
     },
     'fern': {
+        # the painted couple (prompts/figures), keyed flat: build with --figures-only fern
+        'figures': [('', 'figures.jpg', (201, 40, 128), 900), ('-hijab', 'figures-hijab.jpg', (197, 39, 123), 900)],
         # Pakis Hutan (prompts/assets/PROMPT-FERN-ASSETS.md): a misty fern forest at dawn on deep
         # forest green; cut-outs on magenta (#D01C8B asked, ~#C2237D delivered): a forest in mist pulls
         # toward blue, and the palette has no pinks, so each piece keys off its own measured colour,
@@ -1595,6 +1614,8 @@ PACKS = {
         },
     },
     'dayak': {
+        # the painted couple (prompts/figures), keyed flat: build with --figures-only dayak
+        'figures': [('', 'figures.jpg', (202, 39, 131), 900)],
         # Cut-outs on magenta (#D01C8B asked): the beads include turquoise and the river is
         # grey-teal, so blue can't be keyed. The first chat delivered a duller ~#B5357E, the
         # section and scene chats ~#C8277F: each piece keys off its own measured colour.
@@ -1784,6 +1805,41 @@ def key(img, bg, ramp, close, fill=False, despill=False, edge_fill=False, spill=
     fg = np.where(alpha[..., None] > 0.02, fg, 0)
     rgba = np.dstack([fg, alpha * 255]).astype(np.uint8)
     return Image.fromarray(rgba)
+
+
+def build_figures(cfg, src, out):
+    """The painted bride and groom (prompts/figures): per set ('' or '-hijab'), one
+    painting of the bride (left) and groom (right) standing apart on the key colour.
+    Kept whole as the couple for the hero, then split at the widest empty column near
+    the middle for the profiles. Recipe entries: (suffix, master, key rgb, width[, opts]);
+    opts can set 'despill' for a key other than the pack's usual one (Gebyok Sogan's teal)."""
+    written = []
+    for suffix, master, bg, width, *opts in cfg.get('figures', []):
+        o = opts[0] if opts else {}
+        raw = Image.open(src / master).convert('RGB')
+        cut = key(raw, bg, (26, 64), 2, False, o.get('despill', cfg.get('despill', False)),
+                  cfg.get('edge_fill', False), cfg.get('spill', (14, 40)))
+        if 'magenta_shadow' in cfg or cfg.get('props_demagenta'):
+            cut = demagenta(cut)
+        written += save_all(resize_w(trim(cut), width), out, f'figure-couple{suffix}', ('avif', 'webp'))
+        filled = (np.asarray(cut.getchannel('A')) > 40).sum(0)
+        w = len(filled)
+        mid = slice(round(w * 0.3), round(w * 0.7))   # the gap is near the middle, not at the margins
+        empty = filled[mid] <= 2
+        if not empty.any():
+            raise SystemExit(f'{master}: the two figures touch; ask Gemini for a clear gap between them')
+        runs, start = [], None   # runs of empty columns: (length, start, end)
+        for i, e in enumerate(list(empty) + [False]):
+            if e and start is None:
+                start = i
+            elif not e and start is not None:
+                runs.append((i - start, start, i))
+                start = None
+        _, a0, a1 = max(runs)
+        split = mid.start + (a0 + a1) // 2
+        for part, box in (('bride', (0, 0, split, cut.height)), ('groom', (split, 0, cut.width, cut.height))):
+            written += save_all(resize_w(trim(cut.crop(box)), width // 2), out, f'figure-{part}{suffix}', ('avif', 'webp'))
+    return written
 
 
 def build_opening(cfg, src, out):
@@ -2029,33 +2085,7 @@ def build(pack):
                 prop = demagenta(prop)
             written += save_all(resize_w(prop, width), out, name, ('avif', 'webp'))
 
-    # Figures (prompts/figures): one painting of the bride (left) and groom (right)
-    # standing apart on the key colour, per set ('' or '-hijab'). Kept whole as the
-    # couple for the hero, then split at the widest empty column near the middle for
-    # the profiles. Entries: (suffix, master, key rgb, width).
-    for suffix, master, bg, width in cfg.get('figures', []):
-        raw = Image.open(src / master).convert('RGB')
-        cut = key(raw, bg, (26, 64), 2, False, cfg.get('despill', False), cfg.get('edge_fill', False), cfg.get('spill', (14, 40)))
-        if 'magenta_shadow' in cfg or cfg.get('props_demagenta'):
-            cut = demagenta(cut)
-        written += save_all(resize_w(trim(cut), width), out, f'figure-couple{suffix}', ('avif', 'webp'))
-        filled = (np.asarray(cut.getchannel('A')) > 40).sum(0)
-        w = len(filled)
-        mid = slice(round(w * 0.3), round(w * 0.7))   # the gap is near the middle, not at the margins
-        empty = filled[mid] <= 2
-        if not empty.any():
-            raise SystemExit(f'{master}: the two figures touch; ask Gemini for a clear gap between them')
-        runs, start = [], None   # runs of empty columns: (length, start, end)
-        for i, e in enumerate(list(empty) + [False]):
-            if e and start is None:
-                start = i
-            elif not e and start is not None:
-                runs.append((i - start, start, i))
-                start = None
-        _, a0, a1 = max(runs)
-        split = mid.start + (a0 + a1) // 2
-        for part, box in (('bride', (0, 0, split, cut.height)), ('groom', (split, 0, cut.width, cut.height))):
-            written += save_all(resize_w(trim(cut.crop(box)), width // 2), out, f'figure-{part}{suffix}', ('avif', 'webp'))
+    written += build_figures(cfg, src, out)
 
     if 'sprites' in cfg:
         master, bg, prefix, size, ramp, closes, *rest = cfg['sprites']
@@ -2151,5 +2181,11 @@ if __name__ == '__main__':
         for p in written:
             print(f'{p.relative_to(ROOT)}  {p.stat().st_size // 1024} KB')
         print(info)
+    elif args[:1] == ['--figures-only']:   # just the painted couple (prompts/figures), leaving the rest as it is
+        for pack in args[1:]:
+            for p in build_figures(PACKS[pack], ROOT / 'design' / 'packs' / pack / 'masters',
+                                   ROOT / 'frontend' / 'src' / 'themes' / 'packs' / pack / 'assets'):
+                with Image.open(p) as im:
+                    print(f'{p.relative_to(ROOT)}  {im.size[0]}x{im.size[1]}  {p.stat().st_size // 1024} KB')
     else:
         build(args[0] if args else 'floral')

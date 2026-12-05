@@ -202,7 +202,10 @@
       "avif": "assets/opening-seal.avif",
       "width": 512,
       "height": 626
-    }
+    },
+    "figure-couple": { "src": "assets/figure-couple.webp", "avif": "assets/figure-couple.avif", "width": 556, "height": 903 },
+    "figure-bride": { "src": "assets/figure-bride.webp", "avif": "assets/figure-bride.avif", "width": 263, "height": 856 },
+    "figure-groom": { "src": "assets/figure-groom.webp", "avif": "assets/figure-groom.avif", "width": 292, "height": 903 }
   },
   "copyVariants": [
     "islam",
