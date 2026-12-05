@@ -699,7 +699,8 @@ PACKS = {
         },
     },
     'tropis': {
-        # the figures wait for a repaint: in both, the bouquet and the bride's arm run over the groom's
+        # the figures overlap (her bouquet and arm over his arm): split along the painted outlines
+        'figures': [('', 'figures.jpg', (40, 73, 181), 900, {'split': 'outlines'}), ('-hijab', 'figures-hijab.jpg', (40, 73, 177), 900, {'split': 'outlines'})],
         # Cut-outs on cobalt (~#2444BA delivered); greens, white, blush, coral and gold
         # have no blues -> despill, and edge_fill for the palm leaflets and monstera holes.
         'despill': True,
@@ -1506,7 +1507,10 @@ PACKS = {
         # indigo rules out a blue key: every cut-out is on magenta (#D01C8B asked, ~#C22279
         # delivered), keyed off its own measured colour, magenta despill in the soft edge, then
         # demagenta: the palette has no pink (the cinde red is a brick red, blue under green).
-        # the figures wait for a repaint: in both, the bride's dodot train runs over the groom's shoe
+        # the figures overlap (her dodot train runs under his shoe): split along the painted outlines,
+        # his shoe moved back to him
+        'figures': [('', 'figures.jpg', (202, 41, 130), 900, {'split': 'outlines', 'groom_dark': (0.53, 0.88, 0.68, 0.97), 'train_below': 0.86}),
+                    ('-hijab', 'figures-hijab.jpg', (195, 43, 125), 900, {'split': 'outlines', 'groom_dark': (0.53, 0.88, 0.68, 0.97), 'train_below': 0.86})],
         'despill': 'magenta',
         'demagenta': True,
         # the key bled into the white melati's rims and the leaves' outlines (pink by distance, so
@@ -2052,6 +2056,67 @@ def split_by_shape(cut, erode=0):
     return out
 
 
+def split_outlines(cut, groom_dark=None, train_below=None, top=0.02, bottom=0.28):
+    """The bride (left) and groom (right) of a figures cut-out that overlap (her bouquet over his
+    arm, her train under his shoe), split along the painted outlines: seeds on the two heads and
+    shoulders (rows top..bottom of the art, apart there) grow over the image's gradient, so the cut
+    follows the ink lines where they meet; the key can't flood in. `groom_dark` (x0, y0, x1, y1):
+    solid dark paint there (his shoe on her train) is moved to him after the split. A scrap cut off
+    from one body goes to the other. `train_below` (fraction of the art's height): under that line,
+    green or gold paint given to him is her train (his legs are trousers, skin and shoes). Each gets
+    the parts painted in front."""
+    a = np.asarray(cut).astype(np.float32)
+    alpha = a[..., 3] > 40
+    h, w = alpha.shape
+    ys = np.where(alpha.any(1))[0]
+    y0, y1 = ys.min(), ys.max()
+    band = np.zeros_like(alpha)
+    band[int(y0 + top * (y1 - y0)):int(y0 + bottom * (y1 - y0))] = True
+    lab, n = ndi.label(alpha & band)
+    sizes = ndi.sum(np.ones_like(lab), lab, range(1, n + 1))
+    if n < 2:
+        return None
+    big = np.argsort(sizes)[::-1][:2] + 1
+    cx = [ndi.center_of_mass(lab == i)[1] for i in big]
+    left, right = (big if cx[0] < cx[1] else big[::-1])
+    markers = np.zeros((h, w), np.int16)
+    markers[ndi.binary_erosion(lab == left, iterations=4)] = 1
+    markers[ndi.binary_erosion(lab == right, iterations=4)] = 2
+    markers[~ndi.binary_dilation(alpha, iterations=2)] = 3
+    lum = a[..., :3] @ np.array([0.299, 0.587, 0.114], np.float32)
+    grad = np.hypot(ndi.sobel(lum, 0), ndi.sobel(lum, 1))
+    grad = np.clip(grad / max(grad.max(), 1) * 254, 0, 254).astype(np.uint8)
+    grad[~alpha] = 255
+    seg = ndi.watershed_ift(grad, markers)
+    if groom_dark:
+        x0, yb0, x1, yb1 = groom_dark
+        lum0 = a[..., :3].mean(2)
+        box = np.zeros_like(alpha)
+        box[int(yb0 * h):int(yb1 * h), int(x0 * w):int(x1 * w)] = True
+        shoe = ndi.binary_opening(box & alpha & (lum0 < 60), iterations=3)
+        seg[ndi.binary_dilation(shoe, iterations=3) & alpha & (lum0 < 90)] = 2
+    if train_below:
+        r, g, b = a[..., 0], a[..., 1], a[..., 2]
+        cloth = ((g > r + 8) & (g > b)) | ((g > b + 60) & (r - g < 45))   # dodot green, prada gold (not skin)
+        low = np.zeros_like(alpha)
+        low[int(y0 + train_below * (y1 - y0)):] = True
+        seg[(seg == 2) & low & cloth & alpha] = 1
+        his = (seg == 2) & alpha
+        thin = his & low & ~ndi.binary_opening(his, iterations=4)   # a stroke trailing off his shoe
+        seg[thin] = 1
+    for k, other in ((2, 1), (1, 2)):
+        lab_k, n_k = ndi.label((seg == k) & alpha)
+        if n_k > 1:
+            main = 1 + int(np.argmax(ndi.sum(np.ones_like(lab_k), lab_k, range(1, n_k + 1))))
+            seg[(lab_k > 0) & (lab_k != main)] = other
+    out = []
+    for k in (1, 2):
+        img = a.copy()
+        img[..., 3] = np.where(seg == k, a[..., 3], 0)
+        out.append(Image.fromarray(img.astype(np.uint8)))
+    return out
+
+
 def build_figures(cfg, src, out):
     """The painted bride and groom (prompts/figures): per set ('' or '-hijab'), one
     painting of the bride (left) and groom (right) standing apart on the key colour.
@@ -2078,6 +2143,14 @@ def build_figures(cfg, src, out):
         w = len(filled)
         mid = slice(round(w * 0.3), round(w * 0.7))   # the gap is near the middle, not at the margins
         empty = filled[mid] <= 2
+        if o.get('split') == 'outlines':   # they overlap: cut along the painted outlines
+            parts = split_outlines(cut, o.get('groom_dark'), o.get('train_below'))
+            if not parts:
+                raise SystemExit(f'{master}: no two heads apart to start the split from')
+            written += save_all(resize_w(trim(cut), width), out, f'figure-couple{suffix}', ('avif', 'webp'))
+            for part, img in zip(('bride', 'groom'), parts):
+                written += save_all(resize_w(trim(img), width // 2), out, f'figure-{part}{suffix}', ('avif', 'webp'))
+            continue
         if o.get('split_erode') or not empty.any():
             # no straight empty column (a veil flaring under the groom's arm): split by shape
             # instead, when the two figures don't touch: each separate patch of art goes to
