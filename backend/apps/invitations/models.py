@@ -36,6 +36,27 @@ def find_guest(invitation, code):
     return guests.filter(code=code).first() or guests.filter(code=code.upper()).first()
 
 
+GALLERY_VIDEOS_MAX = 6
+
+
+def validate_gallery_videos(value):
+    """The gallery's video links (YouTube shows a thumbnail and plays in place; any
+    other http(s) link opens in a new tab): a list of up to six URLs."""
+    from django.core.validators import URLValidator
+    if not isinstance(value, list):
+        raise ValidationError('Daftar video tidak valid.')
+    if len(value) > GALLERY_VIDEOS_MAX:
+        raise ValidationError(f'Maksimal {GALLERY_VIDEOS_MAX} video.')
+    check = URLValidator(schemes=['http', 'https'])
+    for url in value:
+        if not isinstance(url, str) or len(url) > 500:
+            raise ValidationError('Tautan video tidak valid.')
+        try:
+            check(url)
+        except ValidationError:
+            raise ValidationError(f'Tautan video tidak valid: {url[:80]}')
+
+
 class Invitation(models.Model):
     # Photo treatment a pack can offer (theme.json → photoFilters); applied to
     # every couple photo on the invitation.
@@ -104,6 +125,8 @@ class Invitation(models.Model):
     music_file = SafeFileField(upload_to='music/', validators=[validate_audio_upload], null=True, blank=True)
     music_preset = models.ForeignKey('MusicPreset', null=True, blank=True, on_delete=models.SET_NULL, related_name='+')
     livestream_url = models.URLField(blank=True)  # YouTube/Instagram/Zoom link for remote guests
+    # video links shown in the gallery with the photos (validate_gallery_videos)
+    gallery_videos = models.JSONField(default=list, blank=True, validators=[validate_gallery_videos])
     wishlist_url = models.URLField(blank=True)  # gift registry / wishlist link
     # "Saya sudah kirim hadiah" form under the gift cards (gifts.py).
     gift_confirm = models.BooleanField(default=True)

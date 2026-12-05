@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import YouTubeThumb from '../ui/YouTubeThumb.jsx'
 import { motion } from 'framer-motion'
 import SectionTitle from './SectionTitle.jsx'
 import { useCopy } from '../../copy/CopyContext.jsx'
@@ -10,27 +11,6 @@ import { formatEventDate, formatEventTime } from '../../utils/dates.js'
 // the main event runs, and offers the recording afterwards. A YouTube link shows the
 // video's own thumbnail (the couple's poster, "Live in 8 days"…) and plays in place
 // only after a tap: no player loads with the page. Others open the app.
-// YouTube's thumbnails for a video, best first. A video without an HD one still
-// answers maxresdefault, with a 120 px grey placeholder: that counts as missing.
-const THUMBS = ['maxresdefault', 'hqdefault']
-
-function Thumbnail({ id }) {
-  const [i, setI] = useState(0)
-  if (i >= THUMBS.length) return null
-  const next = () => setI(i + 1)
-  return (
-    <img
-      className="live-thumb"
-      src={`https://i.ytimg.com/vi/${id}/${THUMBS[i]}.jpg`}
-      alt=""
-      loading="lazy"
-      decoding="async"
-      onLoad={e => { if (e.currentTarget.naturalWidth <= 120) next() }}
-      onError={next}
-    />
-  )
-}
-
 export default function LiveStreamSection({ url, event }) {
   const { t } = useCopy()
   const stream = parseStream(url)
@@ -74,7 +54,7 @@ export default function LiveStreamSection({ url, event }) {
             />
           ) : (
             <button type="button" className="live-play" onClick={() => setPlaying(true)}>
-              <Thumbnail id={youtubeId} />
+              <YouTubeThumb id={youtubeId} />
               <span className="live-play-icon" aria-hidden="true" />
               <span>{t('livestream.play')}</span>
             </button>

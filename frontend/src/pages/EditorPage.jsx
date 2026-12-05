@@ -714,7 +714,53 @@ function StoriesSection({ inv, reload, notify }) {
 }
 
 /* ---------------- Gallery ---------------- */
-function GallerySection({ inv, reload, notify }) {
+// The gallery's video links (Invitation.gallery_videos): YouTube plays in the gallery
+// with its own thumbnail; any other link opens in a new tab. Saved together.
+const VIDEOS_MAX = 6
+function VideoLinks({ inv, patchInv, notify }) {
+  const saved = inv.gallery_videos || []
+  const [rows, setRows] = useState(saved.length ? saved : [''])
+  const [busy, setBusy] = useState(false)
+  const clean = rows.map(r => r.trim()).filter(Boolean)
+  const bad = clean.filter(r => !parseStream(r))
+  const changed = JSON.stringify(clean) !== JSON.stringify(saved)
+
+  async function save() {
+    if (bad.length) { notify('Ada tautan video yang belum benar'); return }
+    setBusy(true)
+    try {
+      await api.patch(`/my/invitations/${inv.slug}/`, { gallery_videos: clean })
+      patchInv({ gallery_videos: clean })
+      setRows(clean.length ? clean : [''])
+      notify(clean.length ? 'Video tersimpan' : 'Video dihapus')
+    } catch (e) { notify(errorText(e)) } finally { setBusy(false) }
+  }
+
+  return (
+    <div className="ed-field ed-videos">
+      <label htmlFor="gal-video-0">Video</label>
+      <p className="ed-hint">Tempel tautan YouTube (tampil dengan thumbnail dan bisa diputar di undangan), atau tautan Instagram/TikTok. Maksimal {VIDEOS_MAX}.</p>
+      {rows.map((r, i) => {
+        const v = r.trim() ? parseStream(r) : null
+        return (
+          <div className="ed-video-row" key={i}>
+            <input id={`gal-video-${i}`} className="ed-input" type="url" inputMode="url" value={r} placeholder="https://youtu.be/…"
+              aria-label={`Tautan video ${i + 1}`} onChange={e => setRows(rs => rs.map((x, j) => (j === i ? e.target.value : x)))} />
+            <button type="button" className="ed-video-del" aria-label={`Hapus video ${i + 1}`}
+              onClick={() => setRows(rs => (rs.length > 1 ? rs.filter((_, j) => j !== i) : ['']))}>{Icon.close}</button>
+            {r.trim() && <p className={`ed-hint ${v ? '' : 'ed-hint-bad'}`}>{!v ? 'Tautan belum benar' : v.youtubeId ? 'YouTube: tampil dengan thumbnail' : `${v.platform || 'Tautan'}: dibuka di tab baru`}</p>}
+          </div>
+        )
+      })}
+      <div className="ed-video-actions">
+        {rows.length < VIDEOS_MAX && <button type="button" className="dg-btn dg-btn-line dg-btn-sm" onClick={() => setRows(rs => [...rs, ''])}>+ Tambah video</button>}
+        {changed && <button type="button" className="dg-btn dg-btn-ink dg-btn-sm" disabled={busy || bad.length > 0} onClick={save}>{busy ? 'Menyimpan…' : 'Simpan video'}</button>}
+      </div>
+    </div>
+  )
+}
+
+function GallerySection({ inv, reload, notify, patchInv }) {
   const [busy, setBusy] = useState(false)
   const [progress, setProgress] = useState('')
 
@@ -759,7 +805,7 @@ function GallerySection({ inv, reload, notify }) {
   return (
     <div className="ed-card">
       <h2>Galeri</h2>
-      <p className="ed-card-sub">Foto prewedding dan momen kalian. {inv.photos.length > 0 && `${inv.photos.length} foto.`}</p>
+      <p className="ed-card-sub">Foto dan video prewedding dan momen kalian. {inv.photos.length > 0 && `${inv.photos.length} foto.`}</p>
       {inv.photos.length > 0 && (
         <div className="ed-gallery-grid">
           {inv.photos.map((p, idx) => (
@@ -779,7 +825,8 @@ function GallerySection({ inv, reload, notify }) {
         </div>
       )}
       <PhotosDrop id="gal-file" busy={busy} progress={progress} onFiles={upload} />
-      {inv.photos.length === 0 && <p className="ed-hint">Tanpa foto, galeri tidak tampil di undangan. 6 sampai 12 foto biasanya pas.</p>}
+      {inv.photos.length === 0 && <p className="ed-hint">Tanpa foto atau video, galeri tidak tampil di undangan. 6 sampai 12 foto biasanya pas.</p>}
+      <VideoLinks inv={inv} patchInv={patchInv} notify={notify} />
     </div>
   )
 }
@@ -1008,7 +1055,7 @@ export default function EditorPage() {
         </section>
         <section className="ed-anchor" id="sec-teks"><TextSection {...cardProps} /></section>
         <section className="ed-anchor" id="sec-kisah" data-list><StoriesSection inv={inv} reload={reloadStories} notify={notify} /></section>
-        <section className="ed-anchor" id="sec-galeri"><GallerySection inv={inv} reload={reloadPhotos} notify={notify} /></section>
+        <section className="ed-anchor" id="sec-galeri"><GallerySection inv={inv} reload={reloadPhotos} notify={notify} patchInv={patchInv} /></section>
         <section className="ed-anchor" id="sec-amplop">
           <div data-list><GiftsSection inv={inv} reload={reloadAccounts} notify={notify} /></div>
           <GiftExtrasCard {...cardProps} />

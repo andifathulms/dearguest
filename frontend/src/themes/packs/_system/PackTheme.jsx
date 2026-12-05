@@ -97,7 +97,7 @@ export default function PackTheme({ entry, pack, invitation, guestName, preview 
     // The stream right after the schedule, where guests who can't come look for it.
     [Boolean(invitation.livestream_url), <LiveStreamSection url={invitation.livestream_url} event={primary} />],
     [has(invitation.stories), <StorySection stories={invitation.stories} />, 'prop-2'],
-    [has(invitation.photos), <GallerySection photos={invitation.photos} />],
+    [has(invitation.photos) || has(invitation.gallery_videos), <GallerySection photos={invitation.photos} videos={invitation.gallery_videos} />],
     [has(invitation.bank_accounts) || Boolean(invitation.wishlist_url || invitation.gift_address?.trim()), <AmplodDigital bankAccounts={invitation.bank_accounts} wishlistUrl={invitation.wishlist_url} />, 'prop-3'],
     [true, <RSVPForm slug={invitation.slug} />, 'prop-4'],
     [true, <WishesWall slug={invitation.slug} />],

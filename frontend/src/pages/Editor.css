@@ -539,3 +539,12 @@
 .ed-fonts > div > .ed-font { margin-bottom: 2px; }
 
 .ed-photo-remove { justify-self: start; margin: -0.25rem 0 0.75rem; }
+
+/* Galeri → Video: one link per row, a remove button, a note of what the link becomes */
+.ed-videos { margin-top: 18px; }
+.ed-video-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 8px; align-items: center; margin-top: 8px; }
+.ed-video-row .ed-hint { grid-column: 1 / -1; margin: 0; }
+.ed-video-del { width: 36px; height: 36px; display: grid; place-items: center; border: 1px solid var(--dg-line); border-radius: 50%; background: none; cursor: pointer; color: var(--dg-ink-soft); }
+.ed-video-del svg { width: 14px; height: 14px; }
+.ed-hint-bad { color: var(--dg-bad); }
+.ed-video-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }

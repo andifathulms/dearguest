@@ -4,6 +4,8 @@ import SectionTitle from './SectionTitle.jsx'
 import { useCopy } from '../../copy/CopyContext.jsx'
 import ResponsiveImg, { preloadImage } from '../ui/ResponsiveImg.jsx'
 import { photoReveal } from '../../themes/packs/_system/motion.js'
+import { parseStream } from '../../utils/livestream.js'
+import YouTubeThumb from '../ui/YouTubeThumb.jsx'
 
 const container = {
   hidden: {},
@@ -123,7 +125,45 @@ function Lightbox({ photos, index, setIndex, returnFocus }) {
   )
 }
 
-export default function GallerySection({ photos }) {
+// A video in the gallery (Invitation.gallery_videos): YouTube shows its own thumbnail
+// and plays in place after a tap, so no player loads with the page; any other link
+// (Instagram, TikTok, ...) is a tile that opens it in a new tab.
+function VideoTile({ url, n }) {
+  const { t } = useCopy()
+  const [playing, setPlaying] = useState(false)
+  const video = parseStream(url)
+  if (!video) return null
+  const { youtubeId, platform } = video
+  if (!youtubeId) {
+    return (
+      <a className="live-player gallery-video gallery-video-link" href={video.url} target="_blank" rel="noopener noreferrer">
+        <span className="live-play">
+          <span className="live-play-icon" aria-hidden="true" />
+          <span>{platform ? t('gallery.watchOn', { platform }) : t('gallery.watch')}</span>
+        </span>
+      </a>
+    )
+  }
+  return (
+    <div className="live-player gallery-video">
+      {playing ? (
+        <iframe
+          src={`https://www.youtube-nocookie.com/embed/${youtubeId}?autoplay=1&rel=0`}
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowFullScreen
+          title={`${t('gallery.video')} ${n}`}
+        />
+      ) : (
+        <button type="button" className="live-play" onClick={() => setPlaying(true)} aria-label={`${t('gallery.play')} ${n}`}>
+          <YouTubeThumb id={youtubeId} />
+          <span className="live-play-icon" aria-hidden="true" />
+        </button>
+      )}
+    </div>
+  )
+}
+
+export default function GallerySection({ photos = [], videos = [] }) {
   const { t } = useCopy()
   // Each photo unveils from its centre while settling from a slight zoom.
   const item = photoReveal(useReducedMotion())
@@ -134,11 +174,17 @@ export default function GallerySection({ photos }) {
   // check that has already fired.
   const [seen, setSeen] = useState(false)
 
-  if (!photos || photos.length === 0) return null
+  const links = (videos || []).filter(v => parseStream(v))
+  if (!photos?.length && !links.length) return null
   return (
     <section className="gallery-section">
       <SectionTitle>{t('gallery.title')}</SectionTitle>
-      <motion.div
+      {links.length > 0 && (
+        <div className="gallery-videos" data-count={links.length}>
+          {links.map((url, i) => <VideoTile key={url + i} url={url} n={i + 1} />)}
+        </div>
+      )}
+      {photos?.length > 0 && <motion.div
         className="gallery-grid"
         variants={container}
         initial="hidden"
@@ -169,8 +215,8 @@ export default function GallerySection({ photos }) {
             {photo.caption && <p className="gallery-caption">{photo.caption}</p>}
           </motion.div>
         ))}
-      </motion.div>
-      <Lightbox photos={photos} index={index} setIndex={setIndex} returnFocus={opener} />
+      </motion.div>}
+      {photos?.length > 0 && <Lightbox photos={photos} index={index} setIndex={setIndex} returnFocus={opener} />}
     </section>
   )
 }
