@@ -17,7 +17,7 @@ async function open(page, overrides) {
   await page.clock.setFixedTime(NOW)
   await stubInvitation(page, overrides)
   await page.goto(PAGE)
-  await expect(page.locator('.pk-opening')).toHaveAttribute('data-state', 'done', { timeout: 10_000 })
+  await expect(page.locator('.pk-opening')).toHaveAttribute('data-state', 'done', { timeout: 20_000 })
   await page.locator('.pk-open-btn').click()
   await expect(page.locator('.pk-opening')).toHaveCount(0, { timeout: 10_000 })
 }

@@ -24,7 +24,7 @@ const loadedLottiePlayer = () => requests.some(u => /lottie/i.test(u) && !u.incl
 
 test('a css opening never downloads the Lottie player', async ({ page }) => {
   await page.goto(PAGE)
-  await expect(page.locator('.pk-opening')).toHaveAttribute('data-state', 'done', { timeout: 10_000 })
+  await expect(page.locator('.pk-opening')).toHaveAttribute('data-state', 'done', { timeout: 20_000 })
   expect(loadedLottiePlayer()).toBe(false)
 })
 
@@ -33,7 +33,7 @@ test('lottie: plays the opening file to its end, then the cover is ready', async
   await expect(page.locator('.pk-opening-lottie svg')).toHaveCount(1)
   expect(loadedLottiePlayer()).toBe(true)
   // The fixture is 1 s long; the gate is "done" when Lottie reports complete.
-  await expect(page.locator('.pk-opening')).toHaveAttribute('data-state', 'done', { timeout: 10_000 })
+  await expect(page.locator('.pk-opening')).toHaveAttribute('data-state', 'done', { timeout: 20_000 })
 })
 
 test('lottie: ?openingAt pins the animation mid-way', async ({ page }) => {

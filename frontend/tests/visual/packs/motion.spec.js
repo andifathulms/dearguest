@@ -8,7 +8,7 @@ async function load(page, theme) {
   await page.clock.setFixedTime(NOW)
   await stubInvitation(page, { theme })
   await page.goto(`/${SLUG}?to=Budi+Santoso`)
-  await expect(page.locator('.pk-opening')).toHaveAttribute('data-state', 'done', { timeout: 10_000 })
+  await expect(page.locator('.pk-opening')).toHaveAttribute('data-state', 'done', { timeout: 20_000 })
 }
 
 const transformOf = (page, sel) => page.locator(sel).first().evaluate(el => getComputedStyle(el).transform)

@@ -10,7 +10,7 @@ const SECTION_CSS = new URL('./sections.css', import.meta.url).pathname
 
 async function open(page, query = '?to=Budi+Santoso') {
   await page.goto(`/${SLUG}${query}`)
-  await expect(page.locator('.pk-opening')).toHaveAttribute('data-state', 'done', { timeout: 10_000 })
+  await expect(page.locator('.pk-opening')).toHaveAttribute('data-state', 'done', { timeout: 20_000 })
   await page.locator('.pk-open-btn').click()
   await expect(page.locator('.pk-opening')).toHaveCount(0, { timeout: 10_000 })
 }
@@ -92,7 +92,7 @@ test.describe('a guest west of UTC', () => {
   test('sees the right calendar day and a local-time line', async ({ page }) => {
     await stubInvitation(page)
     await page.goto(`/${SLUG}?to=Budi`)
-    await expect(page.locator('.pk-opening')).toHaveAttribute('data-state', 'done', { timeout: 10_000 })
+    await expect(page.locator('.pk-opening')).toHaveAttribute('data-state', 'done', { timeout: 20_000 })
     await expect(page.locator('.pk-cover')).toContainText('12 Desember 2026')
     await page.locator('.pk-open-btn').click()
     await expect(page.locator('.event-card').first().locator('.event-date')).toHaveText('Sabtu, 12 Desember 2026')

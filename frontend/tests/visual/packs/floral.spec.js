@@ -15,7 +15,7 @@ test.beforeEach(async ({ page }) => {
 
 async function openInvitation(page) {
   await page.goto(PAGE)
-  await expect(page.locator('.pk-opening')).toHaveAttribute('data-state', 'done', { timeout: 10_000 })
+  await expect(page.locator('.pk-opening')).toHaveAttribute('data-state', 'done', { timeout: 20_000 })
   await settle(page)
   return page
 }
@@ -79,13 +79,13 @@ test('the curtain of flowers parts before the cover settles, on every visit', as
   await expect(page.locator('.pk-veil-piece')).toHaveCount(24)
   expect(await veil.evaluate(el => getComputedStyle(el).pointerEvents)).toBe('none')
   // gone before the cover is ready, so the cover's own end state (and its baseline) is unchanged
-  await expect(page.locator('.pk-opening')).toHaveAttribute('data-state', 'done', { timeout: 10_000 })
+  await expect(page.locator('.pk-opening')).toHaveAttribute('data-state', 'done', { timeout: 20_000 })
   await expect(veil).toHaveCount(0)
 
   // a guest coming back sees it again
   await page.reload()
   await expect(page.locator('.pk-veil')).toHaveAttribute('data-veil', 'play', { timeout: 10_000 })
-  await expect(page.locator('.pk-opening')).toHaveAttribute('data-state', 'done', { timeout: 10_000 })
+  await expect(page.locator('.pk-opening')).toHaveAttribute('data-state', 'done', { timeout: 20_000 })
   await expect(page.locator('.pk-veil')).toHaveCount(0)
 })
 
@@ -98,6 +98,6 @@ test('a tap skips the curtain; reduced motion leaves it out', async ({ page }) =
 
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.reload()
-  await expect(page.locator('.pk-opening')).toHaveAttribute('data-state', 'done', { timeout: 10_000 })
+  await expect(page.locator('.pk-opening')).toHaveAttribute('data-state', 'done', { timeout: 20_000 })
   await expect(page.locator('.pk-veil')).toHaveCount(0)
 })

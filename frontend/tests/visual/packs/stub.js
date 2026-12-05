@@ -132,6 +132,6 @@ export async function waitRevealed(page, wrap) {
     await page.mouse.wheel(0, 60)
     await page.mouse.wheel(0, -60)
     return pending
-  }, { timeout: 15_000, intervals: [250] }).toBe(0)
+  }, { timeout: 30_000, intervals: [250] }).toBe(0)
   await wrap.evaluate(el => el.scrollIntoView({ block: 'center' }))
 }

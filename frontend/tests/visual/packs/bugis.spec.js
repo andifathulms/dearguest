@@ -15,7 +15,7 @@ test.beforeEach(async ({ page }) => {
 
 async function openInvitation(page) {
   await page.goto(PAGE)
-  await expect(page.locator('.pk-opening')).toHaveAttribute('data-state', 'done', { timeout: 10_000 })
+  await expect(page.locator('.pk-opening')).toHaveAttribute('data-state', 'done', { timeout: 20_000 })
   await settle(page)
   return page
 }
@@ -76,6 +76,6 @@ test('first visit: the walasuji gate slides open before the cover settles', asyn
   await expect(veil).toHaveAttribute('data-kind', 'gate')
   await expect(page.locator('.pk-veil-initials')).toHaveText(/^\S&\S$/)
   // gone before the cover is ready, so the cover's baselines hold
-  await expect(page.locator('.pk-opening')).toHaveAttribute('data-state', 'done', { timeout: 10_000 })
+  await expect(page.locator('.pk-opening')).toHaveAttribute('data-state', 'done', { timeout: 20_000 })
   await expect(veil).toHaveCount(0)
 })

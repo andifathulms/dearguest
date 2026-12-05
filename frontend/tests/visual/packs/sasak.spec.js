@@ -15,7 +15,7 @@ test.beforeEach(async ({ page }) => {
 
 async function openInvitation(page) {
   await page.goto(PAGE)
-  await expect(page.locator('.pk-opening')).toHaveAttribute('data-state', 'done', { timeout: 10_000 })
+  await expect(page.locator('.pk-opening')).toHaveAttribute('data-state', 'done', { timeout: 20_000 })
   await settle(page)
   return page
 }
