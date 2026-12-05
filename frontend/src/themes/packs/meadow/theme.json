@@ -218,7 +218,13 @@
         "assets/scatter-8.webp",
         "assets/scatter-9.webp"
       ]
-    }
+    },
+    "figure-couple": { "src": "assets/figure-couple.webp", "avif": "assets/figure-couple.avif", "width": 675, "height": 955 },
+    "figure-bride": { "src": "assets/figure-bride.webp", "avif": "assets/figure-bride.avif", "width": 438, "height": 892 },
+    "figure-groom": { "src": "assets/figure-groom.webp", "avif": "assets/figure-groom.avif", "width": 294, "height": 947 },
+    "figure-couple-hijab": { "src": "assets/figure-couple-hijab.webp", "avif": "assets/figure-couple-hijab.avif", "width": 648, "height": 952 },
+    "figure-bride-hijab": { "src": "assets/figure-bride-hijab.webp", "avif": "assets/figure-bride-hijab.avif", "width": 411, "height": 889 },
+    "figure-groom-hijab": { "src": "assets/figure-groom-hijab.webp", "avif": "assets/figure-groom-hijab.avif", "width": 294, "height": 946 }
   },
   "copyVariants": [
     "islam",

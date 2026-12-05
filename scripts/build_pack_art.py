@@ -27,7 +27,7 @@ ROOT = Path(__file__).resolve().parent.parent
 PACKS = {
     'floral': {
         # the painted couple (prompts/figures), keyed flat: build with --figures-only floral
-        'figures': [('', 'figures.jpg', (42, 74, 181), 900, {'despill': True})],   # no blues in the palette: despill the sheer veil
+        'figures': [('', 'figures.jpg', (42, 74, 181), 900, {'despill': True})],   # no blues in the palette: despill the sheer veil; the berhijab set waits for a repaint (its veil touches the groom)
         'opaque': [
             # name, master, width, formats
             ('cover-bg', 'cover-bg-portrait.jpg', 1080, ('avif', 'webp', 'jpg')),
@@ -92,7 +92,7 @@ PACKS = {
     },
     'javanese': {
         # the painted couple (prompts/figures), keyed flat: build with --figures-only javanese
-        'figures': [('', 'figures.jpg', (43, 135, 139), 900, {'despill': False})],
+        'figures': [('', 'figures.jpg', (47, 134, 139), 900, {'despill': False}), ('-hijab', 'figures-hijab.jpg', (52, 134, 139), 900, {'despill': False})],
         # Cut-outs on flat teal (#1E8C8C asked; ~#248788 delivered): far from every colour in
         # the art, so no hole filling is needed -- and it would be wrong here, because the
         # melati strings form closed loops that must stay open.
@@ -247,6 +247,8 @@ PACKS = {
         },
     },
     'minang': {
+        # the painted couple (prompts/figures), keyed flat: build with --figures-only minang
+        'figures': [('', 'figures.jpg', (41, 72, 179), 900), ('-hijab', 'figures-hijab.jpg', (42, 74, 174), 900)],
         # Cut-outs on cobalt (~#2242B8, even this time: no crop needed); no blues -> despill.
         'despill': True,
         'opaque': [
@@ -469,6 +471,7 @@ PACKS = {
         },
     },
     'lavender': {
+        # the painted couple: both paintings (5 Dec) have the figures touching; waiting for a repaint with a clear gap
         # Cut-outs on orange (#F08A00 asked; ~#EA7E00 delivered): lilac and violet carry
         # more blue than red, so a blue key's despill would grey them. No despill at all;
         # edge_fill recolours the soft edge from the petals instead.
@@ -861,6 +864,8 @@ PACKS = {
         },
     },
     'lineart': {
+        # the painted couple (prompts/figures), keyed flat: build with --figures-only lineart
+        'figures': [('', 'figures.jpg', (43, 75, 185), 900), ('-hijab', 'figures-hijab.jpg', (44, 76, 179), 900)],
         # Cut-outs on cobalt (~#2448BE delivered, flat to the bottom edge); graphite, white,
         # sage and ochre have no blues -> despill, and edge_fill for the fine graphite line.
         'despill': True,
@@ -969,6 +974,8 @@ PACKS = {
         },
     },
     'melayu': {
+        # the painted couple (prompts/figures), keyed flat: build with --figures-only melayu
+        'figures': [('', 'figures.jpg', (41, 74, 183), 900), ('-hijab', 'figures-hijab.jpg', (42, 74, 177), 900)],
         # Tepak Kuning (prompts/assets/PROMPT-MELAYU-ASSETS.md): butter-ivory paper, royal-yellow
         # satin, deep green tekat velvet and gold; cut-outs on cobalt (~#2244BB delivered), and the
         # palette has no blues -> despill, with edge_fill for the tassel fringe and gold thread.
@@ -1026,6 +1033,8 @@ PACKS = {
         },
     },
     'meadow': {
+        # the painted couple (prompts/figures), keyed flat: build with --figures-only meadow
+        'figures': [('', 'figures.jpg', (42, 74, 183), 900), ('-hijab', 'figures-hijab.jpg', (43, 75, 177), 900)],
         # Padang Kosmos (prompts/assets/PROMPT-MEADOW-ASSETS.md): a cosmos field at golden hour on
         # warm cream; cut-outs on cobalt (~#2246C0 delivered), and the palette has no blues ->
         # despill, with edge_fill for the feathery leaves and grasses.
@@ -1081,6 +1090,8 @@ PACKS = {
         },
     },
     'marble': {
+        # the painted couple (prompts/figures), keyed flat: build with --figures-only marble
+        'figures': [('', 'figures.jpg', (42, 75, 184), 900), ('-hijab', 'figures-hijab.jpg', (43, 75, 179), 900)],
         # Marmer Emas (prompts/assets/to-do/PROMPT-MARBLE-ASSETS.md): warm white marble with warm-grey veins
         # and fine gold-leaf art-deco line work; cut-outs on cobalt (~#2646B7 delivered), and the palette has
         # no blues -> despill, with edge_fill; the thin gold lines are blends with the key, recovered by unmix.
@@ -1187,7 +1198,7 @@ PACKS = {
     },
     'jasmine': {
         # the painted couple (prompts/figures), keyed flat: build with --figures-only jasmine
-        'figures': [('', 'figures.jpg', (40, 74, 181), 900)],
+        'figures': [('', 'figures.jpg', (43, 75, 183), 900), ('-hijab', 'figures-hijab.jpg', (44, 76, 176), 900)],
         # Melati Putih (prompts/assets/to-do/PROMPT-JASMINE-ASSETS.md): white jasmine ronce strands, glossy
         # leaves and a gold thread on warm ivory; cut-outs on cobalt (~#2A4AB7 delivered), and the palette has
         # no blues -> despill, with edge_fill for the petals and fine strands.
@@ -1848,6 +1859,13 @@ def build_figures(cfg, src, out):
         raw = Image.open(src / master).convert('RGB')
         cut = key(raw, bg, (26, 64), 2, False, o.get('despill', cfg.get('despill', False)),
                   cfg.get('edge_fill', False), cfg.get('spill', (14, 40)))
+        if o.get('drop_top'):   # art Gemini hung from the top edge (Wisteria Lila's wisteria): not the couple
+            from scipy import ndimage
+            arr = np.asarray(cut).copy()
+            labels, _ = ndimage.label(arr[..., 3] > 8)
+            for lab in set(np.unique(labels[:3])) - {0}:
+                arr[labels == lab, 3] = 0
+            cut = Image.fromarray(arr)
         if 'magenta_shadow' in cfg or cfg.get('props_demagenta'):
             cut = demagenta(cut)
         filled = (np.asarray(cut.getchannel('A')) > 40).sum(0)
