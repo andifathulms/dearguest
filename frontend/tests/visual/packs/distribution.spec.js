@@ -131,7 +131,7 @@ test('/tema: stills first, the loop loads only on hover', async ({ page, isMobil
   await page.goto('/tema')
   await settle(page)
   expect(videos).toEqual([])
-  await expect(page.locator('.lp-theme-card').first()).toHaveScreenshot('gallery-card.png')
+  await expect(page.locator('.lp-theme-card').first()).toHaveScreenshot('gallery-card.png', { timeout: 15_000 })
   await page.locator('.lp-theme-preview').first().hover()
   await expect.poll(() => videos.length).toBeGreaterThan(0)
 })

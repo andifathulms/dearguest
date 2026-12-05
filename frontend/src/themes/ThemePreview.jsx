@@ -8,14 +8,53 @@ import './ThemePreview.css'
 // is mostly in view. The source is attached on the first play, so nothing
 // downloads before that (Safari fetches <source>s despite preload="none"),
 // and it never plays for people who prefer reduced motion.
+//
+// Weight stays the same however many themes there are: a still loads only when
+// its card comes within NEAR of the screen (the browser's own lazy loading
+// fetches far ahead, most of /tema at once), and on touch screens a video starts
+// only once the visitor has scrolled or touched the page, never by itself on load.
 // How long a card stays in view on a touch screen before its video starts.
 const DWELL_MS = 700
+const NEAR = '300px 0px'
+
+// Has the visitor done anything yet (scrolled, touched, pressed a key)? Shared by
+// every card, and set once.
+let engaged = false
+const waiters = new Set()
+function whenEngaged(fn) {
+  if (engaged) { fn(); return () => {} }
+  waiters.add(fn)
+  if (waiters.size === 1) {
+    const go = () => {
+      engaged = true
+      for (const ev of ['scroll', 'touchstart', 'keydown', 'pointerdown']) window.removeEventListener(ev, go, true)
+      for (const w of [...waiters]) w()
+      waiters.clear()
+    }
+    for (const ev of ['scroll', 'touchstart', 'keydown', 'pointerdown']) window.addEventListener(ev, go, { capture: true, passive: true })
+  }
+  return () => waiters.delete(fn)
+}
 
 export default function ThemePreview({ theme, className = '', badge, loop = false }) {
   const label = badge ?? theme.badge
   const video = loop && theme.previewVideo ? theme.previewVideo : null
   const ref = useRef(null)
   const [playing, setPlaying] = useState(false)
+  const box = useRef(null)
+  const [near, setNear] = useState(false)
+
+  // The still: fetched once the card is about to scroll into view.
+  useEffect(() => {
+    const el = box.current
+    if (!el || near) return
+    if (!('IntersectionObserver' in window)) { setNear(true); return }
+    const io = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) { setNear(true); io.disconnect() }
+    }, { rootMargin: NEAR })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [near])
 
   const play = () => {
     const el = ref.current
@@ -40,30 +79,33 @@ export default function ThemePreview({ theme, className = '', badge, loop = fals
     if (navigator.connection?.saveData) return
     let timer = null
     let loaded = document.readyState === 'complete'
+    let active = engaged
     let visible = false
     const maybePlay = () => {
       clearTimeout(timer)
-      if (visible && loaded) timer = setTimeout(play, DWELL_MS)
+      if (visible && loaded && active) timer = setTimeout(play, DWELL_MS)
     }
     const onLoad = () => { loaded = true; maybePlay() }
     if (!loaded) window.addEventListener('load', onLoad, { once: true })
+    const unwait = whenEngaged(() => { active = true; maybePlay() })
     const io = new IntersectionObserver(([entry]) => {
       visible = entry.intersectionRatio >= 0.6
       if (visible) maybePlay()
       else { clearTimeout(timer); stop() }
     }, { threshold: [0, 0.6] })
     io.observe(el)
-    return () => { io.disconnect(); clearTimeout(timer); window.removeEventListener('load', onLoad) }
+    return () => { io.disconnect(); clearTimeout(timer); unwait(); window.removeEventListener('load', onLoad) }
   }, [video]) // eslint-disable-line react-hooks/exhaustive-deps
 
   if (theme.previewImage) {
     return (
-      <div className={`lp-theme-preview tp-shot ${playing ? 'tp-playing' : ''} ${className}`}
+      <div ref={box} className={`lp-theme-preview tp-shot ${playing ? 'tp-playing' : ''} ${className}`}
+        style={theme.card ? { background: theme.card.bg } : undefined}
         onMouseEnter={video ? play : undefined} onMouseLeave={video ? stop : undefined}>
         {label && <span className="tp-badge">{label}</span>}
-        <img className="tp-image" src={theme.previewImage} alt={`Pratinjau tema ${theme.name}`} loading="lazy" decoding="async" />
+        {near && <img className="tp-image" src={theme.previewImage} alt={`Pratinjau tema ${theme.name}`} decoding="async" />}
         {video && (
-          <video ref={ref} className="tp-video" muted loop playsInline preload="none" poster={theme.previewImage} aria-hidden="true" tabIndex={-1} />
+          <video ref={ref} className="tp-video" muted loop playsInline preload="none" poster={near ? theme.previewImage : undefined} aria-hidden="true" tabIndex={-1} />
         )}
       </div>
     )
