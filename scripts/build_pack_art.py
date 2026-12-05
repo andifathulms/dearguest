@@ -27,7 +27,7 @@ ROOT = Path(__file__).resolve().parent.parent
 PACKS = {
     'floral': {
         # the painted couple (prompts/figures), keyed flat: build with --figures-only floral
-        'figures': [('', 'figures.jpg', (42, 74, 181), 900, {'despill': True})],   # no blues in the palette: despill the sheer veil; the berhijab set waits for a repaint (its veil touches the groom)
+        'figures': [('', 'figures.jpg', (42, 74, 181), 900, {'despill': True})],   # no blues in the palette: despill the sheer veil; the berhijab set waits for a repaint (its veil touches the groom in all three)
         'opaque': [
             # name, master, width, formats
             ('cover-bg', 'cover-bg-portrait.jpg', 1080, ('avif', 'webp', 'jpg')),
@@ -354,6 +354,7 @@ PACKS = {
         },
     },
     'rustic': {
+        'figures': [('', 'figures.jpg', (42, 75, 183), 900, {'split_erode': 3})],   # a pampas tip kisses the groom's sleeve; the berhijab set waits for a repaint (veil over the sleeve)
         # Cut-outs on cobalt (~#2344BD delivered); the palette has no blues -> despill.
         # No hole filling: the wreath's opening and the gaps in the pampas must stay open.
         # Edge fill: the pampas hairs unmix to a dark fringe; recolour them from the plume.
@@ -471,6 +472,7 @@ PACKS = {
         },
     },
     'lavender': {
+        'figures': [('', 'figures.jpg', (233, 135, 13), 900, {'edge_fill': False}), ('-hijab', 'figures-hijab.jpg', (230, 133, 21), 900, {'edge_fill': False})],   # skin leans orange: no hue fade
         # the painted couple: both paintings (5 Dec) have the figures touching; waiting for a repaint with a clear gap
         # Cut-outs on orange (#F08A00 asked; ~#EA7E00 delivered): lilac and violet carry
         # more blue than red, so a blue key's despill would grey them. No despill at all;
@@ -585,6 +587,7 @@ PACKS = {
         },
     },
     'navy': {
+        'figures': [('', 'figures.jpg', (199, 40, 127), 900, {'edge_fill': False}), ('-hijab', 'figures-hijab.jpg', (194, 41, 123), 900, {'edge_fill': False})],   # blush leans magenta: no hue fade
         # Cut-outs on magenta (#D01C8B asked; ~#C61E85 delivered): the palette is navy and
         # dusty blue, so cobalt can't be keyed or despilled, and it has no pinks. No despill;
         # edge_fill recolours white petal edges from the petals and fades magenta-leaning strokes;
@@ -643,6 +646,7 @@ PACKS = {
         },
     },
     'palembang': {
+        'figures': [('', 'figures.jpg', (39, 72, 177), 900), ('-hijab', 'figures-hijab.jpg', (40, 72, 172), 900)],
         # Cut-outs on cobalt (~#2444BB delivered); the ornament (maroon, red, gold, ivory,
         # green) has no blues -> despill + edge_fill. The river (parallax-back) is truly
         # blue-grey water, so it is keyed plain.
@@ -918,6 +922,7 @@ PACKS = {
         },
     },
     'pinisi': {
+        'figures': [('', 'figures.jpg', (197, 40, 129), 900), ('-hijab', 'figures-hijab.jpg', (190, 41, 123), 900)],
         # Pinisi Nila (prompts/assets/to-do/PROMPT-PINISI-ASSETS.md): sea blue and silver, so every
         # cut-out is on magenta (#D01C8B asked, ~#C3227F delivered); each piece keys off its own
         # measured colour, with the magenta despill in the soft edge only (as dayak), and then
@@ -1251,6 +1256,7 @@ PACKS = {
         },
     },
     'peranakan': {
+        'figures': [('', 'figures.jpg', (41, 72, 183), 900), ('-hijab', 'figures-hijab.jpg', (41, 73, 178), 900)],
         # Porselen Giok (prompts/assets/PROMPT-PERANAKAN-ASSETS.md): pale celadon porcelain, famille-rose
         # pinks, gilded carving on dark lacquer; cut-outs on cobalt (~#2949B5 delivered). The brief keeps
         # blue out of the art (no blue-and-white ware, no turquoise), so the blue despill is safe, with
@@ -1875,12 +1881,14 @@ def key(img, bg, ramp, close, fill=False, despill=False, edge_fill=False, spill=
     return Image.fromarray(rgba)
 
 
-def split_by_shape(cut):
+def split_by_shape(cut, erode=0):
     """The bride (left) and groom (right) of a figures cut-out as two images, by their
-    separate shapes; None when they touch (one shape holds most of the art)."""
+    separate shapes; None when they touch (one shape holds most of the art). `erode`
+    (px) finds the shapes on a thinned mask, for a pair that only kisses (a pampas tip
+    on the groom's sleeve); every pixel then goes to the nearer of the two."""
     from scipy import ndimage
     mask = np.asarray(cut.getchannel('A')) > 40
-    labels, n = ndimage.label(mask)
+    labels, n = ndimage.label(ndimage.binary_erosion(mask, iterations=erode) if erode else mask)
     if n < 2:
         return None
     sizes = ndimage.sum(mask, labels, range(1, n + 1))
@@ -1908,13 +1916,14 @@ def build_figures(cfg, src, out):
     painting of the bride (left) and groom (right) standing apart on the key colour.
     Kept whole as the couple for the hero, then split at the widest empty column near
     the middle for the profiles. Recipe entries: (suffix, master, key rgb, width[, opts]);
-    opts can set 'despill' for a key other than the pack's usual one (Gebyok Sogan's teal)."""
+    opts can set 'despill' for a key other than the pack's usual one (Gebyok Sogan's teal),
+    and 'edge_fill': False where the pack's hue fade would eat skin (an orange or magenta key)."""
     written = []
     for suffix, master, bg, width, *opts in cfg.get('figures', []):
         o = opts[0] if opts else {}
         raw = Image.open(src / master).convert('RGB')
         cut = key(raw, bg, (26, 64), 2, False, o.get('despill', cfg.get('despill', False)),
-                  cfg.get('edge_fill', False), cfg.get('spill', (14, 40)))
+                  o.get('edge_fill', cfg.get('edge_fill', False)), cfg.get('spill', (14, 40)))
         if o.get('drop_top'):   # art Gemini hung from the top edge (Wisteria Lila's wisteria): not the couple
             from scipy import ndimage
             arr = np.asarray(cut).copy()
@@ -1928,11 +1937,11 @@ def build_figures(cfg, src, out):
         w = len(filled)
         mid = slice(round(w * 0.3), round(w * 0.7))   # the gap is near the middle, not at the margins
         empty = filled[mid] <= 2
-        if not empty.any():
+        if o.get('split_erode') or not empty.any():
             # no straight empty column (a veil flaring under the groom's arm): split by shape
             # instead, when the two figures don't touch: each separate patch of art goes to
             # whichever of the two largest shapes is nearer, left = bride
-            parts = split_by_shape(cut)
+            parts = split_by_shape(cut, o.get('split_erode', 0))
             if not parts:
                 raise SystemExit(f'{master}: the two figures touch; ask Gemini for a clear gap between them')
             written += save_all(resize_w(trim(cut), width), out, f'figure-couple{suffix}', ('avif', 'webp'))

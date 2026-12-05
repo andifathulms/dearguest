@@ -139,7 +139,13 @@
     "opening-curtain-l": { "src": "assets/opening-curtain-l.webp", "avif": "assets/opening-curtain-l.avif", "width": 363, "height": 1232 },
     "opening-curtain-r": { "src": "assets/opening-curtain-r.webp", "avif": "assets/opening-curtain-r.avif", "width": 356, "height": 1232 },
     "opening-seal": { "src": "assets/opening-seal.webp", "avif": "assets/opening-seal.avif", "width": 512, "height": 513 },
-    "scatter": { "frames": ["assets/scatter-1.webp", "assets/scatter-2.webp", "assets/scatter-3.webp", "assets/scatter-4.webp", "assets/scatter-5.webp", "assets/scatter-6.webp", "assets/scatter-7.webp", "assets/scatter-8.webp", "assets/scatter-9.webp"] }
+    "scatter": { "frames": ["assets/scatter-1.webp", "assets/scatter-2.webp", "assets/scatter-3.webp", "assets/scatter-4.webp", "assets/scatter-5.webp", "assets/scatter-6.webp", "assets/scatter-7.webp", "assets/scatter-8.webp", "assets/scatter-9.webp"] },
+    "figure-couple": { "src": "assets/figure-couple.webp", "avif": "assets/figure-couple.avif", "width": 623, "height": 963 },
+    "figure-bride": { "src": "assets/figure-bride.webp", "avif": "assets/figure-bride.avif", "width": 352, "height": 879 },
+    "figure-groom": { "src": "assets/figure-groom.webp", "avif": "assets/figure-groom.avif", "width": 309, "height": 957 },
+    "figure-couple-hijab": { "src": "assets/figure-couple-hijab.webp", "avif": "assets/figure-couple-hijab.avif", "width": 624, "height": 963 },
+    "figure-bride-hijab": { "src": "assets/figure-bride-hijab.webp", "avif": "assets/figure-bride-hijab.avif", "width": 352, "height": 878 },
+    "figure-groom-hijab": { "src": "assets/figure-groom-hijab.webp", "avif": "assets/figure-groom-hijab.avif", "width": 310, "height": 958 }
   },
   "copyVariants": [
     "islam",
