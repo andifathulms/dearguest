@@ -227,7 +227,10 @@
       "avif": "assets/attire-groom.avif",
       "width": 640,
       "height": 640
-    }
+    },
+    "figure-couple": { "src": "assets/figure-couple.webp", "avif": "assets/figure-couple.avif", "width": 609, "height": 987 },
+    "figure-bride": { "src": "assets/figure-bride.webp", "avif": "assets/figure-bride.avif", "width": 275, "height": 913 },
+    "figure-groom": { "src": "assets/figure-groom.webp", "avif": "assets/figure-groom.avif", "width": 299, "height": 987 }
   },
   "copyVariants": [
     "islam",
