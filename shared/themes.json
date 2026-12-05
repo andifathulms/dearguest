@@ -63,6 +63,11 @@
       "region": "Kalimantan"
     },
     {
+      "id": "banjar",
+      "label": "Banjar",
+      "region": "Kalimantan"
+    },
+    {
       "id": "bugis",
       "label": "Bugis",
       "region": "Sulawesi"
@@ -505,6 +510,42 @@
       },
       "pack": {
         "dir": "dayak"
+      }
+    },
+    {
+      "id": "banjar",
+      "name": "Sasirangan Emas",
+      "collection": "signature",
+      "kind": "pack",
+      "status": "active",
+      "tier": "premium",
+      "previewImage": "/theme-previews/banjar.webp",
+      "previewVideo": {
+        "webm": "/theme-previews/banjar.webm",
+        "mp4": "/theme-previews/banjar.mp4"
+      },
+      "demoSlug": "demo-sasirangan-emas",
+      "demoTemporary": true,
+      "catalog": {
+        "desc": "Rumah Bubungan Tinggi berukir, kain sasirangan kuning, hijau, dan merah, perahu di sungai, melati, dan kembang goyang emas di atas kertas krem.",
+        "category": "Pesona Nusantara",
+        "adat": "banjar",
+        "colors": [
+          "#f1eacd",
+          "#3b2c1e",
+          "#e8b62c"
+        ],
+        "previewClass": null,
+        "swatch": "linear-gradient(135deg,#f1eacd,#3b2c1e 40%,#e8b62c 60%,#9a2f25 78%,#456834)",
+        "card": {
+          "bg": "#f1eacd",
+          "fg": "#3b2c1e",
+          "accent": "#9a2f25"
+        },
+        "badge": null
+      },
+      "pack": {
+        "dir": "banjar"
       }
     },
     {

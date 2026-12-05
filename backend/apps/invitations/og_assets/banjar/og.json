@@ -1,0 +1,12 @@
+{
+  "box": [
+    340,
+    90,
+    860,
+    560
+  ],
+  "ink": "#3b2c1e",
+  "accent": "#9a2f25",
+  "shadow": false,
+  "_generated": "GENERATED from frontend/src/themes/packs/banjar/theme.json by scripts/sync_themes.py \u2014 do not edit by hand."
+}

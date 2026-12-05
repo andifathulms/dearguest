@@ -1,0 +1,76 @@
+/* Banjar — Sasirangan Emas: tokens (see DESIGN.md). Every token in docs/theme-packs.md §2.
+   The page is the paintings' warm cream paper (#F1EACD), so art and page meet without a seam; the
+   ink is the dark carved wood of the Bubungan Tinggi, the accent the sasirangan's deep red, taken
+   from the medallion's centre, focus the sasirangan's green; the relief is the kembang goyang's
+   gold. No blue. */
+.pk-root[data-pack='banjar'] {
+  /* the opening's initials, on the medallion's deep red centre: gold */
+  --pk-veil-ink: #f0d283;
+
+  /* colour */
+  --dg-bg: #f1eacd;
+  --dg-bg-alt: rgba(154, 47, 37, 0.04);
+  --dg-surface: rgba(251, 247, 232, 0.8);
+  --dg-surface-raised: #fbf7e8;
+  --dg-ink: #3b2c1e;
+  --dg-ink-muted: #5f4a35;
+  --dg-ink-faint: #8c7660;
+  --dg-accent: #9a2f25;
+  --dg-on-accent: #fbf7e8;
+  --dg-line: rgba(154, 47, 37, 0.2);
+  --dg-line-strong: rgba(154, 47, 37, 0.42);
+  --dg-scrim: linear-gradient(180deg, rgba(241, 234, 205, 0) 0%, rgba(241, 234, 205, 0) 40%, rgba(241, 234, 205, 0.55) 75%, rgba(241, 234, 205, 0.9) 100%);
+  --dg-focus: #456834;
+
+  /* type */
+  --dg-font-display: 'DG Banjar Display', 'Sorts Mill Goudy', Georgia, serif;
+  --dg-font-body: 'DG Banjar Body', 'Merriweather', Georgia, serif;
+  --dg-font-label: 'DG Banjar Body', 'Merriweather', Georgia, serif;
+  --dg-font-script: 'DG Banjar Script', 'Tangerine', cursive;
+  --dg-fs-names: clamp(3.8rem, 17vw, 6.2rem);
+  --dg-fs-title: clamp(1.7rem, 6.6vw, 2.4rem);
+  --dg-fs-subtitle: 1.45rem;
+  --dg-fs-body: 0.98rem;
+  --dg-fs-small: 0.88rem;
+  --dg-fs-label: 0.68rem;
+  --dg-lh-tight: 1.05;
+  --dg-lh-body: 1.75;
+  --dg-tracking-label: 0.2em;
+  --dg-weight-display: 400;
+
+  /* shape */
+  --dg-radius-card: 6px;
+  --dg-radius-button: 999px;
+  --dg-radius-photo: 6px;   /* gallery; portraits take the oval in overrides.css */
+
+  /* space: 4 / 8 / 16 / 24 / 40 / 64 */
+  --dg-space-1: 0.25rem;
+  --dg-space-2: 0.5rem;
+  --dg-space-3: 1rem;
+  --dg-space-4: 1.5rem;
+  --dg-space-5: 2.5rem;
+  --dg-space-6: 4rem;
+  --dg-section-pad-y: clamp(4rem, 13vw, 7rem);
+  --dg-content-max: 720px;
+  --dg-gutter: 1.5rem;
+
+  /* depth */
+  --dg-shadow-card: 0 10px 28px rgba(59, 44, 30, 0.12);
+  --dg-shadow-float: 0 6px 18px rgba(59, 44, 30, 0.24);
+
+  /* motion */
+  --dg-dur-fast: 180ms;
+  --dg-dur-base: 800ms;
+  --dg-dur-slow: 2200ms;
+  --dg-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --dg-stagger: 90ms;
+
+  /* relief ("efek timbul", _base/variants.css): kembang goyang gold, pressed cream panels */
+  --pk-relief-foil: linear-gradient(176deg, #e2b85c 8%, #b0832f 46%, #75521c 62%, #c89d4c 92%);
+  --pk-relief-foil-shadow: drop-shadow(0 -1px 0 rgba(255, 251, 236, 0.9)) drop-shadow(0 1px 1px rgba(59, 44, 30, 0.42)) drop-shadow(0 4px 6px rgba(59, 44, 30, 0.16));
+  --pk-relief-night: linear-gradient(176deg, #f7e5b0 10%, #f0d283 50%, #c89d4c 66%, #f4e0a2 92%);
+  --pk-relief-panel: linear-gradient(180deg, #fdfaee, var(--dg-surface) 60%, #e9dfc0);
+  --pk-relief-panel-shadow: inset 0 1px 0 #fff, inset 0 -2px 0 rgba(59, 44, 30, 0.1), 0 2px 3px rgba(59, 44, 30, 0.1), 0 14px 30px rgba(59, 44, 30, 0.13);
+  --pk-relief-rule: rgba(200, 157, 76, 0.34);
+  --pk-relief-cut: drop-shadow(0 1px 1px rgba(59, 44, 30, 0.3)) drop-shadow(0 7px 9px rgba(59, 44, 30, 0.16));
+}
