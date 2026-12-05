@@ -3,7 +3,9 @@
 slots and write them where seed_demos picks them up.
 
   design/packs/<id>/photos/{bride,groom,hero,gallery-1..5}.jpg   (git-ignored masters)
+  design/photos/set-<mood>/...                                    (a shared set, e.g. set-garden)
     -> backend/apps/invitations/seed_assets/themes/<id>/*.jpg     (committed)
+Which themes use which shared set: seed_demos.PHOTO_SETS.
 
 Usage: python3 scripts/build_demo_photos.py [<id> ...]   (default: every pack with photos)
 Then deploy: deploy.sh runs seed_demos, which swaps a demo's photos when they changed.
@@ -42,8 +44,12 @@ def fit(img, w, h, anchor):
     return img
 
 
+def source(pack):
+    return ROOT / 'design' / 'photos' / pack if pack.startswith('set-') else SRC / pack / 'photos'
+
+
 def build(pack):
-    src = SRC / pack / 'photos'
+    src = source(pack)
     missing = [n for n in SLOTS if not (src / f'{n}.jpg').exists()]
     if missing:
         raise SystemExit(f'{pack}: missing {", ".join(missing)} in {src}')
@@ -58,6 +64,7 @@ def build(pack):
 
 
 if __name__ == '__main__':
-    packs = sys.argv[1:] or sorted(p.parent.name for p in SRC.glob('*/photos') if p.is_dir())
+    packs = sys.argv[1:] or sorted([p.parent.name for p in SRC.glob('*/photos') if p.is_dir()]
+                                   + [p.name for p in (ROOT / 'design' / 'photos').glob('set-*') if p.is_dir()])
     for pack in packs:
         build(pack)

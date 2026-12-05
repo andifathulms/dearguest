@@ -21,11 +21,23 @@ def _attach(field, fname, savename, folder=ASSETS):
             field.save(savename, File(fh), save=True)
 
 
+# Themes outside Pesona Nusantara share a couple by mood (prompts/photos/to-do/PROMPT-SET-*).
+PHOTO_SETS = {
+    'sage': 'set-garden', 'lavender': 'set-garden', 'meadow': 'set-garden', 'jasmine': 'set-garden',
+    'floral': 'set-evening', 'navy': 'set-evening',
+    'fern': 'set-nature', 'tropis': 'set-nature', 'rustic': 'set-nature',
+    'arch': 'set-modern', 'lineart': 'set-modern', 'terrazzo': 'set-modern', 'marble': 'set-modern',
+}
+
+
 def _photo_dir(theme):
-    """The theme's own demo photos (seed_assets/themes/<id>/, prompts/photos: a couple in
-    that theme's wedding dress), else the shared ones."""
-    own = os.path.join(ASSETS, 'themes', theme)
-    return own if os.path.exists(os.path.join(own, 'hero.jpg')) else ASSETS
+    """The demo photos for a theme (prompts/photos): its own couple in its wedding dress
+    (seed_assets/themes/<id>/), else its mood's shared set, else the original stock set."""
+    for name in (theme, PHOTO_SETS.get(theme)):
+        folder = os.path.join(ASSETS, 'themes', name) if name else None
+        if folder and os.path.exists(os.path.join(folder, 'hero.jpg')):
+            return folder
+    return ASSETS
 
 
 def _tag(folder, fname):
