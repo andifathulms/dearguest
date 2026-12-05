@@ -1,0 +1,75 @@
+/* Jogja — Dodot Kencana: tokens (see DESIGN.md). Every token in docs/theme-packs.md §2.
+   The page is the paintings' warm cream paper (#F1E7CF), so art and page meet without a seam; the
+   ink is the pendopo pillars' deep green, the accent the dodot's gold prada taken dark enough to
+   read on the cream, focus the dodot's indigo; the relief is the prada gold. No brown, no pink. */
+.pk-root[data-pack='jogja'] {
+  /* the opening's initials, on the plate's deep green centre: gold */
+  --pk-veil-ink: #e8cf8a;
+
+  /* colour */
+  --dg-bg: #f1e7cf;
+  --dg-bg-alt: rgba(39, 54, 40, 0.04);
+  --dg-surface: rgba(250, 245, 230, 0.82);
+  --dg-surface-raised: #faf5e6;
+  --dg-ink: #243328;
+  --dg-ink-muted: #46554a;
+  --dg-ink-faint: #7a8476;
+  --dg-accent: #7a5c1c;
+  --dg-on-accent: #faf5e6;
+  --dg-line: rgba(122, 92, 28, 0.22);
+  --dg-line-strong: rgba(122, 92, 28, 0.45);
+  --dg-scrim: linear-gradient(180deg, rgba(241, 231, 207, 0) 0%, rgba(241, 231, 207, 0) 40%, rgba(241, 231, 207, 0.55) 75%, rgba(241, 231, 207, 0.9) 100%);
+  --dg-focus: #2f3f73;
+
+  /* type */
+  --dg-font-display: 'DG Jogja Display', 'Rosarivo', Georgia, serif;
+  --dg-font-body: 'DG Jogja Body', 'Old Standard TT', Georgia, serif;
+  --dg-font-label: 'DG Jogja Body', 'Old Standard TT', Georgia, serif;
+  --dg-font-script: 'DG Jogja Script', 'Monsieur La Doulaise', cursive;
+  --dg-fs-names: clamp(3.6rem, 16vw, 6rem);
+  --dg-fs-title: clamp(1.7rem, 6.6vw, 2.4rem);
+  --dg-fs-subtitle: 1.4rem;
+  --dg-fs-body: 1rem;
+  --dg-fs-small: 0.9rem;
+  --dg-fs-label: 0.7rem;
+  --dg-lh-tight: 1.05;
+  --dg-lh-body: 1.75;
+  --dg-tracking-label: 0.22em;
+  --dg-weight-display: 400;
+
+  /* shape */
+  --dg-radius-card: 4px;
+  --dg-radius-button: 999px;
+  --dg-radius-photo: 4px;   /* gallery; portraits take the oval in overrides.css */
+
+  /* space: 4 / 8 / 16 / 24 / 40 / 64 */
+  --dg-space-1: 0.25rem;
+  --dg-space-2: 0.5rem;
+  --dg-space-3: 1rem;
+  --dg-space-4: 1.5rem;
+  --dg-space-5: 2.5rem;
+  --dg-space-6: 4rem;
+  --dg-section-pad-y: clamp(4rem, 13vw, 7rem);
+  --dg-content-max: 720px;
+  --dg-gutter: 1.5rem;
+
+  /* depth */
+  --dg-shadow-card: 0 10px 28px rgba(36, 51, 40, 0.12);
+  --dg-shadow-float: 0 6px 18px rgba(36, 51, 40, 0.24);
+
+  /* motion */
+  --dg-dur-fast: 180ms;
+  --dg-dur-base: 850ms;
+  --dg-dur-slow: 2400ms;
+  --dg-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --dg-stagger: 90ms;
+
+  /* relief ("efek timbul", _base/variants.css): gold prada titles, pressed cream panels */
+  --pk-relief-foil: linear-gradient(176deg, #dcc07a 8%, #a8843a 46%, #6d521a 62%, #c3a25a 92%);
+  --pk-relief-foil-shadow: drop-shadow(0 -1px 0 rgba(255, 251, 236, 0.9)) drop-shadow(0 1px 1px rgba(36, 51, 40, 0.42)) drop-shadow(0 4px 6px rgba(36, 51, 40, 0.16));
+  --pk-relief-night: linear-gradient(176deg, #f4e6b8 10%, #e8cf8a 50%, #c3a25a 66%, #f0dfa8 92%);
+  --pk-relief-panel: linear-gradient(180deg, #fcf8ec, var(--dg-surface) 60%, #e6dcc0);
+  --pk-relief-panel-shadow: inset 0 1px 0 #fff, inset 0 -2px 0 rgba(36, 51, 40, 0.1), 0 2px 3px rgba(36, 51, 40, 0.1), 0 14px 30px rgba(36, 51, 40, 0.13);
+  --pk-relief-rule: rgba(195, 162, 90, 0.36);
+  --pk-relief-cut: drop-shadow(0 1px 1px rgba(36, 51, 40, 0.3)) drop-shadow(0 7px 9px rgba(36, 51, 40, 0.16));
+}

@@ -121,6 +121,42 @@
       }
     },
     {
+      "id": "jogja",
+      "name": "Dodot Kencana",
+      "collection": "signature",
+      "kind": "pack",
+      "status": "active",
+      "tier": "premium",
+      "previewImage": "/theme-previews/jogja.webp",
+      "previewVideo": {
+        "webm": "/theme-previews/jogja.webm",
+        "mp4": "/theme-previews/jogja.mp4"
+      },
+      "demoSlug": "demo-dodot-kencana",
+      "demoTemporary": true,
+      "catalog": {
+        "desc": "Pendopo terbuka dengan saka hijau bergaris emas, kain dodot hijau dan nila berprada emas, untaian melati, dan kembar mayang di atas kertas krem.",
+        "category": "Pesona Nusantara",
+        "adat": "jawa",
+        "colors": [
+          "#f1e7cf",
+          "#243328",
+          "#c3a25a"
+        ],
+        "previewClass": null,
+        "swatch": "linear-gradient(135deg,#f1e7cf,#243328 40%,#c3a25a 60%,#2f3f73 80%,#f1e7cf)",
+        "card": {
+          "bg": "#f1e7cf",
+          "fg": "#243328",
+          "accent": "#7a5c1c"
+        },
+        "badge": null
+      },
+      "pack": {
+        "dir": "jogja"
+      }
+    },
+    {
       "id": "minang",
       "name": "Gonjong Songket",
       "collection": "signature",

@@ -27,7 +27,7 @@ ROOT = Path(__file__).resolve().parent.parent
 PACKS = {
     'floral': {
         # the painted couple (prompts/figures), keyed flat: build with --figures-only floral
-        'figures': [('', 'figures.jpg', (42, 74, 181), 900, {'despill': True})],   # no blues in the palette: despill the sheer veil; the berhijab set waits for a repaint (its veil touches the groom in all three)
+        'figures': [('', 'figures.jpg', (42, 74, 181), 900, {'despill': True}), ('-hijab', 'figures-hijab.jpg', (44, 76, 180), 900, {'despill': True})],   # no blues in the palette: despill the sheer veil
         'opaque': [
             # name, master, width, formats
             ('cover-bg', 'cover-bg-portrait.jpg', 1080, ('avif', 'webp', 'jpg')),
@@ -142,6 +142,7 @@ PACKS = {
         },
     },
     'sage': {
+        'figures': [('', 'figures.jpg', (42, 75, 187), 900), ('-hijab', 'figures-hijab.jpg', (43, 76, 180), 900)],
         # Cut-outs on flat cobalt (#2340C8 asked; ~#2245B8 delivered). No hole filling:
         # the wreath and the baby's breath have open gaps that must stay open.
         # Despill: translucent watercolour picks up the blue; the palette has no blues.
@@ -299,6 +300,7 @@ PACKS = {
         },
     },
     'sunda': {
+        'figures': [('', 'figures.jpg', (195, 45, 126), 900, {'despill': 'magenta', 'edge_fill': False}), ('-hijab', 'figures-hijab.jpg', (192, 44, 120), 900, {'despill': 'magenta', 'edge_fill': False})],   # on magenta, not the pack's cobalt: the kain's mega mendung is blue
         # Cut-outs on magenta (#D01C8B asked; ~#CA1885 delivered): the mega mendung clouds
         # are indigo, so blue can't be keyed or despilled. Magenta despill instead.
         # No hole filling: the ring's opening and the melati loops must stay open.
@@ -354,7 +356,7 @@ PACKS = {
         },
     },
     'rustic': {
-        'figures': [('', 'figures.jpg', (42, 75, 183), 900, {'split_erode': 3})],   # a pampas tip kisses the groom's sleeve; the berhijab set waits for a repaint (veil over the sleeve)
+        'figures': [('', 'figures.jpg', (42, 76, 182), 900), ('-hijab', 'figures-hijab.jpg', (43, 77, 176), 900)],
         # Cut-outs on cobalt (~#2344BD delivered); the palette has no blues -> despill.
         # No hole filling: the wreath's opening and the gaps in the pampas must stay open.
         # Edge fill: the pampas hairs unmix to a dark fringe; recolour them from the plume.
@@ -697,6 +699,7 @@ PACKS = {
         },
     },
     'tropis': {
+        # the figures wait for a repaint: in both, the bouquet and the bride's arm run over the groom's
         # Cut-outs on cobalt (~#2444BA delivered); greens, white, blush, coral and gold
         # have no blues -> despill, and edge_fill for the palm leaflets and monstera holes.
         'despill': True,
@@ -1146,6 +1149,7 @@ PACKS = {
         },
     },
     'sasak': {
+        'figures': [('', 'figures.jpg', (44, 77, 185), 900), ('-hijab', 'figures-hijab.jpg', (46, 79, 179), 900)],
         # Lumbung Songket (prompts/assets/to-do/PROMPT-SASAK-ASSETS.md): lumbung rice barns with their hat roofs,
         # woven bamboo bedek, songket in black, red, gold and green, terraces and Rinjani in warm haze, on
         # straw-cream paper; cut-outs on cobalt (~#2A4CB8 delivered), no blues -> despill, edge_fill for thatch.
@@ -1316,6 +1320,7 @@ PACKS = {
         },
     },
     'toraja': {
+        'figures': [('', 'figures.jpg', (43, 76, 185), 900)],
         # Ukir Tongkonan (prompts/assets/PROMPT-TORAJA-ASSETS.md): sun-warmed ochre paper, the tongkonan
         # and its pa'ssura' carving in red, black, ochre and lime white, terraces and bamboo; cut-outs on
         # cobalt (~#2A48BB delivered), and the palette has no blues -> despill, with edge_fill for the
@@ -1494,6 +1499,77 @@ PACKS = {
             'seal': ('opening-seal.jpg', (38, 71, 185), 512, (26, 64), 2),
         },
     },
+    'jogja': {
+        # Dodot Kencana (prompts/assets/PROMPT-JOGJA-ASSETS.md): the Yogyakarta Paes Ageng wedding,
+        # the dodot in deep green and indigo with gold prada, the open pendopo with its green-and-
+        # gold pillars, melati, kantil and kenanga, the kembar mayang, on warm cream. The dodot's
+        # indigo rules out a blue key: every cut-out is on magenta (#D01C8B asked, ~#C22279
+        # delivered), keyed off its own measured colour, magenta despill in the soft edge, then
+        # demagenta: the palette has no pink (the cinde red is a brick red, blue under green).
+        # the figures wait for a repaint: in both, the bride's dodot train runs over the groom's shoe
+        'despill': 'magenta',
+        'demagenta': True,
+        # the key bled into the white melati's rims and the leaves' outlines (pink by distance, so
+        # solid): strokes leaning magenta fade out
+        'magenta_fade': (6, 22),
+        'opaque': [
+            ('cover-bg', 'cover-bg-portrait.jpg', 1080, ('avif', 'webp', 'jpg')),
+            ('cover-bg-desktop', 'cover-bg-desktop.jpg', 1920, ('avif', 'webp', 'jpg')),
+        ],
+        # hero.jpg: the ceiling, the dodot valance and its melati strings ~0-40 %; the kembar
+        # mayang and the indigo dodot on the step from ~70 %.
+        'bands': [
+            ('hero-top', 'hero.jpg', 0.0, 0.42, 'bottom', 0.1, 1080),
+            ('hero-bottom', 'hero.jpg', 0.68, 1.0, 'top', 0.08, 1080),
+        ],
+        'keyed': [
+            # the green-and-gold oval with melati above and a kenanga pendant below; opening ~x
+            # 21.3-78.6 %, y 17.5-75.4 %
+            ('photo-ring', 'photo-ring.jpg', (195, 32, 121), 880, (26, 64), 2, False),
+            # a folded dodot L with a gold border and a melati string
+            ('corner-tl', 'corner-tl.jpg', (199, 32, 124), 720, (26, 64), 2, False),
+            # depth: joglo roofs, two trees and Merapi from ~68 %; near sawo kecik and melati at the edges
+            ('parallax-back', 'parallax-back.jpg', (195, 32, 121), 1080, (26, 64), 2, False, (0, 0.62, 1, 1)),
+            ('parallax-front', 'parallax-front.jpg', (193, 33, 120), 1080, (26, 64), 2, False),
+            # section art: a dodot drape tied back with melati and janur; a green-and-gold garland
+            # with a melati spray (~30-68 % high); the green wreath; a slim green-and-gold L
+            ('section-edge', 'section-edge.jpg', (195, 31, 120), 720, (26, 64), 2, False),
+            ('section-garland', 'section-garland.jpg', (197, 34, 123), 1200, (26, 64), 2, False, (0, 0.26, 1, 0.72)),
+            ('monogram-wreath', 'monogram-wreath.jpg', (196, 36, 124), 640, (26, 64), 2, False),
+            ('card-corner', 'card-corner.jpg', (198, 36, 121), 360, (26, 64), 2, False, (0, 0, 0.6, 0.6)),
+            # attire as objects: the bride's green dodot and cinde with her gold and melati on a
+            # green tray; the groom's kuluk and cloths with two rings (no keris)
+            ('attire-bride', 'attire-bride.jpg', (199, 35, 124), 640, (26, 64), 2, False),
+            ('attire-groom', 'attire-groom.jpg', (200, 35, 127), 640, (26, 64), 2, False),
+        ],
+        # scene art: the courtyard, the trees and the mountain in morning haze (the numbers in
+        # the sky and the pale mountain); the cover's pendopo at night by lamplight
+        'scenes': [
+            ('scene-interlude', 'scene-interlude.jpg', 1080, (0.0, 0.0, 0.0, 0.0)),
+            ('closing-scene', 'closing-scene.jpg', 1080, (0.0, 0.0, 0.0, 0.0)),
+        ],
+        # a gold covered bowl with melati / a green box / a gift in dodot with melati / a sealed indigo envelope
+        'props': ('props-sheet.jpg', (200, 38, 129), 360, (26, 64), 2, ('prop-1', 'prop-2', 'prop-3', 'prop-4')),
+        'props_demagenta': True,
+        # the props came with cast shadows in darker magenta: set to the key before keying (unshadow)
+        'magenta_shadow': (14, 12),
+        # melati, a bud, a kantil / kenanga, a sawo kecik leaf, a dodot square
+        'sprites': ('petals-sheet.jpg', (195, 35, 124), 'petal', 96, (26, 64), (2, 2, 2, 2, 2, 2), False),
+        'texture': ('texture.jpg', 512, 70),
+        'texture_tint': (241, 231, 207),   # the paintings' cream paper #F1E7CF
+        # Fixed from the deliveries (the -raw.jpg files): the scatter sheet and the groom's attire came
+        # as white-outlined stickers; the key was grown over the white band up to the pieces' ink line.
+        # Opening (prompts/openings/PROMPT-JOGJA-OPENING.md): the two green-and-gold leaves of a
+        # regol, the gap ~46-54 %; a plate of melati round a green centre. Gemini painted the
+        # plate's outer rim in the key itself, so it is clipped at the gold line round the pearls.
+        'opening': {
+            'curtain': ('opening-curtain.jpg', (194, 32, 124), (26, 64), 2, (0.40, 0.60)),
+            'seal': ('opening-seal.jpg', (197, 34, 123), 512, (26, 64), 2),
+            'seal_clip': (0.4994, 0.4964, 0.300),
+            'scatter': ('scatter-sheet.jpg', (198, 35, 125), 256, (26, 64), 2),
+            'despill': 'magenta', 'edge_fill': False, 'demagenta': True, 'magenta_fade': (6, 22),
+        },
+    },
     'fern': {
         # the painted couple (prompts/figures), keyed flat: build with --figures-only fern
         'figures': [('', 'figures.jpg', (201, 40, 128), 900), ('-hijab', 'figures-hijab.jpg', (197, 39, 123), 900)],
@@ -1561,6 +1637,7 @@ PACKS = {
         },
     },
     'terrazzo': {
+        'figures': [('', 'figures.jpg', (42, 76, 184), 900), ('-hijab', 'figures-hijab.jpg', (44, 76, 176), 900)],
         # Teraso Senja (prompts/assets/PROMPT-TERRAZZO-ASSETS.md): mid-century calm at dusk on warm sand
         # paper; terrazzo, flat colour blocks (terracotta, sage, sand, peach), pills and circles, dried
         # fan-palm leaves. Cut-outs on cobalt (~#2747B6 delivered), and the palette has no blues ->
@@ -1615,6 +1692,7 @@ PACKS = {
         },
     },
     'sumba': {
+        'figures': [('', 'figures.jpg', (199, 38, 125), 900)],
         # Ikat Kombu (prompts/assets/PROMPT-SUMBA-ASSETS.md): East Sumba hinggi and lau ikat in kombu
         # rust and indigo, the uma and the golden savanna on undyed-cotton cream. Cut-outs on magenta
         # (~#C2237A delivered): indigo is in the palette, so blue can't be keyed. Magenta despill and
@@ -2027,7 +2105,15 @@ def build_opening(cfg, src, out):
         info['seam'] = round(seam / w, 4)
     if 'seal' in cfg:
         master, bg, width, ramp, close = cfg['seal']
-        img = clean(resize_w(trim(key(Image.open(src / master).convert('RGB'), bg, ramp, close, False, *kk)), width))
+        raw = Image.open(src / master).convert('RGB')
+        if 'seal_clip' in cfg:   # (cx, cy, r) fractions of the width: a rim Gemini painted in the
+            # key colour itself goes; outside the circle becomes plain key, so the plate ends there
+            cx, cy, r = (f * raw.width for f in cfg['seal_clip'])
+            yy, xx = np.mgrid[:raw.height, :raw.width]
+            arr = np.asarray(raw).copy()
+            arr[np.hypot(xx - cx, yy - cy) > r] = bg
+            raw = Image.fromarray(arr)
+        img = clean(resize_w(trim(key(raw, bg, ramp, close, False, *kk)), width))
         written += save_all(img, out, 'opening-seal', ('avif', 'webp'))
         info['opening-seal'] = img.size
     if 'scatter' in cfg:
