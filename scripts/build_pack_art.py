@@ -1821,7 +1821,6 @@ def build_figures(cfg, src, out):
                   cfg.get('edge_fill', False), cfg.get('spill', (14, 40)))
         if 'magenta_shadow' in cfg or cfg.get('props_demagenta'):
             cut = demagenta(cut)
-        written += save_all(resize_w(trim(cut), width), out, f'figure-couple{suffix}', ('avif', 'webp'))
         filled = (np.asarray(cut.getchannel('A')) > 40).sum(0)
         w = len(filled)
         mid = slice(round(w * 0.3), round(w * 0.7))   # the gap is near the middle, not at the margins
@@ -1837,6 +1836,8 @@ def build_figures(cfg, src, out):
                 start = None
         _, a0, a1 = max(runs)
         split = mid.start + (a0 + a1) // 2
+        # written only once the split is sure, so a painting without a gap leaves nothing behind
+        written += save_all(resize_w(trim(cut), width), out, f'figure-couple{suffix}', ('avif', 'webp'))
         for part, box in (('bride', (0, 0, split, cut.height)), ('groom', (split, 0, cut.width, cut.height))):
             written += save_all(resize_w(trim(cut.crop(box)), width // 2), out, f'figure-{part}{suffix}', ('avif', 'webp'))
     return written
