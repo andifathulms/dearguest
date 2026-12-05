@@ -1570,6 +1570,69 @@ PACKS = {
             'despill': 'magenta', 'edge_fill': False, 'demagenta': True, 'magenta_fade': (6, 22),
         },
     },
+    'lampung': {
+        # Tapis Emas (prompts/assets/PROMPT-LAMPUNG-ASSETS.md): a Lampung wedding: tapis in deep red,
+        # rust and brown-black with gold couching and the ship motif, the Pepadun siger, the house on
+        # posts, coffee, pepper and palms on a dawn bay, on shell-ivory paper; cut-outs on cobalt
+        # (~#2648B8 delivered). No blue in the art, so the blue despill is safe; edge_fill for fronds.
+        # Fixed from the deliveries (the -raw.jpg files): the hero's two bands, the countdown scene and
+        # the desktop cover came inside a paper margin (cropped off); the photo ring came with four
+        # loose gold flourishes in its corners (keep_largest); the garland came as a white-outlined
+        # sticker (the key grown over the band up to its ink line).
+        'figures': [('', 'figures.jpg', (40, 74, 181), 900), ('-hijab', 'figures-hijab.jpg', (41, 75, 176), 900)],
+        'despill': True,
+        'edge_fill': True,
+        'opaque': [
+            ('cover-bg', 'cover-bg-portrait.jpg', 1080, ('avif', 'webp', 'jpg')),
+            ('cover-bg-desktop', 'cover-bg-desktop.jpg', 1920, ('avif', 'webp', 'jpg')),
+        ],
+        # hero.jpg: the tapis valance with its gold points ~13-35 % (paper above); the palms, the
+        # shore and the coffee from ~65 % to ~89 %.
+        'bands': [
+            ('hero-top', 'hero.jpg', 0.13, 0.37, 'bottom', 0.06, 1080),
+            ('hero-bottom', 'hero.jpg', 0.62, 0.91, 'top', 0.2, 1080),
+        ],
+        'keep_largest': ('photo-ring',),
+        'keyed': [
+            # the red-and-gold oval with a nine-pointed crest above and coffee below
+            ('photo-ring', 'photo-ring.jpg', (37, 69, 180), 880, (26, 64), 2, False),
+            # a tapis-bordered L with coffee and blossoms
+            ('corner-tl', 'corner-tl.jpg', (33, 68, 184), 720, (26, 64), 2, False),
+            # depth: the far bay, its islands and a row of palms from ~65 %; near palm and coffee at the edges
+            ('parallax-back', 'parallax-back.jpg', (38, 70, 180), 1080, (26, 64), 2, False, (0, 0.6, 1, 1)),
+            ('parallax-front', 'parallax-front.jpg', (39, 72, 182), 1080, (26, 64), 2, False),
+            # section art: a tapis drape with pepper and coffee from the left; a coffee garland with a
+            # small siger (~42-59 % high); the tapis-and-coffee wreath; a slim tapis L
+            ('section-edge', 'section-edge.jpg', (35, 71, 184), 720, (26, 64), 2, False),
+            ('section-garland', 'section-garland.jpg', (36, 72, 184), 1200, (26, 64), 2, False, (0, 0.36, 1, 0.65)),
+            ('monogram-wreath', 'monogram-wreath.jpg', (39, 72, 184), 640, (26, 64), 2, False),
+            ('card-corner', 'card-corner.jpg', (42, 75, 190), 360, (26, 64), 2, False, (0, 0, 0.6, 0.6)),
+            # attire as objects: the siger on folded tapis on a low stand; the groom's gold cap and
+            # white cloth on a tray (no weapon)
+            ('attire-bride', 'attire-bride.jpg', (34, 76, 193), 640, (26, 64), 2, False),
+            ('attire-groom', 'attire-groom.jpg', (36, 73, 189), 640, (26, 64), 2, False),
+        ],
+        # scene art: the bay at dawn from the house on posts (the numbers in the sky); the pelaminan
+        # at night, the bay beyond by lamplight
+        'scenes': [
+            ('scene-interlude', 'scene-interlude.jpg', 1080, (0.02, 0.02, 0.02, 0.02)),
+            ('closing-scene', 'closing-scene.jpg', 1080, (0.0, 0.0, 0.0, 0.0)),
+        ],
+        # a coffee set on a tray / a model ship with tapis / a gift in tapis / a sealed red envelope
+        'props': ('props-sheet.jpg', (35, 74, 191), 360, (26, 64), 2, ('prop-1', 'prop-2', 'prop-3', 'prop-4')),
+        # coffee blossom, cherries, a pepper spike / a palm leaf, a tapis square, a coil of gold thread
+        'sprites': ('petals-sheet.jpg', (43, 76, 187), 'petal', 96, (26, 64), (2, 2, 2, 2, 2, 2), False),
+        'texture': ('texture.jpg', 512, 70),
+        'texture_tint': (243, 231, 218),   # the paintings' shell-ivory paper #F3E7DA
+        # Opening (prompts/openings/PROMPT-LAMPUNG-OPENING.md): two hanging lengths of tapis with the
+        # ship and gold points, the gap ~46-54 %; a gold plate with a deep red centre and a crest of
+        # points; nine pieces.
+        'opening': {
+            'curtain': ('opening-curtain.jpg', (44, 72, 184), (26, 64), 2, (0.40, 0.60)),
+            'seal': ('opening-seal.jpg', (39, 72, 186), 512, (26, 64), 2),
+            'scatter': ('scatter-sheet.jpg', (50, 88, 190), 256, (26, 64), 2),
+        },
+    },
     'fern': {
         # the painted couple (prompts/figures), keyed flat: build with --figures-only fern
         'figures': [('', 'figures.jpg', (201, 40, 128), 900), ('-hijab', 'figures-hijab.jpg', (197, 39, 123), 900)],
@@ -2239,6 +2302,15 @@ def build(pack):
                   cfg.get('magenta_fade'))
         if 'unmix' in cfg:   # fine pale threads and petal rims: recovered from the key blend
             cut = unmix(cut, raw, bg, cfg['unmix'])
+        if name in cfg.get('keep_largest', ()):   # loose ornaments Gemini added around the piece
+            # (flourishes in a ring's corners): only its one largest shape is kept
+            arr = np.asarray(cut).copy()
+            labels, n = ndi.label(arr[..., 3] > 40)
+            if n > 1:
+                biggest = 1 + int(np.argmax(ndi.sum(np.ones_like(labels), labels, range(1, n + 1))))
+                near = ndi.binary_dilation(labels == biggest, iterations=3)
+                arr[~near, 3] = 0
+                cut = Image.fromarray(arr)
         img = resize_w(cut, width)
         if cfg.get('demagenta'):   # a magenta key in a palette with no pinks: clean the whole piece
             img = demagenta(img)

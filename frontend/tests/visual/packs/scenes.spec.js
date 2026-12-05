@@ -9,7 +9,7 @@ import { NOW, SLUG, settle, stubInvitation, waitRevealed } from './stub.js'
 const PAGE = `/${SLUG}?to=Budi+Santoso`
 const SECTION_CSS = new URL('./sections.css', import.meta.url).pathname
 const fixture = JSON.parse(fs.readFileSync(new URL('./fixtures/invitation.json', import.meta.url), 'utf8'))
-const PILOTS = [['minang', 3], ['javanese', 4], ['betawi', 4], ['arch', 4], ['floral', 4], ['navy', 4], ['sage', 4], ['bugis', 4], ['sunda', 4], ['bali', 4], ['batak', 4], ['lavender', 4], ['palembang', 4], ['rustic', 4], ['tropis', 4], ['lineart', 4], ['dayak', 4], ['pinisi', 4], ['melayu', 4], ['meadow', 4], ['peranakan', 4], ['toraja', 4], ['jasmine', 4], ['aceh', 4], ['fern', 4], ['terrazzo', 4], ['sumba', 4], ['marble', 4], ['sasak', 4], ['jogja', 4]]   // pack, number of props
+const PILOTS = [['minang', 3], ['javanese', 4], ['betawi', 4], ['arch', 4], ['floral', 4], ['navy', 4], ['sage', 4], ['bugis', 4], ['sunda', 4], ['bali', 4], ['batak', 4], ['lavender', 4], ['palembang', 4], ['rustic', 4], ['tropis', 4], ['lineart', 4], ['dayak', 4], ['pinisi', 4], ['melayu', 4], ['meadow', 4], ['peranakan', 4], ['toraja', 4], ['jasmine', 4], ['aceh', 4], ['fern', 4], ['terrazzo', 4], ['sumba', 4], ['marble', 4], ['sasak', 4], ['jogja', 4], ['lampung', 4]]   // pack, number of props
 const NO_ATTIRE = ['floral', 'navy', 'sage', 'lavender', 'palembang', 'rustic', 'tropis', 'lineart', 'pinisi', 'meadow', 'jasmine', 'fern', 'terrazzo', 'marble']   // not tied to one culture's dress: no headpieces (PROMPT-*-SCENES.md)
 const NO_CLOSING = []   // a pack whose evening closing (C4) isn't painted yet keeps its corners
 

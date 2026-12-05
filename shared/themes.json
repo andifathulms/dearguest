@@ -43,6 +43,11 @@
       "region": "Sumatra"
     },
     {
+      "id": "lampung",
+      "label": "Lampung",
+      "region": "Sumatra"
+    },
+    {
       "id": "bali",
       "label": "Bali",
       "region": "Bali & Nusa Tenggara"
@@ -646,6 +651,42 @@
       },
       "pack": {
         "dir": "palembang"
+      }
+    },
+    {
+      "id": "lampung",
+      "name": "Tapis Emas",
+      "collection": "signature",
+      "kind": "pack",
+      "status": "active",
+      "tier": "premium",
+      "previewImage": "/theme-previews/lampung.webp",
+      "previewVideo": {
+        "webm": "/theme-previews/lampung.webm",
+        "mp4": "/theme-previews/lampung.mp4"
+      },
+      "demoSlug": "demo-tapis-emas",
+      "demoTemporary": true,
+      "catalog": {
+        "desc": "Kain tapis merah dengan sulaman benang emas dan motif kapal, siger berujung sembilan, rumah panggung, kopi, lada, dan teluk di kala fajar di atas kertas gading.",
+        "category": "Pesona Nusantara",
+        "adat": "lampung",
+        "colors": [
+          "#f3e7da",
+          "#3a221b",
+          "#c9a35c"
+        ],
+        "previewClass": null,
+        "swatch": "linear-gradient(135deg,#f3e7da,#8a2e26 40%,#c9a35c 60%,#3a221b 80%,#f3e7da)",
+        "card": {
+          "bg": "#f3e7da",
+          "fg": "#3a221b",
+          "accent": "#8a2e26"
+        },
+        "badge": null
+      },
+      "pack": {
+        "dir": "lampung"
       }
     },
     {

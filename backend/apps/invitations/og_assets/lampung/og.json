@@ -1,0 +1,12 @@
+{
+  "box": [
+    330,
+    80,
+    870,
+    550
+  ],
+  "ink": "#3a221b",
+  "accent": "#8a2e26",
+  "shadow": false,
+  "_generated": "GENERATED from frontend/src/themes/packs/lampung/theme.json by scripts/sync_themes.py \u2014 do not edit by hand."
+}
