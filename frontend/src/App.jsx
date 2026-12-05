@@ -6,6 +6,7 @@ import { BrowserRouter, Routes, Route } from 'react-router-dom'
 const LandingPage = lazy(() => import('./pages/LandingPage.jsx'))
 const ThemesGalleryPage = lazy(() => import('./pages/ThemesGalleryPage.jsx'))
 const ThemeDetailPage = lazy(() => import('./pages/ThemeDetailPage.jsx'))
+const AdatPage = lazy(() => import('./pages/AdatPage.jsx'))
 const DashboardLogin = lazy(() => import('./pages/DashboardLogin.jsx'))
 const DashboardRSVP = lazy(() => import('./pages/DashboardRSVP.jsx'))
 const RegisterPage = lazy(() => import('./pages/RegisterPage.jsx'))
@@ -37,6 +38,7 @@ export default function App() {
         <Routes>
           <Route path="/" element={<LandingPage />} />
           <Route path="/tema" element={<ThemesGalleryPage />} />
+          <Route path="/tema/adat/:adat" element={<AdatPage />} />
           <Route path="/tema/:id" element={<ThemeDetailPage />} />
           <Route path="/blog" element={<BlogPage />} />
           <Route path="/blog/:slug" element={<ArticlePage />} />

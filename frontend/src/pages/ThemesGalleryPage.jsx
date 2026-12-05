@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { catalogThemes, selectableThemes } from '../themes/registry.js'
+import { adatList, catalogThemes, selectableThemes } from '../themes/registry.js'
+import { adatPath } from '../themes/seo.js'
 import ThemePreview from '../themes/ThemePreview.jsx'
 import { trackVisit } from '../utils/funnel.js'
 import { SiteNav, SiteFooter, StickyBar } from '../brand/SiteChrome.jsx'
@@ -10,6 +11,7 @@ import '../brand/brand.css'
 import './ThemesGalleryPage.css'
 
 const CATALOG = catalogThemes()
+const ADAT = adatList()
 const THEME_COUNT = selectableThemes().length
 
 // Filters come from the registry, so new packs and categories appear by
@@ -69,6 +71,15 @@ export default function ThemesGalleryPage() {
             </div>
           )}
         </div>
+        {/* Pesona Nusantara by adat: each a page of its own (/tema/adat/<id>) */}
+        {category === 'Pesona Nusantara' && ADAT.length > 0 && (
+          <nav className="dg-container tg-adat" aria-label="Tema per adat">
+            <span>Per adat</span>
+            {ADAT.map(a => (
+              <Link key={a.id} to={adatPath(a.id)} className="dg-chip">{a.label} <span className="count">{a.themes.length}</span></Link>
+            ))}
+          </nav>
+        )}
       </div>
 
       <main className="dg-container tg-main">
@@ -88,7 +99,7 @@ export default function ThemesGalleryPage() {
                   </Link>
                   <div className="tg-card-body">
                     <h2><Link to={`/tema/${t.id}`}>{t.name}</Link></h2>
-                    <p>{t.category} · {moodOf(t)}</p>
+                    <p>{t.adat ? `Adat ${ADAT.find(a => a.id === t.adat)?.label}` : t.category} · {moodOf(t)}</p>
                   </div>
                 </article>
               )

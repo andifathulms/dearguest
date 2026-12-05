@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { catalogThemes } from '../themes/registry.js'
+import { catalogThemes, getAdat } from '../themes/registry.js'
+import { adatPath, themeMeta } from '../themes/seo.js'
+import { usePageMeta } from './blog/blogShared.jsx'
 import { variantOptions } from '../copy/copy.js'
 import { rememberTheme } from '../utils/themeChoice.js'
 import { useSession } from '../api/session.js'
@@ -20,6 +22,9 @@ export default function ThemeDetailPage() {
   const theme = CATALOG.find(t => t.id === id)
   const [variant, setVariant] = useState('islam')
   const session = useSession()
+  const adat = theme?.adat ? getAdat(theme.adat) : null
+  const meta = theme ? themeMeta(theme, adat) : null
+  usePageMeta(meta?.title || 'Tema tidak ditemukan · Vowvella', meta?.desc)
   useEffect(trackVisit, [])
   useEffect(() => { window.scrollTo(0, 0) }, [id])
 
@@ -59,7 +64,10 @@ export default function ThemeDetailPage() {
 
           <div className="td-info">
             <Link to="/tema" className="td-back">{Icon.back} Galeri tema</Link>
-            <p className="dg-eyebrow">{theme.category}</p>
+            <p className="dg-eyebrow">
+              {theme.category}
+              {adat && <> · <Link to={adatPath(adat.id)} className="td-adat">Adat {adat.label}</Link></>}
+            </p>
             <h1 className="dg-display">{theme.name}</h1>
             <p className="td-desc">{theme.desc}</p>
             <div className="td-swatches" aria-label="Warna tema">

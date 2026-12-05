@@ -44,3 +44,17 @@
   .tg-filter { justify-content: flex-start; }
 }
 @media (max-width: 760px) { .tg-page .dg-footer { padding-bottom: calc(100px + env(safe-area-inset-bottom, 0px)); } }
+
+/* ---- per adat: under the categories when Pesona Nusantara is picked, and the adat pages ---- */
+.tg-adat { display: flex; align-items: center; gap: 8px; padding-block: 0 14px; overflow-x: auto; scrollbar-width: none; }
+.tg-adat::-webkit-scrollbar { display: none; }
+.tg-adat > span { flex: none; font: 600 11.5px/1 var(--dg-f-ui); letter-spacing: .14em; text-transform: uppercase; color: var(--dg-prada-deep); margin-right: 4px; }
+.tg-adat .dg-chip, .tg-adat-row .dg-chip { flex: none; text-decoration: none; }
+.tg-crumbs { display: flex; flex-wrap: wrap; gap: 8px; font: 600 12px/1.4 var(--dg-f-ui); letter-spacing: .14em; text-transform: uppercase; color: var(--dg-prada); }
+.tg-crumbs a { color: inherit; text-decoration: none; border-bottom: 1px solid var(--dg-malam-line); }
+.tg-crumbs span[aria-hidden] { opacity: .5; }
+.tg-card-desc { font-size: 14px !important; line-height: 1.55; color: var(--dg-ink-soft) !important; }
+.tg-card-body .dg-link { font-size: 14px; margin-top: 6px; justify-self: start; }
+.tg-adat-others { margin-top: clamp(48px, 7vw, 80px); padding-top: 28px; border-top: 1px solid var(--dg-line); display: grid; gap: 16px; }
+.tg-adat-others .dg-h3 { margin: 0; }
+.tg-adat-row { display: flex; flex-wrap: wrap; gap: 8px; }

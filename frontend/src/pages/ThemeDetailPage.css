@@ -37,3 +37,4 @@
   .td-others-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 760px) { .td-page .dg-footer { padding-bottom: calc(100px + env(safe-area-inset-bottom, 0px)); } }
+.td-adat { color: inherit; text-decoration: none; border-bottom: 1px solid currentColor; }

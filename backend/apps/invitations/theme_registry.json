@@ -1,7 +1,84 @@
 {
   "_generated": "GENERATED from shared/themes.json by scripts/sync_themes.py — do not edit by hand.",
-  "_about": "Single source of truth for Vowvella themes. Edit this file, then run `make themes` (scripts/sync_themes.py) to update the backend and frontend copies.",
+  "_about": "Single source of truth for Vowvella themes. Edit this file, then run `make themes` (scripts/sync_themes.py) to update the backend and frontend copies. Pesona Nusantara themes name their adat (catalog.adat, one of `adat`): it groups them on /tema and gives each adat its own page, /tema/adat/<id>.",
   "version": 1,
+  "adat": [
+    {
+      "id": "jawa",
+      "label": "Jawa",
+      "region": "Jawa"
+    },
+    {
+      "id": "sunda",
+      "label": "Sunda",
+      "region": "Jawa"
+    },
+    {
+      "id": "betawi",
+      "label": "Betawi",
+      "region": "Jawa"
+    },
+    {
+      "id": "aceh",
+      "label": "Aceh",
+      "region": "Sumatra"
+    },
+    {
+      "id": "batak",
+      "label": "Batak Toba",
+      "region": "Sumatra"
+    },
+    {
+      "id": "minang",
+      "label": "Minangkabau",
+      "region": "Sumatra"
+    },
+    {
+      "id": "melayu",
+      "label": "Melayu",
+      "region": "Sumatra"
+    },
+    {
+      "id": "palembang",
+      "label": "Palembang",
+      "region": "Sumatra"
+    },
+    {
+      "id": "bali",
+      "label": "Bali",
+      "region": "Bali & Nusa Tenggara"
+    },
+    {
+      "id": "sasak",
+      "label": "Sasak",
+      "region": "Bali & Nusa Tenggara"
+    },
+    {
+      "id": "sumba",
+      "label": "Sumba",
+      "region": "Bali & Nusa Tenggara"
+    },
+    {
+      "id": "dayak",
+      "label": "Dayak",
+      "region": "Kalimantan"
+    },
+    {
+      "id": "bugis",
+      "label": "Bugis",
+      "region": "Sulawesi"
+    },
+    {
+      "id": "toraja",
+      "label": "Toraja",
+      "region": "Sulawesi"
+    },
+    {
+      "id": "peranakan",
+      "label": "Peranakan",
+      "region": "Lintas daerah"
+    }
+  ],
   "themes": [
     {
       "id": "javanese",
@@ -20,6 +97,7 @@
       "catalog": {
         "desc": "Gebyok jati berukir, ronce melati, dan kembang setaman di atas kertas gading, dengan warna sogan dan emas.",
         "category": "Pesona Nusantara",
+        "adat": "jawa",
         "colors": [
           "#fcefdc",
           "#3b2416",
@@ -55,6 +133,7 @@
       "catalog": {
         "desc": "Atap gonjong emas, ukiran kaluak paku, songket merah, dan carano di atas pernis hitam.",
         "category": "Pesona Nusantara",
+        "adat": "minang",
         "colors": [
           "#140c0a",
           "#9b1c1c",
@@ -90,6 +169,7 @@
       "catalog": {
         "desc": "Lamming berukir emas, walasuji, sutra sabbe, dan bosara di atas sutra hijau zamrud.",
         "category": "Pesona Nusantara",
+        "adat": "bugis",
         "colors": [
           "#12503a",
           "#f6ebd3",
@@ -125,6 +205,7 @@
       "catalog": {
         "desc": "Pinisi berlayar di laut subuh, lipa' sabbe biru berbenang perak, bunga tanjung, dan mutiara di atas sutra biru laut.",
         "category": "Pesona Nusantara",
+        "adat": "bugis",
         "colors": [
           "#2a4a67",
           "#f3efe7",
@@ -160,6 +241,7 @@
       "catalog": {
         "desc": "Tabir satin kuning diraja, beludru hijau bertekat benang emas, tepak sirih kuningan, bunga telur, melur, dan kenanga di atas kertas gading.",
         "category": "Pesona Nusantara",
+        "adat": "melayu",
         "colors": [
           "#f6edd0",
           "#1f4a34",
@@ -195,6 +277,7 @@
       "catalog": {
         "desc": "Pintu pagar berukir emas, guci kamcheng merah muda dan kuning, batik encim, ubin tegel pastel, dan peoni di atas porselen seladon.",
         "category": "Pesona Nusantara",
+        "adat": "peranakan",
         "colors": [
           "#e8eee3",
           "#3d6c52",
@@ -230,6 +313,7 @@
       "catalog": {
         "desc": "Pintu rumoh Aceh berukir, sulaman kerawang Gayo merah, kuning, dan hijau, filigri emas, dan bunga jeumpa putih di atas kertas krem.",
         "category": "Pesona Nusantara",
+        "adat": "aceh",
         "colors": [
           "#f1e8d5",
           "#16120f",
@@ -265,6 +349,7 @@
       "catalog": {
         "desc": "Kain hinggi dan lau bermotif kuda dan ayam jantan dalam merah kombu dan nila, rumah uma beratap menara, dan sabana keemasan di atas kertas katun.",
         "category": "Pesona Nusantara",
+        "adat": "sumba",
         "colors": [
           "#f8f1de",
           "#8f3a22",
@@ -300,6 +385,7 @@
       "catalog": {
         "desc": "Atap tongkonan yang menjulang, ukiran pa'ssura' merah, hitam, kuning, dan putih, lumbung alang, sawah bertingkat, dan bambu di atas kertas oker.",
         "category": "Pesona Nusantara",
+        "adat": "toraja",
         "colors": [
           "#dfbe76",
           "#2b1d16",
@@ -335,6 +421,7 @@
       "catalog": {
         "desc": "Siger emas, awan mega mendung, ronce melati, dan rumpun bambu di atas kertas gading, dengan nila dan emas.",
         "category": "Pesona Nusantara",
+        "adat": "sunda",
         "colors": [
           "#fdf5ea",
           "#26304f",
@@ -366,6 +453,7 @@
       "catalog": {
         "desc": "Gorga merah-hitam-putih, atap rumah bolon, ulos berjumbai, dan Danau Toba di atas kertas gading.",
         "category": "Pesona Nusantara",
+        "adat": "batak",
         "colors": [
           "#faf0e4",
           "#1a1412",
@@ -401,6 +489,7 @@
       "catalog": {
         "desc": "Papan ukir hitam berulir putih, oker dan merah, untaian manik warna-warni, pakis dan anggrek hitam di atas kertas jerami rotan.",
         "category": "Pesona Nusantara",
+        "adat": "dayak",
         "colors": [
           "#f4ead6",
           "#221d18",
@@ -432,6 +521,7 @@
       "catalog": {
         "desc": "Candi bentar bata dan batu paras, kain prada merah-emas, bunga jepun, dan janur di atas kertas krem.",
         "category": "Pesona Nusantara",
+        "adat": "bali",
         "colors": [
           "#fdf3e4",
           "#7a1f24",
@@ -463,6 +553,7 @@
       "catalog": {
         "desc": "Ukiran emas rumah limas, songket limar merah-emas, bunga cempaka, dan Sungai Musi di atas pernis merah marun.",
         "category": "Pesona Nusantara",
+        "adat": "palembang",
         "colors": [
           "#3d0a0e",
           "#f6e9cf",
@@ -801,6 +892,7 @@
       "catalog": {
         "desc": "Kembang kelapa warna-warni, lisplang gigi balang, pintu jalusi, dan langkan rumah kebaya hijau giok, dilukis di atas kertas krem.",
         "category": "Pesona Nusantara",
+        "adat": "betawi",
         "colors": [
           "#fcf7e4",
           "#1e3b2c",
@@ -941,6 +1033,7 @@
       "catalog": {
         "desc": "Lumbung beratap jerami, dinding anyaman bambu, songket hitam-merah berbenang emas, sawah bertingkat, dan Rinjani berkabut.",
         "category": "Pesona Nusantara",
+        "adat": "sasak",
         "colors": [
           "#ede6cb",
           "#2a2018",

@@ -4,6 +4,8 @@
 Checks:
   * backend and frontend copies match shared/themes.json exactly
   * every entry has the required fields and allowed values; ids and demo slugs unique
+  * every Pesona Nusantara theme names an adat from the `adat` list (catalog.adat),
+    no other theme does, and every adat has an active theme (its page lists them)
   * every pack that isn't "coming" has theme.json, DESIGN.md, tokens.css and index.js,
     defines every required token, keeps overrides.css under the line cap, and
     references only slot names and asset files that exist
@@ -189,6 +191,32 @@ def check_entries(themes):
             check_pack(t)
 
 
+ADAT_CATEGORY = 'Pesona Nusantara'
+
+
+def check_adat(data):
+    adat = data.get('adat', [])
+    ids = [a.get('id') for a in adat]
+    for a in adat:
+        if not re.fullmatch(r'[a-z]+(-[a-z]+)*', a.get('id') or '') or not a.get('label') or not a.get('region'):
+            err(f'adat {a}: needs a lowercase id, a label and a region')
+    if len(set(ids)) != len(ids):
+        err('adat: duplicate id')
+    used = set()
+    for t in data.get('themes', []):
+        c = t.get('catalog', {})
+        a = c.get('adat')
+        if c.get('category') == ADAT_CATEGORY and a not in ids:
+            err(f'{t.get("id")}: a {ADAT_CATEGORY} theme needs catalog.adat, one of {ids}')
+        if c.get('category') != ADAT_CATEGORY and a:
+            err(f'{t.get("id")}: catalog.adat is only for {ADAT_CATEGORY} themes')
+        if a and t.get('status') == 'active':
+            used.add(a)
+    for i in ids:
+        if i not in used:
+            err(f'adat {i}: no active theme (its page would be empty)')
+
+
 def check_previews(t):
     """The still and the optional loop (frontend/scripts/capture-docker.sh) exist and stay small."""
     tid = t.get('id', '<no id>')
@@ -272,6 +300,7 @@ def main():
     check_copies()
     check_generated()
     check_entries(data.get('themes', []))
+    check_adat(data)
     check_copy()
     if errors:
         print('Theme registry check FAILED:')

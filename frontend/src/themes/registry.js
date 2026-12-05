@@ -22,6 +22,7 @@ function toCard(t) {
     tier: t.tier,
     desc: t.catalog.desc,
     category: t.catalog.category,
+    adat: t.catalog.adat || null,
     colors: t.catalog.colors,
     preview: t.catalog.previewClass,
     previewImage: t.previewImage,
@@ -43,5 +44,14 @@ export const catalogThemes = () => ENTRIES.filter(t => visible(t) || t.status ==
 
 // Display name / swatch for any registered theme, including hidden ones an
 // existing invitation still uses.
+// Adat (Pesona Nusantara themes name theirs, catalog.adat): each has a page,
+// /tema/adat/<id>. Only adat with a theme a couple can open are listed.
+const ADAT = registry.adat || []
+export const getAdat = id => ADAT.find(a => a.id === id) || null
+export const adatList = () => {
+  const themes = catalogThemes().filter(t => t.adat && t.status !== 'coming')
+  return ADAT.map(a => ({ ...a, themes: themes.filter(t => t.adat === a.id) })).filter(a => a.themes.length)
+}
+
 export const themeName = id => BY_ID[id]?.name || id
 export const themeSwatch = id => BY_ID[id]?.catalog.swatch || '#ddd'
