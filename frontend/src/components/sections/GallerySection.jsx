@@ -6,6 +6,7 @@ import ResponsiveImg, { preloadImage } from '../ui/ResponsiveImg.jsx'
 import { photoReveal } from '../../themes/packs/_system/motion.js'
 import { parseStream } from '../../utils/livestream.js'
 import YouTubeThumb from '../ui/YouTubeThumb.jsx'
+import YouTubeEmbed from '../ui/YouTubeEmbed.jsx'
 
 const container = {
   hidden: {},
@@ -147,12 +148,7 @@ function VideoTile({ url, n }) {
   return (
     <div className="live-player gallery-video">
       {playing ? (
-        <iframe
-          src={`https://www.youtube-nocookie.com/embed/${youtubeId}?autoplay=1&rel=0`}
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-          allowFullScreen
-          title={`${t('gallery.video')} ${n}`}
-        />
+        <YouTubeEmbed id={youtubeId} title={`${t('gallery.video')} ${n}`} />
       ) : (
         <button type="button" className="live-play" onClick={() => setPlaying(true)} aria-label={`${t('gallery.play')} ${n}`}>
           <YouTubeThumb id={youtubeId} />
@@ -163,7 +159,8 @@ function VideoTile({ url, n }) {
   )
 }
 
-export default function GallerySection({ photos = [], videos = [] }) {
+// `place`: the videos before the photos (default) or after them (Invitation.gallery_videos_place).
+export default function GallerySection({ photos = [], videos = [], place = 'before' }) {
   const { t } = useCopy()
   // Each photo unveils from its centre while settling from a slight zoom.
   const item = photoReveal(useReducedMotion())
@@ -176,14 +173,15 @@ export default function GallerySection({ photos = [], videos = [] }) {
 
   const links = (videos || []).filter(v => parseStream(v))
   if (!photos?.length && !links.length) return null
+  const videoList = links.length > 0 && (
+    <div className="gallery-videos" data-count={links.length} data-place={place === 'after' ? 'after' : 'before'}>
+      {links.map((url, i) => <VideoTile key={url + i} url={url} n={i + 1} />)}
+    </div>
+  )
   return (
     <section className="gallery-section">
       <SectionTitle>{t('gallery.title')}</SectionTitle>
-      {links.length > 0 && (
-        <div className="gallery-videos" data-count={links.length}>
-          {links.map((url, i) => <VideoTile key={url + i} url={url} n={i + 1} />)}
-        </div>
-      )}
+      {place !== 'after' && videoList}
       {photos?.length > 0 && <motion.div
         className="gallery-grid"
         variants={container}
@@ -216,6 +214,7 @@ export default function GallerySection({ photos = [], videos = [] }) {
           </motion.div>
         ))}
       </motion.div>}
+      {place === 'after' && videoList}
       {photos?.length > 0 && <Lightbox photos={photos} index={index} setIndex={setIndex} returnFocus={opener} />}
     </section>
   )

@@ -719,18 +719,27 @@ function StoriesSection({ inv, reload, notify }) {
 const VIDEOS_MAX = 6
 function VideoLinks({ inv, patchInv, notify }) {
   const saved = inv.gallery_videos || []
+  const savedPlace = inv.gallery_videos_place || 'before'
   const [rows, setRows] = useState(saved.length ? saved : [''])
+  const [place, setPlace] = useState(savedPlace)
   const [busy, setBusy] = useState(false)
   const clean = rows.map(r => r.trim()).filter(Boolean)
   const bad = clean.filter(r => !parseStream(r))
-  const changed = JSON.stringify(clean) !== JSON.stringify(saved)
+  const changed = JSON.stringify(clean) !== JSON.stringify(saved) || place !== savedPlace
+  const move = (i, step) => setRows(rs => {
+    const j = i + step
+    if (j < 0 || j >= rs.length) return rs
+    const next = [...rs]
+    ;[next[i], next[j]] = [next[j], next[i]]
+    return next
+  })
 
   async function save() {
     if (bad.length) { notify('Ada tautan video yang belum benar'); return }
     setBusy(true)
     try {
-      await api.patch(`/my/invitations/${inv.slug}/`, { gallery_videos: clean })
-      patchInv({ gallery_videos: clean })
+      await api.patch(`/my/invitations/${inv.slug}/`, { gallery_videos: clean, gallery_videos_place: place })
+      patchInv({ gallery_videos: clean, gallery_videos_place: place })
       setRows(clean.length ? clean : [''])
       notify(clean.length ? 'Video tersimpan' : 'Video dihapus')
     } catch (e) { notify(errorText(e)) } finally { setBusy(false) }
@@ -739,19 +748,33 @@ function VideoLinks({ inv, patchInv, notify }) {
   return (
     <div className="ed-field ed-videos">
       <label htmlFor="gal-video-0">Video</label>
-      <p className="ed-hint">Tempel tautan YouTube (tampil dengan thumbnail dan bisa diputar di undangan), atau tautan Instagram/TikTok. Maksimal {VIDEOS_MAX}.</p>
+      <p className="ed-hint">Tempel tautan YouTube (tampil dengan thumbnail dan bisa diputar di undangan), atau tautan Instagram/TikTok. Maksimal {VIDEOS_MAX}. Urutan di sini sama dengan urutan di undangan.</p>
       {rows.map((r, i) => {
         const v = r.trim() ? parseStream(r) : null
         return (
           <div className="ed-video-row" key={i}>
             <input id={`gal-video-${i}`} className="ed-input" type="url" inputMode="url" value={r} placeholder="https://youtu.be/…"
               aria-label={`Tautan video ${i + 1}`} onChange={e => setRows(rs => rs.map((x, j) => (j === i ? e.target.value : x)))} />
-            <button type="button" className="ed-video-del" aria-label={`Hapus video ${i + 1}`}
-              onClick={() => setRows(rs => (rs.length > 1 ? rs.filter((_, j) => j !== i) : ['']))}>{Icon.close}</button>
+            <div className="ed-video-tools">
+              {rows.length > 1 && <>
+                <button type="button" className="ed-video-del" disabled={i === 0} aria-label={`Naikkan video ${i + 1}`} onClick={() => move(i, -1)}>↑</button>
+                <button type="button" className="ed-video-del" disabled={i === rows.length - 1} aria-label={`Turunkan video ${i + 1}`} onClick={() => move(i, 1)}>↓</button>
+              </>}
+              <button type="button" className="ed-video-del" aria-label={`Hapus video ${i + 1}`}
+                onClick={() => setRows(rs => (rs.length > 1 ? rs.filter((_, j) => j !== i) : ['']))}>{Icon.close}</button>
+            </div>
             {r.trim() && <p className={`ed-hint ${v ? '' : 'ed-hint-bad'}`}>{!v ? 'Tautan belum benar' : v.youtubeId ? 'YouTube: tampil dengan thumbnail' : `${v.platform || 'Tautan'}: dibuka di tab baru`}</p>}
           </div>
         )
       })}
+      {clean.length > 0 && inv.photos.length > 0 && (
+        <div className="ed-video-place" role="radiogroup" aria-label="Letak video di galeri">
+          <span>Letak video:</span>
+          {[['before', 'Di atas foto'], ['after', 'Di bawah foto']].map(([val, label]) => (
+            <label key={val}><input type="radio" name="gal-video-place" value={val} checked={place === val} onChange={() => setPlace(val)} /> {label}</label>
+          ))}
+        </div>
+      )}
       <div className="ed-video-actions">
         {rows.length < VIDEOS_MAX && <button type="button" className="dg-btn dg-btn-line dg-btn-sm" onClick={() => setRows(rs => [...rs, ''])}>+ Tambah video</button>}
         {changed && <button type="button" className="dg-btn dg-btn-ink dg-btn-sm" disabled={busy || bad.length > 0} onClick={save}>{busy ? 'Menyimpan…' : 'Simpan video'}</button>}

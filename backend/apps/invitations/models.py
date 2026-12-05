@@ -127,6 +127,9 @@ class Invitation(models.Model):
     livestream_url = models.URLField(blank=True)  # YouTube/Instagram/Zoom link for remote guests
     # video links shown in the gallery with the photos (validate_gallery_videos)
     gallery_videos = models.JSONField(default=list, blank=True, validators=[validate_gallery_videos])
+    # whether those videos come before the photos or after them
+    VIDEOS_PLACES = [('before', 'Di atas foto'), ('after', 'Di bawah foto')]
+    gallery_videos_place = models.CharField(max_length=6, choices=VIDEOS_PLACES, default='before')
     wishlist_url = models.URLField(blank=True)  # gift registry / wishlist link
     # "Saya sudah kirim hadiah" form under the gift cards (gifts.py).
     gift_confirm = models.BooleanField(default=True)

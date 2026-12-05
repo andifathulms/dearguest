@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import YouTubeThumb from '../ui/YouTubeThumb.jsx'
+import YouTubeEmbed from '../ui/YouTubeEmbed.jsx'
 import { motion } from 'framer-motion'
 import SectionTitle from './SectionTitle.jsx'
 import { useCopy } from '../../copy/CopyContext.jsx'
@@ -46,12 +47,7 @@ export default function LiveStreamSection({ url, event }) {
       {youtubeId && (
         <div className="live-player">
           {playing ? (
-            <iframe
-              src={`https://www.youtube-nocookie.com/embed/${youtubeId}?autoplay=1&rel=0`}
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-              allowFullScreen
-              title={t('livestream.title')}
-            />
+            <YouTubeEmbed id={youtubeId} title={t('livestream.title')} />
           ) : (
             <button type="button" className="live-play" onClick={() => setPlaying(true)}>
               <YouTubeThumb id={youtubeId} />

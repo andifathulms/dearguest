@@ -1,5 +1,6 @@
 import { useRef, useState, useEffect } from 'react'
 import { useCopy } from '../../copy/CopyContext.jsx'
+import { MEDIA_EVENT } from '../../utils/mediaFocus.js'
 
 function MusicNoteIcon() {
   return (
@@ -21,36 +22,74 @@ function MutedIcon() {
   )
 }
 
+// The music starts muted (autoplay rules) and is heard once the guest opens the
+// invitation; the button mutes and unmutes it. It also stops for other sound: it pauses
+// while the tab is hidden (the phone locked, another app or tab in front) and while a
+// video on the page plays (utils/mediaFocus.js), and picks up where it was after.
 export default function MusicPlayer({ musicUrl }) {
   const { t } = useCopy()
   const audioRef = useRef(null)
   const [unmuted, setUnmuted] = useState(false)
+  const on = useRef(false)              // the guest wants to hear it (mirrors `unmuted`)
+  const videos = useRef(new Set())      // players that are playing right now
+
+  // Pause for a hidden tab or a playing video; otherwise play, muted or not as chosen.
+  function sync() {
+    const el = audioRef.current
+    if (!el) return
+    if (document.hidden || videos.current.size > 0) {
+      el.pause()
+      return
+    }
+    el.muted = !on.current
+    el.play().catch(() => {
+      // a browser that won't resume sound without a tap: show the music as off
+      if (!on.current) return
+      on.current = false
+      setUnmuted(false)
+      el.muted = true
+      el.play().catch(() => {})
+    })
+  }
 
   useEffect(() => {
     if (audioRef.current) {
       audioRef.current.muted = true
-      audioRef.current.play().catch(() => {})
+      if (!document.hidden) audioRef.current.play().catch(() => {})
     }
   }, [musicUrl])
 
-  // Start playing (unmuted) when the guest opens the invitation via the cover gate.
   useEffect(() => {
+    // Start playing (unmuted) when the guest opens the invitation via the cover gate.
     function handleOpen() {
-      const el = audioRef.current
-      if (!el) return
-      el.muted = false
-      el.play().catch(() => {})
+      if (!audioRef.current) return
+      on.current = true
       setUnmuted(true)
+      sync()
+    }
+    function handleMedia(e) {
+      const { id, playing } = e.detail || {}
+      if (playing) videos.current.add(id)
+      else videos.current.delete(id)
+      sync()
     }
     window.addEventListener('invitation:open', handleOpen)
-    return () => window.removeEventListener('invitation:open', handleOpen)
-  }, [])
+    window.addEventListener(MEDIA_EVENT, handleMedia)
+    document.addEventListener('visibilitychange', sync)
+    return () => {
+      window.removeEventListener('invitation:open', handleOpen)
+      window.removeEventListener(MEDIA_EVENT, handleMedia)
+      document.removeEventListener('visibilitychange', sync)
+    }
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   function toggle() {
     if (!audioRef.current) return
-    audioRef.current.muted = unmuted
-    if (!unmuted) audioRef.current.play().catch(() => {})
-    setUnmuted(u => !u)
+    on.current = !unmuted
+    // turning it on is a clear wish to hear it, even with a video still open
+    if (on.current) videos.current.clear()
+    setUnmuted(on.current)
+    sync()
   }
 
   if (!musicUrl) return null

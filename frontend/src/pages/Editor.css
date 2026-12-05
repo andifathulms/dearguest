@@ -546,5 +546,9 @@
 .ed-video-row .ed-hint { grid-column: 1 / -1; margin: 0; }
 .ed-video-del { width: 36px; height: 36px; display: grid; place-items: center; border: 1px solid var(--dg-line); border-radius: 50%; background: none; cursor: pointer; color: var(--dg-ink-soft); }
 .ed-video-del svg { width: 14px; height: 14px; }
+.ed-video-del:disabled { opacity: 0.3; cursor: default; }
+.ed-video-tools { display: flex; gap: 4px; }
+.ed-video-place { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin-top: 12px; font-size: 0.92rem; color: var(--dg-ink-soft); }
+.ed-video-place label { display: inline-flex; align-items: center; gap: 6px; color: var(--dg-ink); cursor: pointer; }
 .ed-hint-bad { color: var(--dg-bad); }
 .ed-video-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }

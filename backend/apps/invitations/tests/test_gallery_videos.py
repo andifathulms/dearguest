@@ -31,3 +31,12 @@ class GalleryVideoTests(APITestBase):
                 res = self.client.patch(self.url, {'gallery_videos': bad}, format='json')
                 self.assertEqual(res.status_code, 400, res.data)
         self.assertEqual(Invitation.objects.get(pk=self.inv.pk).gallery_videos, [])
+
+    def test_place_before_by_default_and_only_known_values(self):
+        res = self.client.get(f'/api/invitations/{self.inv.slug}/')
+        self.assertEqual(res.data['gallery_videos_place'], 'before')
+        res = self.client.patch(self.url, {'gallery_videos_place': 'after'}, format='json')
+        self.assertEqual(res.status_code, 200, res.data)
+        self.assertEqual(self.client.get(f'/api/invitations/{self.inv.slug}/').data['gallery_videos_place'], 'after')
+        res = self.client.patch(self.url, {'gallery_videos_place': 'middle'}, format='json')
+        self.assertEqual(res.status_code, 400, res.data)
