@@ -1372,10 +1372,12 @@ PACKS = {
         'texture_tint': (247, 244, 234),   # the paintings' ivory
         # Opening art, the repaint (prompts/openings/to-do/PROMPT-JASMINE-OPENING.md): two curtains of
         # strands whose leaves meet across the top (cut at the seam there), a woven jasmine clasp with a
-        # deep-green centre. The scatter hasn't come (twice a wreath came instead: monogram-wreath-v2/v3).
+        # deep-green centre; nine loose pieces (blossoms, buds, leaves, a gold-thread sprig), painted in a
+        # new chat after two attempts came back as a wreath (monogram-wreath-v2/v3).
         'opening': {
             'curtain': ('opening-curtain.jpg', (42, 72, 186), (26, 64), 2, (0.40, 0.60)),
             'seal': ('opening-seal.jpg', (40, 72, 181), 512, (26, 64), 2),
+            'scatter': ('scatter-sheet.jpg', (43, 75, 188), 256, (26, 64), 2),
         },
     },
     'peranakan': {
@@ -1599,9 +1601,11 @@ PACKS = {
             ('attire-bride', 'attire-bride.jpg', (40, 74, 183), 640, (26, 64), 2, False),
             ('attire-groom', 'attire-groom.jpg', (36, 69, 177), 640, (26, 64), 2, False),
         ],
-        # scene art: the riverside at night, the hanging cloths and lamps; the mid-page scene
-        # (scene-interlude, C1) isn't painted yet
+        # scene art: a misty river at dawn between two high-roofed houses, market boats with fruit
+        # (scene-interlude-raw.jpg came with cream margins top and bottom: cropped); the riverside
+        # at night, the hanging cloths and lamps
         'scenes': [
+            ('scene-interlude', 'scene-interlude.jpg', 1080, (0.03, 0.03, 0.03, 0.03)),
             ('closing-scene', 'closing-scene.jpg', 1080, (0.04, 0.03, 0.04, 0.03)),
         ],
         # a tanggui hat with melati / a market boat with fruit / a gift in sasirangan / a sealed envelope
@@ -1612,10 +1616,12 @@ PACKS = {
         'texture_tint': (239, 229, 206),   # the paintings' cream paper
         # Opening (prompts/openings/to-do/PROMPT-BANJAR-OPENING.md): the carved doors of a Bubungan
         # Tinggi with melati strands, the gap at ~49-52 %; a gold kembang-goyang medallion with a
-        # deep red centre. The scatter sheet (O6) isn't painted yet.
+        # deep red centre; nine loose pieces (melati, a kembang goyang pin, sasirangan cloths, a
+        # nipah frond, a gold petal).
         'opening': {
             'curtain': ('opening-curtain.jpg', (51, 76, 201), (26, 64), 2, (0.40, 0.60)),
             'seal': ('opening-seal.jpg', (38, 71, 185), 512, (26, 64), 2),
+            'scatter': ('scatter-sheet.jpg', (43, 76, 188), 256, (26, 64), 2),
         },
     },
     'jogja': {
