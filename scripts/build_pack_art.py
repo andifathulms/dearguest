@@ -1334,6 +1334,68 @@ PACKS = {
             'scatter': ('scatter-sheet.jpg', (40, 74, 178), 256, (26, 64), 2),
         },
     },
+    'minahasa': {
+        # Bentenan Merah (prompts/assets/PROMPT-MINAHASA-ASSETS.md): a Minahasa wedding in the North Sulawesi
+        # highlands: kain bentenan (hexagon nets, star-flower lattices, stripes, stepped zigzags) in deep red,
+        # ochre and black, cloves, cempaka and ylang, the Woloan house on posts with its two stairs, Lake
+        # Tondano in mist and a far volcano, on pale mist-ivory paper. Cut-outs on cobalt (~#2849B6
+        # delivered); no blue in the art -> despill.
+        # Fixed from the deliveries (design/packs/minahasa/fix-masters.py; originals as -raw.jpg): the clasp
+        # came over a paler cobalt ground band across its lower fifth (set to the key); the groom's attire came
+        # as a white-banded sticker (the key grown over the band); the sprites came as stickers, so their six
+        # kinds are laid out from the clean scatter sheet. parallax-front-raw.jpg reached ~38 % in from each
+        # side: its halves slide out by 20 %. No props sheet (C3) and no texture were delivered: the page has
+        # no props yet, and the texture is generated.
+        'figures': [('', 'figures.jpg', (44, 78, 183), 900), ('-hijab', 'figures-hijab.jpg', (45, 79, 179), 900)],
+        'despill': True,
+        'edge_fill': True,
+        'opaque': [
+            ('cover-bg', 'cover-bg-portrait.jpg', 1080, ('avif', 'webp', 'jpg')),
+            ('cover-bg-desktop', 'cover-bg-desktop.jpg', 1920, ('avif', 'webp', 'jpg')),
+        ],
+        # hero.jpg: the bentenan band with its zigzag edge and the clove sprays ~0-30 %; cempaka, ylang and
+        # cloves before the misty lake from ~69 %.
+        'bands': [
+            ('hero-top', 'hero.jpg', 0.0, 0.33, 'bottom', 0.12, 1080),
+            ('hero-bottom', 'hero.jpg', 0.66, 1.0, 'top', 0.22, 1080),
+        ],
+        'keyed': [
+            # the bentenan oval with cempaka at the top and cloves at the foot; opening ~x 20-80 %, y 17-83 %
+            ('photo-ring', 'photo-ring.jpg', (41, 75, 180), 880, (26, 64), 2, False),
+            ('corner-tl', 'corner-tl.jpg', (40, 73, 185), 720, (26, 64), 2, False, (0.05, 0.05, 1, 1)),
+            # depth: the far volcano, the lakeside village and the water from ~69 %; near cloves and cempaka
+            ('parallax-back', 'parallax-back.jpg', (39, 71, 180), 1080, (26, 64), 2, False, (0, 0.66, 1, 1)),
+            ('parallax-front', 'parallax-front.jpg', (40, 74, 182), 1080, (26, 64), 2, False),
+            # section art: a hanging length of bentenan with cempaka, ylang and cloves from the left; a woven
+            # band with flowers (~40-62 % high); the bentenan wreath; a bentenan L
+            ('section-edge', 'section-edge.jpg', (41, 75, 182), 720, (26, 64), 2, False, (0, 0, 0.64, 0.9)),
+            ('section-garland', 'section-garland.jpg', (40, 71, 180), 1200, (26, 64), 2, False, (0, 0.37, 1, 0.65)),
+            ('monogram-wreath', 'monogram-wreath.jpg', (39, 73, 180), 640, (26, 64), 2, False),
+            ('card-corner', 'card-corner.jpg', (39, 71, 178), 360, (26, 64), 2, False, (0.02, 0.02, 0.54, 0.56)),
+            # attire as objects: the bride's white lace kebaya and gown, a gold crown of flowers, pearls and a
+            # red cloth on a low stand; the groom's black jacket with gold embroidery, a bentenan sash and a
+            # twisted red-and-black headband on the same stand (no weapon)
+            ('attire-bride', 'attire-bride.jpg', (37, 72, 173), 640, (26, 64), 2, False),
+            ('attire-groom', 'attire-groom.jpg', (40, 74, 181), 640, (26, 64), 2, False),
+        ],
+        # scene art: the Woloan house by the lake under the volcano in morning mist; the cover at night, the
+        # house lit and lamps by the water
+        'scenes': [
+            ('scene-interlude', 'scene-interlude.jpg', 1080, (0.02, 0.02, 0.02, 0.02)),
+            ('closing-scene', 'closing-scene.jpg', 1080, (0.02, 0.02, 0.02, 0.02)),
+        ],
+        # a cempaka, a petal, ylang / cloves, a leaf, a bentenan square
+        'sprites': ('petals-sheet.jpg', (39, 69, 179), 'petal', 96, (26, 64), (2, 2, 2, 2, 2, 2), False),
+        'texture_synth': {'size': 512, 'rgb': (233, 229, 218), 'grain': 1.1, 'weave': 0, 'mottle': 0.5},
+        # Opening (prompts/openings/PROMPT-MINAHASA-OPENING.md): the house's double door of carved wood with
+        # bentenan panels and rattan, the gap ~46-54 % (doors); a wooden bowl clasp ringed with bentenan, a dark
+        # centre; nine pieces.
+        'opening': {
+            'curtain': ('opening-curtain.jpg', (41, 66, 182), (26, 64), 2, (0.40, 0.60)),
+            'seal': ('opening-seal.jpg', (39, 74, 189), 512, (26, 64), 2),
+            'scatter': ('scatter-sheet.jpg', (40, 72, 181), 256, (26, 64), 2),
+        },
+    },
     'washi': {
         # Pinus Washi (prompts/assets/PROMPT-WASHI-ASSETS.md): Japanese-inspired minimalism on handmade washi: one
         # pine branch in warm sumi ink, blush plum blossoms, a gold-leaf fleck, a far ink-wash mountain, a plain
