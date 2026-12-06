@@ -1,0 +1,129 @@
+/* Edelweiss — Edelweis Abadi: what tokens can't express (cap: 150 lines). See DESIGN.md.
+   Relief (pressed cantigi-crimson titles, silver-white panels, shadowed cut-outs) comes from "relief": true. */
+
+/* The page is the paintings' silver-white paper. */
+.pk-root[data-pack='edelweiss'] {
+  background: var(--dg-bg) url('./assets/texture.webp') repeat;
+  background-size: 256px 256px;
+  font-feature-settings: 'kern', 'liga';
+}
+
+/* Names and section titles in script, in the ridges' deep slate; labels in spaced cantigi-crimson capitals. */
+.pk-root[data-pack='edelweiss'] :is(.cover-names, .hero-names, .section-title) {
+  font-family: var(--dg-font-script);
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--dg-ink);
+}
+.pk-root[data-pack='edelweiss'] .section-title { font-size: clamp(2.1rem, 9vw, 3.2rem); line-height: 1.2; }   /* WindSong runs wide */
+.pk-root[data-pack='edelweiss'] :is(.cover-amp, .hero-ampersand) { font-family: var(--dg-font-display); color: var(--dg-accent); }
+.pk-root[data-pack='edelweiss'] :is(.cover-label, .hero-label, .cover-guest-to, .countdown-label, .event-date, .story-date) {
+  font-family: var(--dg-font-label);
+  font-weight: 700;
+  color: var(--dg-accent);
+}
+
+/* Cover: the phone painting put the ridges high (~22-27 %, dark slate) and the sea of clouds below
+   them to ~40 %; the slope climbs in from the left from ~50 %. The block sits on the pale clouds
+   and the calm sky (~30-64 %), compact, a little below the middle. */
+.pk-root[data-pack='edelweiss'] .pk-cover--painted { place-items: center; }
+.pk-root[data-pack='edelweiss'] .pk-cover--painted .pk-cover-content { width: min(88vw, 26rem); gap: 0.15rem; padding-block: 0 2vh; }
+.pk-root[data-pack='edelweiss'] .pk-cover :is(.cover-label, .cover-guest-to) { letter-spacing: 0.16em; }
+.pk-root[data-pack='edelweiss'] .pk-cover .pk-open-btn { white-space: nowrap; }
+.pk-root[data-pack='edelweiss'] .pk-cover--painted .cover-names { font-size: clamp(2.9rem, 13vw, 5.4rem); line-height: 0.98; margin: 0 0 0.35rem; }
+.pk-root[data-pack='edelweiss'] .pk-cover .pk-monogram { display: none; }
+/* A soft dawn mist behind the text, so it reads over the slate ridges and the slope wherever the
+   screen's crop puts them (the paper's colour, fading out). */
+.pk-root[data-pack='edelweiss'] .pk-cover--painted .pk-cover-content,
+.pk-root[data-pack='edelweiss'] .pk-hero--framed .hero-content {
+  background: radial-gradient(ellipse 62% 56% at 50% 52%, rgba(240, 241, 235, 0.82), rgba(240, 241, 235, 0.5) 55%, rgba(240, 241, 235, 0) 78%);
+  padding-inline: 1.5rem;
+}
+@media (min-aspect-ratio: 1/1) {   /* desktop: the calm sky sits above the cloud sea (~10-40 %) */
+  .pk-root[data-pack='edelweiss'] .pk-cover--painted .pk-cover-content { padding-block: 2rem 16vh; gap: 0.3rem; }
+}
+.pk-root[data-pack='edelweiss'] .cover-guest { margin-top: 0.15rem; }
+.pk-root[data-pack='edelweiss'] .cover-guest-name { font-family: var(--dg-font-display); font-size: clamp(1.25rem, 5.2vw, 1.6rem); color: var(--dg-ink); }
+.pk-root[data-pack='edelweiss'] .pk-cover .pk-open-btn { margin-top: 0.4rem; }
+
+/* Cantigi-crimson pill buttons with silver-white lettering. */
+.pk-root[data-pack='edelweiss'] :is(.pk-open-btn, .rsvp-submit, .wa-share-btn) {
+  border: 0;
+  background: linear-gradient(180deg, #a24a54, #8e3a44);
+  color: #fafaf7;
+  font-family: var(--dg-font-label);
+  font-weight: 700;
+  box-shadow: var(--dg-shadow-float);
+}
+.pk-root[data-pack='edelweiss'] :is(.pk-open-btn, .rsvp-submit, .wa-share-btn):hover { background: #7a2f39; color: #fafaf7; }
+.pk-root[data-pack='edelweiss'] :is(.bank-copy-btn, .map-load, .rsvp-toggle-btn) { border-color: var(--dg-line-strong); color: var(--dg-ink); }
+.pk-root[data-pack='edelweiss'] .rsvp-toggle-btn.active { background: var(--dg-accent); border-color: var(--dg-accent); color: #fafaf7; }
+
+/* Photo frames: ovals inside the silver ring (photo-ring.webp, 880 x 1376; the edelweiss on its
+   rock was moved below the oval, see the recipe). The oval's inside runs x 14–86 %, y 8–71 %, so a
+   0.73 photo sits at x 16–84 %, y 10–69 % and the ring extends past it by 16.7 % (top), 52 %
+   (bottom: the rock) and 23.5 % (sides); --w is the photo width. */
+.pk-root[data-pack='edelweiss'] .pk-photo-frame {
+  --w: min(40vw, 176px);
+  width: var(--w);
+  aspect-ratio: 0.73;
+  margin: calc(var(--w) * 0.3) auto calc(var(--w) * 0.8);
+}
+.pk-root[data-pack='edelweiss'] .pk-photo-frame .profile-photo { border-radius: 50%; }
+.pk-root[data-pack='edelweiss'] .pk-photo-ring { inset: -16.7% -23.5% -52% -23.5%; }
+.pk-root[data-pack='edelweiss'] .pk-photo-ring img { width: 100%; height: 100%; }
+
+/* Hero. Phones: content between the bands (the dawn clouds end ~0.34 W below the top; the rocks
+   and shrubs rise ~0.55 W above the bottom, the far cloud sea ~0.25 W more). */
+.pk-root[data-pack='edelweiss'] .pk-hero--framed { padding-block: 3rem 17rem; }   /* desktop: clear of the slope */
+.pk-root[data-pack='edelweiss'] .hero-names { margin-bottom: 0.3rem; }
+@media (max-aspect-ratio: 1/1) {
+  .pk-root[data-pack='edelweiss'] .pk-hero--framed[data-bands] { padding-block: 40vw 80vw; }
+}
+/* Depth, phones only: the far sea of clouds (parallax-back) stands behind the bottom band, its tops
+   ~0.25 W above it, rising as the band sinks (depth -0.1); the near edelweiss and cantigi
+   (parallax-front, slid out to the edges in the master) are fitted to the width. Wide screens show
+   the desktop painting. */
+.pk-root[data-pack='edelweiss'] .pk-hero .pk-parallax-back { inset: auto 0 12vw; opacity: 0.85; }
+.pk-root[data-pack='edelweiss'] .pk-hero .pk-parallax-back img { height: auto; }
+.pk-root[data-pack='edelweiss'] .pk-hero .pk-parallax-front { inset: 0 -4vw; }
+.pk-root[data-pack='edelweiss'] .pk-hero .pk-parallax-front img { object-fit: contain; object-position: 50% 0; }
+@media (min-aspect-ratio: 1/1) {
+  .pk-root[data-pack='edelweiss'] .pk-hero :is(.pk-parallax-back, .pk-parallax-front) { display: none; }
+}
+.pk-root[data-pack='edelweiss'] .pk-hero--framed .hero-content { gap: 0.5rem; }
+.pk-root[data-pack='edelweiss'] .pk-hero-portrait { --w: min(34vw, 160px); }
+.pk-root[data-pack='edelweiss'] :is(.hero-ornament, .pk-hero--framed .hero-scroll-cue) { display: none; }
+.pk-root[data-pack='edelweiss'] .hero-bismillah { font-size: 1.2rem; color: var(--dg-accent); }
+
+/* Greeting, verse and closing in Nunito Sans italic. */
+.pk-root[data-pack='edelweiss'] :is(.greeting-text, .pk-closing p, .scripture-text) {
+  font-family: var(--dg-font-body);
+  font-style: italic;
+  font-size: calc(0.96rem + 0.25vw);  /* rem-led, so Ukuran teks scales it */
+  line-height: 1.65;
+  color: var(--dg-ink);
+}
+
+/* Cards: silver-white panels with a crimson hairline. */
+.pk-root[data-pack='edelweiss'] :is(.event-card, .bank-card, .wish-card, .rsvp-success) {
+  background: var(--dg-surface);
+  border: 1px solid var(--dg-line);
+  border-radius: var(--dg-radius-card);
+  box-shadow: var(--dg-shadow-card);
+}
+.pk-root[data-pack='edelweiss'] :is(.event-type, .profile-name, .map-event-label) {
+  font-family: var(--dg-font-script);
+  font-weight: 400;
+  font-size: clamp(2.4rem, 10.5vw, 3.1rem);
+  color: var(--dg-ink);
+}
+.pk-root[data-pack='edelweiss'] .countdown-unit { border: 1px solid var(--dg-line-strong); border-radius: var(--dg-radius-card); background: var(--dg-surface); }
+.pk-root[data-pack='edelweiss'] .countdown-value { font-family: var(--dg-font-display); color: var(--dg-ink); }
+.pk-root[data-pack='edelweiss'] :is(.rsvp-input, .rsvp-textarea) { background: rgba(250, 250, 247, 0.9); border-color: var(--dg-line-strong); color: var(--dg-ink); }
+.pk-root[data-pack='edelweiss'] :is(.rsvp-input, .rsvp-textarea)::placeholder { color: var(--dg-ink-faint); }
+
+/* Closing: the cover's slope at night above the moonlit clouds, lanterns among the rocks
+   (closing-scene); the page deepens into the night's slate and the words turn silver-white. */
+.pk-root[data-pack='edelweiss'] { --pk-closing-bg: #1f2833; }
+.pk-root[data-pack='edelweiss'] .pk-closing[data-scene] { --dg-ink: #f2f2ec; --dg-ink-muted: #d3d7dc; --dg-accent: #e3b8bd; color: var(--dg-ink); }

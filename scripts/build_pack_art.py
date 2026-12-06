@@ -1217,6 +1217,65 @@ PACKS = {
             'scatter': ('scatter-sheet.jpg', (40, 73, 180), 256, (26, 64), 2),
         },
     },
+    'edelweiss': {
+        # Edelweis Abadi (prompts/assets/PROMPT-EDELWEISS-ASSETS.md): Javanese edelweiss growing wild on a high
+        # slope at dawn, cantigi with crimson young leaves, mountain grasses and lichen-grey rocks above a sea of
+        # clouds, the far ridges in slate haze, on silver-white paper. Never picked: no bouquet, vase or cut
+        # wreath. Cut-outs on cobalt (~#2848B6 delivered); the keyed pieces have no blue (the slate ridges are
+        # only in the opaque paintings) -> despill, with edge_fill for the grass awns and felted leaves.
+        # Fixed from the deliveries (the -raw.jpg files): the sprites came as white-banded stickers; their six
+        # kinds are taken from the clean scatter sheet instead (design/packs/edelweiss/petals-from-scatter.py).
+        # photo-ring-raw.jpg grew its edelweiss on a rock inside the oval, over the photo: ring-foot.py moves it
+        # below the oval and redraws the line it hid. parallax-front-raw.jpg reached ~42 % in from the left and
+        # from 62 % on the right: its halves slide out by 27 % and 22 %. scene-interlude-raw.jpg came with pale
+        # margins top and bottom (cropped). The phone cover put the ridges and the cloud sea high (to ~40 %),
+        # not low as asked: the text sits on the pale clouds and the sky below them.
+        'figures': [('', 'figures.jpg', (39, 73, 181), 900), ('-hijab', 'figures-hijab.jpg', (42, 75, 180), 900)],
+        'despill': True,
+        'edge_fill': True,
+        'opaque': [
+            ('cover-bg', 'cover-bg-portrait.jpg', 1080, ('avif', 'webp', 'jpg')),
+            ('cover-bg-desktop', 'cover-bg-desktop.jpg', 1920, ('avif', 'webp', 'jpg')),
+        ],
+        # hero.jpg: the band of dawn clouds ~0-19 %; rocks, cantigi and edelweiss from ~69 %.
+        'bands': [
+            ('hero-top', 'hero.jpg', 0.0, 0.24, 'bottom', 0.2, 1080),
+            ('hero-bottom', 'hero.jpg', 0.66, 1.0, 'top', 0.22, 1080),
+        ],
+        'keyed': [
+            # the silver oval with cantigi and grasses, the edelweiss on its rock below; the oval's inside
+            # ~x 14-86 %, y 8-71 % of the moved canvas
+            ('photo-ring', 'photo-ring.jpg', (40, 75, 181), 880, (26, 64), 2, False),
+            ('corner-tl', 'corner-tl.jpg', (39, 73, 181), 720, (26, 64), 2, False, (0.02, 0.02, 1, 1)),
+            # depth: the far cloud sea and ridges from ~62 %; near edelweiss and cantigi at both edges
+            ('parallax-back', 'parallax-back.jpg', (36, 69, 176), 1080, (26, 64), 2, False, (0, 0.6, 1, 1)),
+            ('parallax-front', 'parallax-front.jpg', (35, 71, 185), 1080, (26, 64), 2, False),
+            # section art: an edelweiss shrub from a rock at the left (~0-91 % wide), a ledge with edelweiss and
+            # cantigi (~33-66 % high), the silver wreath with edelweiss on its rock, a rock-and-grass L
+            ('section-edge', 'section-edge.jpg', (40, 72, 182), 720, (26, 64), 2, False, (0, 0.03, 0.93, 0.99)),
+            ('section-garland', 'section-garland.jpg', (40, 73, 181), 1200, (26, 64), 2, False, (0, 0.31, 1, 0.68)),
+            ('monogram-wreath', 'monogram-wreath.jpg', (40, 74, 183), 640, (26, 64), 2, False),
+            ('card-corner', 'card-corner.jpg', (38, 71, 177), 360, (26, 64), 2, False, (0.07, 0.08, 0.81, 0.72)),
+        ],
+        # scene art: the sea of clouds from the crest at sunrise; the cover's slope at night, lanterns and stars
+        'scenes': [
+            ('scene-interlude', 'scene-interlude.jpg', 1080, (0.02, 0.02, 0.02, 0.02)),
+            ('closing-scene', 'closing-scene.jpg', 1080, (0.02, 0.02, 0.02, 0.02)),
+        ],
+        # a compass / edelweiss on a rock with two rings / a gift in cloth with a grass sprig / a sealed envelope
+        'props': ('props-sheet.jpg', (38, 71, 181), 360, (26, 64), 2, ('prop-1', 'prop-2', 'prop-3', 'prop-4')),
+        # a felted puff, a cantigi leaf, a grass head / a curled leaf, a dark leaf, a small fluff
+        'sprites': ('petals-sheet.jpg', (39, 73, 182), 'petal', 96, (26, 64), (2, 2, 2, 2, 2, 2), False),
+        'texture': ('texture.jpg', 512, 70),
+        'texture_tint': (240, 241, 235),   # the paintings' silver-white paper
+        # Opening (prompts/openings/PROMPT-EDELWEISS-OPENING.md): two rock faces with edelweiss and cantigi, the
+        # path between them ~43-55 % (a gate); a lichen-stone clasp with a slate centre; nine pieces.
+        'opening': {
+            'curtain': ('opening-curtain.jpg', (42, 75, 185), (26, 64), 2, (0.40, 0.60)),
+            'seal': ('opening-seal.jpg', (38, 72, 181), 512, (26, 64), 2),
+            'scatter': ('scatter-sheet.jpg', (39, 73, 182), 256, (26, 64), 2),
+        },
+    },
     'washi': {
         # Pinus Washi (prompts/assets/PROMPT-WASHI-ASSETS.md): Japanese-inspired minimalism on handmade washi: one
         # pine branch in warm sumi ink, blush plum blossoms, a gold-leaf fleck, a far ink-wash mountain, a plain

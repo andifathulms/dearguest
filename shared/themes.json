@@ -1028,6 +1028,41 @@
       }
     },
     {
+      "id": "edelweiss",
+      "name": "Edelweis Abadi",
+      "collection": "signature",
+      "kind": "pack",
+      "status": "active",
+      "tier": "premium",
+      "previewImage": "/theme-previews/edelweiss.webp",
+      "previewVideo": {
+        "webm": "/theme-previews/edelweiss.webm",
+        "mp4": "/theme-previews/edelweiss.mp4"
+      },
+      "demoSlug": "demo-edelweis-abadi",
+      "demoTemporary": true,
+      "catalog": {
+        "desc": "Lereng gunung di waktu fajar di atas lautan awan, dengan edelweis yang tumbuh liar di antara batu, cantigi berpucuk merah, dan rumput gunung di atas kertas putih keperakan.",
+        "category": "Taman & Bunga",
+        "colors": [
+          "#f0f1eb",
+          "#8e3a44",
+          "#7a8c94"
+        ],
+        "previewClass": null,
+        "swatch": "linear-gradient(135deg,#f0f1eb,#e7dde0 40%,#9aa8b2 65%,#8e3a44 85%,#f0f1eb)",
+        "card": {
+          "bg": "#f0f1eb",
+          "fg": "#333d47",
+          "accent": "#8e3a44"
+        },
+        "badge": null
+      },
+      "pack": {
+        "dir": "edelweiss"
+      }
+    },
+    {
       "id": "fern",
       "name": "Pakis Hutan",
       "collection": "signature",
