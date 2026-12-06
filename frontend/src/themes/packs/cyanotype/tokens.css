@@ -1,0 +1,75 @@
+/* Cyanotype — Cetak Biru: tokens (see DESIGN.md). Every token in docs/theme-packs.md §2.
+   The page is the paintings' cream cotton rag paper (#F2ECE0), so art and paper meet without a seam; the ink is
+   the deepest Prussian blue of a fully exposed print, the accent the full Prussian of the brushed prints, focus
+   the same blue. A two-colour theme: blue and cream, no pink, no gold. The closing turns the page round. */
+.pk-root[data-pack='cyanotype'] {
+  /* the opening's initials, on the tag's bare cream centre: Prussian blue */
+  --pk-veil-ink: #1f3d60;
+
+  /* colour */
+  --dg-bg: #f2ece0;
+  --dg-bg-alt: rgba(38, 72, 108, 0.04);
+  --dg-surface: rgba(250, 247, 240, 0.86);
+  --dg-surface-raised: #faf7f0;
+  --dg-ink: #183049;
+  --dg-ink-muted: #3e5670;
+  --dg-ink-faint: #75849a;
+  --dg-accent: #2b5179;
+  --dg-on-accent: #faf7f0;
+  --dg-line: rgba(43, 81, 121, 0.2);
+  --dg-line-strong: rgba(43, 81, 121, 0.42);
+  --dg-scrim: linear-gradient(180deg, rgba(242, 236, 224, 0) 0%, rgba(242, 236, 224, 0) 40%, rgba(242, 236, 224, 0.55) 75%, rgba(242, 236, 224, 0.9) 100%);
+  --dg-focus: #2b5179;
+
+  /* type */
+  --dg-font-display: 'DG Cyanotype Display', 'Fanwood Text', Georgia, serif;
+  --dg-font-body: 'DG Cyanotype Body', 'Source Sans 3', 'Helvetica Neue', Arial, sans-serif;
+  --dg-font-label: 'DG Cyanotype Body', 'Source Sans 3', 'Helvetica Neue', Arial, sans-serif;
+  --dg-font-script: 'DG Cyanotype Script', 'Estonia', cursive;
+  --dg-fs-names: clamp(3.6rem, 16vw, 6rem);
+  --dg-fs-title: clamp(1.7rem, 6.6vw, 2.4rem);
+  --dg-fs-subtitle: 1.4rem;
+  --dg-fs-body: 1rem;
+  --dg-fs-small: 0.9rem;
+  --dg-fs-label: 0.7rem;
+  --dg-lh-tight: 1.08;
+  --dg-lh-body: 1.7;
+  --dg-tracking-label: 0.22em;
+  --dg-weight-display: 400;
+
+  /* shape: the straight edges of a cut sheet */
+  --dg-radius-card: 6px;
+  --dg-radius-button: 4px;
+  --dg-radius-photo: 4px;   /* gallery; portraits take the oval in overrides.css */
+
+  /* space: 4 / 8 / 16 / 24 / 40 / 64 */
+  --dg-space-1: 0.25rem;
+  --dg-space-2: 0.5rem;
+  --dg-space-3: 1rem;
+  --dg-space-4: 1.5rem;
+  --dg-space-5: 2.5rem;
+  --dg-space-6: 4rem;
+  --dg-section-pad-y: clamp(4rem, 13vw, 7rem);
+  --dg-content-max: 720px;
+  --dg-gutter: 1.5rem;
+
+  /* depth: a sheet lying on a sheet, barely */
+  --dg-shadow-card: 0 1px 0 rgba(24, 48, 73, 0.08), 0 8px 22px rgba(24, 48, 73, 0.1);
+  --dg-shadow-float: 0 6px 16px rgba(24, 48, 73, 0.22);
+
+  /* motion */
+  --dg-dur-fast: 180ms;
+  --dg-dur-base: 800ms;
+  --dg-dur-slow: 2200ms;
+  --dg-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --dg-stagger: 90ms;
+
+  /* relief ("efek timbul", _base/variants.css): titles printed into the paper in Prussian blue, raised paper panels */
+  --pk-relief-foil: linear-gradient(176deg, #4a6f96 8%, #2b5179 46%, #183049 62%, #5a7ea4 92%);
+  --pk-relief-foil-shadow: drop-shadow(0 -1px 0 rgba(255, 253, 248, 0.9)) drop-shadow(0 1px 1px rgba(24, 48, 73, 0.3)) drop-shadow(0 4px 6px rgba(24, 48, 73, 0.1));
+  --pk-relief-night: linear-gradient(176deg, #fbf8f1 10%, #d8e2ec 50%, #b9cbdc 66%, #f6f1e6 92%);
+  --pk-relief-panel: linear-gradient(180deg, #fdfbf6, var(--dg-surface) 60%, #e9e2d4);
+  --pk-relief-panel-shadow: inset 0 1px 0 #fff, inset 0 -2px 0 rgba(24, 48, 73, 0.06), 0 2px 3px rgba(24, 48, 73, 0.1), 0 14px 30px rgba(24, 48, 73, 0.1);
+  --pk-relief-rule: rgba(43, 81, 121, 0.24);
+  --pk-relief-cut: drop-shadow(0 1px 1px rgba(24, 48, 73, 0.24)) drop-shadow(0 7px 9px rgba(24, 48, 73, 0.12));
+}

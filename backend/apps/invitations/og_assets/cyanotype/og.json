@@ -1,0 +1,12 @@
+{
+  "box": [
+    380,
+    60,
+    880,
+    420
+  ],
+  "ink": "#183049",
+  "accent": "#2b5179",
+  "shadow": false,
+  "_generated": "GENERATED from frontend/src/themes/packs/cyanotype/theme.json by scripts/sync_themes.py \u2014 do not edit by hand."
+}

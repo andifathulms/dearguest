@@ -1,4 +1,4 @@
-// Minahasa pack (Bentenan Merah) — Linux baselines (run in Docker: `make visual`).
+// Papercut pack (Kertas Lapis) — Linux baselines (run in Docker: `make visual`).
 // Projects: Chromium + WebKit at 360×800, 390×844 and 1440×900
 // (playwright.packs.config.js). The API is stubbed (stub.js); the fixture's
 // theme is switched to `papercut`.
