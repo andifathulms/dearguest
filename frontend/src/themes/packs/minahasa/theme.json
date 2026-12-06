@@ -239,6 +239,30 @@
       "avif": "assets/figure-groom-hijab.avif",
       "width": 311,
       "height": 961
+    },
+    "prop-1": {
+      "src": "assets/prop-1.webp",
+      "avif": "assets/prop-1.avif",
+      "width": 360,
+      "height": 353
+    },
+    "prop-2": {
+      "src": "assets/prop-2.webp",
+      "avif": "assets/prop-2.avif",
+      "width": 360,
+      "height": 345
+    },
+    "prop-3": {
+      "src": "assets/prop-3.webp",
+      "avif": "assets/prop-3.avif",
+      "width": 314,
+      "height": 314
+    },
+    "prop-4": {
+      "src": "assets/prop-4.webp",
+      "avif": "assets/prop-4.avif",
+      "width": 360,
+      "height": 267
     }
   },
   "copyVariants": [
