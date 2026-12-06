@@ -958,6 +958,41 @@
       }
     },
     {
+      "id": "lotus",
+      "name": "Teratai Biru",
+      "collection": "signature",
+      "kind": "pack",
+      "status": "active",
+      "tier": "premium",
+      "previewImage": "/theme-previews/lotus.webp",
+      "previewVideo": {
+        "webm": "/theme-previews/lotus.webm",
+        "mp4": "/theme-previews/lotus.mp4"
+      },
+      "demoSlug": "demo-teratai-biru",
+      "demoTemporary": true,
+      "catalog": {
+        "desc": "Kolam teratai biru dan putih di pagi berkabut, dengan daun teratai, kuncup merah muda, capung, dan air yang tenang di atas kertas mutiara.",
+        "category": "Taman & Bunga",
+        "colors": [
+          "#f0f1eb",
+          "#7e9cd6",
+          "#7fa07a"
+        ],
+        "previewClass": null,
+        "swatch": "linear-gradient(135deg,#f0f1eb,#cfe0df 40%,#7e9cd6 65%,#7fa07a 85%,#f0f1eb)",
+        "card": {
+          "bg": "#f0f1eb",
+          "fg": "#24414c",
+          "accent": "#3f5f9e"
+        },
+        "badge": null
+      },
+      "pack": {
+        "dir": "lotus"
+      }
+    },
+    {
       "id": "fern",
       "name": "Pakis Hutan",
       "collection": "signature",
@@ -1131,6 +1166,41 @@
       },
       "pack": {
         "dir": "terrazzo"
+      }
+    },
+    {
+      "id": "washi",
+      "name": "Pinus Washi",
+      "collection": "signature",
+      "kind": "pack",
+      "status": "active",
+      "tier": "premium",
+      "previewImage": "/theme-previews/washi.webp",
+      "previewVideo": {
+        "webm": "/theme-previews/washi.webm",
+        "mp4": "/theme-previews/washi.mp4"
+      },
+      "demoSlug": "demo-pinus-washi",
+      "demoTemporary": true,
+      "catalog": {
+        "desc": "Dahan pinus dari tinta sumi, bunga plum merah muda, serpih daun emas, dan pegunungan samar di atas kertas washi buatan tangan yang tenang.",
+        "category": "Modern & Minimalis",
+        "colors": [
+          "#f3f0eb",
+          "#2e2a25",
+          "#e8c4c0"
+        ],
+        "previewClass": null,
+        "swatch": "linear-gradient(135deg,#f3f0eb,#e8c4c0 40%,#5d6b4a 65%,#2e2a25 85%,#f3f0eb)",
+        "card": {
+          "bg": "#f3f0eb",
+          "fg": "#2e2a25",
+          "accent": "#a63d2a"
+        },
+        "badge": null
+      },
+      "pack": {
+        "dir": "washi"
       }
     },
     {
