@@ -1,0 +1,12 @@
+{
+  "box": [
+    300,
+    60,
+    900,
+    420
+  ],
+  "ink": "#333d47",
+  "accent": "#8e3a44",
+  "shadow": false,
+  "_generated": "GENERATED from frontend/src/themes/packs/edelweiss/theme.json by scripts/sync_themes.py \u2014 do not edit by hand."
+}

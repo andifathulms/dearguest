@@ -1098,6 +1098,242 @@ PACKS = {
             'scatter': ('scatter-sheet.jpg', (34, 72, 197), 256, (26, 64), 2),
         },
     },
+    'lotus': {
+        # Teratai Biru (prompts/assets/PROMPT-LOTUS-ASSETS.md): a still water-lily pond at dawn, blue and
+        # white water lilies, pink lotus buds, lily pads, mist and dragonflies on cool pearl paper; cut-outs
+        # on orange (#F08A00 asked, ~#EB8A08 delivered): the palette has blue (cobalt's despill would grey
+        # the lilies) and pink (magenta's would eat the buds). No despill; edge_fill recolours soft edges.
+        # Fixed from the deliveries (the -raw.jpg files): the sprites and the berhijab couple came as
+        # white-outlined stickers; the key was grown over the band up to the pieces' ink line, and the
+        # band's thin outer seam dropped. figures-v1 / figures-hijab-v1 (and -alt, -v2) are earlier takes
+        # with the couple standing too close.
+        'figures': [('', 'figures.jpg', (234, 139, 13), 900, {'edge_fill': False}),
+                    ('-hijab', 'figures-hijab.jpg', (236, 138, 9), 900, {'edge_fill': False})],   # skin leans orange
+        'edge_fill': True,
+        # the lily stamens are pale lemon and the buds blush pink, both leaning toward the key's hue:
+        # the lean fade starts late (the default faded the stamens out and left the pink see-through)
+        'spill': (70, 40),
+        'opaque': [
+            ('cover-bg', 'cover-bg-portrait.jpg', 1080, ('avif', 'webp', 'jpg')),
+            ('cover-bg-desktop', 'cover-bg-desktop.jpg', 1920, ('avif', 'webp', 'jpg')),
+        ],
+        # hero.jpg: the dawn clouds and two dragonflies ~0-25 %; the pond's edge rises from ~68 % (a bud
+        # and reeds at the corners), the water from ~76 %.
+        'bands': [
+            ('hero-top', 'hero.jpg', 0.0, 0.28, 'bottom', 0.22, 1080),
+            ('hero-bottom', 'hero.jpg', 0.66, 1.0, 'top', 0.24, 1080),
+        ],
+        'keyed': [
+            # the lily-pad oval with reeds, lilies below and a lotus leaf above; opening ~x 18-82 %, y 20-75 %
+            ('photo-ring', 'photo-ring.jpg', (237, 138, 8), 880, (26, 64), 2, False),
+            ('corner-tl', 'corner-tl.jpg', (235, 137, 7), 720, (26, 64), 2, False),
+            # depth: the far shore of reeds and trees over still water from ~65 %; near lotus at both edges
+            ('parallax-back', 'parallax-back.jpg', (234, 136, 6), 1080, (26, 64), 2, False, (0, 0.6, 1, 1)),
+            ('parallax-front', 'parallax-front.jpg', (235, 138, 5), 1080, (26, 64), 2, False),
+            # section art: lotus leaves, buds and lilies from the left (~1-82 % wide), a lily-pad garland
+            # with a lily at its centre (~37-60 % high), the lily-pad wreath, a reed-and-pad L
+            ('section-edge', 'section-edge.jpg', (233, 134, 5), 720, (26, 64), 2, False, (0, 0, 0.84, 1)),
+            ('section-garland', 'section-garland.jpg', (233, 134, 5), 1200, (26, 64), 2, False, (0, 0.33, 1, 0.64)),
+            ('monogram-wreath', 'monogram-wreath.jpg', (235, 138, 6), 640, (26, 64), 2, False),
+            ('card-corner', 'card-corner.jpg', (232, 135, 5), 360, (26, 64), 2, False, (0, 0, 0.62, 0.69)),
+        ],
+        # scene art: the pond from the end of the jetty in the morning mist; the cover's pond at night,
+        # lanterns on the jetty posts and fireflies
+        'scenes': [
+            ('scene-interlude', 'scene-interlude.jpg', 1080, (0.02, 0.02, 0.02, 0.02)),
+            ('closing-scene', 'closing-scene.jpg', 1080, (0.02, 0.02, 0.02, 0.02)),
+        ],
+        # a woven basket of lilies / rings on a lily pad / a gift wrapped in pale blue cloth / a sealed envelope
+        'props': ('props-sheet.jpg', (232, 137, 9), 360, (26, 64), 2, ('prop-1', 'prop-2', 'prop-3', 'prop-4')),
+        # white, blue and lotus petals / a lily pad, a blue bud, a dragonfly
+        'sprites': ('petals-sheet.jpg', (235, 140, 14), 'petal', 96, (26, 64), (2, 2, 2, 2, 2, 2), False),
+        'texture': ('texture.jpg', 512, 70),
+        'texture_tint': (243, 245, 241),   # the brief's pearl paper #F3F5F1
+        # Opening (prompts/openings/PROMPT-LOTUS-OPENING.md): two walls of lotus leaves, lilies and reeds,
+        # the gap ~43-57 %; a ring of lily pads round a deep pond-teal centre; nine pieces.
+        'opening': {
+            'curtain': ('opening-curtain.jpg', (240, 139, 9), (26, 64), 2, (0.40, 0.60)),
+            'seal': ('opening-seal.jpg', (235, 138, 8), 512, (26, 64), 2),
+            'scatter': ('scatter-sheet.jpg', (233, 135, 2), 256, (26, 64), 2),
+            'despill': False, 'edge_fill': True, 'spill': (70, 40),
+        },
+    },
+    'citrus': {
+        # Bunga Limau (prompts/assets/PROMPT-CITRUS-ASSETS.md): orange blossom on its glossy dark branches with
+        # limes, lemons and a few kumquats at bright midday, a sunlit linen table with a white fruit bowl, on
+        # warm cream paper. Cut-outs on cobalt (~#2949B8 delivered); the palette has no blues -> despill, with
+        # edge_fill for the fine stamens and twigs.
+        # Fixed from the deliveries (the -raw.jpg files): petals-sheet-raw.jpg came as stickers, each piece in
+        # a white or pale-green band; design/packs/citrus/destick.py grows the key over the band up to the
+        # painted edge (the lime's band is trimmed by its width), and the open blossom, as bright as its band,
+        # is the scatter sheet's clean blossom instead. scene-interlude-raw.jpg came inside a cream margin
+        # (cropped). parallax-front-raw.jpg painted its sprigs ~52 % into the picture from the left and from
+        # 58 % on the right: parallax-front.jpg slides the halves out by 30 % and 24 % of the width.
+        'figures': [('', 'figures.jpg', (40, 73, 181), 900), ('-hijab', 'figures-hijab.jpg', (42, 74, 176), 900)],
+        'despill': True,
+        'edge_fill': True,
+        'opaque': [
+            ('cover-bg', 'cover-bg-portrait.jpg', 1080, ('avif', 'webp', 'jpg')),
+            ('cover-bg-desktop', 'cover-bg-desktop.jpg', 1920, ('avif', 'webp', 'jpg')),
+        ],
+        # hero.jpg: the slender branch with blossom, limes and lemons ~0-21 %; the row of fruit and blossom
+        # on a strip of linen from ~72 %.
+        'bands': [
+            ('hero-top', 'hero.jpg', 0.0, 0.25, 'bottom', 0.2, 1080),
+            ('hero-bottom', 'hero.jpg', 0.69, 1.0, 'top', 0.22, 1080),
+        ],
+        'keyed': [
+            # the oval of citrus branches, blossom and fruit gathered below; opening ~x 13-87 %, y 17-72 %
+            ('photo-ring', 'photo-ring.jpg', (43, 75, 184), 880, (26, 64), 2, False),
+            ('corner-tl', 'corner-tl.jpg', (39, 73, 187), 720, (26, 64), 2, False, (0.03, 0.02, 1, 1)),
+            # depth: the far orchard of clipped citrus crowns from ~64 %; near sprigs at both edges
+            ('parallax-back', 'parallax-back.jpg', (36, 69, 180), 1080, (26, 64), 2, False, (0, 0.6, 1, 1)),
+            ('parallax-front', 'parallax-front.jpg', (40, 71, 183), 1080, (26, 64), 2, False),
+            # section art: a flowering bough from the left (~0-73 % wide), a leafy garland with blossom and a
+            # lemon (~37-61 % high), the citrus wreath, a sprig L
+            ('section-edge', 'section-edge.jpg', (40, 73, 182), 720, (26, 64), 2, False, (0, 0, 0.76, 1)),
+            ('section-garland', 'section-garland.jpg', (38, 73, 179), 1200, (26, 64), 2, False, (0, 0.34, 1, 0.64)),
+            ('monogram-wreath', 'monogram-wreath.jpg', (40, 75, 183), 640, (26, 64), 2, False),
+            ('card-corner', 'card-corner.jpg', (39, 75, 186), 360, (26, 64), 2, False, (0.03, 0.04, 0.62, 0.66)),
+        ],
+        # scene art: an orchard of citrus trees in sun under a bough of blossom; the cover's table at night,
+        # lanterns among the leaves
+        'scenes': [
+            ('scene-interlude', 'scene-interlude.jpg', 1080, (0.02, 0.02, 0.02, 0.02)),
+            ('closing-scene', 'closing-scene.jpg', 1080, (0.02, 0.02, 0.02, 0.02)),
+        ],
+        # a bowl of lemons and limes / two rings on a citrus leaf / a gift tied with ivory ribbon / an envelope
+        # with a green seal
+        'props': ('props-sheet.jpg', (37, 70, 184), 360, (26, 64), 2, ('prop-1', 'prop-2', 'prop-3', 'prop-4')),
+        # an open blossom, a curled petal, a bud / a leaf, a petal, a lime
+        'sprites': ('petals-sheet.jpg', (41, 73, 184), 'petal', 96, (26, 64), (2, 2, 2, 2, 2, 2), False),
+        'texture': ('texture.jpg', 512, 70),
+        'texture_tint': (249, 247, 235),   # the paintings' sunlit cream
+        # Opening (prompts/openings/PROMPT-CITRUS-OPENING.md): two curtains of low citrus boughs heavy with
+        # lemons, limes and blossom, the gap ~43-56 %; a deep-green glazed dish ringed with leaves; nine pieces.
+        'opening': {
+            'curtain': ('opening-curtain.jpg', (42, 74, 180), (26, 64), 2, (0.40, 0.60)),
+            'seal': ('opening-seal.jpg', (38, 72, 186), 512, (26, 64), 2),
+            'scatter': ('scatter-sheet.jpg', (40, 73, 180), 256, (26, 64), 2),
+        },
+    },
+    'edelweiss': {
+        # Edelweis Abadi (prompts/assets/PROMPT-EDELWEISS-ASSETS.md): Javanese edelweiss growing wild on a high
+        # slope at dawn, cantigi with crimson young leaves, mountain grasses and lichen-grey rocks above a sea of
+        # clouds, the far ridges in slate haze, on silver-white paper. Never picked: no bouquet, vase or cut
+        # wreath. Cut-outs on cobalt (~#2848B6 delivered); the keyed pieces have no blue (the slate ridges are
+        # only in the opaque paintings) -> despill, with edge_fill for the grass awns and felted leaves.
+        # Fixed from the deliveries (the -raw.jpg files): the sprites came as white-banded stickers; their six
+        # kinds are taken from the clean scatter sheet instead (design/packs/edelweiss/petals-from-scatter.py).
+        # photo-ring-raw.jpg grew its edelweiss on a rock inside the oval, over the photo: ring-foot.py moves it
+        # below the oval and redraws the line it hid. parallax-front-raw.jpg reached ~42 % in from the left and
+        # from 62 % on the right: its halves slide out by 27 % and 22 %. scene-interlude-raw.jpg came with pale
+        # margins top and bottom (cropped). The phone cover put the ridges and the cloud sea high (to ~40 %),
+        # not low as asked: the text sits on the pale clouds and the sky below them.
+        'figures': [('', 'figures.jpg', (39, 73, 181), 900), ('-hijab', 'figures-hijab.jpg', (42, 75, 180), 900)],
+        'despill': True,
+        'edge_fill': True,
+        'opaque': [
+            ('cover-bg', 'cover-bg-portrait.jpg', 1080, ('avif', 'webp', 'jpg')),
+            ('cover-bg-desktop', 'cover-bg-desktop.jpg', 1920, ('avif', 'webp', 'jpg')),
+        ],
+        # hero.jpg: the band of dawn clouds ~0-19 %; rocks, cantigi and edelweiss from ~69 %.
+        'bands': [
+            ('hero-top', 'hero.jpg', 0.0, 0.24, 'bottom', 0.2, 1080),
+            ('hero-bottom', 'hero.jpg', 0.66, 1.0, 'top', 0.22, 1080),
+        ],
+        'keyed': [
+            # the silver oval with cantigi and grasses, the edelweiss on its rock below; the oval's inside
+            # ~x 14-86 %, y 8-71 % of the moved canvas
+            ('photo-ring', 'photo-ring.jpg', (40, 75, 181), 880, (26, 64), 2, False),
+            ('corner-tl', 'corner-tl.jpg', (39, 73, 181), 720, (26, 64), 2, False, (0.02, 0.02, 1, 1)),
+            # depth: the far cloud sea and ridges from ~62 %; near edelweiss and cantigi at both edges
+            ('parallax-back', 'parallax-back.jpg', (36, 69, 176), 1080, (26, 64), 2, False, (0, 0.6, 1, 1)),
+            ('parallax-front', 'parallax-front.jpg', (35, 71, 185), 1080, (26, 64), 2, False),
+            # section art: an edelweiss shrub from a rock at the left (~0-91 % wide), a ledge with edelweiss and
+            # cantigi (~33-66 % high), the silver wreath with edelweiss on its rock, a rock-and-grass L
+            ('section-edge', 'section-edge.jpg', (40, 72, 182), 720, (26, 64), 2, False, (0, 0.03, 0.93, 0.99)),
+            ('section-garland', 'section-garland.jpg', (40, 73, 181), 1200, (26, 64), 2, False, (0, 0.31, 1, 0.68)),
+            ('monogram-wreath', 'monogram-wreath.jpg', (40, 74, 183), 640, (26, 64), 2, False),
+            ('card-corner', 'card-corner.jpg', (38, 71, 177), 360, (26, 64), 2, False, (0.07, 0.08, 0.81, 0.72)),
+        ],
+        # scene art: the sea of clouds from the crest at sunrise; the cover's slope at night, lanterns and stars
+        'scenes': [
+            ('scene-interlude', 'scene-interlude.jpg', 1080, (0.02, 0.02, 0.02, 0.02)),
+            ('closing-scene', 'closing-scene.jpg', 1080, (0.02, 0.02, 0.02, 0.02)),
+        ],
+        # a compass / edelweiss on a rock with two rings / a gift in cloth with a grass sprig / a sealed envelope
+        'props': ('props-sheet.jpg', (38, 71, 181), 360, (26, 64), 2, ('prop-1', 'prop-2', 'prop-3', 'prop-4')),
+        # a felted puff, a cantigi leaf, a grass head / a curled leaf, a dark leaf, a small fluff
+        'sprites': ('petals-sheet.jpg', (39, 73, 182), 'petal', 96, (26, 64), (2, 2, 2, 2, 2, 2), False),
+        'texture': ('texture.jpg', 512, 70),
+        'texture_tint': (240, 241, 235),   # the paintings' silver-white paper
+        # Opening (prompts/openings/PROMPT-EDELWEISS-OPENING.md): two rock faces with edelweiss and cantigi, the
+        # path between them ~43-55 % (a gate); a lichen-stone clasp with a slate centre; nine pieces.
+        'opening': {
+            'curtain': ('opening-curtain.jpg', (42, 75, 185), (26, 64), 2, (0.40, 0.60)),
+            'seal': ('opening-seal.jpg', (38, 72, 181), 512, (26, 64), 2),
+            'scatter': ('scatter-sheet.jpg', (39, 73, 182), 256, (26, 64), 2),
+        },
+    },
+    'washi': {
+        # Pinus Washi (prompts/assets/PROMPT-WASHI-ASSETS.md): Japanese-inspired minimalism on handmade washi: one
+        # pine branch in warm sumi ink, blush plum blossoms, a gold-leaf fleck, a far ink-wash mountain, a plain
+        # vermilion square. Cut-outs on cobalt (~#2A49B7 delivered); the palette has no blues -> despill, with
+        # edge_fill for the needle tufts.
+        # Fixed from the deliveries: parallax-front-raw.jpg painted its pine and plum ~35 % into the picture
+        # from each side; parallax-front.jpg slides each half out by 18 % of the width. petals-sheet-raw.jpg came with each piece on a faint tile a shade off the key
+        # (flattened to the key). figures-hijab-v2-cropped.jpg (6 Dec) came cut at the knees, the groom on the
+        # left and drawn near-photographic: the earlier pair (figures, figures-hijab) is used; figures-v2 is a
+        # retake of F1 kept for reference.
+        'figures': [('', 'figures.jpg', (42, 74, 183), 900), ('-hijab', 'figures-hijab.jpg', (44, 75, 181), 900)],
+        'despill': True,
+        'edge_fill': True,
+        'opaque': [
+            ('cover-bg', 'cover-bg-portrait.jpg', 1080, ('avif', 'webp', 'jpg')),
+            ('cover-bg-desktop', 'cover-bg-desktop.jpg', 1920, ('avif', 'webp', 'jpg')),
+        ],
+        # hero.jpg: the pine branch with plum and gold ~0-22 %; the far hills from ~68 %, a pine sprig and the
+        # vermilion square at the foot.
+        'bands': [
+            ('hero-top', 'hero.jpg', 0.0, 0.27, 'bottom', 0.2, 1080),
+            ('hero-bottom', 'hero.jpg', 0.64, 1.0, 'top', 0.24, 1080),
+        ],
+        'keyed': [
+            # the torn washi oval with a pine sprig; opening ~x 22-78 %, y 20-80 %
+            ('photo-ring', 'photo-ring.jpg', (41, 73, 181), 880, (26, 64), 2, False),
+            ('corner-tl', 'corner-tl.jpg', (42, 74, 189), 720, (26, 64), 2, False),
+            # depth: the far pale hills from ~66 %; near pine and plum at the edges
+            ('parallax-back', 'parallax-back.jpg', (38, 70, 179), 1080, (26, 64), 2, False, (0, 0.62, 1, 1)),
+            ('parallax-front', 'parallax-front.jpg', (40, 71, 179), 1080, (26, 64), 2, False),
+            # section art: a pine branch with plum from the left (~0-69 % wide), a pine-and-plum garland (~35-60 %
+            # high), a pine wreath with plum and gold, a pine-and-plum L
+            ('section-edge', 'section-edge.jpg', (39, 70, 175), 720, (26, 64), 2, False, (0, 0, 0.72, 0.9)),
+            ('section-garland', 'section-garland.jpg', (37, 71, 178), 1200, (26, 64), 2, False, (0, 0.32, 1, 0.63)),
+            ('monogram-wreath', 'monogram-wreath.jpg', (39, 73, 183), 640, (26, 64), 2, False),
+            ('card-corner', 'card-corner.jpg', (37, 68, 175), 360, (26, 64), 2, False, (0, 0, 0.52, 0.62)),
+        ],
+        # scene art: a still lake under far hills in morning mist; the cover at nightfall, the last light on the ridge
+        'scenes': [
+            ('scene-interlude', 'scene-interlude.jpg', 1080, (0.02, 0.02, 0.02, 0.02)),
+            ('closing-scene', 'closing-scene.jpg', 1080, (0.02, 0.02, 0.02, 0.02)),
+        ],
+        # a bud vase with pine and plum / rings on a pale dish / a washi gift tied with twine / an envelope with a
+        # vermilion seal
+        'props': ('props-sheet.jpg', (39, 72, 182), 360, (26, 64), 2, ('prop-1', 'prop-2', 'prop-3', 'prop-4')),
+        # a plum blossom, a petal, a bud / a pine tuft, gold leaf, a small ink tuft
+        'sprites': ('petals-sheet.jpg', (40, 72, 187), 'petal', 96, (26, 64), (2, 2, 2, 2, 2, 2), False),
+        # the painted washi (texture.jpg, kept) has strong dark fibres that read as noise behind text and
+        # don't match the paintings' calmer paper: a generated washi instead
+        'texture_synth': {'size': 512, 'rgb': (243, 240, 235), 'grain': 1.3, 'weave': 0, 'mottle': 0.7},
+        # Opening (prompts/openings/PROMPT-WASHI-OPENING.md): two sliding shoji screens with one pine painted
+        # across both, the gap ~49-51 %; a torn washi clasp with a gold ring and a pale paper centre; nine pieces.
+        'opening': {
+            'curtain': ('opening-curtain.jpg', (35, 64, 182), (26, 64), 2, (0.40, 0.60)),
+            'seal': ('opening-seal.jpg', (37, 73, 182), 512, (26, 64), 2),
+            'scatter': ('scatter-sheet.jpg', (40, 74, 182), 256, (26, 64), 2),
+        },
+    },
     'marble': {
         # the painted couple (prompts/figures), keyed flat: build with --figures-only marble
         'figures': [('', 'figures.jpg', (42, 75, 184), 900), ('-hijab', 'figures-hijab.jpg', (43, 75, 179), 900)],
@@ -1254,10 +1490,12 @@ PACKS = {
         'texture_tint': (247, 244, 234),   # the paintings' ivory
         # Opening art, the repaint (prompts/openings/to-do/PROMPT-JASMINE-OPENING.md): two curtains of
         # strands whose leaves meet across the top (cut at the seam there), a woven jasmine clasp with a
-        # deep-green centre. The scatter hasn't come (twice a wreath came instead: monogram-wreath-v2/v3).
+        # deep-green centre; nine loose pieces (blossoms, buds, leaves, a gold-thread sprig), painted in a
+        # new chat after two attempts came back as a wreath (monogram-wreath-v2/v3).
         'opening': {
             'curtain': ('opening-curtain.jpg', (42, 72, 186), (26, 64), 2, (0.40, 0.60)),
             'seal': ('opening-seal.jpg', (40, 72, 181), 512, (26, 64), 2),
+            'scatter': ('scatter-sheet.jpg', (43, 75, 188), 256, (26, 64), 2),
         },
     },
     'peranakan': {
@@ -1481,9 +1719,11 @@ PACKS = {
             ('attire-bride', 'attire-bride.jpg', (40, 74, 183), 640, (26, 64), 2, False),
             ('attire-groom', 'attire-groom.jpg', (36, 69, 177), 640, (26, 64), 2, False),
         ],
-        # scene art: the riverside at night, the hanging cloths and lamps; the mid-page scene
-        # (scene-interlude, C1) isn't painted yet
+        # scene art: a misty river at dawn between two high-roofed houses, market boats with fruit
+        # (scene-interlude-raw.jpg came with cream margins top and bottom: cropped); the riverside
+        # at night, the hanging cloths and lamps
         'scenes': [
+            ('scene-interlude', 'scene-interlude.jpg', 1080, (0.03, 0.03, 0.03, 0.03)),
             ('closing-scene', 'closing-scene.jpg', 1080, (0.04, 0.03, 0.04, 0.03)),
         ],
         # a tanggui hat with melati / a market boat with fruit / a gift in sasirangan / a sealed envelope
@@ -1494,10 +1734,12 @@ PACKS = {
         'texture_tint': (239, 229, 206),   # the paintings' cream paper
         # Opening (prompts/openings/to-do/PROMPT-BANJAR-OPENING.md): the carved doors of a Bubungan
         # Tinggi with melati strands, the gap at ~49-52 %; a gold kembang-goyang medallion with a
-        # deep red centre. The scatter sheet (O6) isn't painted yet.
+        # deep red centre; nine loose pieces (melati, a kembang goyang pin, sasirangan cloths, a
+        # nipah frond, a gold petal).
         'opening': {
             'curtain': ('opening-curtain.jpg', (51, 76, 201), (26, 64), 2, (0.40, 0.60)),
             'seal': ('opening-seal.jpg', (38, 71, 185), 512, (26, 64), 2),
+            'scatter': ('scatter-sheet.jpg', (43, 76, 188), 256, (26, 64), 2),
         },
     },
     'jogja': {
