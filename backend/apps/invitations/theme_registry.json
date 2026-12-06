@@ -994,6 +994,41 @@
       }
     },
     {
+      "id": "citrus",
+      "name": "Bunga Limau",
+      "collection": "signature",
+      "kind": "pack",
+      "status": "active",
+      "tier": "premium",
+      "previewImage": "/theme-previews/citrus.webp",
+      "previewVideo": {
+        "webm": "/theme-previews/citrus.webm",
+        "mp4": "/theme-previews/citrus.mp4"
+      },
+      "demoSlug": "demo-bunga-limau",
+      "demoTemporary": true,
+      "catalog": {
+        "desc": "Dahan bunga jeruk di siang yang cerah, dengan daun hijau mengilap, jeruk nipis, lemon, dan meja berlapis linen putih di atas kertas krem.",
+        "category": "Taman & Bunga",
+        "colors": [
+          "#f9f7eb",
+          "#e8cb4a",
+          "#557527"
+        ],
+        "previewClass": null,
+        "swatch": "linear-gradient(135deg,#f9f7eb,#f3e7a6 40%,#a3bf5f 65%,#557527 85%,#f9f7eb)",
+        "card": {
+          "bg": "#f9f7eb",
+          "fg": "#2f452b",
+          "accent": "#557527"
+        },
+        "badge": null
+      },
+      "pack": {
+        "dir": "citrus"
+      }
+    },
+    {
       "id": "fern",
       "name": "Pakis Hutan",
       "collection": "signature",

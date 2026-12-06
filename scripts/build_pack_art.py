@@ -1158,6 +1158,65 @@ PACKS = {
             'despill': False, 'edge_fill': True, 'spill': (70, 40),
         },
     },
+    'citrus': {
+        # Bunga Limau (prompts/assets/PROMPT-CITRUS-ASSETS.md): orange blossom on its glossy dark branches with
+        # limes, lemons and a few kumquats at bright midday, a sunlit linen table with a white fruit bowl, on
+        # warm cream paper. Cut-outs on cobalt (~#2949B8 delivered); the palette has no blues -> despill, with
+        # edge_fill for the fine stamens and twigs.
+        # Fixed from the deliveries (the -raw.jpg files): petals-sheet-raw.jpg came as stickers, each piece in
+        # a white or pale-green band; design/packs/citrus/destick.py grows the key over the band up to the
+        # painted edge (the lime's band is trimmed by its width), and the open blossom, as bright as its band,
+        # is the scatter sheet's clean blossom instead. scene-interlude-raw.jpg came inside a cream margin
+        # (cropped). parallax-front-raw.jpg painted its sprigs ~52 % into the picture from the left and from
+        # 58 % on the right: parallax-front.jpg slides the halves out by 30 % and 24 % of the width.
+        'figures': [('', 'figures.jpg', (40, 73, 181), 900), ('-hijab', 'figures-hijab.jpg', (42, 74, 176), 900)],
+        'despill': True,
+        'edge_fill': True,
+        'opaque': [
+            ('cover-bg', 'cover-bg-portrait.jpg', 1080, ('avif', 'webp', 'jpg')),
+            ('cover-bg-desktop', 'cover-bg-desktop.jpg', 1920, ('avif', 'webp', 'jpg')),
+        ],
+        # hero.jpg: the slender branch with blossom, limes and lemons ~0-21 %; the row of fruit and blossom
+        # on a strip of linen from ~72 %.
+        'bands': [
+            ('hero-top', 'hero.jpg', 0.0, 0.25, 'bottom', 0.2, 1080),
+            ('hero-bottom', 'hero.jpg', 0.69, 1.0, 'top', 0.22, 1080),
+        ],
+        'keyed': [
+            # the oval of citrus branches, blossom and fruit gathered below; opening ~x 13-87 %, y 17-72 %
+            ('photo-ring', 'photo-ring.jpg', (43, 75, 184), 880, (26, 64), 2, False),
+            ('corner-tl', 'corner-tl.jpg', (39, 73, 187), 720, (26, 64), 2, False, (0.03, 0.02, 1, 1)),
+            # depth: the far orchard of clipped citrus crowns from ~64 %; near sprigs at both edges
+            ('parallax-back', 'parallax-back.jpg', (36, 69, 180), 1080, (26, 64), 2, False, (0, 0.6, 1, 1)),
+            ('parallax-front', 'parallax-front.jpg', (40, 71, 183), 1080, (26, 64), 2, False),
+            # section art: a flowering bough from the left (~0-73 % wide), a leafy garland with blossom and a
+            # lemon (~37-61 % high), the citrus wreath, a sprig L
+            ('section-edge', 'section-edge.jpg', (40, 73, 182), 720, (26, 64), 2, False, (0, 0, 0.76, 1)),
+            ('section-garland', 'section-garland.jpg', (38, 73, 179), 1200, (26, 64), 2, False, (0, 0.34, 1, 0.64)),
+            ('monogram-wreath', 'monogram-wreath.jpg', (40, 75, 183), 640, (26, 64), 2, False),
+            ('card-corner', 'card-corner.jpg', (39, 75, 186), 360, (26, 64), 2, False, (0.03, 0.04, 0.62, 0.66)),
+        ],
+        # scene art: an orchard of citrus trees in sun under a bough of blossom; the cover's table at night,
+        # lanterns among the leaves
+        'scenes': [
+            ('scene-interlude', 'scene-interlude.jpg', 1080, (0.02, 0.02, 0.02, 0.02)),
+            ('closing-scene', 'closing-scene.jpg', 1080, (0.02, 0.02, 0.02, 0.02)),
+        ],
+        # a bowl of lemons and limes / two rings on a citrus leaf / a gift tied with ivory ribbon / an envelope
+        # with a green seal
+        'props': ('props-sheet.jpg', (37, 70, 184), 360, (26, 64), 2, ('prop-1', 'prop-2', 'prop-3', 'prop-4')),
+        # an open blossom, a curled petal, a bud / a leaf, a petal, a lime
+        'sprites': ('petals-sheet.jpg', (41, 73, 184), 'petal', 96, (26, 64), (2, 2, 2, 2, 2, 2), False),
+        'texture': ('texture.jpg', 512, 70),
+        'texture_tint': (249, 247, 235),   # the paintings' sunlit cream
+        # Opening (prompts/openings/PROMPT-CITRUS-OPENING.md): two curtains of low citrus boughs heavy with
+        # lemons, limes and blossom, the gap ~43-56 %; a deep-green glazed dish ringed with leaves; nine pieces.
+        'opening': {
+            'curtain': ('opening-curtain.jpg', (42, 74, 180), (26, 64), 2, (0.40, 0.60)),
+            'seal': ('opening-seal.jpg', (38, 72, 186), 512, (26, 64), 2),
+            'scatter': ('scatter-sheet.jpg', (40, 73, 180), 256, (26, 64), 2),
+        },
+    },
     'washi': {
         # Pinus Washi (prompts/assets/PROMPT-WASHI-ASSETS.md): Japanese-inspired minimalism on handmade washi: one
         # pine branch in warm sumi ink, blush plum blossoms, a gold-leaf fleck, a far ink-wash mountain, a plain
