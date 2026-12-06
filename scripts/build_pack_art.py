@@ -1457,6 +1457,176 @@ PACKS = {
             'scatter': ('scatter-sheet.jpg', (38, 74, 182), 256, (26, 64), 2),
         },
     },
+    'bougainvillea': {
+        # Bugenvil Kapur (prompts/assets/PROMPT-BOUGAINVILLEA-ASSETS.md): bougainvillea in afternoon bloom spilling over
+        # a whitewashed lime-plaster wall, papery magenta, pink, white and coral bracts on arching canes, a pale
+        # limestone ledge with fallen bracts; gouache and watercolour. No adat, no religion. Cut-outs on cobalt
+        # (~#2949B4 delivered); the palette has no blue -> despill.
+        # Fixed from the deliveries: figures-hijab came back as a white-outlined half-length sticker in another
+        # dress (kept as figures-hijab-v1-sticker.jpg, F2 waits for a repaint); parallax-front's right canes hung
+        # over the photo: slid out (design/packs/bougainvillea/fix-masters.py); section-edge has a pale backing
+        # strip down its left ~9 %: cropped off.
+        'figures': [('', 'figures.jpg', (42, 73, 180), 900)],
+        'despill': True,
+        'edge_fill': True,
+        'opaque': [
+            ('cover-bg', 'cover-bg-portrait.jpg', 1080, ('avif', 'webp', 'jpg')),
+            ('cover-bg-desktop', 'cover-bg-desktop.jpg', 1920, ('avif', 'webp', 'jpg')),
+        ],
+        # hero.jpg: the cascade over the wall top ~0-38 %; the ledge with fallen bracts from ~82 %.
+        'bands': [
+            ('hero-top', 'hero.jpg', 0.0, 0.41, 'bottom', 0.1, 1080),
+            ('hero-bottom', 'hero.jpg', 0.77, 1.0, 'top', 0.14, 1080),
+        ],
+        'keyed': [
+            # a woven cane oval with bougainvillea top left and bottom right; opening ~x 18-80 %, y 14-84 %
+            ('photo-ring', 'photo-ring.jpg', (40, 73, 177), 880, (26, 64), 2, False),
+            ('corner-tl', 'corner-tl.jpg', (41, 71, 180), 720, (26, 64), 2, False),
+            # depth: the far wall with a low bougainvillea hedge and two soft trees from ~60 %; near canes at the edges
+            ('parallax-back', 'parallax-back.jpg', (41, 72, 178), 1080, (26, 64), 2, False, (0, 0.55, 1, 1)),
+            ('parallax-front', 'parallax-front.jpg', (41, 71, 179), 1080, (26, 64), 2, False),
+            # section art: a cascade from the upper left, a level garland of bracts, a cane wreath, a sprig L
+            ('section-edge', 'section-edge.jpg', (44, 73, 181), 720, (26, 64), 2, False, (0.1, 0, 1, 0.9)),
+            ('section-garland', 'section-garland.jpg', (41, 74, 180), 1200, (26, 64), 2, False, (0, 0.3, 1, 0.7)),
+            ('monogram-wreath', 'monogram-wreath.jpg', (41, 72, 179), 640, (26, 64), 2, False),
+            ('card-corner', 'card-corner.jpg', (40, 73, 180), 360, (26, 64), 2, False, (0.03, 0.03, 0.6, 0.57)),
+        ],
+        # scene art: a walled garden lane under bougainvillea, the far white wall calm ~30-95 % wide, 46-66 % high;
+        # the wall at night, lanterns on the ledge, the cascade above (calm ~12-88 %, 20-60 %)
+        'scenes': [
+            ('scene-interlude', 'scene-interlude.jpg', 1080, (0.03, 0.02, 0.06, 0.02)),
+            ('closing-scene', 'closing-scene.jpg', 1080, (0.02, 0.02, 0.02, 0.02)),
+        ],
+        # a straw hat with a bougainvillea band / two gold rings on a magenta bract / a pink gift with a ribbon and
+        # bracts / an envelope with a wax seal and a bract
+        'props': ('props-sheet.jpg', (42, 76, 185), 360, (26, 64), 2, ('prop-1', 'prop-2', 'prop-3', 'prop-4')),
+        # a magenta bract, a pink bract cluster, a pink bract / a leaf, a white bract, a coral bract
+        'sprites': ('petals-sheet.jpg', (40, 74, 182), 'petal', 96, (26, 64), (2, 2, 2, 2, 2, 2), False),
+        'texture': ('texture.jpg', 512, 70),
+        # Opening (prompts/openings/PROMPT-BOUGAINVILLEA-OPENING.md): two hanging curtains of bougainvillea, the gap
+        # ~46-54 % (a curtain); a lime-plaster plate with a wine centre as the clasp; nine pieces.
+        'opening': {
+            'curtain': ('opening-curtain.jpg', (40, 72, 180), (26, 64), 2, (0.40, 0.60)),
+            'seal': ('opening-seal.jpg', (40, 72, 182), 512, (26, 64), 2),
+            'scatter': ('scatter-sheet.jpg', (38, 72, 182), 256, (26, 64), 2),
+        },
+    },
+    'cyanotype': {
+        # Cetak Biru (prompts/assets/PROMPT-CYANOTYPE-ASSETS.md): cyanotype sun prints of wild plants (Queen Anne's
+        # lace, grasses, slim sprigs, daisies, a dandelion clock) as paper-white silhouettes in hand-brushed Prussian
+        # blue, on cream cotton rag paper; a faint ochre tide line. No adat, no religion. The palette is blue, so
+        # every cut-out is on magenta (#D01C8B asked, ~#C6237D delivered), keyed off its own measured colour,
+        # magenta despill in the soft edge, then demagenta: the palette has no pink, red or purple.
+        # Fixed from the deliveries (design/packs/cyanotype/fix-masters.py): parallax-front's lower print reached
+        # over the photo (slid out); the gate's paper picked up a pink glow from the key (recoloured cream), and
+        # sits under a magenta band at the top (cropped).
+        'figures': [('', 'figures.jpg', (197, 39, 123), 900), ('-hijab', 'figures-hijab.jpg', (198, 37, 124), 900)],
+        'despill': 'magenta',
+        'demagenta': True,
+        'magenta_fade': (6, 22),
+        'opaque': [
+            ('cover-bg', 'cover-bg-portrait.jpg', 1080, ('avif', 'webp', 'jpg')),
+            ('cover-bg-desktop', 'cover-bg-desktop.jpg', 1920, ('avif', 'webp', 'jpg')),
+        ],
+        # hero.jpg: the top print ~5-29 %, the bottom print ~70-96 %; the prints' own brushed edges end them
+        'bands': [
+            ('hero-top', 'hero.jpg', 0.0, 0.31, 'bottom', 0.05, 1080),
+            ('hero-bottom', 'hero.jpg', 0.68, 1.0, 'top', 0.05, 1080),
+        ],
+        'keyed': [
+            # a brushed blue oval print with daisies and lace on a pale-blue rim; opening ~x 22-78 %, y 17-83 %
+            ('photo-ring', 'photo-ring.jpg', (195, 38, 125), 880, (26, 64), 2, False),
+            ('corner-tl', 'corner-tl.jpg', (199, 34, 126), 720, (26, 64), 2, False),
+            # depth: a far pale meadow from ~68 %; near prints cropped at the side edges
+            ('parallax-back', 'parallax-back.jpg', (197, 38, 127), 1080, (26, 64), 2, False, (0, 0.6, 1, 1)),
+            ('parallax-front', 'parallax-front.jpg', (198, 35, 123), 1080, (26, 64), 2, False),
+            # section art: a tall brushed print of lace and grasses, a long brushed garland, a print wreath, a print L
+            ('section-edge', 'section-edge.jpg', (198, 38, 128), 720, (26, 64), 2, False, (0.07, 0.01, 0.72, 0.99)),
+            ('section-garland', 'section-garland.jpg', (198, 35, 125), 1200, (26, 64), 2, False, (0, 0.3, 1, 0.75)),
+            ('monogram-wreath', 'monogram-wreath.jpg', (200, 34, 124), 640, (26, 64), 2, False),
+            ('card-corner', 'card-corner.jpg', (197, 35, 123), 360, (26, 64), 2, False, (0.03, 0.03, 0.61, 0.6)),
+        ],
+        # scene art: a cream sheet with a print in the top right and the bottom left corners (calm ~5-95 %,
+        # 34-66 %); a fully exposed deep-blue sheet with lace above and a meadow below (calm ~6-94 %, 17-65 %)
+        'scenes': [
+            ('scene-interlude', 'scene-interlude.jpg', 1080, (0.02, 0.02, 0.02, 0.02)),
+            ('closing-scene', 'closing-scene.jpg', 1080, (0.02, 0.02, 0.02, 0.02)),
+        ],
+        # a tied posy of lace and sprigs / two crossed dandelion clocks / a blue-print gift with a cream ribbon / a
+        # blue envelope tied with a cream ribbon
+        'props': ('props-sheet.jpg', (192, 36, 123), 360, (26, 64), 2, ('prop-1', 'prop-2', 'prop-3', 'prop-4')),
+        # a fan-shaped petal, a lace umbel, a daisy / grass heads, a long leaf, a slim-leaved sprig
+        'sprites': ('petals-sheet.jpg', (201, 37, 129), 'petal', 96, (26, 64), (2, 2, 2, 2, 2, 2), False),
+        'texture': ('texture.jpg', 512, 70),
+        # Opening (prompts/openings/PROMPT-CYANOTYPE-OPENING.md): two printed cream sheets, the gap ~46-54 % (a gate);
+        # a round cream tag with a blue print ring as the clasp; nine pieces.
+        'opening': {
+            'curtain': ('opening-curtain.jpg', (198, 35, 124), (26, 64), 2, (0.40, 0.60), (0.012, 0.031, 0.988, 1)),
+            'seal': ('opening-seal.jpg', (198, 35, 122), 512, (26, 64), 2),
+            'scatter': ('scatter-sheet.jpg', (194, 33, 123), 256, (26, 64), 2),
+            'despill': 'magenta', 'edge_fill': False, 'demagenta': True, 'magenta_fade': (6, 22),
+        },
+    },
+    'dapple': {
+        # Bayang Daun (prompts/assets/PROMPT-DAPPLE-ASSETS.md): leaf shadows on a sunlit limewash wall in late
+        # morning, soft gouache and thin oil wash: the shadows of a coconut frond, kersen twigs and ketapang kencana
+        # rosettes in warm taupe and olive-grey, sun-flecks and honey sun patches, a few real sprigs at the edges.
+        # No adat, no religion. Cut-outs on cobalt (~#2949B6 delivered); no blue in the art -> despill.
+        # Fixed from the deliveries (design/packs/dapple/fix-masters.py): the hero's top came as stacked flat bands,
+        # a taupe strip like a beam across the top ~8 % (cropped here) and a warmer band with a hard level edge at
+        # ~30 % (melted into the wall below). Prompt 6 (the sprites) wasn't delivered: six cells of the scatter
+        # sheet are laid out as the sprite sheet (design/packs/dapple/petals-from-scatter.py). parallax-front's sprigs
+        # crowded the hero's frame: slid out.
+        'figures': [('', 'figures.jpg', (41, 75, 178), 900), ('-hijab', 'figures-hijab.jpg', (43, 76, 172), 900)],
+        'despill': True,
+        'edge_fill': True,
+        'opaque': [
+            ('cover-bg', 'cover-bg-portrait.jpg', 1080, ('avif', 'webp', 'jpg')),
+            ('cover-bg-desktop', 'cover-bg-desktop.jpg', 1920, ('avif', 'webp', 'jpg')),
+        ],
+        # hero.jpg: kersen sprigs and the frond's shadow to ~42 % (below the cropped strip); the sunlit kersen and
+        # ketapang hedge from ~70 %.
+        'bands': [
+            ('hero-top', 'hero.jpg', 0.085, 0.44, 'bottom', 0.12, 1080),
+            ('hero-bottom', 'hero.jpg', 0.66, 1.0, 'top', 0.12, 1080),
+        ],
+        'keyed': [
+            # a limewash oval frame with a kersen sprig at the lower left and leaf shadows across it;
+            # opening ~x 25-75 %, y 25-75 %
+            ('photo-ring', 'photo-ring.jpg', (42, 75, 182), 880, (26, 64), 2, False),
+            ('corner-tl', 'corner-tl.jpg', (41, 74, 183), 720, (26, 64), 2, False),
+            # depth: far pale ketapang crowns from ~63 %; near sprigs at the edges
+            ('parallax-back', 'parallax-back.jpg', (41, 73, 181), 1080, (26, 64), 2, False, (0, 0.6, 1, 1)),
+            ('parallax-front', 'parallax-front.jpg', (39, 71, 183), 1080, (26, 64), 2, False),
+            # section art: kersen sprigs and a ketapang rosette, a level kersen garland with a linen bow, a limewash
+            # wreath with kersen leaves, a kersen L for cards
+            ('section-edge', 'section-edge.jpg', (39, 71, 178), 720, (26, 64), 2, False, (0, 0.17, 0.68, 0.86)),
+            ('section-garland', 'section-garland.jpg', (39, 72, 180), 1200, (26, 64), 2, False, (0, 0.3, 1, 0.74)),
+            ('monogram-wreath', 'monogram-wreath.jpg', (41, 74, 181), 640, (26, 64), 2, False),
+            ('card-corner', 'card-corner.jpg', (39, 72, 180), 360, (26, 64), 2, False, (0.03, 0.03, 0.56, 0.56)),
+        ],
+        # scene art: the wall under a ketapang's tiers, a broad honey sun patch in the calm ~10-90 %, 38-64 %, a
+        # flowering kersen hedge below; the wall at evening, one strip of last light, the hedge in silhouette
+        # (calm ~8-92 %, 32-60 %, above the hedge)
+        'scenes': [
+            ('scene-interlude', 'scene-interlude.jpg', 1080, (0.02, 0.02, 0.03, 0.02)),
+            ('closing-scene', 'closing-scene.jpg', 1080, (0.02, 0.02, 0.02, 0.02)),
+        ],
+        # a frosted bottle with a kersen stem / a kersen sprig tied with linen / a linen-wrapped gift with a sprig /
+        # an envelope under leaf shadow
+        'props': ('props-sheet.jpg', (39, 72, 180), 360, (26, 64), 2, ('prop-1', 'prop-2', 'prop-3', 'prop-4')),
+        # a small kersen leaf, a white kersen flower, a ketapang rosette / a sun-dried leaf, a kersen sprig, a pale leaf
+        'sprites': ('petals-sheet.jpg', (40, 73, 186), 'petal', 96, (26, 64), (2, 2, 2, 2, 2, 2), False),
+        # the delivered texture.jpg is loud cloudy mottling behind every section: a generated quiet limewash instead
+        'texture_synth': {'size': 512, 'rgb': (242, 234, 217), 'grain': 1.0, 'weave': 0, 'mottle': 0.6},
+        # Opening (prompts/openings/PROMPT-DAPPLE-OPENING.md): two oatmeal linen curtains in leaf shadow, the gap
+        # ~45-54 % (a curtain); a limewash ring with a deep olive centre as the clasp; nine pieces.
+        'opening': {
+            'curtain': ('opening-curtain.jpg', (39, 69, 190), (26, 64), 2, (0.40, 0.60)),
+            'seal': ('opening-seal.jpg', (40, 73, 184), 512, (26, 64), 2),
+            'scatter': ('scatter-sheet.jpg', (40, 73, 184), 256, (26, 64), 2),
+        },
+    },
     'washi': {
         # Pinus Washi (prompts/assets/PROMPT-WASHI-ASSETS.md): Japanese-inspired minimalism on handmade washi: one
         # pine branch in warm sumi ink, blush plum blossoms, a gold-leaf fleck, a far ink-wash mountain, a plain

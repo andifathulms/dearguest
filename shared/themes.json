@@ -1460,6 +1460,111 @@
       "pack": {
         "dir": "papercut"
       }
+    },
+    {
+      "id": "bougainvillea",
+      "name": "Bugenvil Kapur",
+      "collection": "signature",
+      "kind": "pack",
+      "status": "active",
+      "tier": "premium",
+      "previewImage": "/theme-previews/bougainvillea.webp",
+      "previewVideo": {
+        "webm": "/theme-previews/bougainvillea.webm",
+        "mp4": "/theme-previews/bougainvillea.mp4"
+      },
+      "demoSlug": "demo-bugenvil-kapur",
+      "demoTemporary": true,
+      "catalog": {
+        "desc": "Bunga kertas magenta, merah muda, putih, dan koral menjuntai di atas dinding kapur putih di bawah matahari sore, dengan kelopak gugur di bibir dinding.",
+        "category": "Taman & Bunga",
+        "colors": [
+          "#f6f2e9",
+          "#c81e6e",
+          "#4a6b33"
+        ],
+        "previewClass": null,
+        "swatch": "linear-gradient(135deg,#f6f2e9,#f2a7c3 40%,#c81e6e 65%,#4a6b33 85%,#f6f2e9)",
+        "card": {
+          "bg": "#f6f2e9",
+          "fg": "#3a2626",
+          "accent": "#a3195c"
+        },
+        "badge": null
+      },
+      "pack": {
+        "dir": "bougainvillea"
+      }
+    },
+    {
+      "id": "cyanotype",
+      "name": "Cetak Biru",
+      "collection": "signature",
+      "kind": "pack",
+      "status": "active",
+      "tier": "premium",
+      "previewImage": "/theme-previews/cyanotype.webp",
+      "previewVideo": {
+        "webm": "/theme-previews/cyanotype.webm",
+        "mp4": "/theme-previews/cyanotype.mp4"
+      },
+      "demoSlug": "demo-cetak-biru",
+      "demoTemporary": true,
+      "catalog": {
+        "desc": "Cetakan matahari tanaman liar, renda ratu Anne, rumput, aster, dan dandelion, putih di atas sapuan biru Prusia, pada kertas katun krem.",
+        "category": "Modern & Minimalis",
+        "colors": [
+          "#f2ece0",
+          "#2b5179",
+          "#183049"
+        ],
+        "previewClass": null,
+        "swatch": "linear-gradient(135deg,#f2ece0,#b9cbdc 40%,#2b5179 65%,#183049 85%,#f2ece0)",
+        "card": {
+          "bg": "#f2ece0",
+          "fg": "#183049",
+          "accent": "#2b5179"
+        },
+        "badge": null
+      },
+      "pack": {
+        "dir": "cyanotype"
+      }
+    },
+    {
+      "id": "dapple",
+      "name": "Bayang Daun",
+      "collection": "signature",
+      "kind": "pack",
+      "status": "active",
+      "tier": "premium",
+      "previewImage": "/theme-previews/dapple.webp",
+      "previewVideo": {
+        "webm": "/theme-previews/dapple.webm",
+        "mp4": "/theme-previews/dapple.mp4"
+      },
+      "demoSlug": "demo-bayang-daun",
+      "demoTemporary": true,
+      "catalog": {
+        "desc": "Bayang daun kersen, ketapang, dan pelepah kelapa jatuh di dinding kapur yang hangat di pagi yang cerah, dengan titik-titik cahaya matahari dan sedikit ranting hijau di tepinya.",
+        "category": "Modern & Minimalis",
+        "colors": [
+          "#f2ead9",
+          "#958872",
+          "#565f3a"
+        ],
+        "previewClass": null,
+        "swatch": "linear-gradient(135deg,#f2ead9,#f0d9a8 40%,#958872 65%,#565f3a 85%,#f2ead9)",
+        "card": {
+          "bg": "#f2ead9",
+          "fg": "#3b3e2c",
+          "accent": "#7a5f2a"
+        },
+        "badge": null
+      },
+      "pack": {
+        "dir": "dapple"
+      }
     }
   ]
 }
