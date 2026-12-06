@@ -1,0 +1,12 @@
+{
+  "box": [
+    300,
+    60,
+    900,
+    420
+  ],
+  "ink": "#3a2820",
+  "accent": "#9b2335",
+  "shadow": false,
+  "_generated": "GENERATED from frontend/src/themes/packs/maluku/theme.json by scripts/sync_themes.py \u2014 do not edit by hand."
+}

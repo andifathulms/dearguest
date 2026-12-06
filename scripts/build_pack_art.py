@@ -1276,6 +1276,64 @@ PACKS = {
             'scatter': ('scatter-sheet.jpg', (39, 73, 182), 256, (26, 64), 2),
         },
     },
+    'maluku': {
+        # Pala Mutiara (prompts/assets/PROMPT-MALUKU-ASSETS.md): a Maluku wedding, Ambon and Banda: nutmeg split
+        # open on its crimson mace, cloves, South Sea pearls and mother-of-pearl, the baileo under its thatch, sago
+        # palms, the turquoise sea on white sand, a cloth in deep-red checks; warm pearl-white paper. Cut-outs on
+        # cobalt (~#2848B6 delivered). The turquoise sea is only in the opaque paintings and the far shore
+        # (parallax-back), whose pale aqua sits far enough from the key; the rest has no blue -> despill.
+        # Fixed from the deliveries (the -raw.jpg files): parallax-front-raw.jpg reached ~35 % in from each side:
+        # its halves slide out by 14 %. The mid-page scene (scene-interlude, C1) hasn't been painted yet.
+        'figures': [('', 'figures.jpg', (40, 73, 181), 900), ('-hijab', 'figures-hijab.jpg', (42, 74, 178), 900)],
+        'despill': True,
+        'edge_fill': True,
+        'opaque': [
+            ('cover-bg', 'cover-bg-portrait.jpg', 1080, ('avif', 'webp', 'jpg')),
+            ('cover-bg-desktop', 'cover-bg-desktop.jpg', 1920, ('avif', 'webp', 'jpg')),
+        ],
+        # hero.jpg: the nutmeg garland and pearl swags ~0-21 %; palms, the sea and the sand from ~69 %.
+        'bands': [
+            ('hero-top', 'hero.jpg', 0.0, 0.25, 'bottom', 0.2, 1080),
+            ('hero-bottom', 'hero.jpg', 0.66, 1.0, 'top', 0.22, 1080),
+        ],
+        'keyed': [
+            # the mother-of-pearl oval edged with pearls, nutmeg and cloves at the foot; opening ~x 17-82 %, y 17-78 %
+            ('photo-ring', 'photo-ring.jpg', (40, 73, 183), 880, (26, 64), 2, False),
+            ('corner-tl', 'corner-tl.jpg', (42, 74, 185), 720, (26, 64), 2, False, (0.03, 0.03, 1, 1)),
+            # depth: the far green islands and the white beach from ~76 %; near nutmeg and sago fronds at the edges
+            ('parallax-back', 'parallax-back.jpg', (38, 70, 183), 1080, (26, 64), 2, False, (0, 0.72, 1, 1)),
+            ('parallax-front', 'parallax-front.jpg', (42, 75, 182), 1080, (26, 64), 2, False),
+            # section art: a nutmeg bough with a pearl strand from the left (the palm fronds at its foot on the
+            # right cropped), a pearl-and-nutmeg garland (~39-60 % high), the nutmeg wreath with pearls, a pearl L
+            ('section-edge', 'section-edge.jpg', (40, 72, 180), 720, (26, 64), 2, False, (0, 0, 0.62, 1)),
+            ('section-garland', 'section-garland.jpg', (38, 70, 176), 1200, (26, 64), 2, False, (0, 0.36, 1, 0.63)),
+            ('monogram-wreath', 'monogram-wreath.jpg', (38, 73, 180), 640, (26, 64), 2, False),
+            ('card-corner', 'card-corner.jpg', (38, 69, 174), 360, (26, 64), 2, False),
+            # attire as objects: the bride's kebaya, kain salele, gold pins and pearls on a low stand; the groom's
+            # baju cele with its sash and a white shirt, folded (no weapon)
+            ('attire-bride', 'attire-bride.jpg', (40, 73, 181), 640, (26, 64), 2, False),
+            ('attire-groom', 'attire-groom.jpg', (40, 73, 181), 640, (26, 64), 2, False),
+        ],
+        # scene art: the cover's shore at night, lamps along the sand under the nutmeg canopy
+        'scenes': [
+            ('closing-scene', 'closing-scene.jpg', 1080, (0.02, 0.02, 0.02, 0.02)),
+        ],
+        # a clay pitcher and cups with spices / an oyster with a pearl / a gift in checked cloth / a tied scroll
+        'props': ('props-sheet.jpg', (38, 71, 184), 360, (26, 64), 2, ('prop-1', 'prop-2', 'prop-3', 'prop-4')),
+        # a nutmeg leaf, a nutmeg flower, cloves / a twist of mace, a pearl, a clove flower
+        'sprites': ('petals-sheet.jpg', (41, 74, 187), 'petal', 96, (26, 64), (2, 2, 2, 2, 2, 2), False),
+        # the painted paper (texture.jpg, kept) has long brown fibres that read as pink blotches behind text:
+        # a generated pearl-white paper instead
+        'texture_synth': {'size': 512, 'rgb': (242, 238, 229), 'grain': 1.1, 'weave': 0, 'mottle': 0.5},
+        # Opening (prompts/openings/PROMPT-MALUKU-OPENING.md): two walls of gaba-gaba, sago-frond stalks lashed in
+        # rows with nutmeg above and pearl strands, the gap ~42-58 % (a gate); a pearl-ringed mother-of-pearl clasp
+        # with a deep-red centre; nine pieces.
+        'opening': {
+            'curtain': ('opening-curtain.jpg', (48, 76, 186), (26, 64), 2, (0.40, 0.60)),
+            'seal': ('opening-seal.jpg', (38, 70, 181), 512, (26, 64), 2),
+            'scatter': ('scatter-sheet.jpg', (40, 74, 178), 256, (26, 64), 2),
+        },
+    },
     'washi': {
         # Pinus Washi (prompts/assets/PROMPT-WASHI-ASSETS.md): Japanese-inspired minimalism on handmade washi: one
         # pine branch in warm sumi ink, blush plum blossoms, a gold-leaf fleck, a far ink-wash mountain, a plain
