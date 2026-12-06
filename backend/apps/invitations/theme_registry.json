@@ -84,6 +84,11 @@
       "region": "Sulawesi"
     },
     {
+      "id": "maluku",
+      "label": "Maluku",
+      "region": "Maluku"
+    },
+    {
       "id": "peranakan",
       "label": "Peranakan",
       "region": "Lintas daerah"
@@ -448,6 +453,42 @@
       },
       "pack": {
         "dir": "toraja"
+      }
+    },
+    {
+      "id": "maluku",
+      "name": "Pala Mutiara",
+      "collection": "signature",
+      "kind": "pack",
+      "status": "active",
+      "tier": "premium",
+      "previewImage": "/theme-previews/maluku.webp",
+      "previewVideo": {
+        "webm": "/theme-previews/maluku.webm",
+        "mp4": "/theme-previews/maluku.mp4"
+      },
+      "demoSlug": "demo-pala-mutiara",
+      "demoTemporary": true,
+      "catalog": {
+        "desc": "Pala yang terbelah dengan fuli merahnya, cengkih, mutiara dan kulit mutiara, baileo beratap sagu, dan laut biru toska di pasir putih, di atas kertas putih mutiara.",
+        "category": "Pesona Nusantara",
+        "adat": "maluku",
+        "colors": [
+          "#f2eee5",
+          "#9b2335",
+          "#2c7f7b"
+        ],
+        "previewClass": null,
+        "swatch": "linear-gradient(135deg,#f2eee5,#e8c9a8 35%,#9b2335 60%,#2c7f7b 85%,#f2eee5)",
+        "card": {
+          "bg": "#f2eee5",
+          "fg": "#3a2820",
+          "accent": "#9b2335"
+        },
+        "badge": null
+      },
+      "pack": {
+        "dir": "maluku"
       }
     },
     {

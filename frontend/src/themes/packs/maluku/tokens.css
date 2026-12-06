@@ -1,0 +1,75 @@
+/* Maluku — Pala Mutiara: tokens (see DESIGN.md). Every token in docs/theme-packs.md §2.
+   The page is the paintings' pearl-white paper (#F2EEE5), so art and page meet without a seam;
+   the ink is the nutmeg seed's deep brown, the accent the mace's crimson, focus the Banda sea's
+   turquoise. Pearl, leaf green and the cloth's red checks stay in the art. */
+.pk-root[data-pack='maluku'] {
+  /* the opening's initials, on the pearl clasp's deep-red centre: pearl white */
+  --pk-veil-ink: #f8f1e4;
+
+  /* colour */
+  --dg-bg: #f2eee5;
+  --dg-bg-alt: rgba(155, 35, 53, 0.04);
+  --dg-surface: rgba(251, 249, 244, 0.82);
+  --dg-surface-raised: #fbf9f4;
+  --dg-ink: #3a2820;
+  --dg-ink-muted: #5c4639;
+  --dg-ink-faint: #85725f;
+  --dg-accent: #9b2335;
+  --dg-on-accent: #fbf9f4;
+  --dg-line: rgba(155, 35, 53, 0.18);
+  --dg-line-strong: rgba(155, 35, 53, 0.38);
+  --dg-scrim: linear-gradient(180deg, rgba(242, 238, 229, 0) 0%, rgba(242, 238, 229, 0) 40%, rgba(242, 238, 229, 0.55) 75%, rgba(242, 238, 229, 0.9) 100%);
+  --dg-focus: #2c7f7b;
+
+  /* type */
+  --dg-font-display: 'DG Maluku Display', 'Trirong', Georgia, serif;
+  --dg-font-body: 'DG Maluku Body', 'Karla', 'Helvetica Neue', Arial, sans-serif;
+  --dg-font-label: 'DG Maluku Body', 'Karla', 'Helvetica Neue', Arial, sans-serif;
+  --dg-font-script: 'DG Maluku Script', 'Clicker Script', cursive;
+  --dg-fs-names: clamp(3.6rem, 16vw, 6rem);
+  --dg-fs-title: clamp(1.7rem, 6.6vw, 2.4rem);
+  --dg-fs-subtitle: 1.4rem;
+  --dg-fs-body: 1rem;
+  --dg-fs-small: 0.9rem;
+  --dg-fs-label: 0.7rem;
+  --dg-lh-tight: 1.08;
+  --dg-lh-body: 1.7;
+  --dg-tracking-label: 0.22em;
+  --dg-weight-display: 400;
+
+  /* shape */
+  --dg-radius-card: 14px;
+  --dg-radius-button: 999px;
+  --dg-radius-photo: 6px;   /* gallery; portraits take the oval in overrides.css */
+
+  /* space: 4 / 8 / 16 / 24 / 40 / 64 */
+  --dg-space-1: 0.25rem;
+  --dg-space-2: 0.5rem;
+  --dg-space-3: 1rem;
+  --dg-space-4: 1.5rem;
+  --dg-space-5: 2.5rem;
+  --dg-space-6: 4rem;
+  --dg-section-pad-y: clamp(4rem, 13vw, 7rem);
+  --dg-content-max: 720px;
+  --dg-gutter: 1.5rem;
+
+  /* depth */
+  --dg-shadow-card: 0 10px 28px rgba(58, 40, 32, 0.1);
+  --dg-shadow-float: 0 6px 18px rgba(58, 40, 32, 0.2);
+
+  /* motion */
+  --dg-dur-fast: 180ms;
+  --dg-dur-base: 800ms;
+  --dg-dur-slow: 2200ms;
+  --dg-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --dg-stagger: 90ms;
+
+  /* relief ("efek timbul", _base/variants.css): pressed mace-crimson ink with a pearl sheen, pearl panels */
+  --pk-relief-foil: linear-gradient(176deg, #c95a6a 8%, #9b2335 46%, #741a28 62%, #d47c88 92%);
+  --pk-relief-foil-shadow: drop-shadow(0 -1px 0 rgba(255, 255, 248, 0.9)) drop-shadow(0 1px 1px rgba(58, 40, 32, 0.38)) drop-shadow(0 4px 6px rgba(58, 40, 32, 0.14));
+  --pk-relief-night: linear-gradient(176deg, #fbf6ec 10%, #efdcc0 50%, #dcc39a 66%, #f8f1e4 92%);
+  --pk-relief-panel: linear-gradient(180deg, #fffdf9, var(--dg-surface) 60%, #e9e3d6);
+  --pk-relief-panel-shadow: inset 0 1px 0 #fff, inset 0 -2px 0 rgba(58, 40, 32, 0.08), 0 2px 3px rgba(58, 40, 32, 0.09), 0 14px 30px rgba(58, 40, 32, 0.11);
+  --pk-relief-rule: rgba(155, 35, 53, 0.22);
+  --pk-relief-cut: drop-shadow(0 1px 1px rgba(58, 40, 32, 0.26)) drop-shadow(0 7px 9px rgba(58, 40, 32, 0.13));
+}
