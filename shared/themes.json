@@ -83,6 +83,11 @@
       "region": "Sulawesi"
     },
     {
+      "id": "minahasa",
+      "label": "Minahasa",
+      "region": "Sulawesi"
+    },
+    {
       "id": "maluku",
       "label": "Maluku",
       "region": "Maluku"
@@ -488,6 +493,42 @@
       },
       "pack": {
         "dir": "maluku"
+      }
+    },
+    {
+      "id": "minahasa",
+      "name": "Bentenan Merah",
+      "collection": "signature",
+      "kind": "pack",
+      "status": "active",
+      "tier": "premium",
+      "previewImage": "/theme-previews/minahasa.webp",
+      "previewVideo": {
+        "webm": "/theme-previews/minahasa.webm",
+        "mp4": "/theme-previews/minahasa.mp4"
+      },
+      "demoSlug": "demo-bentenan-merah",
+      "demoTemporary": true,
+      "catalog": {
+        "desc": "Kain bentenan merah bermotif bintang dan belah ketupat, cengkih, cempaka, rumah panggung Woloan, dan Danau Tondano berkabut di atas kertas gading.",
+        "category": "Pesona Nusantara",
+        "adat": "minahasa",
+        "colors": [
+          "#e9e5da",
+          "#9c2b25",
+          "#a8701f"
+        ],
+        "previewClass": null,
+        "swatch": "linear-gradient(135deg,#e9e5da,#d9b98a 35%,#9c2b25 60%,#2f2420 85%,#e9e5da)",
+        "card": {
+          "bg": "#e9e5da",
+          "fg": "#2f2420",
+          "accent": "#9c2b25"
+        },
+        "badge": null
+      },
+      "pack": {
+        "dir": "minahasa"
       }
     },
     {
