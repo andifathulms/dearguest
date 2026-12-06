@@ -1426,6 +1426,41 @@
       "pack": {
         "dir": "marble"
       }
+    },
+    {
+      "id": "papercut",
+      "name": "Kertas Lapis",
+      "collection": "signature",
+      "kind": "pack",
+      "status": "active",
+      "tier": "premium",
+      "previewImage": "/theme-previews/papercut.webp",
+      "previewVideo": {
+        "webm": "/theme-previews/papercut.webm",
+        "mp4": "/theme-previews/papercut.mp4"
+      },
+      "demoSlug": "demo-kertas-lapis",
+      "demoTemporary": true,
+      "catalog": {
+        "desc": "Bukit bergelombang dari lapisan kertas karton, dahan berdaun sage, bunga lima kelopak berwarna blush, dan awan kertas, dengan bayangan lembut di antara tiap lapisan.",
+        "category": "Modern & Minimalis",
+        "colors": [
+          "#f2eee5",
+          "#d9a398",
+          "#66785a"
+        ],
+        "previewClass": null,
+        "swatch": "linear-gradient(135deg,#f2eee5,#f0d0c5 40%,#b9c4a0 65%,#66785a 85%,#f2eee5)",
+        "card": {
+          "bg": "#f2eee5",
+          "fg": "#3d4636",
+          "accent": "#8c4a4a"
+        },
+        "badge": null
+      },
+      "pack": {
+        "dir": "papercut"
+      }
     }
   ]
 }

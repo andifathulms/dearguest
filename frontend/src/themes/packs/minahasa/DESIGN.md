@@ -23,8 +23,9 @@ steep gable. The art carries no crosses or church: the app handles the wording.
 - **Sections and scenes:** a hanging length of bentenan with flowers from the left, a woven band with flowers, the
   bentenan wreath, a bentenan L for cards; attire as objects (the bride's white lace kebaya and gown with a gold crown of
   flowers and pearls; the groom's black jacket with gold embroidery, a bentenan sash and a twisted red-and-black
-  headband; no weapon); the house by the lake under the volcano in morning mist behind the countdown; the cover at night
-  for the closing. **No props sheet (C3) has been painted yet**: the section headings have no props until it is.
+  headband; no weapon); four props (a basket of clove buds with a cempaka, a model of the house with its two stairs, a
+  gift wrapped in bentenan, a tan envelope tied with a bentenan ribbon); the house by the lake under the volcano in
+  morning mist behind the countdown; the cover at night for the closing.
 - **Type:** Inspiration (names and titles), Arapey (display and numbers), Libre Franklin (text and labels), all OFL,
   used by no other pack.
 - **Colour:** mist-ivory paper #E9E5DA, bentenan near-black brown ink #2F2420, bentenan red #9C2B25 (accent), cempaka

@@ -1344,8 +1344,7 @@ PACKS = {
         # came over a paler cobalt ground band across its lower fifth (set to the key); the groom's attire came
         # as a white-banded sticker (the key grown over the band); the sprites came as stickers, so their six
         # kinds are laid out from the clean scatter sheet. parallax-front-raw.jpg reached ~38 % in from each
-        # side: its halves slide out by 20 %. No props sheet (C3) and no texture were delivered: the page has
-        # no props yet, and the texture is generated.
+        # side: its halves slide out by 20 %. No texture was delivered: it is generated.
         'figures': [('', 'figures.jpg', (44, 78, 183), 900), ('-hijab', 'figures-hijab.jpg', (45, 79, 179), 900)],
         'despill': True,
         'edge_fill': True,
@@ -1384,6 +1383,9 @@ PACKS = {
             ('scene-interlude', 'scene-interlude.jpg', 1080, (0.02, 0.02, 0.02, 0.02)),
             ('closing-scene', 'closing-scene.jpg', 1080, (0.02, 0.02, 0.02, 0.02)),
         ],
+        # a basket of clove buds with a cempaka / a model of the house with its two stairs / a gift in bentenan
+        # tied with black cord / a tan envelope tied with a bentenan ribbon and a kenanga
+        'props': ('props-sheet.jpg', (41, 75, 188), 360, (26, 64), 2, ('prop-1', 'prop-2', 'prop-3', 'prop-4')),
         # a cempaka, a petal, ylang / cloves, a leaf, a bentenan square
         'sprites': ('petals-sheet.jpg', (39, 69, 179), 'petal', 96, (26, 64), (2, 2, 2, 2, 2, 2), False),
         'texture_synth': {'size': 512, 'rgb': (233, 229, 218), 'grain': 1.1, 'weave': 0, 'mottle': 0.5},
@@ -1394,6 +1396,65 @@ PACKS = {
             'curtain': ('opening-curtain.jpg', (41, 66, 182), (26, 64), 2, (0.40, 0.60)),
             'seal': ('opening-seal.jpg', (39, 74, 189), 512, (26, 64), 2),
             'scatter': ('scatter-sheet.jpg', (40, 72, 181), 256, (26, 64), 2),
+        },
+    },
+    'papercut': {
+        # Kertas Lapis (prompts/assets/PROMPT-PAPERCUT-ASSETS.md): a modern landscape of layered cut card, rolling
+        # hills stacked from pale sand to deep sage, slim branches with almond leaves, two-layer five-petal flowers
+        # with rosewood centres, flat-based paper clouds, soft warm shadows between the layers; warm off-white
+        # card. No adat, no religion. Cut-outs on cobalt (~#2748B6 delivered); no blue in the art -> despill.
+        # Fixed from the deliveries: scene-interlude-raw.jpg ended in a hard strip of plain paper below the hills
+        # (~92 %) and a faint line near the top: cropped to 3.5-92 % and faded at the foot. section-edge came with
+        # a faint backing-strip line down its left edge (~7 %): cropped off. The gate panels sit in a thin cobalt
+        # margin: cropped to the panels. parallax-front-raw.jpg reached ~40 % in from the left, over the photo:
+        # its halves slide out by 16 % (design/packs/papercut/fix-masters.py).
+        'figures': [('', 'figures.jpg', (42, 74, 180), 900), ('-hijab', 'figures-hijab.jpg', (43, 75, 175), 900)],
+        'despill': True,
+        'edge_fill': True,
+        'opaque': [
+            ('cover-bg', 'cover-bg-portrait.jpg', 1080, ('avif', 'webp', 'jpg')),
+            ('cover-bg-desktop', 'cover-bg-desktop.jpg', 1920, ('avif', 'webp', 'jpg')),
+        ],
+        # hero.jpg: clouds, a level stem with leaves and flowers ~0-26 %; the stacked hills from ~64 %.
+        'bands': [
+            ('hero-top', 'hero.jpg', 0.0, 0.3, 'bottom', 0.14, 1080),
+            ('hero-bottom', 'hero.jpg', 0.62, 1.0, 'top', 0.12, 1080),
+        ],
+        'keyed': [
+            # three stacked oval rings (sage, blush, off-white) with flowers top right and bottom left;
+            # opening ~x 22-79 %, y 21-80 %
+            ('photo-ring', 'photo-ring.jpg', (38, 70, 179), 880, (26, 64), 2, False),
+            ('corner-tl', 'corner-tl.jpg', (40, 72, 183), 720, (26, 64), 2, False),
+            # depth: two far pale hill sheets from ~52 %; near sprigs at both edges (the middle ~40-70 % empty)
+            ('parallax-back', 'parallax-back.jpg', (39, 72, 180), 1080, (26, 64), 2, False, (0, 0.5, 1, 1)),
+            ('parallax-front', 'parallax-front.jpg', (36, 70, 181), 1080, (26, 64), 2, False),
+            # section art: a flowering branch rising from the lower left, a level leafy garland (~38-64 % high),
+            # a leafy wreath on a taupe card ring with blush flowers, a sprig L for cards (~8-55 %)
+            ('section-edge', 'section-edge.jpg', (41, 72, 178), 720, (26, 64), 2, False, (0.09, 0, 0.64, 0.93)),
+            ('section-garland', 'section-garland.jpg', (37, 70, 191), 1200, (26, 64), 2, False, (0, 0.35, 1, 0.67)),
+            ('monogram-wreath', 'monogram-wreath.jpg', (38, 72, 180), 640, (26, 64), 2, False),
+            ('card-corner', 'card-corner.jpg', (35, 71, 186), 360, (26, 64), 2, False, (0.06, 0.07, 0.57, 0.57)),
+        ],
+        # scene art: a paper valley in layers with a sand path winding to far hills and four small round trees
+        # (calm sky ~22-46 %); the cover's diorama at nightfall, the hills edged with the last warm light
+        'scenes': [
+            ('scene-interlude', 'scene-interlude.jpg', 1080, (0.04, 0.02, 0.1, 0.02)),
+            ('closing-scene', 'closing-scene.jpg', 1080, (0.02, 0.02, 0.02, 0.02)),
+        ],
+        # a posy tied with a rosewood ribbon / two paper trees on a round hill / a blush gift with an off-white
+        # ribbon and a leaf / an envelope with a paper flower
+        'props': ('props-sheet.jpg', (40, 73, 180), 360, (26, 64), 2, ('prop-1', 'prop-2', 'prop-3', 'prop-4')),
+        # a flower, a petal, a veined leaf / a deep leaf, a white flower, a sprig
+        'sprites': ('petals-sheet.jpg', (42, 74, 185), 'petal', 96, (26, 64), (2, 2, 2, 2, 2, 2), False),
+        # card is more even than any painted paper: a generated off-white card (the delivered texture.jpg is kept)
+        'texture_synth': {'size': 512, 'rgb': (242, 238, 229), 'grain': 1.0, 'weave': 0, 'mottle': 0.4},
+        # Opening (prompts/openings/PROMPT-PAPERCUT-OPENING.md): two thick panels of stacked card, one blush sky and
+        # landscape cut across both, the gap ~47-52 % (a gate); a paper rosette with an off-white centre; nine
+        # pieces (flowers, leaves, a petal, berries, a cloud).
+        'opening': {
+            'curtain': ('opening-curtain.jpg', (39, 71, 182), (26, 64), 2, (0.40, 0.60), (0.05, 0.056, 0.951, 0.943)),
+            'seal': ('opening-seal.jpg', (39, 72, 181), 512, (26, 64), 2),
+            'scatter': ('scatter-sheet.jpg', (38, 74, 182), 256, (26, 64), 2),
         },
     },
     'washi': {
