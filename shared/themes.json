@@ -1647,6 +1647,114 @@
       "pack": {
         "dir": "manggarai"
       }
+    },
+    {
+      "id": "agam",
+      "name": "Sulam Perak",
+      "collection": "signature",
+      "kind": "pack",
+      "status": "active",
+      "tier": "premium",
+      "previewImage": "/theme-previews/agam.webp",
+      "previewVideo": {
+        "webm": "/theme-previews/agam.webm",
+        "mp4": "/theme-previews/agam.mp4"
+      },
+      "demoSlug": "demo-sulam-perak",
+      "demoTemporary": true,
+      "catalog": {
+        "desc": "Kerawang perak Koto Gadang, sulaman mawar dan daun di atas kain gading, melati, padi, dan Ngarai Sianok berkabut pagi.",
+        "category": "Pesona Nusantara",
+        "adat": "minang",
+        "colors": [
+          "#f4eee2",
+          "#2e5a46",
+          "#8e2f45"
+        ],
+        "previewClass": null,
+        "swatch": "linear-gradient(135deg,#f4eee2,#c9c6bd 35%,#2e5a46 60%,#8e2f45 80%,#1f2a24 95%)",
+        "card": {
+          "bg": "#f4eee2",
+          "fg": "#1f2a24",
+          "accent": "#2e5a46"
+        },
+        "badge": null
+      },
+      "pack": {
+        "dir": "agam"
+      }
+    },
+    {
+      "id": "endek",
+      "name": "Endek Sandat",
+      "collection": "signature",
+      "kind": "pack",
+      "status": "active",
+      "tier": "premium",
+      "previewImage": "/theme-previews/endek.webp",
+      "previewVideo": {
+        "webm": "/theme-previews/endek.webm",
+        "mp4": "/theme-previews/endek.mp4"
+      },
+      "demoSlug": "demo-endek-sandat",
+      "demoTemporary": true,
+      "catalog": {
+        "desc": "Kain endek kunyit dan merah marun, bunga sandat dan cempaka, sawah berundak Jatiluwih, dan bale beratap alang-alang dalam kabut pagi.",
+        "category": "Pesona Nusantara",
+        "adat": "bali",
+        "colors": [
+          "#f2ead7",
+          "#7a2430",
+          "#d9a03a"
+        ],
+        "previewClass": null,
+        "swatch": "linear-gradient(135deg,#f2ead7,#d9a03a 35%,#7a2430 60%,#4a6a2a 85%,#f2ead7)",
+        "card": {
+          "bg": "#f2ead7",
+          "fg": "#2e1d17",
+          "accent": "#7a2430"
+        },
+        "badge": null
+      },
+      "pack": {
+        "dir": "endek"
+      }
+    },
+    {
+      "id": "mandailing",
+      "name": "Abit Godang",
+      "collection": "signature",
+      "kind": "pack",
+      "status": "active",
+      "tier": "premium",
+      "previewImage": "/theme-previews/mandailing.webp",
+      "previewVideo": {
+        "webm": "/theme-previews/mandailing.webm",
+        "mp4": "/theme-previews/mandailing.mp4"
+      },
+      "demoSlug": "demo-abit-godang",
+      "demoTemporary": true,
+      "catalog": {
+        "desc": "Kain tenun cokelat-hitam berpita merah marun dan benang emas, padi menguning, salak, daun sirih, dan Bagas Godang di tepi sawah.",
+        "category": "Pesona Nusantara",
+        "adat": "batak",
+        "colors": [
+          "#fae9be",
+          "#7d1f2a",
+          "#c99a36"
+        ],
+        "previewClass": null,
+        "swatch": "linear-gradient(135deg,#fae9be,#c99a36 35%,#7d1f2a 60%,#2b1d17 85%,#fae9be)",
+        "card": {
+          "bg": "#fae9be",
+          "fg": "#2b1d17",
+          "accent": "#7d1f2a"
+        },
+        "badge": null
+      },
+      "pack": {
+        "dir": "mandailing"
+      }
     }
   ]
 }
