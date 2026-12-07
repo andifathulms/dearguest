@@ -97,6 +97,16 @@
       "id": "peranakan",
       "label": "Peranakan",
       "region": "Lintas daerah"
+    },
+    {
+      "id": "gorontalo",
+      "label": "Gorontalo",
+      "region": "Sulawesi"
+    },
+    {
+      "id": "manggarai",
+      "label": "Manggarai",
+      "region": "Nusa Tenggara Timur"
     }
   ],
   "themes": [
@@ -1565,6 +1575,78 @@
       },
       "pack": {
         "dir": "dapple"
+      }
+    },
+    {
+      "id": "gorontalo",
+      "name": "Karawo Ungu",
+      "collection": "signature",
+      "kind": "pack",
+      "status": "active",
+      "tier": "premium",
+      "previewImage": "/theme-previews/gorontalo.webp",
+      "previewVideo": {
+        "webm": "/theme-previews/gorontalo.webm",
+        "mp4": "/theme-previews/gorontalo.mp4"
+      },
+      "demoSlug": "demo-karawo-ungu",
+      "demoTemporary": true,
+      "catalog": {
+        "desc": "Sulaman kerawang karawo berbingkai sutra ungu dan benang emas, melati, jagung, nyiur, dan rumah panggung di tepi Danau Limboto berkabut di atas kertas lila gading.",
+        "category": "Pesona Nusantara",
+        "adat": "gorontalo",
+        "colors": [
+          "#efebe8",
+          "#5e2f72",
+          "#8a6a1f"
+        ],
+        "previewClass": null,
+        "swatch": "linear-gradient(135deg,#efebe8,#c9b6d3 35%,#5e2f72 60%,#2e2033 85%,#efebe8)",
+        "card": {
+          "bg": "#efebe8",
+          "fg": "#2e2033",
+          "accent": "#5e2f72"
+        },
+        "badge": null
+      },
+      "pack": {
+        "dir": "gorontalo"
+      }
+    },
+    {
+      "id": "manggarai",
+      "name": "Songke Lingko",
+      "collection": "signature",
+      "kind": "pack",
+      "status": "active",
+      "tier": "premium",
+      "previewImage": "/theme-previews/manggarai.webp",
+      "previewVideo": {
+        "webm": "/theme-previews/manggarai.webm",
+        "mp4": "/theme-previews/manggarai.mp4"
+      },
+      "demoSlug": "demo-songke-lingko",
+      "demoTemporary": true,
+      "catalog": {
+        "desc": "Kain songke hitam bermotif bintang dan bunga kecil, dahan kopi berbuah merah, sawah lingko berbentuk jaring laba-laba, dan rumah kerucut Wae Rebo dalam kabut pagi.",
+        "category": "Pesona Nusantara",
+        "adat": "manggarai",
+        "colors": [
+          "#e9e6d2",
+          "#9a3324",
+          "#3f5a2e"
+        ],
+        "previewClass": null,
+        "swatch": "linear-gradient(135deg,#e9e6d2,#b9c48a 35%,#3f5a2e 55%,#9a3324 75%,#2a2620 90%)",
+        "card": {
+          "bg": "#e9e6d2",
+          "fg": "#2a2620",
+          "accent": "#9a3324"
+        },
+        "badge": null
+      },
+      "pack": {
+        "dir": "manggarai"
       }
     }
   ]
