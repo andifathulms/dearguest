@@ -39,9 +39,9 @@ songket, bright batik colours. No porcelain or phoenixes (*Porselen Giok*), no t
   Cut-outs keyed on cobalt (the palette has no blue; the lake is only in the full paintings).
 - **Figures and demo photos:** the bride in red silk with gold embroidery, a scalloped collar, a cream-gold hijab with
   the siangko fringe and kembang goyang, holding a sirih dare; the groom in a sirih-green robe with gold embroidery over
-  a long white shirt and a white wrapped headdress. Only the berhijab set (F2) has come; it is the default
-  (`figureDefault`), and the editor offers only it until F1 arrives (`prompts/figures/to-do/PROMPT-SIRIH-FIGURES-F1.md`).
-  The demo photos are berhijab too.
+  a long white shirt and a white wrapped headdress. In F1 the bride's black hair is uncovered under the kembang goyang. The
+  berhijab set is the default (`figureDefault`), matching the berhijab demo photos. F1 came from a self-contained
+  repaint (`prompts/figures/PROMPT-SIRIH-FIGURES-F1-done.md`): the first two tries came back in a hijab.
 - **Fixed from the deliveries** (`design/packs/sirih/fix-masters.py`): both F2 paintings showed the bride's dark hair
   bun above the hijab; it is repainted in the hijab's cream, so it reads as the hijab wrapped over a raised bun. The
   props sheet's bouquet and bread cross the midlines, so each prop has its own crop box (`props_boxes`).

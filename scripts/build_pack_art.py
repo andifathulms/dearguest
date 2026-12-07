@@ -1989,10 +1989,11 @@ PACKS = {
         # Sirih Dare (prompts/assets/PROMPT-SIRIH-ASSETS.md): the Betawi adat's second look: the procession's gifts, the
         # sirih dare bouquets and the roti buaya on batik Betawi with its tumpal, a swag of red silk with gold
         # embroidery and kembang goyang, by the still lake of Setu Babakan, on warm cream paper. Adat: betawi. Cut-outs
-        # on cobalt (~#2848B4 delivered); the palette has no blue -> despill. Only the berhijab couple (F2) came, twice
-        # (the second kept unused); its bride's dark hair bun showed above the hijab and is repainted in the hijab's
-        # cream (design/packs/sirih/fix-masters.py). F1 waits in prompts/figures/to-do.
-        'figures': [('-hijab', 'figures-hijab.jpg', (38, 73, 172), 900)],
+        # on cobalt (~#2848B4 delivered); the palette has no blue -> despill. The berhijab couple (F2) came twice (the
+        # second kept unused); its bride's dark hair bun showed above the hijab and is repainted in the hijab's cream
+        # (design/packs/sirih/fix-masters.py). F1 came later, from a self-contained repaint prompt.
+        'figures': [('', 'figures.jpg', (38, 72, 182), 900),
+                    ('-hijab', 'figures-hijab.jpg', (38, 73, 172), 900)],
         'despill': True,
         'edge_fill': True,
         'opaque': [

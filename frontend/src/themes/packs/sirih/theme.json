@@ -205,6 +205,24 @@
         "assets/scatter-9.webp"
       ]
     },
+    "figure-couple": {
+      "src": "assets/figure-couple.webp",
+      "avif": "assets/figure-couple.avif",
+      "width": 755,
+      "height": 1036
+    },
+    "figure-bride": {
+      "src": "assets/figure-bride.webp",
+      "avif": "assets/figure-bride.avif",
+      "width": 358,
+      "height": 1036
+    },
+    "figure-groom": {
+      "src": "assets/figure-groom.webp",
+      "avif": "assets/figure-groom.avif",
+      "width": 361,
+      "height": 1011
+    },
     "figure-couple-hijab": {
       "src": "assets/figure-couple-hijab.webp",
       "avif": "assets/figure-couple-hijab.avif",
