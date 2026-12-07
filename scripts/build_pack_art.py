@@ -1985,6 +1985,66 @@ PACKS = {
             'despill': False, 'edge_fill': True, 'spill': (70, 40),
         },
     },
+    'sirih': {
+        # Sirih Dare (prompts/assets/PROMPT-SIRIH-ASSETS.md): the Betawi adat's second look: the procession's gifts, the
+        # sirih dare bouquets and the roti buaya on batik Betawi with its tumpal, a swag of red silk with gold
+        # embroidery and kembang goyang, by the still lake of Setu Babakan, on warm cream paper. Adat: betawi. Cut-outs
+        # on cobalt (~#2848B4 delivered); the palette has no blue -> despill. Only the berhijab couple (F2) came, twice
+        # (the second kept unused); its bride's dark hair bun showed above the hijab and is repainted in the hijab's
+        # cream (design/packs/sirih/fix-masters.py). F1 waits in prompts/figures/to-do.
+        'figures': [('-hijab', 'figures-hijab.jpg', (38, 73, 172), 900)],
+        'despill': True,
+        'edge_fill': True,
+        'opaque': [
+            ('cover-bg', 'cover-bg-portrait.jpg', 1080, ('avif', 'webp', 'jpg')),
+            ('cover-bg-desktop', 'cover-bg-desktop.jpg', 1920, ('avif', 'webp', 'jpg')),
+        ],
+        # hero.jpg: jasmine sprigs and a pleated red silk valance with kembang goyang and a tumpal hem ~0-37 %; a
+        # folded batik cloth with betel leaves, jasmine and rose petals from ~75 %.
+        'bands': [
+            ('hero-top', 'hero.jpg', 0.0, 0.39, 'bottom', 0.05, 1080),
+            ('hero-bottom', 'hero.jpg', 0.73, 1.0, 'top', 0.1, 1080),
+        ],
+        'keyed': [
+            # an oval of red silk with gold embroidery inside a tumpal band, betel leaves and jasmine top and foot
+            ('photo-ring', 'photo-ring.jpg', (39, 71, 182), 880, (26, 64), 2, False),
+            ('corner-tl', 'corner-tl.jpg', (39, 72, 183), 720, (26, 64), 2, False),
+            # depth: the far shore of the lake, palms and trees, from ~75 %; a near starfruit branch and a betel vine
+            ('parallax-back', 'parallax-back.jpg', (40, 72, 182), 1080, (26, 64), 2, False, (0, 0.72, 1, 1)),
+            ('parallax-front', 'parallax-front.jpg', (39, 72, 187), 1080, (26, 64), 2, False),
+            # section art: a hanging red silk with batik, betel leaves, jasmine and cempaka; a betel-and-jasmine garland
+            # on a red cord; a wreath of betel leaves with jasmine and a red bow; a red-and-gold L for cards
+            ('section-edge', 'section-edge.jpg', (43, 73, 180), 720, (26, 64), 2, False, (0.02, 0, 0.62, 0.96)),
+            ('section-garland', 'section-garland.jpg', (39, 71, 177), 1200, (26, 64), 2, False, (0, 0.38, 1, 0.62)),
+            ('monogram-wreath', 'monogram-wreath.jpg', (38, 74, 185), 640, (26, 64), 2, False),
+            ('card-corner', 'card-corner.jpg', (39, 73, 179), 360, (26, 64), 2, False, (0.03, 0.03, 0.55, 0.56)),
+            # attire as objects, on a brass tray over batik: the bride's red tuaki with the scalloped collar, a red
+            # cushion and the kembang goyang; the groom's green robe and white shirt with the white headdress
+            ('attire-bride', 'attire-bride.jpg', (39, 72, 178), 640, (26, 64), 2, False),
+            ('attire-groom', 'attire-groom.jpg', (40, 73, 182), 640, (26, 64), 2, False),
+        ],
+        # scene art: Setu Babakan, a Betawi house at the left, the lake, starfruit and a palm at the right, batik in
+        # front (calm ~3-35 %, the sky); the cover at night, oil lamps by the gifts
+        'scenes': [
+            ('scene-interlude', 'scene-interlude.jpg', 1080, (0.02, 0.02, 0.02, 0.02)),
+            ('closing-scene', 'closing-scene.jpg', 1080, (0.02, 0.02, 0.02, 0.02)),
+        ],
+        # a sirih dare bouquet / the roti buaya pair on batik / a gift in batik with a red ribbon / a cream envelope
+        # with a betel leaf
+        'props': ('props-sheet.jpg', (39, 71, 179), 360, (26, 64), 2, ('prop-1', 'prop-2', 'prop-3', 'prop-4')),
+        # the bouquet's foot hangs below the midline and the bread's head crosses it: each gets its own box
+        'props_boxes': {'prop-1': (0.10, 0.02, 0.40, 0.58), 'prop-2': (0.44, 0.10, 0.97, 0.50),
+                        'prop-3': (0.08, 0.60, 0.43, 0.95), 'prop-4': (0.50, 0.57, 0.95, 0.92)},
+        'sprites': ('petals-sheet.jpg', (41, 72, 188), 'petal', 96, (26, 64), (2, 2, 2, 2, 2, 2), False),
+        'texture': ('texture.jpg', 512, 70),
+        # Opening (prompts/openings/PROMPT-SIRIH-OPENING.md): the palang pintu as two flat panels of red silk with
+        # gold embroidery and batik borders (a gate); a ring of betel leaves round a red silk disc; nine pieces.
+        'opening': {
+            'curtain': ('opening-curtain.jpg', (40, 72, 180), (26, 64), 2, (0.40, 0.60)),
+            'seal': ('opening-seal.jpg', (38, 68, 172), 512, (26, 64), 2),
+            'scatter': ('scatter-sheet.jpg', (41, 73, 175), 256, (26, 64), 2),
+        },
+    },
     'washi': {
         # Pinus Washi (prompts/assets/PROMPT-WASHI-ASSETS.md): Japanese-inspired minimalism on handmade washi: one
         # pine branch in warm sumi ink, blush plum blossoms, a gold-leaf fleck, a far ink-wash mountain, a plain
@@ -3375,6 +3435,10 @@ def build(pack):
                 continue
             x, y = (i % 2) * hw, (i // 2) * hh
             quarter = raw.crop((x, y, x + hw, y + hh))
+            # 'props_boxes' (fractions of the sheet): a piece that crosses the midline gets its own box
+            if name in cfg.get('props_boxes', {}):
+                x0, y0, x1, y1 = cfg['props_boxes'][name]
+                quarter = raw.crop((round(x0 * raw.width), round(y0 * raw.height), round(x1 * raw.width), round(y1 * raw.height)))
             # 'clear' boxes (fractions of the quarter): a neighbour's edge reaching across the midline
             for x0, y0, x1, y1 in cfg.get('clear', {}).get(name, []):
                 quarter.paste(tuple(bg), (round(x0 * hw), round(y0 * hh), round(x1 * hw), round(y1 * hh)))
