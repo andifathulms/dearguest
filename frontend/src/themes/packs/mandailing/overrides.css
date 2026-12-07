@@ -71,11 +71,14 @@
   .pk-root[data-pack='mandailing'] .pk-hero--framed[data-bands] { padding-block: 62vw 74vw; }
 }
 /* Depth, phones only: the far volcano, fields and houses (parallax-back) stand behind the rice, rising as the band
-   sinks. The near layer waits for a repaint. Wide screens show the desktop painting. */
+   sinks; the near salak fronds, rice and sirih (parallax-front) are fitted to the width. Wide screens show the
+   desktop painting. */
 .pk-root[data-pack='mandailing'] .pk-hero .pk-parallax-back { inset: auto 0 -10vw; opacity: 0.9; }
 .pk-root[data-pack='mandailing'] .pk-hero .pk-parallax-back img { height: auto; }
+.pk-root[data-pack='mandailing'] .pk-hero .pk-parallax-front { inset: 0 -4vw; }
+.pk-root[data-pack='mandailing'] .pk-hero .pk-parallax-front img { object-fit: contain; object-position: 50% 0; }
 @media (min-aspect-ratio: 1/1) {
-  .pk-root[data-pack='mandailing'] .pk-hero .pk-parallax-back { display: none; }
+  .pk-root[data-pack='mandailing'] .pk-hero :is(.pk-parallax-back, .pk-parallax-front) { display: none; }
 }
 .pk-root[data-pack='mandailing'] .pk-hero--framed .hero-content { gap: 0.5rem; }
 .pk-root[data-pack='mandailing'] .pk-hero-portrait { --w: min(34vw, 160px); }

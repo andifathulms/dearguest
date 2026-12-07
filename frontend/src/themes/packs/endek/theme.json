@@ -6,7 +6,8 @@
   "opening": {
     "type": "css",
     "preset": "painted-bloom",
-    "durationMs": 2200
+    "durationMs": 2200,
+    "veil": "curtain"
   },
   "motion": {
     "exit": "part",
@@ -171,6 +172,55 @@
         0.9,
         0.62
       ]
+    },
+    "opening-curtain-l": {
+      "src": "assets/opening-curtain-l.webp",
+      "avif": "assets/opening-curtain-l.avif",
+      "width": 330,
+      "height": 1376
+    },
+    "opening-curtain-r": {
+      "src": "assets/opening-curtain-r.webp",
+      "avif": "assets/opening-curtain-r.avif",
+      "width": 327,
+      "height": 1376
+    },
+    "opening-seal": {
+      "src": "assets/opening-seal.webp",
+      "avif": "assets/opening-seal.avif",
+      "width": 512,
+      "height": 524
+    },
+    "scatter": {
+      "frames": [
+        "assets/scatter-1.webp",
+        "assets/scatter-2.webp",
+        "assets/scatter-3.webp",
+        "assets/scatter-4.webp",
+        "assets/scatter-5.webp",
+        "assets/scatter-6.webp",
+        "assets/scatter-7.webp",
+        "assets/scatter-8.webp",
+        "assets/scatter-9.webp"
+      ]
+    },
+    "figure-couple": {
+      "src": "assets/figure-couple.webp",
+      "avif": "assets/figure-couple.avif",
+      "width": 614,
+      "height": 1007
+    },
+    "figure-bride": {
+      "src": "assets/figure-bride.webp",
+      "avif": "assets/figure-bride.avif",
+      "width": 264,
+      "height": 969
+    },
+    "figure-groom": {
+      "src": "assets/figure-groom.webp",
+      "avif": "assets/figure-groom.avif",
+      "width": 297,
+      "height": 1007
     },
     "prop-1": {
       "src": "assets/prop-1.webp",

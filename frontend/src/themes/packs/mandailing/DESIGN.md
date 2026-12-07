@@ -18,8 +18,8 @@ no songket on lacquer) and *Lumbung Songket* (no hooded barns, no Rinjani).
   between. Exit: `curtain` (the cloth gathers to the sides). Signature: `shimmer` (light across the gold thread) and
   `drift`.
 - **Hero:** a straight band of the cloth with its fringe under rice and sirih across the top; ripe rice, sirih and the
-  field's bund across the bottom; a far depth layer (the volcano, fields and houses). The near layer came as a row of
-  plants across the middle and waits for a repaint.
+  field's bund across the bottom; depth layers: the far volcano, fields and houses, near salak fronds, rice and sirih
+  at the edges.
 - **Opening:** a `curtain` of two hanging lengths of the cloth with maroon bands and fringes; a round gold plate with a
   dark centre as the clasp, the initials in gold (`--pk-veil-ink`); nine pieces (rice, sirih, jasmine, cloth scraps,
   a fringe, small gold pieces, a salak frond).
@@ -36,11 +36,11 @@ no songket on lacquer) and *Lumbung Songket* (no hooded barns, no Rinjani).
   Cut-outs keyed on cobalt; the palette has no blue.
 - **Figures and demo photos:** the bride in a dark velvet jacket with the crossed maroon shawls, a maroon woven sarong,
   gold necklaces, belt and armlets and the tall gold bulang; the groom in a black velvet jacket edged in gold, a woven
-  sarong over trousers, a gold belt and the ampu. F1 only for now: F2 (berhijab, meant as the default) came cut at the
-  shins with another couple and waits in `prompts/figures/to-do/`. The demo has its own photo set (berhijab) at the
+  sarong over trousers, a gold belt and the ampu; in F2 the bride wears a gold-beige hijab under the bulang. The
+  berhijab set is the default (`figureDefault`), matching the demo photos. The demo has its own photo set (berhijab) at the
   house, in the rice and by the salak (generated people, demo only).
 - **Fixed from the deliveries** (`design/packs/mandailing/fix-masters.py`): the hero's rice band came as a boxed panel
-  (widened to the full width); the texture came with a margin (cropped).
+  (widened to the full width); the texture came with a margin (cropped). The first F2 and near layer were repainted.
 
 ## For a reviewer from the Mandailing community
 - **The adat label.** The app files this theme under "Batak", next to Gorga Ulos (Toba). Many Mandailing families call

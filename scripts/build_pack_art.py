@@ -1810,7 +1810,7 @@ PACKS = {
         # Endek Sandat (prompts/assets/PROMPT-ENDEK-ASSETS.md): the Bali adat's second look: endek ikat in saffron,
         # maroon and leaf green, sandat (ylang-ylang) and cempaka, the terraces of Jatiluwih with a thatched bale
         # and palms, on warm ivory paper. Adat: bali. Cut-outs on cobalt (~#2848B4 delivered); the palette has no
-        # blue -> despill. No figures and no opening were delivered yet.
+        # blue -> despill. The figures and the opening came in a second delivery (two more F1 tries, square, unused).
         # Fixed from the deliveries (design/packs/endek/fix-masters.py): the hero's bands came as boxed panels inset
         # from the edges (widened to the full width); the photo ring's opening came pale blue (set to the key);
         # parallax-front had a lighter strip down both edges (set to the key). The sprites first came as stickers
@@ -1855,6 +1855,14 @@ PACKS = {
         'props': ('props-sheet.jpg', (38, 72, 179), 360, (26, 64), 2, ('prop-1', 'prop-2', 'prop-3', 'prop-4')),
         'sprites': ('petals-sheet.jpg', (38, 72, 185), 'petal', 96, (26, 64), (2, 2, 2, 2, 2, 2), False),
         'texture': ('texture.jpg', 512, 70),
+        'figures': [('', 'figures.jpg', (40, 74, 181), 900)],
+        # Opening (prompts/openings/PROMPT-ENDEK-OPENING.md): two hanging lengths of endek with fringes (a curtain);
+        # a round woven plate of endek with a maroon centre and sandat as the clasp; nine pieces.
+        'opening': {
+            'curtain': ('opening-curtain.jpg', (42, 73, 189), (26, 64), 2, (0.40, 0.60)),
+            'seal': ('opening-seal.jpg', (38, 70, 179), 512, (26, 64), 2),
+            'scatter': ('scatter-sheet.jpg', (39, 72, 185), 256, (26, 64), 2),
+        },
     },
     'mandailing': {
         # Abit Godang (prompts/assets/PROMPT-MANDAILING-ASSETS.md): the Batak adat's second look, a Mandailing wedding
@@ -1862,10 +1870,11 @@ PACKS = {
         # fringe), gold, ripe rice, salak palms, sirih leaves and the Bagas Godang on its posts, on warm golden-cream
         # paper. Adat: batak. Cut-outs on cobalt (~#264AB4 delivered); the palette has no blue -> despill.
         # Fixed from the deliveries (design/packs/mandailing/fix-masters.py): the hero's rice band came as a boxed panel
-        # (widened to the full width); the texture had a margin (cropped). Not used: the near depth layer (a row of
-        # plants across the middle on a hard line) and F2 (cut at the shins, the groom on the left, another couple):
-        # both wait for a repaint, so the hero has its far layer only and the figures are F1 only.
-        'figures': [('', 'figures.jpg', (39, 71, 181), 900)],
+        # (widened to the full width); the texture had a margin (cropped). The first near depth layer (a row of
+        # plants across the middle, parallax-front-v1-mid-row.jpg) and F2 (cut at the shins, the groom on the left,
+        # figures-hijab-v1-cropped-other-couple.jpg) were repainted; two more F2 tries are kept unused (-alt-*).
+        'figures': [('', 'figures.jpg', (39, 71, 181), 900),
+                    ('-hijab', 'figures-hijab.jpg', (39, 72, 176), 900)],
         'despill': True,
         'edge_fill': True,
         'opaque': [
@@ -1884,6 +1893,8 @@ PACKS = {
             ('corner-tl', 'corner-tl.jpg', (42, 77, 193), 720, (26, 64), 2, False),
             # depth: the far volcano, rice fields, palms and houses from ~63 %
             ('parallax-back', 'parallax-back.jpg', (37, 69, 179), 1080, (26, 64), 2, False, (0, 0.6, 1, 1)),
+            # near salak fronds from the top left, rice and sirih from the right lower down
+            ('parallax-front', 'parallax-front.jpg', (36, 70, 178), 1080, (26, 64), 2, False),
             # section art: a hanging strip of the cloth with salak fronds, rice and sirih; a cloth garland tied at the
             # centre with jasmine; a wreath of rice and sirih bound with cloth; a cloth L for cards
             ('section-edge', 'section-edge.jpg', (38, 72, 180), 720, (26, 64), 2, False, (0.02, 0.02, 0.75, 0.94)),

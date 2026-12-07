@@ -20,7 +20,9 @@ object at all: no temple, shrine, offering, penjor, umbrella, poleng or gringsin
   is matte cotton.
 - **Hero:** a straight band of endek under sandat and cempaka across the top; the terraces with a water channel and
   flowers across the bottom; depth layers: the far terraces, palms and a bale, near sandat and cempaka at the edges.
-- **Opening:** none yet (the O1–O6 pieces weren't delivered): the cover plays its `part` exit on its own.
+- **Opening:** a `curtain` of two hanging lengths of endek with fringes; a round woven plate of endek with a maroon
+  centre and sandat as the clasp, the initials in saffron (`--pk-veil-ink`); nine pieces (sandat, cempaka, a bud, a
+  leaf, rice, endek scraps).
 - **Sections and scenes:** a hanging strip of endek with sandat, cempaka and rice; an endek garland with a cempaka centre
   and hanging buds; an endek wreath with sandat and cempaka; an endek L for cards; attire as objects on low wooden
   stands over folded endek (the bride's lace kebaya with gold sandat pins; the groom's udeng, white shirt and endek
@@ -31,7 +33,9 @@ object at all: no temple, shrine, offering, penjor, umbrella, poleng or gringsin
 - **Colour:** warm ivory paper #F2EAD7, warm brown-black ink #2E1D17, endek maroon #7A2430 (accent and buttons), leaf
   green #4A6A2A (focus), pressed maroon titles for the relief and saffron at night, the night #261E17 for the closing.
   Cut-outs keyed on cobalt; the palette has no blue (real endek often has blue: left out on purpose).
-- **Figures:** none yet (F1 wasn't delivered): the portraits show the couple's photos, or the attire objects.
+- **Figures:** one set (F1): the bride in a lace kebaya with a maroon sash, an endek sarong and gold sandat pins in her
+  bun; the groom in a white collared shirt, an udeng, a green sash and a maroon endek saput over a saffron kamben,
+  barefoot. No hijab set: a hijab with this dress is rare (the same call as Jepun Prada).
 - **Demo photos:** its own set of a couple in endek and lace kebaya among the terraces and at a bale (generated people,
   demo only).
 - **Fixed from the deliveries** (`design/packs/endek/fix-masters.py`): the hero's bands came as boxed panels inset from
