@@ -1,0 +1,75 @@
+/* Priangan — Lereng Gumading: tokens (see DESIGN.md). Every token in docs/theme-packs.md §2.
+   The page is the paintings' pale ivory (gumading) paper (#F0E9D5), so art and page meet without a seam; the ink is a
+   dark tea-leaf green-grey, the accent the batik's dusty rose, focus the tea's sage; the relief is pressed dusty rose
+   and, at night, jasmine cream. The lereng's blue-grey, lilac and sage stay in the art. */
+.pk-root[data-pack='priangan'] {
+  /* the opening's initials, on the woven tray's dark centre: jasmine cream */
+  --pk-veil-ink: #f3ead2;
+
+  /* colour */
+  --dg-bg: #f0e9d5;
+  --dg-bg-alt: rgba(138, 79, 92, 0.04);
+  --dg-surface: rgba(250, 247, 238, 0.84);
+  --dg-surface-raised: #faf7ee;
+  --dg-ink: #2c302a;
+  --dg-ink-muted: #535a50;
+  --dg-ink-faint: #848a7e;
+  --dg-accent: #8a4f5c;
+  --dg-on-accent: #faf7ee;
+  --dg-line: rgba(138, 79, 92, 0.2);
+  --dg-line-strong: rgba(138, 79, 92, 0.42);
+  --dg-scrim: linear-gradient(180deg, rgba(240, 233, 213, 0) 0%, rgba(240, 233, 213, 0) 40%, rgba(240, 233, 213, 0.55) 75%, rgba(240, 233, 213, 0.9) 100%);
+  --dg-focus: #4f6b4a;
+
+  /* type */
+  --dg-font-display: 'DG Priangan Display', 'Sedan', Georgia, serif;
+  --dg-font-body: 'DG Priangan Body', 'DM Sans', 'Helvetica Neue', Arial, sans-serif;
+  --dg-font-label: 'DG Priangan Body', 'DM Sans', 'Helvetica Neue', Arial, sans-serif;
+  --dg-font-script: 'DG Priangan Script', 'The Nautigal', cursive;
+  --dg-fs-names: clamp(3.4rem, 15vw, 5.6rem);
+  --dg-fs-title: clamp(1.7rem, 6.6vw, 2.4rem);
+  --dg-fs-subtitle: 1.4rem;
+  --dg-fs-body: 1rem;
+  --dg-fs-small: 0.9rem;
+  --dg-fs-label: 0.7rem;
+  --dg-lh-tight: 1.08;
+  --dg-lh-body: 1.7;
+  --dg-tracking-label: 0.22em;
+  --dg-weight-display: 400;
+
+  /* shape: soft, like batik cloth */
+  --dg-radius-card: 14px;
+  --dg-radius-button: 999px;
+  --dg-radius-photo: 10px;   /* gallery; portraits take the oval in overrides.css */
+
+  /* space: 4 / 8 / 16 / 24 / 40 / 64 */
+  --dg-space-1: 0.25rem;
+  --dg-space-2: 0.5rem;
+  --dg-space-3: 1rem;
+  --dg-space-4: 1.5rem;
+  --dg-space-5: 2.5rem;
+  --dg-space-6: 4rem;
+  --dg-section-pad-y: clamp(4rem, 13vw, 7rem);
+  --dg-content-max: 720px;
+  --dg-gutter: 1.5rem;
+
+  /* depth: a soft warm shadow on the paper */
+  --dg-shadow-card: 0 2px 0 rgba(80, 70, 60, 0.1), 0 10px 26px rgba(80, 70, 60, 0.16);
+  --dg-shadow-float: 0 6px 16px rgba(80, 70, 60, 0.28);
+
+  /* motion */
+  --dg-dur-fast: 180ms;
+  --dg-dur-base: 800ms;
+  --dg-dur-slow: 2200ms;
+  --dg-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --dg-stagger: 90ms;
+
+  /* relief ("efek timbul", _base/variants.css): titles pressed into the paper, raised panels */
+  --pk-relief-foil: linear-gradient(176deg, #a36a76 8%, #8a4f5c 46%, #6c3a45 62%, #b98691 92%);
+  --pk-relief-foil-shadow: drop-shadow(0 -1px 0 rgba(255, 253, 249, 0.9)) drop-shadow(0 1px 1px rgba(80, 70, 60, 0.4)) drop-shadow(0 4px 6px rgba(80, 70, 60, 0.16));
+  --pk-relief-night: linear-gradient(176deg, #fbf6e6 10%, #ece0bc 50%, #d2c08e 66%, #f8f2de 92%);
+  --pk-relief-panel: linear-gradient(180deg, #fdfbf5, var(--dg-surface) 60%, #e6dfc9);
+  --pk-relief-panel-shadow: inset 0 1px 0 #fff, inset 0 -2px 0 rgba(80, 70, 60, 0.1), 0 2px 3px rgba(80, 70, 60, 0.14), 0 14px 30px rgba(80, 70, 60, 0.14);
+  --pk-relief-rule: rgba(138, 79, 92, 0.24);
+  --pk-relief-cut: drop-shadow(0 1px 1px rgba(80, 70, 60, 0.3)) drop-shadow(0 7px 9px rgba(80, 70, 60, 0.16));
+}

@@ -1470,7 +1470,8 @@ PACKS = {
         # dress (kept as figures-hijab-v1-sticker.jpg, F2 waits for a repaint); parallax-front's right canes hung
         # over the photo: slid out (design/packs/bougainvillea/fix-masters.py); section-edge has a pale backing
         # strip down its left ~9 %: cropped off.
-        'figures': [('', 'figures.jpg', (42, 73, 180), 900)],
+        'figures': [('', 'figures.jpg', (42, 73, 180), 900),
+                    ('-hijab', 'figures-hijab.jpg', (42, 75, 190), 900)],
         'despill': True,
         'edge_fill': True,
         'opaque': [
@@ -1923,6 +1924,65 @@ PACKS = {
             'curtain': ('opening-curtain.jpg', (45, 73, 182), (26, 64), 2, (0.40, 0.60)),
             'seal': ('opening-seal.jpg', (37, 69, 177), 512, (26, 64), 2),
             'scatter': ('scatter-sheet.jpg', (38, 75, 182), 256, (26, 64), 2),
+        },
+    },
+    'priangan': {
+        # Lereng Gumading (prompts/assets/PROMPT-PRIANGAN-ASSETS.md): the Sunda adat's second look: Batik Garutan's pastel
+        # lereng (diagonal) bands on a gumading ivory ground, the Priangan tea slopes, a bilik hut, a shade tree and a
+        # far volcano in mist, jasmine and tea, on pale ivory paper. Adat: sunda. Cut-outs on orange (~#EB8A08
+        # delivered): the palette has blue-grey and rose, which cobalt and magenta would eat. No despill; the lean fade
+        # starts late (as Karawo Ungu). Fixed from the deliveries: the scatter sheet came as stickers (a white band round
+        # each piece): the band is grown over from the key and the rice cell takes the sprite sheet's jasmine petal
+        # (design/packs/priangan/destick.py).
+        'figures': [('', 'figures.jpg', (235, 138, 8), 900, {'edge_fill': False, 'split': 'outlines'}),
+                    ('-hijab', 'figures-hijab.jpg', (235, 136, 13), 900, {'edge_fill': False, 'split': 'outlines'})],
+        'edge_fill': True,
+        'spill': (70, 40),
+        'opaque': [
+            ('cover-bg', 'cover-bg-portrait.jpg', 1080, ('avif', 'webp', 'jpg')),
+            ('cover-bg-desktop', 'cover-bg-desktop.jpg', 1920, ('avif', 'webp', 'jpg')),
+        ],
+        # hero.jpg: the lereng cloth hung in soft pleats with jasmine ~0-25 %; tea bushes and jasmine from ~77 %.
+        'bands': [
+            ('hero-top', 'hero.jpg', 0.0, 0.28, 'bottom', 0.06, 1080),
+            ('hero-bottom', 'hero.jpg', 0.72, 1.0, 'top', 0.1, 1080),
+        ],
+        'keyed': [
+            # an oval of twisted lereng cloth, jasmine at the top and the foot
+            ('photo-ring', 'photo-ring.jpg', (235, 136, 10), 880, (26, 64), 2, False),
+            ('corner-tl', 'corner-tl.jpg', (233, 138, 8), 720, (26, 64), 2, False),
+            # depth: the far tea terraces, a hut, trees and the volcano from ~66 %; near tree leaves and tea with jasmine
+            ('parallax-back', 'parallax-back.jpg', (236, 137, 11), 1080, (26, 64), 2, False, (0, 0.62, 1, 1)),
+            ('parallax-front', 'parallax-front.jpg', (235, 140, 9), 1080, (26, 64), 2, False),
+            # section art: a hanging lereng cloth with tea and jasmine; a twisted lereng cord with jasmine and a tea tip;
+            # a wreath of tea leaves round a lereng band; a lereng L for cards
+            ('section-edge', 'section-edge.jpg', (238, 137, 5), 720, (26, 64), 2, False, (0.04, 0, 0.75, 0.95)),
+            ('section-garland', 'section-garland.jpg', (237, 138, 8), 1200, (26, 64), 2, False, (0, 0.28, 1, 0.66)),
+            ('monogram-wreath', 'monogram-wreath.jpg', (237, 140, 9), 640, (26, 64), 2, False),
+            ('card-corner', 'card-corner.jpg', (230, 135, 7), 360, (26, 64), 2, False, (0.04, 0.04, 0.69, 0.68)),
+            # attire as objects, on a round woven tray: the bride's dusty-rose kebaya with lereng cloth, jasmine strings
+            # and pins; the groom's dusty-rose beskap, the folded bendo and a jasmine string
+            ('attire-bride', 'attire-bride.jpg', (237, 137, 7), 640, (26, 64), 2, False),
+            ('attire-groom', 'attire-groom.jpg', (233, 135, 8), 640, (26, 64), 2, False),
+        ],
+        # scene art: a bilik hut at the left, tea terraces to the far volcano, a tree at the right (calm ~3-32 %, the
+        # sky); the cover at night, a lamp in the hut
+        'scenes': [
+            ('scene-interlude', 'scene-interlude.jpg', 1080, (0.02, 0.02, 0.02, 0.02)),
+            ('closing-scene', 'closing-scene.jpg', 1080, (0.02, 0.02, 0.02, 0.02)),
+        ],
+        # the saweran bowl with yellow rice, coins and sweets / a paper parasol / a gift in lereng cloth / a mint envelope
+        'props': ('props-sheet.jpg', (237, 139, 11), 360, (26, 64), 2, ('prop-1', 'prop-2', 'prop-3', 'prop-4')),
+        'props_fill': ('prop-1',),   # the saweran's turmeric rice is close to the orange key: kept solid and its own colour
+        'sprites': ('petals-sheet.jpg', (236, 139, 8), 'petal', 96, (26, 64), (2, 2, 2, 2, 2, 2), False),
+        'texture': ('texture.jpg', 512, 70),
+        # Opening (prompts/openings/PROMPT-PRIANGAN-OPENING.md): two bilik screens woven of bamboo with lereng bands
+        # (a gate); a round woven tray with a dark centre as the clasp; nine pieces.
+        'opening': {
+            'curtain': ('opening-curtain.jpg', (229, 141, 15), (26, 64), 2, (0.40, 0.60)),
+            'seal': ('opening-seal.jpg', (234, 136, 11), 512, (26, 64), 2),
+            'scatter': ('scatter-sheet.jpg', (237, 141, 18), 256, (26, 64), 2),
+            'despill': False, 'edge_fill': True, 'spill': (70, 40),
         },
     },
     'washi': {
@@ -3323,8 +3383,19 @@ def build(pack):
             pk = {'edge_fill': cfg.get('edge_fill', False), 'spill': cfg.get('spill', (14, 40)), **cfg.get('props_key', {})}
             if 'magenta_shadow' in cfg:   # the objects' painted cast shadows
                 quarter = unshadow(quarter, bg, cfg['magenta_shadow'])
-            prop = trim(key(quarter, bg, ramp, close, False, cfg.get('despill', False) or name in cfg.get('despill_for', ()),
-                            pk['edge_fill'], pk['spill'], cfg.get('magenta_fade')))
+            # 'props_fill': enclosed parts close to the key (yellow rice in a bowl, near an orange key) stay solid, and
+            # away from the edge they keep the painting's own colour (the key's spill fade would grey them)
+            filled = name in cfg.get('props_fill', ())
+            prop = key(quarter, bg, ramp, close, filled, cfg.get('despill', False) or name in cfg.get('despill_for', ()),
+                       pk['edge_fill'], pk['spill'], cfg.get('magenta_fade'))
+            if filled:
+                arr = np.asarray(prop).copy()
+                solid = ndi.binary_fill_holes(ndi.binary_closing(arr[..., 3] > 200, iterations=3))
+                inner = ndi.binary_erosion(solid, iterations=6)
+                arr[inner, 3] = 255
+                arr[inner, :3] = np.asarray(quarter)[inner]
+                prop = Image.fromarray(arr)
+            prop = trim(prop)
             if cfg.get('props_demagenta') or 'magenta_shadow' in cfg:
                 prop = demagenta(prop)
             written += save_all(resize_w(prop, width), out, name, ('avif', 'webp'))
