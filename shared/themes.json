@@ -1755,6 +1755,42 @@
       "pack": {
         "dir": "mandailing"
       }
+    },
+    {
+      "id": "priangan",
+      "name": "Lereng Gumading",
+      "collection": "signature",
+      "kind": "pack",
+      "status": "active",
+      "tier": "premium",
+      "previewImage": "/theme-previews/priangan.webp",
+      "previewVideo": {
+        "webm": "/theme-previews/priangan.webm",
+        "mp4": "/theme-previews/priangan.mp4"
+      },
+      "demoSlug": "demo-lereng-gumading",
+      "demoTemporary": true,
+      "catalog": {
+        "desc": "Batik Garutan bermotif lereng warna pastel di atas latar gading, kebun teh Priangan berkabut, saung bilik, melati, dan gunung di kejauhan.",
+        "category": "Pesona Nusantara",
+        "adat": "sunda",
+        "colors": [
+          "#f0e9d5",
+          "#8a4f5c",
+          "#4f6b4a"
+        ],
+        "previewClass": null,
+        "swatch": "linear-gradient(135deg,#f0e9d5,#c9b8c4 30%,#8a4f5c 55%,#8fa48a 75%,#2c302a 95%)",
+        "card": {
+          "bg": "#f0e9d5",
+          "fg": "#2c302a",
+          "accent": "#8a4f5c"
+        },
+        "badge": null
+      },
+      "pack": {
+        "dir": "priangan"
+      }
     }
   ]
 }

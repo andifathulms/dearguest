@@ -32,8 +32,9 @@ Santorini cliché, and the key colour); no window or lattice shadow (a cross on 
   (focus), titles pressed into the plaster for the relief, the night wall #2E1C1B for the closing. Cut-outs keyed on
   cobalt; the art has no blue.
 - **Figures and demo photos:** the bride in a white kebaya scattered with bracts and a long tulle skirt, the groom in a
-  sand-coloured jacket with a bract buttonhole. The hijab set (F2) came back as a half-length sticker in another dress
-  and waits for a repaint (`figures-hijab-v1-sticker.jpg`), so the editor offers only the first set for now. The demo
+  sand-coloured jacket with a bract buttonhole. The hijab set (F2), the bride in an ivory hijab over a blush inner
+  scarf, came right on the fourth try, painted from a self-contained prompt in a fresh chat (the first three were a
+  sticker and two cropped, drifting couples, kept as `figures-hijab-v*.jpg`); the editor offers both sets. The demo
   uses the shared Garden photo set.
 - **Fixed from the deliveries** (`design/packs/bougainvillea/fix-masters.py`): the near depth layer's right canes hung
   over the photo (slid out); the side spray's pale backing strip (cropped off in the recipe).
