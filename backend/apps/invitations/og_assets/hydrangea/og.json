@@ -1,0 +1,12 @@
+{
+  "box": [
+    300,
+    60,
+    900,
+    420
+  ],
+  "ink": "#263547",
+  "accent": "#3f56a0",
+  "shadow": false,
+  "_generated": "GENERATED from frontend/src/themes/packs/hydrangea/theme.json by scripts/sync_themes.py \u2014 do not edit by hand."
+}
