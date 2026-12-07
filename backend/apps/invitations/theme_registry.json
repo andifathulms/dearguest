@@ -1792,6 +1792,42 @@
       "pack": {
         "dir": "priangan"
       }
+    },
+    {
+      "id": "sirih",
+      "name": "Sirih Dare",
+      "collection": "signature",
+      "kind": "pack",
+      "status": "active",
+      "tier": "premium",
+      "previewImage": "/theme-previews/sirih.webp",
+      "previewVideo": {
+        "webm": "/theme-previews/sirih.webm",
+        "mp4": "/theme-previews/sirih.mp4"
+      },
+      "demoSlug": "demo-sirih-dare",
+      "demoTemporary": true,
+      "catalog": {
+        "desc": "Sirih dare dan sepasang roti buaya di atas batik Betawi bertumpal, tirai sutra merah bersulam emas dengan kembang goyang, melati, dan danau Setu Babakan yang tenang.",
+        "category": "Pesona Nusantara",
+        "adat": "betawi",
+        "colors": [
+          "#f5efe0",
+          "#a3242c",
+          "#2f5e30"
+        ],
+        "previewClass": null,
+        "swatch": "linear-gradient(135deg,#f5efe0,#e0a23a 30%,#a3242c 55%,#2f5e30 80%,#2f1d1a 95%)",
+        "card": {
+          "bg": "#f5efe0",
+          "fg": "#2f1d1a",
+          "accent": "#a3242c"
+        },
+        "badge": null
+      },
+      "pack": {
+        "dir": "sirih"
+      }
     }
   ]
 }

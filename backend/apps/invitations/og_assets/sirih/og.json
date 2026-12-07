@@ -1,0 +1,12 @@
+{
+  "box": [
+    300,
+    60,
+    900,
+    420
+  ],
+  "ink": "#2f1d1a",
+  "accent": "#a3242c",
+  "shadow": false,
+  "_generated": "GENERATED from frontend/src/themes/packs/sirih/theme.json by scripts/sync_themes.py \u2014 do not edit by hand."
+}

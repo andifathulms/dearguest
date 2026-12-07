@@ -1,0 +1,75 @@
+/* Sirih — Sirih Dare: tokens (see DESIGN.md). Every token in docs/theme-packs.md §2.
+   The page is the paintings' warm cream paper (#F5EFE0), so art and page meet without a seam; the ink is a deep
+   red-brown, the accent the bride's Betawi red silk, focus the sirih green; the relief is pressed red and, at night,
+   gold thread. The batik's marigold and the lake's grey-green stay in the art. */
+.pk-root[data-pack='sirih'] {
+  /* the opening's initials, on the ring's red silk centre: pale gold */
+  --pk-veil-ink: #f1dda6;
+
+  /* colour */
+  --dg-bg: #f5efe0;
+  --dg-bg-alt: rgba(163, 36, 44, 0.04);
+  --dg-surface: rgba(252, 249, 241, 0.84);
+  --dg-surface-raised: #fcf9f1;
+  --dg-ink: #2f1d1a;
+  --dg-ink-muted: #5a4540;
+  --dg-ink-faint: #8a786e;
+  --dg-accent: #a3242c;
+  --dg-on-accent: #fcf9f1;
+  --dg-line: rgba(163, 36, 44, 0.2);
+  --dg-line-strong: rgba(163, 36, 44, 0.42);
+  --dg-scrim: linear-gradient(180deg, rgba(245, 239, 224, 0) 0%, rgba(245, 239, 224, 0) 40%, rgba(245, 239, 224, 0.55) 75%, rgba(245, 239, 224, 0.9) 100%);
+  --dg-focus: #2f5e30;
+
+  /* type */
+  --dg-font-display: 'DG Sirih Display', 'Gupter', Georgia, serif;
+  --dg-font-body: 'DG Sirih Body', 'Red Hat Text', 'Helvetica Neue', Arial, sans-serif;
+  --dg-font-label: 'DG Sirih Body', 'Red Hat Text', 'Helvetica Neue', Arial, sans-serif;
+  --dg-font-script: 'DG Sirih Script', 'Moon Dance', cursive;
+  --dg-fs-names: clamp(3.6rem, 16vw, 6rem);
+  --dg-fs-title: clamp(1.7rem, 6.6vw, 2.4rem);
+  --dg-fs-subtitle: 1.4rem;
+  --dg-fs-body: 1rem;
+  --dg-fs-small: 0.9rem;
+  --dg-fs-label: 0.7rem;
+  --dg-lh-tight: 1.08;
+  --dg-lh-body: 1.7;
+  --dg-tracking-label: 0.22em;
+  --dg-weight-display: 400;
+
+  /* shape: soft, like silk laid flat */
+  --dg-radius-card: 14px;
+  --dg-radius-button: 999px;
+  --dg-radius-photo: 10px;   /* gallery; portraits take the oval in overrides.css */
+
+  /* space: 4 / 8 / 16 / 24 / 40 / 64 */
+  --dg-space-1: 0.25rem;
+  --dg-space-2: 0.5rem;
+  --dg-space-3: 1rem;
+  --dg-space-4: 1.5rem;
+  --dg-space-5: 2.5rem;
+  --dg-space-6: 4rem;
+  --dg-section-pad-y: clamp(4rem, 13vw, 7rem);
+  --dg-content-max: 720px;
+  --dg-gutter: 1.5rem;
+
+  /* depth: a soft warm shadow on the paper */
+  --dg-shadow-card: 0 2px 0 rgba(110, 72, 52, 0.1), 0 10px 26px rgba(110, 72, 52, 0.16);
+  --dg-shadow-float: 0 6px 16px rgba(110, 72, 52, 0.28);
+
+  /* motion */
+  --dg-dur-fast: 180ms;
+  --dg-dur-base: 800ms;
+  --dg-dur-slow: 2200ms;
+  --dg-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --dg-stagger: 90ms;
+
+  /* relief ("efek timbul", _base/variants.css): titles pressed into the paper, raised panels */
+  --pk-relief-foil: linear-gradient(176deg, #c4434a 8%, #a3242c 46%, #7a1820 62%, #d06a6f 92%);
+  --pk-relief-foil-shadow: drop-shadow(0 -1px 0 rgba(255, 253, 249, 0.9)) drop-shadow(0 1px 1px rgba(110, 72, 52, 0.4)) drop-shadow(0 4px 6px rgba(110, 72, 52, 0.16));
+  --pk-relief-night: linear-gradient(176deg, #fbf1d6 10%, #ebcb7a 50%, #c9a045 66%, #f8ecc8 92%);
+  --pk-relief-panel: linear-gradient(180deg, #fefbf3, var(--dg-surface) 60%, #ebe2cc);
+  --pk-relief-panel-shadow: inset 0 1px 0 #fff, inset 0 -2px 0 rgba(110, 72, 52, 0.1), 0 2px 3px rgba(110, 72, 52, 0.14), 0 14px 30px rgba(110, 72, 52, 0.14);
+  --pk-relief-rule: rgba(163, 36, 44, 0.24);
+  --pk-relief-cut: drop-shadow(0 1px 1px rgba(110, 72, 52, 0.3)) drop-shadow(0 7px 9px rgba(110, 72, 52, 0.16));
+}
