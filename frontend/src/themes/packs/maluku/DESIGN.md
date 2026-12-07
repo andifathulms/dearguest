@@ -27,9 +27,10 @@ the default for the theme.
 - **Sections and scenes:** a nutmeg bough with a pearl strand from the left, a pearl-and-nutmeg garland, a nutmeg wreath
   with pearls, a pearl L for cards; attire as objects (the bride's white lace kebaya, red check *kain salele*, gold pins
   and a *lenso* on a low stand; the groom's *baju cele* with its sash and a white shirt, folded); four props (a clay
-  pitcher and cups with spices, an oyster with a pearl, a gift in checked cloth, a tied scroll); the shore at night
-  with lamps along the sand for the closing. **The mid-page scene (C1, behind the countdown) isn't painted yet**: the
-  countdown stands plain until it is.
+  pitcher and cups with spices, an oyster with a pearl, a gift in checked cloth, a tied scroll); the baileo at the
+  shore's edge with palms, the turquoise sea and islands, nutmeg and cloves at the foot, behind the countdown (C1, the
+  repaint of 7 December 2026: the first put the baileo and palms in the calm sky, `scene-interlude-v1-house-in-calm.jpg`);
+  the shore at night with lamps along the sand for the closing.
 - **Type:** Clicker Script (names and titles), Trirong (display and numbers), Karla (text and labels), all OFL, used by
   no other pack.
 - **Colour:** pearl-white paper #F2EEE5, nutmeg-seed brown ink #3A2820, mace crimson #9B2335 (accent), Banda turquoise

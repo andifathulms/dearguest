@@ -1,0 +1,12 @@
+{
+  "box": [
+    300,
+    60,
+    900,
+    420
+  ],
+  "ink": "#2a2620",
+  "accent": "#9a3324",
+  "shadow": false,
+  "_generated": "GENERATED from frontend/src/themes/packs/manggarai/theme.json by scripts/sync_themes.py \u2014 do not edit by hand."
+}

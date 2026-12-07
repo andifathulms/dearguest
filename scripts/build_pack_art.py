@@ -1316,6 +1316,10 @@ PACKS = {
         ],
         # scene art: the cover's shore at night, lamps along the sand under the nutmeg canopy
         'scenes': [
+            # the mid-page scene (C1, 7 December 2026, the repaint): the baileo at the left edge, palms at the right,
+            # the sea and islands below, nutmeg and cloves at the foot; the sky above them calm (~6-94 %, 3-34 %).
+            # The first C1 (scene-interlude-v1-house-in-calm.jpg) put the baileo and palms in the calm.
+            ('scene-interlude', 'scene-interlude.jpg', 1080, (0.02, 0.02, 0.02, 0.02)),
             ('closing-scene', 'closing-scene.jpg', 1080, (0.02, 0.02, 0.02, 0.02)),
         ],
         # a clay pitcher and cups with spices / an oyster with a pearl / a gift in checked cloth / a tied scroll
@@ -1625,6 +1629,123 @@ PACKS = {
             'curtain': ('opening-curtain.jpg', (39, 69, 190), (26, 64), 2, (0.40, 0.60)),
             'seal': ('opening-seal.jpg', (40, 73, 184), 512, (26, 64), 2),
             'scatter': ('scatter-sheet.jpg', (40, 73, 184), 256, (26, 64), 2),
+        },
+    },
+    'gorontalo': {
+        # Karawo Ungu (prompts/assets/PROMPT-GORONTALO-ASSETS.md): a Gorontalo wedding on the shore of Lake Limboto:
+        # karawo openwork (ivory cloth with violet and gold-thread flowers, purple silk with ivory karawo windows),
+        # royal purple and gold, the Dulohupa on stilts, jasmine, corn and coconut palms, on pale lilac-ivory paper.
+        # Adat: gorontalo. Cut-outs on orange (#F08A00 asked, ~#E98A0A delivered): the palette is led by purple and
+        # violet, which a cobalt despill would grey and a magenta key would eat. No despill; the gold leans toward
+        # the key's hue, so the lean fade starts late (as Teratai Biru).
+        # Fixed from the deliveries: figures-hijab came as a sticker (a white band round each figure): the band is
+        # grown over from the key (design/packs/gorontalo/destick.py); the sprites came on cream cards
+        # (petals-sheet-v1-cards.jpg): six cells of the scatter sheet serve instead (petals-from-scatter.py);
+        # parallax-front's sprays were slid out from the photo (fix-masters.py).
+        'figures': [('', 'figures.jpg', (231, 137, 14), 900, {'edge_fill': False}),
+                    ('-hijab', 'figures-hijab.jpg', (234, 137, 7), 900, {'edge_fill': False})],   # skin leans orange
+        'edge_fill': True,
+        'spill': (70, 40),
+        'opaque': [
+            ('cover-bg', 'cover-bg-portrait.jpg', 1080, ('avif', 'webp', 'jpg')),
+            ('cover-bg-desktop', 'cover-bg-desktop.jpg', 1920, ('avif', 'webp', 'jpg')),
+        ],
+        # hero.jpg: the purple karawo valance with jasmine ~5-21 %; jasmine, corn and the lake from ~78 %.
+        'bands': [
+            ('hero-top', 'hero.jpg', 0.0, 0.24, 'bottom', 0.05, 1080),
+            ('hero-bottom', 'hero.jpg', 0.74, 1.0, 'top', 0.08, 1080),
+        ],
+        'keyed': [
+            # a purple silk oval with ivory karawo windows and jasmine at the foot
+            ('photo-ring', 'photo-ring.jpg', (234, 139, 12), 880, (26, 64), 2, False),
+            ('corner-tl', 'corner-tl.jpg', (230, 136, 8), 720, (26, 64), 2, False),
+            # depth: the far lake, hills and a stilt house on a pale band from ~59 %; near palm and jasmine
+            ('parallax-back', 'parallax-back.jpg', (234, 136, 12), 1080, (26, 64), 2, False, (0, 0.56, 1, 1)),
+            ('parallax-front', 'parallax-front.jpg', (229, 137, 16), 1080, (26, 64), 2, False),
+            # section art: a hanging purple karawo cloth with jasmine, a karawo garland with a diamond centre, the
+            # purple karawo wreath, a karawo L for cards
+            ('section-edge', 'section-edge.jpg', (227, 134, 14), 720, (26, 64), 2, False, (0.04, 0, 0.66, 0.94)),
+            ('section-garland', 'section-garland.jpg', (229, 136, 13), 1200, (26, 64), 2, False, (0, 0.32, 1, 0.68)),
+            ('monogram-wreath', 'monogram-wreath.jpg', (236, 139, 9), 640, (26, 64), 2, False),
+            ('card-corner', 'card-corner.jpg', (232, 139, 10), 360, (26, 64), 2, False, (0.02, 0.02, 0.52, 0.48)),
+            # attire as objects: the bride's gold bili'u on a purple velvet cushion with folded cloth and gold
+            # jewellery; the groom's purple makuta on a cushion with gold rings
+            ('attire-bride', 'attire-bride.jpg', (233, 139, 11), 640, (26, 64), 2, False),
+            ('attire-groom', 'attire-groom.jpg', (234, 140, 12), 640, (26, 64), 2, False),
+        ],
+        # scene art: the Dulohupa on stilts at the left, palms and corn at the right, Lake Limboto in morning mist
+        # (calm ~18-80 %, 4-44 %); the cover at night, the curtain over a dark lake and a lit stilt house
+        'scenes': [
+            ('scene-interlude', 'scene-interlude.jpg', 1080, (0.02, 0.02, 0.03, 0.02)),
+            ('closing-scene', 'closing-scene.jpg', 1080, (0.02, 0.02, 0.02, 0.02)),
+        ],
+        # corn with a karawo band / a karawo hoop / a purple gift / a lilac envelope with jasmine
+        'props': ('props-sheet.jpg', (233, 139, 9), 360, (26, 64), 2, ('prop-1', 'prop-2', 'prop-3', 'prop-4')),
+        'sprites': ('petals-sheet.jpg', (232, 136, 5), 'petal', 96, (26, 64), (2, 2, 2, 2, 2, 2), False),
+        'texture': ('texture.jpg', 512, 70),
+        # Opening (prompts/openings/PROMPT-GORONTALO-OPENING.md): two hanging panels of purple silk with ivory karawo
+        # windows (a curtain); a purple karawo plate with a deep centre as the clasp; nine pieces.
+        'opening': {
+            'curtain': ('opening-curtain.jpg', (229, 137, 5), (26, 64), 2, (0.40, 0.60)),
+            'seal': ('opening-seal.jpg', (231, 138, 11), 512, (26, 64), 2),
+            'scatter': ('scatter-sheet.jpg', (232, 136, 5), 256, (26, 64), 2),
+            'despill': False, 'edge_fill': True, 'spill': (70, 40),
+        },
+    },
+    'manggarai': {
+        # Songke Lingko (prompts/assets/PROMPT-MANGGARAI-ASSETS.md): a Manggarai wedding in the highlands of western
+        # Flores: kain songke (warm black with small red, gold, green and white motifs in bands), coffee branches,
+        # the spider-web lingko fields, the cone houses of Wae Rebo in mist, on pale rice-mist paper. Adat:
+        # manggarai. Cut-outs on cobalt (~#2949B7 delivered); the palette has no blue -> despill.
+        # Fixed from the deliveries: the sprites came as white-outlined stickers (petals-sheet-v1-stickers.jpg):
+        # six cells of the scatter sheet serve instead (design/packs/manggarai/petals-from-scatter.py);
+        # parallax-front's branches were slid out from the photo (fix-masters.py).
+        'figures': [('', 'figures.jpg', (44, 76, 181), 900)],
+        'despill': True,
+        'edge_fill': True,
+        'opaque': [
+            ('cover-bg', 'cover-bg-portrait.jpg', 1080, ('avif', 'webp', 'jpg')),
+            ('cover-bg-desktop', 'cover-bg-desktop.jpg', 1920, ('avif', 'webp', 'jpg')),
+        ],
+        # hero.jpg: a straight band of songke under coffee branches ~0-24 %; the valley, cones and lingko from ~62 %.
+        'bands': [
+            ('hero-top', 'hero.jpg', 0.0, 0.26, 'bottom', 0.05, 1080),
+            ('hero-bottom', 'hero.jpg', 0.58, 1.0, 'top', 0.1, 1080),
+        ],
+        'keyed': [
+            # a round frame of songke with coffee and a rice stalk at the lower left
+            ('photo-ring', 'photo-ring.jpg', (41, 73, 184), 880, (26, 64), 2, False),
+            ('corner-tl', 'corner-tl.jpg', (38, 71, 178), 720, (26, 64), 2, False),
+            # depth: far ridges, cones and mist from ~62 %; near coffee and candlenut at the edges
+            ('parallax-back', 'parallax-back.jpg', (39, 70, 175), 1080, (26, 64), 2, False, (0, 0.58, 1, 1)),
+            ('parallax-front', 'parallax-front.jpg', (43, 74, 173), 1080, (26, 64), 2, False),
+            # section art: a hanging strip of songke with coffee, a songke garland with coffee and rice, the songke
+            # wreath, a songke L for cards
+            ('section-edge', 'section-edge.jpg', (38, 71, 179), 720, (26, 64), 2, False, (0.01, 0, 0.62, 0.93)),
+            ('section-garland', 'section-garland.jpg', (41, 74, 180), 1200, (26, 64), 2, False, (0, 0.36, 1, 0.64)),
+            ('monogram-wreath', 'monogram-wreath.jpg', (42, 76, 183), 640, (26, 64), 2, False),
+            ('card-corner', 'card-corner.jpg', (38, 70, 179), 360, (26, 64), 2, False, (0.01, 0.01, 0.67, 0.67)),
+            # attire as objects, on a low wooden tray: the bride's gold headpiece on folded songke with rings; the
+            # groom's headcloth with a feather on folded songke and a white shirt
+            ('attire-bride', 'attire-bride.jpg', (40, 72, 179), 640, (26, 64), 2, False),
+            ('attire-groom', 'attire-groom.jpg', (40, 72, 172), 640, (26, 64), 2, False),
+        ],
+        # scene art: two cones of Wae Rebo at the left in mist, coffee at the right, the valley below (calm ~25-78 %,
+        # 4-34 %; the countdown takes ~12-88 %, over the sky); the cover at night, lamps in the cones
+        'scenes': [
+            ('scene-interlude', 'scene-interlude.jpg', 1080, (0.02, 0.02, 0.02, 0.02)),
+            ('closing-scene', 'closing-scene.jpg', 1080, (0.02, 0.02, 0.02, 0.02)),
+        ],
+        # a basket of coffee cherries / a cone house / songke folded as a gift / a kraft envelope tied with red thread
+        'props': ('props-sheet.jpg', (42, 73, 183), 360, (26, 64), 2, ('prop-1', 'prop-2', 'prop-3', 'prop-4')),
+        'sprites': ('petals-sheet.jpg', (41, 73, 181), 'petal', 96, (26, 64), (2, 2, 2, 2, 2, 2), False),
+        'texture': ('texture.jpg', 512, 70),
+        # Opening (prompts/openings/PROMPT-MANGGARAI-OPENING.md): a lingko field seen from above, split down its
+        # centre (a gate); a round songke plate as the clasp; nine pieces.
+        'opening': {
+            'curtain': ('opening-curtain.jpg', (47, 70, 181), (26, 64), 2, (0.40, 0.60)),
+            'seal': ('opening-seal.jpg', (39, 72, 183), 512, (26, 64), 2),
+            'scatter': ('scatter-sheet.jpg', (41, 73, 181), 256, (26, 64), 2),
         },
     },
     'washi': {
