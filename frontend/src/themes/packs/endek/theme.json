@@ -1,0 +1,282 @@
+{
+  "id": "endek",
+  "layoutVariant": "painted",
+  "hero": "framed",
+  "gallery": "editorial",
+  "opening": {
+    "type": "css",
+    "preset": "painted-bloom",
+    "durationMs": 2200,
+    "veil": "curtain"
+  },
+  "motion": {
+    "exit": "part",
+    "signature": [
+      "drift",
+      "breathe"
+    ]
+  },
+  "relief": true,
+  "fonts": {
+    "preload": [
+      "fonts/script-400.woff2",
+      "fonts/display-400.woff2",
+      "fonts/body-var.woff2"
+    ]
+  },
+  "photoFilters": [
+    "none",
+    "soft-warm",
+    "bw"
+  ],
+  "slots": {
+    "cover-bg": {
+      "src": "assets/cover-bg.webp",
+      "avif": "assets/cover-bg.avif",
+      "fallback": "assets/cover-bg.jpg",
+      "width": 768,
+      "height": 1376,
+      "priority": true,
+      "desktop": {
+        "src": "assets/cover-bg-desktop.webp",
+        "avif": "assets/cover-bg-desktop.avif"
+      }
+    },
+    "hero-bg": {
+      "src": "assets/cover-bg-desktop.webp",
+      "avif": "assets/cover-bg-desktop.avif",
+      "fallback": "assets/cover-bg-desktop.jpg",
+      "width": 1376,
+      "height": 768
+    },
+    "hero-top": {
+      "src": "assets/hero-top.webp",
+      "avif": "assets/hero-top.avif",
+      "width": 768,
+      "height": 475,
+      "priority": true
+    },
+    "hero-bottom": {
+      "src": "assets/hero-bottom.webp",
+      "avif": "assets/hero-bottom.avif",
+      "width": 768,
+      "height": 427
+    },
+    "photo-ring": {
+      "src": "assets/photo-ring.webp",
+      "avif": "assets/photo-ring.avif",
+      "width": 880,
+      "height": 1092
+    },
+    "corner-tl": {
+      "src": "assets/corner-tl.webp",
+      "avif": "assets/corner-tl.avif",
+      "width": 720,
+      "height": 720,
+      "mirror": true
+    },
+    "particles": {
+      "frames": [
+        "assets/petal-1.webp",
+        "assets/petal-2.webp",
+        "assets/petal-3.webp",
+        "assets/petal-4.webp",
+        "assets/petal-5.webp",
+        "assets/petal-6.webp"
+      ],
+      "count": 6,
+      "size": 20
+    },
+    "monogram-frame": {
+      "component": "slots/MonogramFrame.jsx"
+    },
+    "heading-ornament": {
+      "svg": "assets/heading.svg",
+      "width": 96,
+      "height": 16
+    },
+    "divider": {
+      "svg": "assets/divider.svg",
+      "width": 140,
+      "height": 16
+    },
+    "section-edge": {
+      "src": "assets/section-edge.webp",
+      "avif": "assets/section-edge.avif",
+      "width": 630,
+      "height": 1156
+    },
+    "section-garland": {
+      "src": "assets/section-garland.webp",
+      "avif": "assets/section-garland.avif",
+      "width": 1200,
+      "height": 221
+    },
+    "monogram-wreath": {
+      "src": "assets/monogram-wreath.webp",
+      "avif": "assets/monogram-wreath.avif",
+      "width": 640,
+      "height": 640
+    },
+    "card-corner": {
+      "src": "assets/card-corner.webp",
+      "avif": "assets/card-corner.avif",
+      "width": 360,
+      "height": 360
+    },
+    "parallax-back": {
+      "src": "assets/parallax-back.webp",
+      "avif": "assets/parallax-back.avif",
+      "width": 768,
+      "height": 688,
+      "depth": -0.1
+    },
+    "parallax-front": {
+      "src": "assets/parallax-front.webp",
+      "avif": "assets/parallax-front.avif",
+      "width": 768,
+      "height": 1376
+    },
+    "scene-interlude": {
+      "src": "assets/scene-interlude.webp",
+      "avif": "assets/scene-interlude.avif",
+      "width": 896,
+      "height": 1200,
+      "calm": [
+        0.04,
+        0.04,
+        0.74,
+        0.42
+      ]
+    },
+    "attire-bride": {
+      "src": "assets/attire-bride.webp",
+      "avif": "assets/attire-bride.avif",
+      "width": 640,
+      "height": 640
+    },
+    "attire-groom": {
+      "src": "assets/attire-groom.webp",
+      "avif": "assets/attire-groom.avif",
+      "width": 640,
+      "height": 640
+    },
+    "closing-scene": {
+      "src": "assets/closing-scene.webp",
+      "avif": "assets/closing-scene.avif",
+      "width": 768,
+      "height": 1376,
+      "calm": [
+        0.1,
+        0.34,
+        0.9,
+        0.62
+      ]
+    },
+    "opening-curtain-l": {
+      "src": "assets/opening-curtain-l.webp",
+      "avif": "assets/opening-curtain-l.avif",
+      "width": 330,
+      "height": 1376
+    },
+    "opening-curtain-r": {
+      "src": "assets/opening-curtain-r.webp",
+      "avif": "assets/opening-curtain-r.avif",
+      "width": 327,
+      "height": 1376
+    },
+    "opening-seal": {
+      "src": "assets/opening-seal.webp",
+      "avif": "assets/opening-seal.avif",
+      "width": 512,
+      "height": 524
+    },
+    "scatter": {
+      "frames": [
+        "assets/scatter-1.webp",
+        "assets/scatter-2.webp",
+        "assets/scatter-3.webp",
+        "assets/scatter-4.webp",
+        "assets/scatter-5.webp",
+        "assets/scatter-6.webp",
+        "assets/scatter-7.webp",
+        "assets/scatter-8.webp",
+        "assets/scatter-9.webp"
+      ]
+    },
+    "figure-couple": {
+      "src": "assets/figure-couple.webp",
+      "avif": "assets/figure-couple.avif",
+      "width": 614,
+      "height": 1007
+    },
+    "figure-bride": {
+      "src": "assets/figure-bride.webp",
+      "avif": "assets/figure-bride.avif",
+      "width": 264,
+      "height": 969
+    },
+    "figure-groom": {
+      "src": "assets/figure-groom.webp",
+      "avif": "assets/figure-groom.avif",
+      "width": 297,
+      "height": 1007
+    },
+    "prop-1": {
+      "src": "assets/prop-1.webp",
+      "avif": "assets/prop-1.avif",
+      "width": 360,
+      "height": 363
+    },
+    "prop-2": {
+      "src": "assets/prop-2.webp",
+      "avif": "assets/prop-2.avif",
+      "width": 360,
+      "height": 293
+    },
+    "prop-3": {
+      "src": "assets/prop-3.webp",
+      "avif": "assets/prop-3.avif",
+      "width": 360,
+      "height": 414
+    },
+    "prop-4": {
+      "src": "assets/prop-4.webp",
+      "avif": "assets/prop-4.avif",
+      "width": 360,
+      "height": 280
+    }
+  },
+  "copyVariants": [
+    "islam",
+    "kristen",
+    "katolik",
+    "umum"
+  ],
+  "eventTypes": [
+    "akad",
+    "pemberkatan",
+    "sakramen",
+    "resepsi",
+    "adat",
+    "ngunduh_mantu",
+    "lainnya"
+  ],
+  "og": {
+    "template": "assets/og-template.jpg",
+    "box": [
+      300,
+      60,
+      900,
+      420
+    ],
+    "ink": "#2e1d17",
+    "accent": "#7a2430",
+    "shadow": false,
+    "fonts": {
+      "names": "fonts/script-400.woff2",
+      "label": "fonts/body-var.woff2",
+      "text": "fonts/body-var.woff2"
+    }
+  }
+}

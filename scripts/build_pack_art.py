@@ -1748,6 +1748,183 @@ PACKS = {
             'scatter': ('scatter-sheet.jpg', (41, 73, 181), 256, (26, 64), 2),
         },
     },
+    'agam': {
+        # Sulam Perak (prompts/assets/PROMPT-AGAM-ASSETS.md): the Minang adat's second look, Koto Gadang and Agam:
+        # warm silver filigree, fine rose-and-emerald embroidery on ivory cloth, the green canyon of Ngarai Sianok in
+        # morning mist, jasmine and rice, on warm ivory paper. Adat: minang. Cut-outs on cobalt (~#2848B2 delivered);
+        # the palette has no blue -> despill. Kept from the deliveries but unused: a second couple
+        # (figures-alt-v2-other-couple, figures-hijab-alt-v2-other-couple: other faces than the pair below), a second
+        # door, clasp and scatter sheet (the scatter one as stickers).
+        'figures': [('', 'figures.jpg', (44, 74, 179), 900),
+                    ('-hijab', 'figures-hijab.jpg', (44, 74, 174), 900)],
+        'despill': True,
+        'edge_fill': True,
+        'opaque': [
+            ('cover-bg', 'cover-bg-portrait.jpg', 1080, ('avif', 'webp', 'jpg')),
+            ('cover-bg-desktop', 'cover-bg-desktop.jpg', 1920, ('avif', 'webp', 'jpg')),
+        ],
+        # hero.jpg: the ivory cloth with its embroidered border and silver lace ~0-35 %; the terraces, jasmine and
+        # rice from ~76 %.
+        'bands': [
+            ('hero-top', 'hero.jpg', 0.0, 0.37, 'bottom', 0.05, 1080),
+            ('hero-bottom', 'hero.jpg', 0.72, 1.0, 'top', 0.1, 1080),
+        ],
+        'keyed': [
+            # an oval of silver filigree round an embroidered ivory band, jasmine and rice at the foot
+            ('photo-ring', 'photo-ring.jpg', (39, 70, 178), 880, (26, 64), 2, False),
+            ('corner-tl', 'corner-tl.jpg', (41, 73, 174), 720, (26, 64), 2, False),
+            # depth: the far cliffs, terraces and two tiny rangkiang from ~61 %; near jasmine and rice at the edges
+            ('parallax-back', 'parallax-back.jpg', (40, 72, 181), 1080, (26, 64), 2, False, (0, 0.58, 1, 1)),
+            ('parallax-front', 'parallax-front.jpg', (37, 71, 180), 1080, (26, 64), 2, False),
+            # section art: a hanging embroidered shawl with a silver clasp, jasmine and rice; a silver filigree
+            # garland with a rose; the filigree wreath with roses and jasmine; a filigree L for cards
+            ('section-edge', 'section-edge.jpg', (37, 71, 179), 720, (26, 64), 2, False, (0.02, 0, 0.72, 0.96)),
+            ('section-garland', 'section-garland.jpg', (36, 69, 172), 1200, (26, 64), 2, False, (0, 0.36, 1, 0.64)),
+            ('monogram-wreath', 'monogram-wreath.jpg', (41, 75, 181), 640, (26, 64), 2, False),
+            ('card-corner', 'card-corner.jpg', (40, 72, 177), 360, (26, 64), 2, False, (0.05, 0.05, 0.71, 0.73)),
+            # attire as objects, on an embroidered ivory cushion: the bride's velvet tunic with the folded white
+            # headcloth and silver brooches; the groom's velvet coat with the pleated headcloth and a silver buckle
+            ('attire-bride', 'attire-bride.jpg', (38, 71, 178), 640, (26, 64), 2, False),
+            ('attire-groom', 'attire-groom.jpg', (36, 68, 177), 640, (26, 64), 2, False),
+        ],
+        # scene art: Ngarai Sianok from its rim, a cliff with vines at the left, the river below, the far volcano
+        # (calm ~0-38 %, the sky); the cover at night, the embroidered cloth over the dark canyon
+        'scenes': [
+            ('scene-interlude', 'scene-interlude.jpg', 1080, (0.02, 0.02, 0.02, 0.02)),
+            ('closing-scene', 'closing-scene.jpg', 1080, (0.02, 0.02, 0.02, 0.02)),
+        ],
+        # a silver filigree box with jasmine / an embroidered handkerchief / a gift wrapped in embroidered cloth /
+        # a blush envelope with a silver seal
+        'props': ('props-sheet.jpg', (38, 70, 179), 360, (26, 64), 2, ('prop-1', 'prop-2', 'prop-3', 'prop-4')),
+        'sprites': ('petals-sheet.jpg', (40, 74, 181), 'petal', 96, (26, 64), (2, 2, 2, 2, 2, 2), False),
+        'texture': ('texture.jpg', 512, 70),
+        # Opening (prompts/openings/PROMPT-AGAM-OPENING.md): a pair of carved walnut doors set with silver filigree
+        # roundels and embroidered panels (doors); a silver filigree brooch with an emerald centre; nine pieces.
+        'opening': {
+            'curtain': ('opening-curtain.jpg', (39, 72, 180), (26, 64), 2, (0.40, 0.60)),
+            'seal': ('opening-seal.jpg', (39, 71, 178), 512, (26, 64), 2),
+            'scatter': ('scatter-sheet.jpg', (38, 70, 178), 256, (26, 64), 2),
+        },
+    },
+    'endek': {
+        # Endek Sandat (prompts/assets/PROMPT-ENDEK-ASSETS.md): the Bali adat's second look: endek ikat in saffron,
+        # maroon and leaf green, sandat (ylang-ylang) and cempaka, the terraces of Jatiluwih with a thatched bale
+        # and palms, on warm ivory paper. Adat: bali. Cut-outs on cobalt (~#2848B4 delivered); the palette has no
+        # blue -> despill. The figures and the opening came in a second delivery (two more F1 tries, square, unused).
+        # Fixed from the deliveries (design/packs/endek/fix-masters.py): the hero's bands came as boxed panels inset
+        # from the edges (widened to the full width); the photo ring's opening came pale blue (set to the key);
+        # parallax-front had a lighter strip down both edges (set to the key). The sprites first came as stickers
+        # (petals-sheet-v1-stickers.jpg); the second sheet is used.
+        'despill': True,
+        'edge_fill': True,
+        'opaque': [
+            ('cover-bg', 'cover-bg-portrait.jpg', 1080, ('avif', 'webp', 'jpg')),
+            ('cover-bg-desktop', 'cover-bg-desktop.jpg', 1920, ('avif', 'webp', 'jpg')),
+        ],
+        # hero.jpg (widened): the endek band under sandat and cempaka ~0-33 %; the terraces from ~71 % (their
+        # horizon ~78 %).
+        'bands': [
+            ('hero-top', 'hero.jpg', 0.0, 0.345, 'bottom', 0.05, 1080),
+            ('hero-bottom', 'hero.jpg', 0.69, 1.0, 'top', 0.08, 1080),
+        ],
+        'keyed': [
+            # an oval of endek (maroon with saffron lozenges and white flowers), sandat at the top, cempaka below
+            ('photo-ring', 'photo-ring.jpg', (40, 74, 188), 880, (26, 64), 2, False),
+            ('corner-tl', 'corner-tl.jpg', (41, 77, 189), 720, (26, 64), 2, False),
+            # depth: the far terraces, palms and a bale from ~53 %; near sandat and cempaka branches at the edges
+            ('parallax-back', 'parallax-back.jpg', (37, 69, 180), 1080, (26, 64), 2, False, (0, 0.5, 1, 1)),
+            ('parallax-front', 'parallax-front.jpg', (39, 72, 187), 1080, (26, 64), 2, False),
+            # section art: a hanging strip of endek with sandat, cempaka and rice; an endek garland with a cempaka
+            # centre and hanging buds; an endek wreath; an endek L for cards
+            ('section-edge', 'section-edge.jpg', (41, 73, 177), 720, (26, 64), 2, False, (0.02, 0, 0.84, 0.84)),
+            ('section-garland', 'section-garland.jpg', (36, 70, 176), 1200, (26, 64), 2, False, (0, 0.35, 1, 0.68)),
+            ('monogram-wreath', 'monogram-wreath.jpg', (38, 70, 179), 640, (26, 64), 2, False),
+            ('card-corner', 'card-corner.jpg', (38, 70, 179), 360, (26, 64), 2, False, (0.02, 0.02, 0.5, 0.5)),
+            # attire as objects, on a low wooden stand over folded endek: the bride's lace kebaya with gold sandat
+            # pins; the groom's udeng, white shirt and endek saput
+            ('attire-bride', 'attire-bride.jpg', (39, 71, 184), 640, (26, 64), 2, False),
+            ('attire-groom', 'attire-groom.jpg', (37, 71, 177), 640, (26, 64), 2, False),
+        ],
+        # scene art: a bale at the left, the terraces winding down, palms and the far mountain, sandat at the top
+        # right (calm ~4-42 %, the sky); the cover at night, a lamp in the bale
+        'scenes': [
+            ('scene-interlude', 'scene-interlude.jpg', 1080, (0.02, 0.02, 0.02, 0.02)),
+            ('closing-scene', 'closing-scene.jpg', 1080, (0.02, 0.02, 0.02, 0.02)),
+        ],
+        # a woven basket of sandat / a carved wooden box / a gift wrapped in endek / a kraft envelope tied with thread
+        'props': ('props-sheet.jpg', (38, 72, 179), 360, (26, 64), 2, ('prop-1', 'prop-2', 'prop-3', 'prop-4')),
+        'sprites': ('petals-sheet.jpg', (38, 72, 185), 'petal', 96, (26, 64), (2, 2, 2, 2, 2, 2), False),
+        'texture': ('texture.jpg', 512, 70),
+        'figures': [('', 'figures.jpg', (40, 74, 181), 900)],
+        # Opening (prompts/openings/PROMPT-ENDEK-OPENING.md): two hanging lengths of endek with fringes (a curtain);
+        # a round woven plate of endek with a maroon centre and sandat as the clasp; nine pieces.
+        'opening': {
+            'curtain': ('opening-curtain.jpg', (42, 73, 189), (26, 64), 2, (0.40, 0.60)),
+            'seal': ('opening-seal.jpg', (38, 70, 179), 512, (26, 64), 2),
+            'scatter': ('scatter-sheet.jpg', (39, 72, 185), 256, (26, 64), 2),
+        },
+    },
+    'mandailing': {
+        # Abit Godang (prompts/assets/PROMPT-MANDAILING-ASSETS.md): the Batak adat's second look, a Mandailing wedding
+        # (horja godang): the woven ceremonial cloth (near-black ground, maroon bands, gold-thread lozenges, a knotted
+        # fringe), gold, ripe rice, salak palms, sirih leaves and the Bagas Godang on its posts, on warm golden-cream
+        # paper. Adat: batak. Cut-outs on cobalt (~#264AB4 delivered); the palette has no blue -> despill.
+        # Fixed from the deliveries (design/packs/mandailing/fix-masters.py): the hero's rice band came as a boxed panel
+        # (widened to the full width); the texture had a margin (cropped). The first near depth layer (a row of
+        # plants across the middle, parallax-front-v1-mid-row.jpg) and F2 (cut at the shins, the groom on the left,
+        # figures-hijab-v1-cropped-other-couple.jpg) were repainted; two more F2 tries are kept unused (-alt-*).
+        'figures': [('', 'figures.jpg', (39, 71, 181), 900),
+                    ('-hijab', 'figures-hijab.jpg', (39, 72, 176), 900)],
+        'despill': True,
+        'edge_fill': True,
+        'opaque': [
+            ('cover-bg', 'cover-bg-portrait.jpg', 1080, ('avif', 'webp', 'jpg')),
+            ('cover-bg-desktop', 'cover-bg-desktop.jpg', 1920, ('avif', 'webp', 'jpg')),
+        ],
+        # hero.jpg (widened): the hanging cloth with its band and fringe under rice and sirih ~0-33 %; the rice, sirih
+        # and the field's bund from ~61 % (the ears ~66 %).
+        'bands': [
+            ('hero-top', 'hero.jpg', 0.0, 0.35, 'bottom', 0.05, 1080),
+            ('hero-bottom', 'hero.jpg', 0.6, 1.0, 'top', 0.1, 1080),
+        ],
+        'keyed': [
+            # an oval of the woven cloth with gold lines, rice and sirih at the top, a fringe at the foot
+            ('photo-ring', 'photo-ring.jpg', (38, 75, 186), 880, (26, 64), 2, False),
+            ('corner-tl', 'corner-tl.jpg', (42, 77, 193), 720, (26, 64), 2, False),
+            # depth: the far volcano, rice fields, palms and houses from ~63 %
+            ('parallax-back', 'parallax-back.jpg', (37, 69, 179), 1080, (26, 64), 2, False, (0, 0.6, 1, 1)),
+            # near salak fronds from the top left, rice and sirih from the right lower down
+            ('parallax-front', 'parallax-front.jpg', (36, 70, 178), 1080, (26, 64), 2, False),
+            # section art: a hanging strip of the cloth with salak fronds, rice and sirih; a cloth garland tied at the
+            # centre with jasmine; a wreath of rice and sirih bound with cloth; a cloth L for cards
+            ('section-edge', 'section-edge.jpg', (38, 72, 180), 720, (26, 64), 2, False, (0.02, 0.02, 0.75, 0.94)),
+            ('section-garland', 'section-garland.jpg', (38, 72, 180), 1200, (26, 64), 2, False, (0, 0.22, 1, 0.74)),
+            ('monogram-wreath', 'monogram-wreath.jpg', (39, 72, 179), 640, (26, 64), 2, False),
+            ('card-corner', 'card-corner.jpg', (37, 71, 179), 360, (26, 64), 2, False, (0.06, 0.06, 0.56, 0.54)),
+            # attire as objects, on a dark velvet cushion: the bride's gold bulang over her velvet jacket with the
+            # crossed maroon shawls and gold bracelets; the groom's black ampu faced with gold, his jacket, a gold belt
+            # and rings
+            ('attire-bride', 'attire-bride.jpg', (36, 70, 177), 640, (26, 64), 2, False),
+            ('attire-groom', 'attire-groom.jpg', (40, 73, 180), 640, (26, 64), 2, False),
+        ],
+        # scene art: the Bagas Godang at the left, the river through ripe rice to the far volcano, salak and sirih at
+        # the foot (calm ~3-36 %, the sky); the cover at night, lamps on the cloth and in the house
+        'scenes': [
+            ('scene-interlude', 'scene-interlude.jpg', 1080, (0.02, 0.02, 0.02, 0.02)),
+            ('closing-scene', 'closing-scene.jpg', 1080, (0.02, 0.02, 0.02, 0.02)),
+        ],
+        # a brass plate of sirih / a basket of salak / a gift in the woven cloth / a cream envelope tied with cloth
+        'props': ('props-sheet.jpg', (36, 70, 178), 360, (26, 64), 2, ('prop-1', 'prop-2', 'prop-3', 'prop-4')),
+        'sprites': ('petals-sheet.jpg', (38, 75, 191), 'petal', 96, (26, 64), (2, 2, 2, 2, 2, 2), False),
+        'texture': ('texture.jpg', 512, 70),
+        # Opening (prompts/openings/PROMPT-MANDAILING-OPENING.md): two hanging lengths of the woven cloth with maroon
+        # bands and fringes (a curtain); a round gold plate with a dark centre as the clasp; nine pieces.
+        'opening': {
+            'curtain': ('opening-curtain.jpg', (45, 73, 182), (26, 64), 2, (0.40, 0.60)),
+            'seal': ('opening-seal.jpg', (37, 69, 177), 512, (26, 64), 2),
+            'scatter': ('scatter-sheet.jpg', (38, 75, 182), 256, (26, 64), 2),
+        },
+    },
     'washi': {
         # Pinus Washi (prompts/assets/PROMPT-WASHI-ASSETS.md): Japanese-inspired minimalism on handmade washi: one
         # pine branch in warm sumi ink, blush plum blossoms, a gold-leaf fleck, a far ink-wash mountain, a plain

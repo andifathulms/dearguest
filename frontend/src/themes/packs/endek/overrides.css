@@ -1,0 +1,117 @@
+/* Endek — Endek Sandat: what tokens can't express (cap: 150 lines). See DESIGN.md.
+   Relief (maroon titles pressed into the paper, raised panels, shadowed cut-outs) comes from "relief": true. */
+
+/* The page is the paintings' warm ivory paper. */
+.pk-root[data-pack='endek'] {
+  background: var(--dg-bg) url('./assets/texture.webp') repeat;
+  background-size: 256px 256px;
+  font-feature-settings: 'kern', 'liga';
+}
+
+/* Names and section titles in a flowing script in warm brown-black; labels in spaced endek-maroon capitals. */
+.pk-root[data-pack='endek'] :is(.cover-names, .hero-names, .section-title) {
+  font-family: var(--dg-font-script);
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--dg-ink);
+}
+.pk-root[data-pack='endek'] .section-title { font-size: clamp(2.6rem, 11vw, 3.6rem); line-height: 1.2; }
+.pk-root[data-pack='endek'] :is(.cover-amp, .hero-ampersand) { font-family: var(--dg-font-display); color: var(--dg-accent); }
+.pk-root[data-pack='endek'] :is(.cover-label, .hero-label, .cover-guest-to, .countdown-label, .event-date, .story-date) {
+  font-family: var(--dg-font-label);
+  font-weight: 600;
+  color: var(--dg-accent);
+}
+
+/* Cover: on the calm paper under the endek swag (to ~33 %, sandat hanging down both edges to ~55 %), above the
+   terraces, the bale and the far mountain (from ~62 %). */
+.pk-root[data-pack='endek'] .pk-cover--painted { place-items: center; }
+.pk-root[data-pack='endek'] .pk-cover--painted .pk-cover-content { width: min(70vw, 24rem); gap: 0.1rem; padding-block: 18vh 8vh; }
+.pk-root[data-pack='endek'] .pk-cover :is(.cover-label, .cover-guest-to) { letter-spacing: 0.16em; }
+.pk-root[data-pack='endek'] .pk-cover .pk-open-btn { white-space: nowrap; margin-top: 0.4rem; }
+.pk-root[data-pack='endek'] .pk-cover--painted .cover-names { font-size: clamp(2.4rem, 10vw, 5rem); line-height: 1.05; margin: 0 0 0.2rem; }
+.pk-root[data-pack='endek'] .pk-cover .pk-monogram { display: none; }
+@media (min-aspect-ratio: 1/1) {   /* desktop: the bale and terraces at the left, the sandat tree at the right, the middle calm */
+  .pk-root[data-pack='endek'] .pk-cover--painted .pk-cover-content { padding-block: 2vh 4vh; gap: 0.3rem; }
+}
+.pk-root[data-pack='endek'] .cover-guest { margin-top: 0.15rem; }
+.pk-root[data-pack='endek'] .cover-guest-name { font-family: var(--dg-font-display); font-size: clamp(1.25rem, 5.2vw, 1.6rem); color: var(--dg-ink); }
+
+/* Endek-maroon buttons with ivory lettering. */
+.pk-root[data-pack='endek'] :is(.pk-open-btn, .rsvp-submit, .wa-share-btn) {
+  border: 0;
+  background: linear-gradient(180deg, #8a2c38, #7a2430);
+  color: #faf6ec;
+  font-family: var(--dg-font-label);
+  font-weight: 600;
+  box-shadow: var(--dg-shadow-float);
+}
+.pk-root[data-pack='endek'] :is(.pk-open-btn, .rsvp-submit, .wa-share-btn):hover { background: #5c1a24; color: #faf6ec; }
+.pk-root[data-pack='endek'] :is(.bank-copy-btn, .map-load, .rsvp-toggle-btn) { border-color: var(--dg-line-strong); color: var(--dg-ink); }
+.pk-root[data-pack='endek'] .rsvp-toggle-btn.active { background: #7a2430; border-color: #7a2430; color: #faf6ec; }
+
+/* Photo frames: ovals inside the endek ring (photo-ring.webp, 880 x 1092). The opening runs x 24-76 %, y 20-73 %,
+   so a 0.79 photo fills it and the ring extends past it by ~36 % (top), ~49 % (bottom, the cempaka) and ~44 %
+   (sides), a little less so the photo's edge tucks under the cloth; --w is the photo width. */
+.pk-root[data-pack='endek'] .pk-photo-frame {
+  --w: min(38vw, 170px);
+  width: var(--w);
+  aspect-ratio: 0.79;
+  margin: calc(var(--w) * 0.44) auto calc(var(--w) * 0.6);
+}
+.pk-root[data-pack='endek'] .pk-photo-frame .profile-photo { border-radius: 50%; }
+.pk-root[data-pack='endek'] .pk-photo-ring { inset: -36% -44% -49% -44%; }
+.pk-root[data-pack='endek'] .pk-photo-ring img { width: 100%; height: 100%; }
+
+/* Hero. Phones: content between the bands (the endek band ends ~0.59 W below the top; the terraces rise ~0.4 W above
+   the bottom, the far terraces and palms ~0.25 W more). */
+.pk-root[data-pack='endek'] .pk-hero--framed { padding-block: 8rem 9rem; }   /* desktop: below the endek band, clear of the terraces */
+.pk-root[data-pack='endek'] .hero-names { margin-bottom: 0.3rem; }
+@media (max-aspect-ratio: 1/1) {
+  .pk-root[data-pack='endek'] .pk-hero--framed[data-bands] { padding-block: 62vw 64vw; }
+}
+/* Depth, phones only: the far terraces, palms and a bale (parallax-back) stand behind the bottom band, rising as it
+   sinks; the near sandat and cempaka (parallax-front) are fitted to the width. Wide screens show the desktop painting. */
+.pk-root[data-pack='endek'] .pk-hero .pk-parallax-back { inset: auto 0 -10vw; opacity: 0.9; }
+.pk-root[data-pack='endek'] .pk-hero .pk-parallax-back img { height: auto; }
+.pk-root[data-pack='endek'] .pk-hero .pk-parallax-front { inset: 0 -4vw; }
+.pk-root[data-pack='endek'] .pk-hero .pk-parallax-front img { object-fit: contain; object-position: 50% 0; }
+@media (min-aspect-ratio: 1/1) {
+  .pk-root[data-pack='endek'] .pk-hero :is(.pk-parallax-back, .pk-parallax-front) { display: none; }
+}
+.pk-root[data-pack='endek'] .pk-hero--framed .hero-content { gap: 0.5rem; }
+.pk-root[data-pack='endek'] .pk-hero-portrait { --w: min(34vw, 160px); }
+.pk-root[data-pack='endek'] :is(.hero-ornament, .pk-hero--framed .hero-scroll-cue) { display: none; }
+.pk-root[data-pack='endek'] .hero-bismillah { font-size: 1.2rem; color: var(--dg-accent); }
+
+/* Greeting, verse and closing in Nunito. */
+.pk-root[data-pack='endek'] :is(.greeting-text, .pk-closing p, .scripture-text) {
+  font-family: var(--dg-font-body);
+  font-weight: 400;
+  font-size: calc(0.96rem + 0.25vw);  /* rem-led, so Ukuran teks scales it */
+  line-height: 1.7;
+  color: var(--dg-ink);
+}
+
+/* Cards: raised ivory panels with a soft warm shadow. */
+.pk-root[data-pack='endek'] :is(.event-card, .bank-card, .wish-card, .rsvp-success) {
+  background: var(--dg-surface);
+  border: 1px solid var(--dg-line);
+  border-radius: var(--dg-radius-card);
+  box-shadow: var(--dg-shadow-card);
+}
+.pk-root[data-pack='endek'] :is(.event-type, .profile-name, .map-event-label) {
+  font-family: var(--dg-font-script);
+  font-weight: 400;
+  font-size: clamp(2.2rem, 9.5vw, 2.9rem);
+  color: var(--dg-ink);
+}
+.pk-root[data-pack='endek'] .countdown-unit { border: 1px solid var(--dg-line-strong); border-radius: var(--dg-radius-card); background: var(--dg-surface); box-shadow: var(--dg-shadow-card); }
+.pk-root[data-pack='endek'] .countdown-value { font-family: var(--dg-font-display); color: var(--dg-ink); }
+.pk-root[data-pack='endek'] :is(.rsvp-input, .rsvp-textarea) { background: rgba(250, 246, 236, 0.9); border-color: var(--dg-line-strong); color: var(--dg-ink); }
+.pk-root[data-pack='endek'] :is(.rsvp-input, .rsvp-textarea)::placeholder { color: var(--dg-ink-faint); }
+
+/* Closing: the cover at night, a lamp in the bale above the dark terraces (closing-scene); the page deepens into the
+   night and the words turn to ivory and saffron. */
+.pk-root[data-pack='endek'] { --pk-closing-bg: #261e17; }
+.pk-root[data-pack='endek'] .pk-closing[data-scene] { --dg-ink: #f6efe0; --dg-ink-muted: #ddd0b8; --dg-accent: #e8b04a; color: var(--dg-ink); }

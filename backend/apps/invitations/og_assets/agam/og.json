@@ -1,0 +1,12 @@
+{
+  "box": [
+    300,
+    60,
+    900,
+    420
+  ],
+  "ink": "#1f2a24",
+  "accent": "#2e5a46",
+  "shadow": false,
+  "_generated": "GENERATED from frontend/src/themes/packs/agam/theme.json by scripts/sync_themes.py \u2014 do not edit by hand."
+}
