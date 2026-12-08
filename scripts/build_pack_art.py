@@ -2046,6 +2046,240 @@ PACKS = {
             'scatter': ('scatter-sheet.jpg', (41, 73, 175), 256, (26, 64), 2),
         },
     },
+    'brush': {
+        # Sapuan Tanah (prompts/assets/PROMPT-BRUSH-ASSETS.md): abstract brush washes in earth colours on warm
+        # off-white cotton paper: broad flat-brush gouache strokes in terracotta, clay, sand and a yellowish sage, a few
+        # flakes of gold leaf, one dried grass stem. No adat, no religion. Cut-outs on cobalt (~#2647B6 delivered);
+        # no blue in the art -> despill.
+        'figures': [('', 'figures.jpg', (38, 72, 180), 900), ('-hijab', 'figures-hijab.jpg', (40, 73, 176), 900)],
+        'despill': True,
+        'edge_fill': True,
+        'opaque': [
+            ('cover-bg', 'cover-bg-portrait.jpg', 1080, ('avif', 'webp', 'jpg')),
+            ('cover-bg-desktop', 'cover-bg-desktop.jpg', 1920, ('avif', 'webp', 'jpg')),
+        ],
+        # hero.jpg: a band of slanted strokes to ~29 %, a second from ~70 %
+        'bands': [
+            ('hero-top', 'hero.jpg', 0.0, 0.31, 'bottom', 0.06, 1080),
+            ('hero-bottom', 'hero.jpg', 0.68, 1.0, 'top', 0.08, 1080),
+        ],
+        'keyed': [
+            # an oval of short strokes in four colours with a grass stem; opening ~x 23-76 %, y 21-77 %
+            ('photo-ring', 'photo-ring.jpg', (37, 74, 190), 880, (26, 64), 2, False),
+            ('corner-tl', 'corner-tl.jpg', (40, 73, 183), 720, (26, 64), 2, False),
+            # depth: far pale strokes from ~59 %; near strokes cropped at the sides
+            ('parallax-back', 'parallax-back.jpg', (38, 71, 180), 1080, (26, 64), 2, False, (0, 0.56, 1, 1)),
+            ('parallax-front', 'parallax-front.jpg', (41, 75, 182), 1080, (26, 64), 2, False),
+            # section art: a tall curved sweep from the left edge, a level sweep with a grass stem, a ring of strokes,
+            # an L of two strokes for cards
+            ('section-edge', 'section-edge.jpg', (38, 70, 180), 720, (26, 64), 2, False, (0, 0.1, 0.86, 1)),
+            ('section-garland', 'section-garland.jpg', (34, 71, 194), 1200, (30, 70), 2, False, (0.05, 0.3, 0.95, 0.72)),
+            ('monogram-wreath', 'monogram-wreath.jpg', (40, 73, 186), 640, (26, 64), 2, False),
+            ('card-corner', 'card-corner.jpg', (38, 69, 179), 360, (26, 64), 2, False, (0, 0, 0.6, 0.6)),
+        ],
+        # scene art: the cover's sheet with strokes from the top right and bottom left (calm at the upper left);
+        # the same at dusk on a deep umber ground
+        'scenes': [
+            ('scene-interlude', 'scene-interlude.jpg', 1080, (0.02, 0.02, 0.02, 0.02)),
+            ('closing-scene', 'closing-scene.jpg', 1080, (0.02, 0.02, 0.02, 0.02)),
+        ],
+        # (a grass bundle tied with a bow: dropped, its hair-thin stems vanish in the key) / two crossed brushes /
+        # a gift tied with a painted ribbon / an envelope with one stroke
+        'props': ('props-sheet.jpg', (37, 71, 183), 360, (26, 64), 2, (None, 'prop-2', 'prop-3', 'prop-4')),
+        # dabs of terracotta, sage and clay, a sand dab with gold, a gold flake, a grass seed head
+        'sprites': ('petals-sheet.jpg', (37, 72, 186), 'petal', 96, (26, 64), (2, 2, 2, 2, 2, 2), False),
+        'texture': ('texture.jpg', 512, 70),
+        # Opening (prompts/openings/PROMPT-BRUSH-OPENING.md): two hanging lengths of canvas with one painted sweep
+        # across both. They came as two panels with cobalt round them, so the master is cropped to the panels
+        # (x 16-84 %, y 12-88.5 %) and the halves fill the screen; a stoneware plate as the clasp; nine pieces.
+        'opening': {
+            'curtain': ('opening-curtain.jpg', (38, 71, 182), (26, 64), 2, (0.38, 0.62), (0.163, 0.12, 0.837, 0.885)),
+            'seal': ('opening-seal.jpg', (36, 71, 182), 512, (26, 64), 2),
+            'scatter': ('scatter-sheet.jpg', (39, 72, 185), 256, (26, 64), 2),
+            # the grass seed head and the long stem cross the sheet's thirds: one box per piece
+            'scatter_boxes': [(0.10, 0.05, 0.34, 0.28), (0.36, 0.03, 0.64, 0.27), (0.64, 0.05, 0.95, 0.29),
+                              (0.10, 0.29, 0.36, 0.55), (0.38, 0.27, 0.62, 0.56), (0.64, 0.30, 0.92, 0.50),
+                              (0.10, 0.55, 0.36, 0.80), (0.40, 0.565, 0.60, 0.80), (0.64, 0.51, 0.92, 0.82)],
+        },
+    },
+    'deco': {
+        # Deko Emas (prompts/assets/PROMPT-DECO-ASSETS.md): a 1920s Art Deco card, painted: champagne-gold line work
+        # with a fine dark keyline on deep black-green lacquer, a fan crown, a stepped base, slender gold palms, cream
+        # panels. The first dark Modern pack. No adat, no religion. Cut-outs on cobalt (~#2546B5 delivered); no blue in
+        # the art -> despill.
+        # Fixed from the deliveries (design/packs/deco/fix-masters.py): the phone cover came as a card lying on a
+        # mottled backdrop; the card is cut out and its lacquer extended to 9:16. The hero came as three panels with
+        # white gaps (~19-21 %, ~43-56 %): only the frieze and the base are cut from it. The texture is a gradient:
+        # generated instead.
+        'figures': [('', 'figures.jpg', (40, 74, 186), 900), ('-hijab', 'figures-hijab.jpg', (42, 75, 180), 900)],
+        'despill': True,
+        'edge_fill': True,
+        'opaque': [
+            ('cover-bg', 'cover-bg-portrait.jpg', 1080, ('avif', 'webp', 'jpg')),
+            ('cover-bg-desktop', 'cover-bg-desktop.jpg', 1920, ('avif', 'webp', 'jpg')),
+            # the desktop cover with its cream panel painted out (fix-masters.py): the wide hero's painting
+            ('hero-desktop', 'hero-desktop.jpg', 1920, ('avif', 'webp', 'jpg')),
+        ],
+        # hero.jpg: the gold frieze with its fan to ~17 %; the stepped base from ~75 % (its panel starts ~57 %)
+        'bands': [
+            ('hero-top', 'hero.jpg', 0.0, 0.188, 'bottom', 0.03, 1080),
+            ('hero-bottom', 'hero.jpg', 0.6, 1.0, 'top', 0.12, 1080),
+        ],
+        'keyed': [
+            # a black-green lacquer oval with gold rims, pearls and a fan; opening ~x 18-82 %, y 18-83 %
+            ('photo-ring', 'photo-ring.jpg', (42, 77, 187), 880, (26, 64), 2, False),
+            ('corner-tl', 'corner-tl.jpg', (35, 69, 177), 720, (26, 64), 2, False),
+            # depth: far gold palms over pale stepped terraces from ~48 % (dimmed in CSS); near gold fronds at the sides
+            ('parallax-back', 'parallax-back.jpg', (39, 71, 179), 1080, (26, 64), 2, False, (0, 0.45, 1, 1)),
+            ('parallax-front', 'parallax-front.jpg', (37, 70, 180), 1080, (26, 64), 2, False),
+            # section art: a gold palm spray from the left edge, a stepped line with a fan and a pearl, a laurel ring
+            # with a fan, a stepped gold L for cards
+            ('section-edge', 'section-edge.jpg', (38, 70, 178), 720, (26, 64), 2, False, (0, 0.06, 0.76, 0.82)),
+            ('section-garland', 'section-garland.jpg', (38, 70, 178), 1200, (26, 64), 2, False, (0.03, 0.3, 0.97, 0.62)),
+            ('monogram-wreath', 'monogram-wreath.jpg', (36, 69, 183), 640, (26, 64), 2, False),
+            ('card-corner', 'card-corner.jpg', (37, 68, 179), 360, (26, 64), 2, False, (0.08, 0.08, 0.92, 0.9)),
+        ],
+        # scene art: a lacquer stage under a gold fan with potted palms (calm in the middle); the card at night, a
+        # glow at the foot of the steps
+        'scenes': [
+            ('scene-interlude', 'scene-interlude.jpg', 1080, (0.02, 0.02, 0.02, 0.02)),
+            ('closing-scene', 'closing-scene.jpg', 1080, (0.02, 0.02, 0.02, 0.02)),
+        ],
+        # a Deco mantel clock / a bundle of cream letters tied with black ribbon / a cream gift with a gold bow /
+        # an envelope with a gold seal
+        'props': ('props-sheet.jpg', (38, 71, 182), 360, (26, 64), 2, ('prop-1', 'prop-2', 'prop-3', 'prop-4')),
+        # a gold fan, a chevron, a pearl / a gold leaf, a cream lozenge, a black-green lozenge in gold
+        'sprites': ('petals-sheet.jpg', (33, 72, 190), 'petal', 96, (26, 64), (2, 2, 2, 2, 2, 2), False),
+        'texture_synth': {'size': 512, 'rgb': (16, 34, 29), 'grain': 0.8, 'weave': 0, 'mottle': 0.3},
+        # Opening (prompts/openings/PROMPT-DECO-OPENING.md): two black-green lacquer door leaves with gold palms and
+        # a sunburst rising from their foot, the gap ~47.5-52.5 % (doors); a gold plaque with a black-green centre as
+        # the clasp; nine pieces.
+        'opening': {
+            'curtain': ('opening-curtain.jpg', (40, 72, 182), (26, 64), 2, (0.44, 0.56)),
+            'seal': ('opening-seal.jpg', (36, 71, 182), 512, (26, 64), 2),
+            'scatter': ('scatter-sheet.jpg', (46, 81, 185), 256, (26, 64), 2),
+            # the rows sit high (~15-27 %, 34-49 %, 54-72 %): the third row crosses two thirds
+            'scatter_cuts': ((0.37, 0.62), (0.30, 0.52)),
+        },
+    },
+    'hydrangea': {
+        # Hortensia Biru (prompts/assets/PROMPT-HYDRANGEA-ASSETS.md): a flagstone garden lane between borders of blue
+        # mophead hydrangea running into morning mist, airy watercolour with gouache flowers on linen-white paper. No
+        # adat, no religion. Cut-outs on orange (~#EA880A delivered): the palette is blue with a lilac edge tint, so no
+        # despill; spill starts late, as on Teratai Biru.
+        # Fixed from the deliveries: C1 came with a white paper margin (design/packs/hydrangea/fix-masters.py crops it);
+        # the card corner carries a blurred ghost of the previous image (cleared); the far depth layer has a white
+        # outline and a flat pale foot, which melt into the linen page.
+        'figures': [('', 'figures.jpg', (232, 137, 9), 900, {'edge_fill': False}),
+                    ('-hijab', 'figures-hijab.jpg', (232, 136, 13), 900, {'edge_fill': False})],   # skin leans orange
+        'edge_fill': True,
+        'spill': (70, 40),
+        'opaque': [
+            ('cover-bg', 'cover-bg-portrait.jpg', 1080, ('avif', 'webp', 'jpg')),
+            ('cover-bg-desktop', 'cover-bg-desktop.jpg', 1920, ('avif', 'webp', 'jpg')),
+        ],
+        # hero.jpg: hydrangea heads across the top, lower at the sides, to ~26 %; a border on a stone kerb from ~66 %
+        'bands': [
+            ('hero-top', 'hero.jpg', 0.0, 0.28, 'bottom', 0.08, 1080),
+            ('hero-bottom', 'hero.jpg', 0.64, 1.0, 'top', 0.1, 1080),
+        ],
+        'keyed': [
+            # an oval of stems and leaves with a crescent of heads along the bottom; opening ~x 16-85 %, y 13-75 %
+            ('photo-ring', 'photo-ring.jpg', (234, 137, 12), 880, (26, 64), 2, False),
+            ('corner-tl', 'corner-tl.jpg', (235, 136, 7), 720, (26, 64), 2, False),
+            # depth: far misty bushes and trees from ~56 %; near heads cropped at the sides
+            ('parallax-back', 'parallax-back.jpg', (232, 136, 8), 1080, (26, 64), 2, False, (0, 0.55, 1, 1)),
+            ('parallax-front', 'parallax-front.jpg', (235, 140, 11), 1080, (26, 64), 2, False),
+            # section art: a hydrangea spray from the left edge, a garland of florets and leaves (its hazy ground band
+            # cropped off), a wreath, an L of a head on a stem for cards
+            ('section-edge', 'section-edge.jpg', (236, 134, 7), 720, (26, 64), 2, False, (0, 0.12, 0.8, 0.95)),
+            ('section-garland', 'section-garland.jpg', (238, 138, 8), 1200, (26, 64), 2, False, (0, 0.36, 1, 0.64)),
+            ('monogram-wreath', 'monogram-wreath.jpg', (233, 134, 11), 640, (26, 64), 2, False),
+            ('card-corner', 'card-corner.jpg', (233, 134, 7), 360, (26, 64), 2, False, (0, 0, 0.88, 0.88)),
+        ],
+        'clear': {'card-corner': [(0.22, 0.44, 1, 1)]},
+        # scene art: the lane in mist on a lawn, the calm sky above; the lane at night with garden lamps
+        'scenes': [
+            ('scene-interlude', 'scene-interlude.jpg', 1080, (0.02, 0.02, 0.02, 0.02)),
+            ('closing-scene', 'closing-scene.jpg', 1080, (0.02, 0.02, 0.02, 0.02)),
+        ],
+        # a watering can with a head / a hydrangea head with two rings / a powder-blue gift / a card with a sprig
+        'props': ('props-sheet.jpg', (234, 135, 16), 360, (26, 64), 2, ('prop-1', 'prop-2', 'prop-3', 'prop-4')),
+        'sprites': ('petals-sheet.jpg', (235, 137, 4), 'petal', 96, (26, 64), (2, 2, 2, 2, 2, 2), False),
+        'texture': ('texture.jpg', 512, 70),
+        # Opening (prompts/openings/PROMPT-HYDRANGEA-OPENING.md): two weathered blue-grey garden doors with hydrangea
+        # at their feet, the gap ~48-52 % (doors); a pewter plate with a slate centre as the clasp; nine pieces.
+        'opening': {
+            'curtain': ('opening-curtain.jpg', (240, 139, 9), (26, 64), 2, (0.44, 0.56)),
+            'seal': ('opening-seal.jpg', (238, 134, 8), 512, (26, 64), 2),
+            'scatter': ('scatter-sheet.jpg', (233, 139, 13), 256, (26, 64), 2),
+            'despill': False, 'edge_fill': True, 'spill': (70, 40),
+        },
+    },
+    'jambi': {
+        # Angso Duo (prompts/assets/PROMPT-JAMBI-ASSETS.md): a Jambi Malay wedding on the bank of the Batanghari, clear
+        # gouache on warm cream cotton paper: batik Jambi in madder red, indigo, saffron and soga (angso duo only as a
+        # flat motif in the cloth, durian pecah, tampuk manggis, bungo pauh), the river, a rumah panggung, pinang merah,
+        # durian blossom, melur. Cut-outs on magenta (~#CB2682 delivered): the palette has indigo, so cobalt is out.
+        # Fixed from the deliveries: the props sheet came as stickers (design/packs/jambi/fix-masters.py); the garland
+        # came twice over a ground band (the upper one is cut); the side spray and the opening's curtains end in a
+        # ground strip with a folded batik pile (cropped and cleared).
+        'figures': [('', 'figures.jpg', (204, 42, 132), 900), ('-hijab', 'figures-hijab.jpg', (203, 39, 130), 900)],
+        'despill': 'magenta',
+        'demagenta': True,
+        'magenta_fade': (6, 22),
+        'opaque': [
+            ('cover-bg', 'cover-bg-portrait.jpg', 1080, ('avif', 'webp', 'jpg')),
+            ('cover-bg-desktop', 'cover-bg-desktop.jpg', 1920, ('avif', 'webp', 'jpg')),
+        ],
+        # hero.jpg: a hung batik panel with the angso duo across the top to ~31 %; melur, palms and a red batik
+        # cloth across the bottom from ~60 %
+        'bands': [
+            ('hero-top', 'hero.jpg', 0.0, 0.33, 'bottom', 0.05, 1080),
+            ('hero-bottom', 'hero.jpg', 0.58, 1.0, 'top', 0.1, 1080),
+        ],
+        'keyed': [
+            # an indigo oval with a batik border, melur at the top and a spray at the foot; opening ~x 19-81 %, y 16-82 %
+            ('photo-ring', 'photo-ring.jpg', (203, 40, 131), 880, (26, 64), 2, False),
+            ('corner-tl', 'corner-tl.jpg', (202, 39, 130), 720, (26, 64), 2, False),
+            # depth: the far bank with its kampung and palms from ~58 %; near pinang and melur at the sides
+            ('parallax-back', 'parallax-back.jpg', (205, 34, 133), 1080, (26, 64), 2, False, (0, 0.56, 1, 1)),
+            ('parallax-front', 'parallax-front.jpg', (204, 37, 132), 1080, (26, 64), 2, False),
+            # section art: a hung batik length with pinang, durian and melur (its ground strip cropped, the batik pile
+            # cleared), a garland of mango leaves and melur (the upper of two), a wreath of leaves with melur and a
+            # batik bow, a batik L for cards
+            ('section-edge', 'section-edge.jpg', (200, 38, 129), 720, (26, 64), 2, False, (0, 0.06, 0.74, 0.87)),
+            ('section-garland', 'section-garland.jpg', (195, 39, 127), 1200, (26, 64), 2, False, (0, 0.1, 1, 0.385)),
+            ('monogram-wreath', 'monogram-wreath.jpg', (203, 41, 127), 640, (26, 64), 2, False),
+            ('card-corner', 'card-corner.jpg', (202, 41, 126), 360, (26, 64), 2, False, (0.03, 0.03, 0.53, 0.53)),
+            # attire as objects on rattan trays: the bride's red velvet kurung, a durian-pecah batik cloth, her crown
+            # and gold bangles; the groom's red baju, indigo batik and his lacak
+            ('attire-bride', 'attire-bride.jpg', (200, 36, 124), 640, (26, 64), 2, False),
+            ('attire-groom', 'attire-groom.jpg', (206, 36, 127), 640, (26, 64), 2, False),
+        ],
+        # the batik pile at the spray's foot; a scrap of sticker band left at the envelope's lower-left corner
+        'clear': {'section-edge': [(0.6, 0.78, 1, 1)], 'prop-4': [(0.03, 0.65, 0.07, 0.74)]},
+        # scene art: a rumah panggung over the golden river, pinang at the right (calm sky at the upper left); the
+        # kampung at night, batik hung dark, oil lamps on the bank
+        'scenes': [
+            ('scene-interlude', 'scene-interlude.jpg', 1080, (0.02, 0.02, 0.02, 0.02)),
+            ('closing-scene', 'closing-scene.jpg', 1080, (0.02, 0.02, 0.02, 0.02)),
+        ],
+        # a folded durian-pecah batik with a copper canting / a stack of folded batik tied with cord / an indigo batik
+        # bundle with a brass button / an envelope tied with red cord and a melur sprig
+        'props': ('props-sheet.jpg', (206, 38, 131), 360, (26, 64), 2, ('prop-1', 'prop-2', 'prop-3', 'prop-4')),
+        'sprites': ('petals-sheet.jpg', (208, 34, 136), 'petal', 96, (26, 64), (2, 2, 2, 2, 2, 2), False),
+        'texture': ('texture.jpg', 512, 70),
+        # Opening (prompts/openings/PROMPT-JAMBI-OPENING.md): two lengths of cream batik hung to dry, the angso duo
+        # across the seam, the gap ~47.5-52.5 % (a curtain), cropped above their ground strip; a tampuk manggis
+        # brooch with an indigo centre as the clasp; nine pieces.
+        'opening': {
+            'curtain': ('opening-curtain.jpg', (197, 33, 124), (26, 64), 2, (0.42, 0.58), (0.015, 0.038, 0.985, 0.872)),
+            'seal': ('opening-seal.jpg', (204, 44, 135), 512, (26, 64), 2),
+            'scatter': ('scatter-sheet.jpg', (205, 38, 128), 256, (26, 64), 2),
+            'despill': 'magenta', 'edge_fill': False, 'demagenta': True, 'magenta_fade': (6, 22),
+        },
+    },
     'washi': {
         # Pinus Washi (prompts/assets/PROMPT-WASHI-ASSETS.md): Japanese-inspired minimalism on handmade washi: one
         # pine branch in warm sumi ink, blush plum blossoms, a gold-leaf fleck, a far ink-wash mountain, a plain
@@ -3275,8 +3509,11 @@ def build_opening(cfg, src, out):
         xs, ys = cfg.get('scatter_cuts', ((1 / 3, 2 / 3), (1 / 3, 2 / 3)))
         xs = [0, *(round(f * raw.width) for f in xs), raw.width]
         ys = [0, *(round(f * raw.height) for f in ys), raw.height]
+        boxes = cfg.get('scatter_boxes')   # nine (x0, y0, x1, y1) fractions, for pieces that cross any grid
         for i in range(9):
             x, y, x1, y1 = xs[i % 3], ys[i // 3], xs[i % 3 + 1], ys[i // 3 + 1]
+            if boxes:
+                x, y, x1, y1 = (round(f * d) for f, d in zip(boxes[i], (raw.width, raw.height) * 2))
             piece = clean(trim(key(raw.crop((x + ix, y + iy, x1 - ix, y1 - iy)), bg, ramp, close, False, *kk)))
             piece.thumbnail((size, size), Image.LANCZOS)
             written += save_all(piece, out, f'scatter-{i + 1}', ('avif', 'webp'))

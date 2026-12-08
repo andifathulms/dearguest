@@ -24,9 +24,9 @@ def _attach(field, fname, savename, folder=ASSETS):
 # Themes outside Pesona Nusantara share a couple by mood (prompts/photos/to-do/PROMPT-SET-*).
 PHOTO_SETS = {
     'sage': 'set-garden', 'lavender': 'set-garden', 'meadow': 'set-garden', 'jasmine': 'set-garden', 'lotus': 'set-garden', 'citrus': 'set-garden', 'bougainvillea': 'set-garden',
-    'floral': 'set-evening', 'navy': 'set-evening',
+    'floral': 'set-evening', 'navy': 'set-evening', 'deco': 'set-evening',
     'fern': 'set-nature', 'tropis': 'set-nature', 'rustic': 'set-nature', 'edelweiss': 'set-nature',
-    'arch': 'set-modern', 'lineart': 'set-modern', 'terrazzo': 'set-modern', 'marble': 'set-modern', 'washi': 'set-modern', 'papercut': 'set-modern', 'cyanotype': 'set-modern', 'dapple': 'set-modern',
+    'arch': 'set-modern', 'lineart': 'set-modern', 'terrazzo': 'set-modern', 'marble': 'set-modern', 'washi': 'set-modern', 'papercut': 'set-modern', 'cyanotype': 'set-modern', 'dapple': 'set-modern', 'brush': 'set-modern', 'hydrangea': 'set-garden',
 }
 
 

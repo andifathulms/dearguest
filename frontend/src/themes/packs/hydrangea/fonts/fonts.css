@@ -1,0 +1,6 @@
+/* Self-hosted, Latin-subset woff2 (SIL Open Font License; see fonts/LICENSE.md).
+   Family names are pack-specific so they never collide with fonts loaded
+   elsewhere on the site. Kalnia and Ysabeau Office are variable. No italics. */
+@font-face { font-family: 'DG Hydrangea Script'; src: url('./script-400.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: 'DG Hydrangea Display'; src: url('./display-var.woff2') format('woff2'); font-weight: 100 700; font-stretch: 100% 125%; font-style: normal; font-display: swap; }
+@font-face { font-family: 'DG Hydrangea Body'; src: url('./body-var.woff2') format('woff2'); font-weight: 100 900; font-style: normal; font-display: swap; }

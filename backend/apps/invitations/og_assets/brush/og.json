@@ -1,0 +1,12 @@
+{
+  "box": [
+    300,
+    60,
+    900,
+    420
+  ],
+  "ink": "#3e2a20",
+  "accent": "#9a4a2e",
+  "shadow": false,
+  "_generated": "GENERATED from frontend/src/themes/packs/brush/theme.json by scripts/sync_themes.py \u2014 do not edit by hand."
+}

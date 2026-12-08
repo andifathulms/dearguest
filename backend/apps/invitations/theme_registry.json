@@ -107,6 +107,11 @@
       "id": "manggarai",
       "label": "Manggarai",
       "region": "Nusa Tenggara Timur"
+    },
+    {
+      "id": "jambi",
+      "label": "Jambi",
+      "region": "Sumatra"
     }
   ],
   "themes": [
@@ -1086,6 +1091,41 @@
       }
     },
     {
+      "id": "hydrangea",
+      "name": "Hortensia Biru",
+      "collection": "signature",
+      "kind": "pack",
+      "status": "active",
+      "tier": "premium",
+      "previewImage": "/theme-previews/hydrangea.webp",
+      "previewVideo": {
+        "webm": "/theme-previews/hydrangea.webm",
+        "mp4": "/theme-previews/hydrangea.mp4"
+      },
+      "demoSlug": "demo-hortensia-biru",
+      "demoTemporary": true,
+      "catalog": {
+        "desc": "Jalan setapak batu di antara rumpun hortensia biru yang berkabut pagi, cat air lembut dengan bunga guas di atas kertas linen.",
+        "category": "Taman & Bunga",
+        "colors": [
+          "#f1f2ed",
+          "#3f56a0",
+          "#263547"
+        ],
+        "previewClass": null,
+        "swatch": "linear-gradient(135deg,#f1f2ed,#c9d3ea 35%,#6f84c4 60%,#3f56a0 80%,#263547)",
+        "card": {
+          "bg": "#f1f2ed",
+          "fg": "#263547",
+          "accent": "#3f56a0"
+        },
+        "badge": null
+      },
+      "pack": {
+        "dir": "hydrangea"
+      }
+    },
+    {
       "id": "citrus",
       "name": "Bunga Limau",
       "collection": "signature",
@@ -1578,6 +1618,76 @@
       }
     },
     {
+      "id": "brush",
+      "name": "Sapuan Tanah",
+      "collection": "signature",
+      "kind": "pack",
+      "status": "active",
+      "tier": "premium",
+      "previewImage": "/theme-previews/brush.webp",
+      "previewVideo": {
+        "webm": "/theme-previews/brush.webm",
+        "mp4": "/theme-previews/brush.mp4"
+      },
+      "demoSlug": "demo-sapuan-tanah",
+      "demoTemporary": true,
+      "catalog": {
+        "desc": "Sapuan kuas gouache terakota, tanah liat, pasir, dan sage di atas kertas katun putih gading, dengan serpih daun emas dan sebatang rumput kering.",
+        "category": "Modern & Minimalis",
+        "colors": [
+          "#f3ede3",
+          "#94452a",
+          "#3e2a20"
+        ],
+        "previewClass": null,
+        "swatch": "linear-gradient(135deg,#f3ede3,#e3c9a8 35%,#c0704e 60%,#a8ab8a 80%,#3e2a20)",
+        "card": {
+          "bg": "#f3ede3",
+          "fg": "#3e2a20",
+          "accent": "#94452a"
+        },
+        "badge": null
+      },
+      "pack": {
+        "dir": "brush"
+      }
+    },
+    {
+      "id": "deco",
+      "name": "Deko Emas",
+      "collection": "signature",
+      "kind": "pack",
+      "status": "active",
+      "tier": "premium",
+      "previewImage": "/theme-previews/deco.webp",
+      "previewVideo": {
+        "webm": "/theme-previews/deco.webm",
+        "mp4": "/theme-previews/deco.mp4"
+      },
+      "demoSlug": "demo-deko-emas",
+      "demoTemporary": true,
+      "catalog": {
+        "desc": "Garis emas art-deco berbingkai bertingkat, kipas, dan palem emas di atas lakuer hijau-hitam, dengan panel krem untuk nama.",
+        "category": "Modern & Minimalis",
+        "colors": [
+          "#10221d",
+          "#d8b66a",
+          "#f2e8d3"
+        ],
+        "previewClass": null,
+        "swatch": "linear-gradient(135deg,#10221d,#1d3a31 45%,#d8b66a 75%,#f2e8d3)",
+        "card": {
+          "bg": "#10221d",
+          "fg": "#f2e8d3",
+          "accent": "#d8b66a"
+        },
+        "badge": null
+      },
+      "pack": {
+        "dir": "deco"
+      }
+    },
+    {
       "id": "gorontalo",
       "name": "Karawo Ungu",
       "collection": "signature",
@@ -1827,6 +1937,42 @@
       },
       "pack": {
         "dir": "sirih"
+      }
+    },
+    {
+      "id": "jambi",
+      "name": "Angso Duo",
+      "collection": "signature",
+      "kind": "pack",
+      "status": "active",
+      "tier": "premium",
+      "previewImage": "/theme-previews/jambi.webp",
+      "previewVideo": {
+        "webm": "/theme-previews/jambi.webm",
+        "mp4": "/theme-previews/jambi.mp4"
+      },
+      "demoSlug": "demo-angso-duo",
+      "demoTemporary": true,
+      "catalog": {
+        "desc": "Batik Jambi merah mengkudu dan nila dijemur di tepi Batanghari, motif angso duo dan durian pecah, pinang merah, melur, dan rumah panggung di seberang sungai.",
+        "category": "Pesona Nusantara",
+        "adat": "jambi",
+        "colors": [
+          "#f6ead8",
+          "#9e2f24",
+          "#1f2a4a"
+        ],
+        "previewClass": null,
+        "swatch": "linear-gradient(135deg,#f6ead8,#e3b24a 30%,#9e2f24 55%,#1f2a4a 85%)",
+        "card": {
+          "bg": "#f6ead8",
+          "fg": "#1f2a4a",
+          "accent": "#9e2f24"
+        },
+        "badge": null
+      },
+      "pack": {
+        "dir": "jambi"
       }
     }
   ]

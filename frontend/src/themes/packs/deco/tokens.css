@@ -1,0 +1,75 @@
+/* Deco — Deko Emas: tokens (see DESIGN.md). Every token in docs/theme-packs.md §2.
+   The page is the paintings' black-green lacquer (#10221D, sampled from the hero's ground) so art and page meet
+   without a seam; the ink is the cream of the panels, the accent the champagne gold of the line work. The cover's
+   text sits on its cream panel, so the cover alone turns the ink dark (overrides.css). No blue anywhere. */
+.pk-root[data-pack='deco'] {
+  /* colour */
+  --dg-bg: #10221d;
+  --dg-bg-alt: rgba(4, 12, 10, 0.25);
+  --dg-surface: rgba(242, 232, 211, 0.05);
+  --dg-surface-raised: rgba(242, 232, 211, 0.09);
+  --dg-ink: #f2e8d3;
+  --dg-ink-muted: #d8d2bf;
+  --dg-ink-faint: #9a9e8e;
+  --dg-accent: #d8b66a;   /* the champagne gold of the line work */
+  --dg-on-accent: #10221d;
+  --dg-line: rgba(216, 182, 106, 0.22);
+  --dg-line-strong: rgba(216, 182, 106, 0.5);
+  --dg-scrim: linear-gradient(180deg, rgba(4, 12, 10, 0.25) 0%, rgba(4, 12, 10, 0) 25%, rgba(4, 12, 10, 0.45) 55%, rgba(4, 12, 10, 0.85) 100%);
+  --dg-focus: #f0d9a0;
+
+  /* type */
+  --dg-font-display: 'DG Deco Display', 'Poiret One', 'Helvetica Neue', Arial, sans-serif;
+  --dg-font-body: 'DG Deco Body', 'Outfit', 'Helvetica Neue', Arial, sans-serif;
+  --dg-font-label: 'DG Deco Body', 'Outfit', 'Helvetica Neue', Arial, sans-serif;
+  --dg-font-script: 'DG Deco Script', 'Updock', cursive;
+  --dg-fs-names: clamp(3.4rem, 15vw, 5.8rem);
+  --dg-fs-title: clamp(1.7rem, 6.6vw, 2.4rem);
+  --dg-fs-subtitle: 1.5rem;
+  --dg-fs-body: 1.04rem;
+  --dg-fs-small: 0.94rem;
+  --dg-fs-label: 0.7rem;
+  --dg-lh-tight: 1.08;
+  --dg-lh-body: 1.72;
+  --dg-tracking-label: 0.24em;
+  --dg-weight-display: 400;
+
+  /* shape */
+  --dg-radius-card: 2px;
+  --dg-radius-button: 2px;
+  --dg-radius-photo: 2px;   /* gallery; portraits are ovals in overrides.css */
+
+  /* space: 4 / 8 / 16 / 24 / 40 / 64 */
+  --dg-space-1: 0.25rem;
+  --dg-space-2: 0.5rem;
+  --dg-space-3: 1rem;
+  --dg-space-4: 1.5rem;
+  --dg-space-5: 2.5rem;
+  --dg-space-6: 4rem;
+  --dg-section-pad-y: clamp(4rem, 13vw, 7rem);
+  --dg-content-max: 720px;
+  --dg-gutter: 1.5rem;
+
+  /* depth */
+  --dg-shadow-card: 0 10px 30px rgba(2, 8, 6, 0.38);
+  --dg-shadow-float: 0 6px 20px rgba(2, 8, 6, 0.48);
+
+  /* motion */
+  --dg-dur-fast: 180ms;
+  --dg-dur-base: 800ms;
+  --dg-dur-slow: 2200ms;
+  --dg-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --dg-stagger: 90ms;
+
+  /* the opening's initials on the plaque's black-green centre: pale gold */
+  --pk-veil-ink: #f0d9a0;
+
+  /* relief ("efek timbul", _base/variants.css): foil-stamped champagne-gold titles, pressed lacquer panels,
+     cut-outs casting a soft shadow */
+  --pk-relief-foil: linear-gradient(176deg, #fbefcf 8%, #e6c98a 38%, #b8914a 62%, #f1dfae 90%);
+  --pk-relief-foil-shadow: drop-shadow(0 -1px 0 rgba(255, 246, 222, 0.35)) drop-shadow(0 2px 1px rgba(2, 8, 6, 0.85)) drop-shadow(0 6px 10px rgba(2, 8, 6, 0.5));
+  --pk-relief-panel: linear-gradient(180deg, rgba(242, 232, 211, 0.09), rgba(242, 232, 211, 0.025) 55%, rgba(2, 8, 6, 0.18));
+  --pk-relief-panel-shadow: inset 0 1px 0 rgba(255, 246, 222, 0.16), inset 0 -2px 0 rgba(2, 8, 6, 0.45), 0 2px 3px rgba(2, 8, 6, 0.4), 0 16px 34px rgba(2, 8, 6, 0.5);
+  --pk-relief-rule: rgba(216, 182, 106, 0.28);
+  --pk-relief-cut: drop-shadow(0 1px 1px rgba(2, 8, 6, 0.6)) drop-shadow(0 8px 10px rgba(2, 8, 6, 0.5));
+}
