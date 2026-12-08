@@ -2076,6 +2076,9 @@ PACKS = {
             ('section-garland', 'section-garland.jpg', (34, 71, 194), 1200, (30, 70), 2, False, (0.05, 0.3, 0.95, 0.72)),
             ('monogram-wreath', 'monogram-wreath.jpg', (40, 73, 186), 640, (26, 64), 2, False),
             ('card-corner', 'card-corner.jpg', (38, 69, 179), 360, (26, 64), 2, False, (0, 0, 0.6, 0.6)),
+            # the events prop, repainted on its own (prompts/scenes/PROMPT-BRUSH-SCENES-C3.md): a clay bud vase with
+            # three grass stems, replacing the first sheet's grass bundle whose hair-thin stems vanished in the key
+            ('prop-1', 'prop-1.jpg', (34, 62, 201), 360, (26, 64), 2, False, (0.18, 0.1, 0.84, 0.92)),
         ],
         # scene art: the cover's sheet with strokes from the top right and bottom left (calm at the upper left);
         # the same at dusk on a deep umber ground
@@ -2083,7 +2086,7 @@ PACKS = {
             ('scene-interlude', 'scene-interlude.jpg', 1080, (0.02, 0.02, 0.02, 0.02)),
             ('closing-scene', 'closing-scene.jpg', 1080, (0.02, 0.02, 0.02, 0.02)),
         ],
-        # (a grass bundle tied with a bow: dropped, its hair-thin stems vanish in the key) / two crossed brushes /
+        # (a grass bundle tied with a bow: dropped, its hair-thin stems vanish in the key; prop-1 is keyed above) / two crossed brushes /
         # a gift tied with a painted ribbon / an envelope with one stroke
         'props': ('props-sheet.jpg', (37, 71, 183), 360, (26, 64), 2, (None, 'prop-2', 'prop-3', 'prop-4')),
         # dabs of terracotta, sage and clay, a sand dab with gold, a gold flake, a grass seed head
@@ -2278,6 +2281,66 @@ PACKS = {
             'seal': ('opening-seal.jpg', (204, 44, 135), 512, (26, 64), 2),
             'scatter': ('scatter-sheet.jpg', (205, 38, 128), 256, (26, 64), 2),
             'despill': 'magenta', 'edge_fill': False, 'demagenta': True, 'magenta_fade': (6, 22),
+        },
+    },
+    'kutai': {
+        # Doyo Kencana (prompts/assets/PROMPT-KUTAI-ASSETS.md): a Kutai wedding on the Mahakam, calm warm gouache on
+        # oat-cream paper: a valance of warm black velvet banded in flat gold braid, lengths of cream doyo weave with
+        # red-brown stripes and small diamonds, the karang jagong cone of jasmine buds, soka, pandan, melati, plain ulin
+        # planks, the river in morning mist. No Lembuswana, no hornbill, no beads, no boats. Cut-outs on cobalt
+        # (~#233ECA delivered); no blue in the palette -> despill.
+        'figures': [('', 'figures.jpg', (35, 62, 203), 900), ('-hijab', 'figures-hijab.jpg', (35, 60, 203), 900)],
+        'despill': True,
+        'edge_fill': True,
+        'opaque': [
+            ('cover-bg', 'cover-bg-portrait.jpg', 1080, ('avif', 'webp', 'jpg')),
+            ('cover-bg-desktop', 'cover-bg-desktop.jpg', 1920, ('avif', 'webp', 'jpg')),
+        ],
+        # hero.jpg: the ulin beam and the velvet valance with its doyo hem across the top to ~26 %; soka, melati and
+        # pandan on a doyo runner across the bottom from ~76 %
+        'bands': [
+            ('hero-top', 'hero.jpg', 0.0, 0.28, 'bottom', 0.05, 1080),
+            ('hero-bottom', 'hero.jpg', 0.73, 1.0, 'top', 0.1, 1080),
+        ],
+        'keyed': [
+            # a black velvet oval with gold braid and a rope edge, melati at the top, a karang jagong cone with soka
+            # at the foot; opening ~x 18-82 %, y 18-79 %
+            ('photo-ring', 'photo-ring.jpg', (35, 62, 203), 880, (26, 64), 2, False),
+            ('corner-tl', 'corner-tl.jpg', (35, 62, 201), 720, (26, 64), 2, False),
+            # depth: the far bank of the Mahakam with its tall trees and a small house from ~66 %; near pandan and
+            # soka at the sides
+            ('parallax-back', 'parallax-back.jpg', (36, 62, 202), 1080, (26, 64), 2, False, (0, 0.64, 1, 1)),
+            ('parallax-front', 'parallax-front.jpg', (34, 61, 202), 1080, (26, 64), 2, False),
+            # section art: a hung length of doyo tied with a velvet band, with pandan, soka and melati; a garland of
+            # jasmine buds and soka; a wreath of strung jasmine bound with velvet and gold; a doyo-and-velvet L for cards
+            ('section-edge', 'section-edge.jpg', (36, 63, 201), 720, (26, 64), 2, False, (0.05, 0.04, 0.72, 0.95)),
+            ('section-garland', 'section-garland.jpg', (35, 62, 201), 1200, (26, 64), 2, False, (0, 0.36, 1, 0.64)),
+            ('monogram-wreath', 'monogram-wreath.jpg', (36, 63, 201), 640, (26, 64), 2, False),
+            ('card-corner', 'card-corner.jpg', (36, 64, 201), 360, (26, 64), 2, False, (0.03, 0.03, 0.7, 0.7)),
+            # attire as objects on ulin trays: the bride's velvet kustim with gold braid, her sarong, the karang
+            # jagong and the belt plate; the groom's takwo, his setorong cap, belt plate and red-brown sarong
+            ('attire-bride', 'attire-bride.jpg', (36, 64, 199), 640, (26, 64), 2, False),
+            ('attire-groom', 'attire-groom.jpg', (36, 64, 200), 640, (26, 64), 2, False),
+        ],
+        # scene art: an ulin house on posts over the misty Mahakam, a bare tree and pandan at the right, soka in the
+        # foreground (calm over the river); the cover at night, oil lamps on the landing
+        'scenes': [
+            ('scene-interlude', 'scene-interlude.jpg', 1080, (0.02, 0.02, 0.02, 0.02)),
+            ('closing-scene', 'closing-scene.jpg', 1080, (0.02, 0.02, 0.02, 0.02)),
+        ],
+        # a karang jagong cone on a wooden dish / a rolled doyo tied with velvet / a doyo-wrapped gift tied with black
+        # ribbon / an envelope tied with velvet and a melati sprig
+        'props': ('props-sheet.jpg', (36, 64, 199), 360, (26, 64), 2, ('prop-1', 'prop-2', 'prop-3', 'prop-4')),
+        # a melati flower, a pair of buds, a soka cluster, a pandan leaf, a doyo scrap, a twist of gold braid
+        'sprites': ('petals-sheet.jpg', (36, 63, 201), 'petal', 96, (26, 64), (2, 2, 2, 2, 2, 2), False),
+        'texture': ('texture.jpg', 512, 70),
+        # Opening (prompts/openings/PROMPT-KUTAI-OPENING.md): two flat panels of doyo weave bordered in black velvet and
+        # gold braid, edge to edge, the gap ~44.6-55.3 % (a gate); a gold belt plate with a warm black centre as the
+        # clasp; nine pieces.
+        'opening': {
+            'curtain': ('opening-curtain.jpg', (35, 62, 202), (26, 64), 2, (0.44, 0.56)),
+            'seal': ('opening-seal.jpg', (36, 63, 201), 512, (26, 64), 2),
+            'scatter': ('scatter-sheet.jpg', (36, 64, 199), 256, (26, 64), 2),
         },
     },
     'washi': {

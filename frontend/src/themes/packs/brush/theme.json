@@ -149,6 +149,12 @@
         0.45
       ]
     },
+    "prop-1": {
+      "src": "assets/prop-1.webp",
+      "avif": "assets/prop-1.avif",
+      "width": 360,
+      "height": 447
+    },
     "prop-2": {
       "src": "assets/prop-2.webp",
       "avif": "assets/prop-2.avif",

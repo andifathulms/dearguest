@@ -74,6 +74,11 @@
       "region": "Kalimantan"
     },
     {
+      "id": "kutai",
+      "label": "Kutai",
+      "region": "Kalimantan"
+    },
+    {
       "id": "bugis",
       "label": "Bugis",
       "region": "Sulawesi"
@@ -1973,6 +1978,42 @@
       },
       "pack": {
         "dir": "jambi"
+      }
+    },
+    {
+      "id": "kutai",
+      "name": "Doyo Kencana",
+      "collection": "signature",
+      "kind": "pack",
+      "status": "active",
+      "tier": "premium",
+      "previewImage": "/theme-previews/kutai.webp",
+      "previewVideo": {
+        "webm": "/theme-previews/kutai.webm",
+        "mp4": "/theme-previews/kutai.mp4"
+      },
+      "demoSlug": "demo-doyo-kencana",
+      "demoTemporary": true,
+      "catalog": {
+        "desc": "Tirai beludru hitam berlis emas dan kain doyo krem bergaris merah bata di tepi Mahakam yang berkabut, karang jagong dari kuntum melati, soka, pandan, dan dermaga kayu ulin.",
+        "category": "Pesona Nusantara",
+        "adat": "kutai",
+        "colors": [
+          "#f2e9d5",
+          "#8a4429",
+          "#2a211b"
+        ],
+        "previewClass": null,
+        "swatch": "linear-gradient(135deg,#f2e9d5,#c9a452 30%,#8a4429 55%,#2a211b 85%)",
+        "card": {
+          "bg": "#f2e9d5",
+          "fg": "#2a211b",
+          "accent": "#8a4429"
+        },
+        "badge": null
+      },
+      "pack": {
+        "dir": "kutai"
       }
     }
   ]
