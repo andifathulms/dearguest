@@ -2343,6 +2343,74 @@ PACKS = {
             'scatter': ('scatter-sheet.jpg', (36, 64, 199), 256, (26, 64), 2),
         },
     },
+    'madura': {
+        # Batik Gentong (prompts/assets/PROMPT-MADURA-ASSETS.md): a Madurese wedding in bold gouache on warm cream
+        # paper: batik gentong of Tanjung Bumi in brick red and deep indigo (flowers, leaves and dots, no birds), plain
+        # clay gentong jars, a lintel of Karduluk carving (matte brick red, gold on the raised edges), melati, tanjung,
+        # lontar fans and fruit, the salt pans by the sea. Cut-outs on magenta (#D01C8B asked, ~#D01A89 delivered):
+        # the indigo rules out cobalt. Magenta despill in the soft edge only, so the brick red keeps its colour.
+        # From the deliveries: two section pieces came twice; masters/card-corner-v1-arms-too-long-unused.jpg (its L
+        # reaches ~60 % of the side) and masters/section-garland-v2-thin-unused.jpg are kept unused.
+        'figures': [('', 'figures.jpg', (208, 24, 137), 900), ('-hijab', 'figures-hijab.jpg', (208, 25, 138), 900)],
+        'despill': 'magenta',
+        'opaque': [
+            ('cover-bg', 'cover-bg-portrait.jpg', 1080, ('avif', 'webp', 'jpg')),
+            ('cover-bg-desktop', 'cover-bg-desktop.jpg', 1920, ('avif', 'webp', 'jpg')),
+        ],
+        # hero.jpg: the carved lintel and a deep batik valance across the top to ~30 %; lontar fans, lontar fruit,
+        # melati and a folded cream batik across the bottom from ~78 %
+        'bands': [
+            ('hero-top', 'hero.jpg', 0.0, 0.31, 'bottom', 0.04, 1080),
+            ('hero-bottom', 'hero.jpg', 0.76, 1.0, 'top', 0.08, 1080),
+        ],
+        'keyed': [
+            # a carved brick-red oval with gold edges, melati and tanjung at the top, lontar fans and fruit at the
+            # foot; opening ~x 20-80 %, y 19-80 %
+            ('photo-ring', 'photo-ring.jpg', (205, 36, 133), 880, (26, 64), 2, False),
+            ('corner-tl', 'corner-tl.jpg', (208, 27, 137), 720, (26, 64), 2, False),
+            # depth: the salt pans, a far shed and lontar palms from ~72 %; near lontar and tanjung at the sides
+            ('parallax-back', 'parallax-back.jpg', (209, 25, 139), 1080, (26, 64), 2, False, (0, 0.69, 1, 1)),
+            ('parallax-front', 'parallax-front.jpg', (211, 24, 139), 1080, (26, 64), 2, False),
+            # section art: an indigo batik length hung at the left edge with a tanjung branch, melati and a lontar fan
+            # (~0-60 % wide); a garland on a twisted batik cord with a carved flower (~42-59 % high); a tanjung wreath
+            # bound with batik; a carved red L with a batik band for cards (~0-51 %)
+            ('section-edge', 'section-edge.jpg', (208, 26, 137), 720, (26, 64), 2, False, (0, 0.08, 0.66, 0.93)),
+            ('section-garland', 'section-garland.jpg', (210, 24, 138), 1200, (26, 64), 2, False, (0, 0.38, 1, 0.63)),
+            ('monogram-wreath', 'monogram-wreath.jpg', (208, 32, 137), 640, (26, 64), 2, False),
+            ('card-corner', 'card-corner.jpg', (209, 26, 137), 360, (26, 64), 2, False, (0, 0, 0.56, 0.56)),
+            # attire as objects in woven trays: the bride's indigo velvet kebaya with gold, her batik, the cucuk and
+            # the kalung brondong; the groom's indigo velvet jacket, his batik and odheng
+            ('attire-bride', 'attire-bride.jpg', (208, 26, 137), 640, (26, 64), 2, False),
+            ('attire-groom', 'attire-groom.jpg', (209, 26, 137), 640, (26, 64), 2, False),
+        ],
+        # scene art: the salt pans still in the morning, a thatched salt shed at the left, lontar palms at the right
+        # (calm sky between); the cover at night, oil lamps by the jars
+        'scenes': [
+            ('scene-interlude', 'scene-interlude.jpg', 1080, (0.02, 0.02, 0.02, 0.02)),
+            ('closing-scene', 'closing-scene.jpg', 1080, (0.02, 0.02, 0.02, 0.02)),
+        ],
+        # a gentong with a batik over its rim / a basket of melati with lontar fruit / a carved gift box tied with
+        # batik / an envelope tied with a red cord and a melati sprig
+        'props': ('props-sheet.jpg', (209, 25, 137), 360, (26, 64), 2, ('prop-1', 'prop-2', 'prop-3', 'prop-4')),
+        # the basket's melati sprig crosses the midline to ~48 %: it gets its own box
+        'props_boxes': {'prop-2': (0.48, 0.13, 0.98, 0.45)},
+        # 2 x 3: a melati, a tanjung, a leaf / a batik scrap, a gold flower, a lontar fan
+        'sprites': ('petals-sheet.jpg', (210, 28, 139), 'petal', 96, (26, 64), (2, 2, 2, 2, 2, 2), False),
+        'texture': ('texture.jpg', 512, 70),
+        # Opening (prompts/openings/PROMPT-MADURA-OPENING.md): two hanging lengths of batik gentong, cream-ground and
+        # indigo-ground, the gap ~45.8-54.2 %, magenta below ~91 % (cropped); a carved red-and-gold medallion with a
+        # deep indigo centre as the clasp; nine pieces.
+        'opening': {
+            'curtain': ('opening-curtain.jpg', (209, 25, 137), (26, 64), 2, (0.458, 0.542), (0, 0, 1, 0.905)),
+            'seal': ('opening-seal.jpg', (208, 26, 137), 512, (26, 64), 2),
+            'scatter': ('scatter-sheet.jpg', (211, 26, 138), 256, (26, 64), 2),
+            # the nine pieces sit off the sheet's thirds, so each neighbour's tip showed: one box per piece
+            'scatter_boxes': [(0.095, 0.13, 0.345, 0.375), (0.385, 0.14, 0.625, 0.38), (0.64, 0.105, 0.925, 0.405),
+                              (0.105, 0.425, 0.33, 0.695), (0.41, 0.47, 0.595, 0.65), (0.64, 0.405, 0.93, 0.71),
+                              (0.125, 0.715, 0.31, 0.935), (0.385, 0.683, 0.62, 0.965), (0.655, 0.705, 0.915, 0.935)],
+            'despill': 'magenta', 'edge_fill': False,
+        },
+    },
     'washi': {
         # Pinus Washi (prompts/assets/PROMPT-WASHI-ASSETS.md): Japanese-inspired minimalism on handmade washi: one
         # pine branch in warm sumi ink, blush plum blossoms, a gold-leaf fleck, a far ink-wash mountain, a plain
