@@ -9,7 +9,7 @@ Indonesian earth: *tanah liat*, river sand, *gerabah*, the dry-season grass at a
 
 Kept apart from its neighbours: *Teraso Senja* is flat graphic colour (blocks, pills, circles, chips, furniture); here
 every mark is a visible stroke. *Pinus Washi* is black sumi on washi; here no black, no ink, no ensō. *Cetak Biru* is
-blue prints of plants; here no blue, and no plant but one grass stem. *Lengkung Pasir* (no arch, no vase), *Pampas
+blue prints of plants; here no blue, and no plant but one grass stem. *Lengkung Pasir* (no arch; the one vase is a small brushed prop, never an emblem), *Pampas
 Kraft* (no pampas, no kraft paper), *Bayang Daun* (no light and shadow), *Marmer Emas* (gold as loose flakes, never a
 line or frame).
 
@@ -24,8 +24,8 @@ line or frame).
   stoneware plate with a brushed terracotta ring as the clasp, the initials in deep umber on its pale glaze
   (`--pk-veil-ink`); a light scatter (twelve pieces) of paint dabs, gold flakes and grass seeds.
 - **Sections and scenes:** a tall curved sweep from the left edge, a level sweep with a grass stem as the divider, a
-  ring of short strokes for the initials, an L of two strokes for cards; no attire; three props (two crossed flat
-  brushes, a gift tied with a painted ribbon, an envelope with one stroke); the cover's sheet behind the countdown; the
+  ring of short strokes for the initials, an L of two strokes for cards; no attire; four props (a clay bud vase with three
+  grass stems, two crossed flat brushes, a gift tied with a painted ribbon, an envelope with one stroke); the cover's sheet behind the countdown; the
   same strokes at dusk on deep umber for the closing.
 - **Type:** Caveat Brush (names: a brushy upright hand, never copperplate), Rozha One (section titles: high-contrast
   editorial serif), Schibsted Grotesk (labels, text, greeting and verse), all OFL, used by no other pack.
@@ -36,7 +36,8 @@ line or frame).
   suit with a sage tie; with and without hijab. The demo uses the shared Modern photo set.
 - **Fixed from the deliveries** (`scripts/build_pack_art.py`): the canvas came as two narrow hanging panels with cobalt
   all round, so the master is cropped to the panels and the halves fill the screen; the props sheet's grass bundle
-  (meant for the events section) has hair-thin stems that vanish in the key and is left out; the scatter's long pieces
+  (meant for the events section) had hair-thin stems that vanish in the key, so the events prop was repainted on its
+  own as a bud vase with sturdier stems (`prop-1.jpg`, 8 December 2026); the scatter's long pieces
   cross the sheet's thirds and are cut by their own boxes. The first desktop cover came as a card on a table
   (`cover-bg-desktop-v1-card-on-table-unused.jpg`), a second phone cover and card corner are kept unused.
 
