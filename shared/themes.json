@@ -18,6 +18,11 @@
       "region": "Jawa"
     },
     {
+      "id": "madura",
+      "label": "Madura",
+      "region": "Jawa"
+    },
+    {
       "id": "aceh",
       "label": "Aceh",
       "region": "Sumatra"
@@ -2013,6 +2018,42 @@
       },
       "pack": {
         "dir": "kutai"
+      }
+    },
+    {
+      "id": "madura",
+      "name": "Batik Gentong",
+      "collection": "signature",
+      "kind": "pack",
+      "status": "active",
+      "tier": "premium",
+      "previewImage": "/theme-previews/madura.webp",
+      "previewVideo": {
+        "webm": "/theme-previews/madura.webm",
+        "mp4": "/theme-previews/madura.mp4"
+      },
+      "demoSlug": "demo-batik-gentong",
+      "demoTemporary": true,
+      "catalog": {
+        "desc": "Batik gentong Tanjung Bumi merah bata dan nila pekat di bawah lis ukiran merah berlapis emas, gentong tanah liat, melati, tanjung, daun lontar, dan tambak garam di tepi laut.",
+        "category": "Pesona Nusantara",
+        "adat": "madura",
+        "colors": [
+          "#f3e8d3",
+          "#923929",
+          "#222738"
+        ],
+        "previewClass": null,
+        "swatch": "linear-gradient(135deg,#f3e8d3,#c48e5a 30%,#923929 55%,#222738 85%)",
+        "card": {
+          "bg": "#f3e8d3",
+          "fg": "#222738",
+          "accent": "#923929"
+        },
+        "badge": null
+      },
+      "pack": {
+        "dir": "madura"
       }
     }
   ]
