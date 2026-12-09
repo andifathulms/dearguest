@@ -17,6 +17,7 @@ import GallerySection from '../../../components/sections/GallerySection.jsx'
 import AmplodDigital from '../../../components/sections/AmplodDigital.jsx'
 import RSVPForm from '../../../components/sections/RSVPForm.jsx'
 import WishesWall from '../../../components/sections/WishesWall.jsx'
+import PhotoboothSection from '../../../components/sections/PhotoboothSection.jsx'
 import MapsSection from '../../../components/sections/MapsSection.jsx'
 import LiveStreamSection from '../../../components/sections/LiveStreamSection.jsx'
 import MusicPlayer from '../../../components/ui/MusicPlayer.jsx'
@@ -101,6 +102,8 @@ export default function PackTheme({ entry, pack, invitation, guestName, preview 
     [has(invitation.bank_accounts) || Boolean(invitation.wishlist_url || invitation.gift_address?.trim()), <AmplodDigital bankAccounts={invitation.bank_accounts} wishlistUrl={invitation.wishlist_url} />, 'prop-3'],
     [true, <RSVPForm slug={invitation.slug} />, 'prop-4'],
     [true, <WishesWall slug={invitation.slug} />],
+    // Packs with a frame (theme.json → photobooth): guests frame their own photos from the event.
+    [Boolean(m.photobooth), <PhotoboothSection slug={invitation.slug} />],
     [events.some(e => e.maps_url || e.embed_url), <MapsSection events={events} />],
   ].filter(([show]) => show)
 

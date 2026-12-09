@@ -22,7 +22,7 @@ from .views import (
     GuestImportView, GuestBulkView,
     GuestOpenView,
     CouponValidateView,
-    EventCalendarView, StoryCardView,
+    EventCalendarView, PhotoboothFrameView, StoryCardView,
     EventPresetListView,
     MusicPresetListView,
 )
@@ -71,6 +71,7 @@ urlpatterns = [
     path('invitations/<slug:slug>/gift/', GiftConfirmCreateView.as_view()),
     path('invitations/<slug:slug>/events/<int:pk>/calendar.ics', EventCalendarView.as_view()),
     path('invitations/<slug:slug>/story/<str:kind>.jpg', StoryCardView.as_view()),
+    path('invitations/<slug:slug>/photobooth.png', PhotoboothFrameView.as_view()),
     path('coupons/validate/', CouponValidateView.as_view()),
     path('blog/', blog.ArticleListView.as_view()),
     path('blog/<slug:slug>/', blog.ArticleDetailView.as_view()),

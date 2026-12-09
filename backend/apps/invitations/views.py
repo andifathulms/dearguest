@@ -14,7 +14,7 @@ from rest_framework.views import APIView
 from .admin_access import is_admin
 from .models import MAX_PAX, Invitation, RSVP, Guest, Coupon, EventPreset, MusicPreset, find_guest, normalise_whatsapp
 from .serializers import MusicPresetSerializer
-from . import activity, audience, copy, csv_export, guest_import, ics, maps, moderation, payload_cache, story, themes, vouchers
+from . import activity, audience, copy, csv_export, guest_import, ics, maps, moderation, payload_cache, photobooth, story, themes, vouchers
 from .crawlers import is_crawler
 from .entitlements import has_feature
 from .throttling import client_ip
@@ -363,6 +363,27 @@ class StoryCardView(APIView):
         response = FileResponse(open(path, 'rb'), content_type='image/jpeg')
         response['Content-Disposition'] = f'inline; filename="vowvella-{invitation.slug}-{kind}.jpg"'
         # The card follows edits to the names, date and theme: always revalidate.
+        response['Cache-Control'] = 'no-cache'
+        response['X-Robots-Tag'] = 'noindex, nofollow'
+        return response
+
+
+class PhotoboothFrameView(APIView):
+    """`/api/invitations/<slug>/photobooth.png`: the transparent frame guests lay
+    over their own photo in the browser (photobooth.py). Public once the
+    invitation is; its owner can preview a draft."""
+    permission_classes = [AllowAny]
+
+    def get(self, request, slug):
+        invitation, error = _public_or_404(slug, request)
+        if error:
+            return error
+        if not photobooth.available(invitation.theme):
+            return Response({'detail': 'Bingkai foto belum tersedia untuk tema ini.'},
+                            status=status.HTTP_404_NOT_FOUND)
+        data = photobooth.frame_data(invitation)
+        path = photobooth.ensure_rendered(invitation.slug, data, photobooth.frame_hash(data))
+        response = FileResponse(open(path, 'rb'), content_type='image/png')
         response['Cache-Control'] = 'no-cache'
         response['X-Robots-Tag'] = 'noindex, nofollow'
         return response
