@@ -355,7 +355,7 @@ span.pk-slot > svg { width: var(--slot-w); max-width: 100%; height: auto; margin
 .pk-root .profile-instagram { color: var(--dg-accent); font-size: var(--dg-fs-small); text-decoration: none; border-bottom: 1px solid currentColor; }
 
 /* shared button look: copy, RSVP submit, share, load more */
-.pk-root :is(.bank-copy-btn, .rsvp-submit, .wa-share-btn) {
+.pk-root :is(.bank-copy-btn, .rsvp-submit, .wa-share-btn, .story-share-btn) {
   display: inline-block;
   margin-top: var(--dg-space-2);
   padding: 0.75rem 1.6rem;
@@ -372,7 +372,7 @@ span.pk-slot > svg { width: var(--slot-w); max-width: 100%; height: auto; margin
   cursor: pointer;
   transition: background var(--dg-dur-fast), color var(--dg-dur-fast);
 }
-.pk-root :is(.bank-copy-btn, .rsvp-submit, .wa-share-btn):hover { background: var(--dg-ink); color: var(--dg-bg); }
+.pk-root :is(.bank-copy-btn, .rsvp-submit, .wa-share-btn, .story-share-btn):hover { background: var(--dg-ink); color: var(--dg-bg); }
 /* Every pack's overrides.css sets the copy button's text to its ink at the same specificity,
    later, which turned its hover into ink on ink (blank; and sticky after a tap on phones).
    [data-pack] lifts the hover above those rules. */
@@ -422,6 +422,8 @@ span.pk-slot > svg { width: var(--slot-w); max-width: 100%; height: auto; margin
 .pk-root .rsvp-pending { margin: var(--dg-space-2) 0 0; font-family: var(--dg-font-body); font-size: var(--dg-fs-small); color: var(--dg-ink-muted); }
 .pk-root .rsvp-error { margin: 0; color: #a33a2a; font-size: var(--dg-fs-small); }
 .pk-root .rsvp-success { padding: var(--dg-space-5) var(--dg-space-4); border: 1px solid var(--dg-line); border-radius: var(--dg-radius-card); font-family: var(--dg-font-display); font-size: 1.25rem; }
+.pk-root .story-share { margin-top: var(--dg-space-4); font-family: var(--dg-font-body); font-size: 1rem; }
+.pk-root .story-share-hint { margin: var(--dg-space-2) 0 0; color: var(--dg-ink-muted); font-size: var(--dg-fs-small); }
 
 /* wishes */
 .pk-root .wishes-list { display: grid; gap: var(--dg-space-3); max-height: 34rem; overflow-y: auto; text-align: left; }

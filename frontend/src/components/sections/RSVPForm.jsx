@@ -3,6 +3,8 @@ import { useSearchParams } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import api from '../../api/client.js'
 import SectionTitle from './SectionTitle.jsx'
+import StoryShare from '../ui/StoryShare.jsx'
+import { usePack } from '../../themes/packs/_system/ThemeContext.jsx'
 import { useCopy } from '../../copy/CopyContext.jsx'
 import { useGuest } from '../../copy/GuestContext.jsx'
 import { eventLabel } from '../../copy/copy.js'
@@ -20,6 +22,8 @@ export default function RSVPForm({ slug }) {
     wishes: '',
   })
   const [result, setResult] = useState(null)   // { updated, wish_status } once sent
+  // Packs with a story card (theme.json → story) offer it to guests who are coming.
+  const hasStory = Boolean(usePack()?.pack?.manifest?.story)
   const { t, invitation } = useCopy()
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
@@ -88,6 +92,9 @@ export default function RSVPForm({ slug }) {
         >
           <p>{t(result.updated ? 'rsvp.updated' : 'rsvp.thanks')}</p>
           {result.wish_status === 'pending' && <p className="rsvp-pending">{t('wishes.pending')}</p>}
+          {form.attending && hasStory && (
+            <StoryShare slug={slug} kind="guest" label={t('story.button')} hint={t('story.hint')} />
+          )}
         </motion.div>
       </section>
     )

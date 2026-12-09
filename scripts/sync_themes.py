@@ -130,6 +130,16 @@ def render_og():
         files[dest / 'template.jpg'] = (d / og['template']).read_bytes()
         for role in OG_ROLES:
             files[dest / f'{role}.woff2'] = (d / og['fonts'][role]).read_bytes()
+        # Instagram-story card (story.py): same fonts, the portrait cover as art.
+        story = json.loads((d / 'theme.json').read_text(encoding='utf-8')).get('story')
+        if story:
+            meta = {k: v for k, v in story.items() if k not in ('template', 'ornament')}
+            meta['ornament'] = bool(story.get('ornament'))
+            meta['_generated'] = MARKER.format(src=(d / 'theme.json').relative_to(ROOT))
+            files[dest / 'story.json'] = (json.dumps(meta, indent=2) + '\n').encode()
+            files[dest / 'story.jpg'] = (d / story['template']).read_bytes()
+            if story.get('ornament'):
+                files[dest / 'story-ornament.webp'] = (d / story['ornament']).read_bytes()
     generic = og_sources().get(OG_GENERIC_FONTS)
     if generic:
         d, og = generic

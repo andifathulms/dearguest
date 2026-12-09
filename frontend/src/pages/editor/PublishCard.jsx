@@ -5,6 +5,7 @@ import { normaliseCode, voucherLabel } from '../../utils/vouchers.js'
 import { copyText } from '../../utils/clipboard.js'
 import { Icon } from '../../brand/icons.jsx'
 import { goTo } from './progress.js'
+import { useStoryCard, shareStoryFile } from '../../components/ui/StoryShare.jsx'
 
 // Paying and going live: the last step of the editor. The card reads like a
 // receipt (plan, voucher, add-ons, total), and shows one status at a time:
@@ -197,6 +198,7 @@ function AddonCard({ inv, shop, reload, notify }) {
           <a className="ed-btn" href={`/dashboard/${inv.slug}`}>Tambah tamu &amp; kirim undangan →</a>
           <a className="ed-btn ed-btn-ghost" href={`/${inv.slug}`} target="_blank" rel="noopener noreferrer">Lihat undangan{Icon.external}</a>
         </div>
+        <StoryCard slug={inv.slug} />
         {owned.length > 0 && <p className="ed-pub-owned">Tambahan aktif: {namesOf(shop.addons, owned)}</p>}
         {waiting.length > 0 && <p className="ed-pub-wait">Menunggu konfirmasi admin: {namesOf(shop.addons, waiting)}.</p>}
         <AddonPicker addons={shop.addons} picked={picked} owned={owned} onToggle={slug => setPicked(p => toggle(p, slug))} />
@@ -207,6 +209,23 @@ function AddonCard({ inv, shop, reload, notify }) {
             <WaButton href={waUrl} onClick={request}>Kirim bukti bayar {formatRp(total)}</WaButton>
           </>
         )}
+      </div>
+    </div>
+  )
+}
+
+// "Save the Date" for the couple's own Instagram story (backend story.py). Only on
+// themes with a story card: the fetch 404s elsewhere and nothing shows.
+function StoryCard({ slug }) {
+  const { file, url } = useStoryCard(slug, 'couple')
+  if (!file) return null
+  return (
+    <div className="ed-story">
+      <img src={url} alt="Kartu Instagram Story undangan kalian" width="108" height="192" />
+      <div>
+        <p className="ed-story-title">Kartu Instagram Story</p>
+        <p className="ed-card-sub">Nama dan tanggal kalian di lukisan tema. Setelah diunggah, tambahkan stiker Link ke undangan.</p>
+        <button type="button" className="ed-btn ed-btn-ghost" onClick={() => shareStoryFile(file, url)}>Bagikan ke Story</button>
       </div>
     </div>
   )

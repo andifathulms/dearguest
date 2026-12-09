@@ -1,0 +1,15 @@
+{
+  "box": [
+    140,
+    610,
+    940,
+    1250
+  ],
+  "ink": "#3d4636",
+  "accent": "#8c4a4a",
+  "shadow": false,
+  "plate": "#f4f0e7eb",
+  "link": "#3d4636",
+  "ornament": true,
+  "_generated": "GENERATED from frontend/src/themes/packs/papercut/theme.json by scripts/sync_themes.py \u2014 do not edit by hand."
+}

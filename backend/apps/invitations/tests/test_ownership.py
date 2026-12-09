@@ -40,6 +40,7 @@ OWNERSHIP = {
     'api/usher/<str:token>/guests/<int:pk>/undo/': 'public',
     'api/usher/<str:token>/arrivals/': 'public',
     'api/invitations/<slug:slug>/events/<int:pk>/calendar.ics': 'public',
+    'api/invitations/<slug:slug>/story/<str:kind>.jpg': 'public',
     'share/<slug:slug>/': 'public',
     # The blog: live articles only (test_blog.py checks drafts stay hidden).
     'api/blog/': 'public',
