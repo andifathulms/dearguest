@@ -1,0 +1,81 @@
+{
+  "_generated": "GENERATED from shared/photobooth.json by scripts/sync_themes.py — do not edit by hand.",
+  "size": [
+    1080,
+    1920
+  ],
+  "layouts": [
+    {
+      "id": "single",
+      "label": "1 Foto",
+      "radius": 28,
+      "cornerScale": 1,
+      "windows": [
+        [
+          44,
+          160,
+          1036,
+          1490
+        ]
+      ]
+    },
+    {
+      "id": "strip",
+      "label": "Strip 3 Foto",
+      "radius": 18,
+      "cornerScale": 0.72,
+      "windows": [
+        [
+          150,
+          160,
+          930,
+          587
+        ],
+        [
+          150,
+          611,
+          930,
+          1038
+        ],
+        [
+          150,
+          1062,
+          930,
+          1490
+        ]
+      ]
+    },
+    {
+      "id": "grid",
+      "label": "Grid 4 Foto",
+      "radius": 18,
+      "cornerScale": 0.82,
+      "windows": [
+        [
+          44,
+          160,
+          530,
+          815
+        ],
+        [
+          550,
+          160,
+          1036,
+          815
+        ],
+        [
+          44,
+          835,
+          530,
+          1490
+        ],
+        [
+          550,
+          835,
+          1036,
+          1490
+        ]
+      ]
+    }
+  ]
+}

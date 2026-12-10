@@ -15,16 +15,42 @@ class PhotoboothFrameTests(APITestBase):
         super().setUp()
         self.inv = self.make_invitation(slug='live', active=True, theme='javanese')
 
-    def test_frame_is_a_png_with_a_clear_window_and_solid_bands(self):
-        res = self.client.get('/api/invitations/live/photobooth.png')
+    def _image(self, url):
+        res = self.client.get(url)
+        self.assertEqual(res.status_code, 200, url)
+        return res, Image.open(io.BytesIO(b''.join(res.streaming_content)))
+
+    def test_every_layout_is_a_png_with_clear_windows_and_solid_bands(self):
+        for layout in photobooth.LAYOUTS.values():
+            res, image = self._image(f"/api/invitations/live/photobooth.png?layout={layout['id']}")
+            self.assertEqual(res['Content-Type'], 'image/png')
+            self.assertEqual(image.size, photobooth.SIZE)
+            for x0, y0, x1, y1 in layout['windows']:   # each photo shows through
+                self.assertEqual(image.getpixel(((x0 + x1) // 2, (y0 + y1) // 2))[3], 0, layout['id'])
+            self.assertEqual(image.getpixel((540, 20))[3], 255)     # top band
+            self.assertEqual(image.getpixel((540, 1900))[3], 255)   # bottom band
+
+    def test_unknown_layout_gets_one_photo(self):
+        self.assertEqual(photobooth.frame_data(self.inv, 'nonsense')['layout'], 'single')
+
+    def test_thumbnail_is_a_small_webp(self):
+        res, image = self._image('/api/invitations/live/photobooth.png?layout=strip&thumb=1')
+        self.assertEqual(res['Content-Type'], 'image/webp')
+        self.assertEqual(image.size, photobooth.THUMB_SIZE)
+
+    def test_page_info_lists_the_layouts(self):
+        res = self.client.get('/api/invitations/live/photobooth/')
         self.assertEqual(res.status_code, 200)
-        self.assertEqual(res['Content-Type'], 'image/png')
-        image = Image.open(io.BytesIO(b''.join(res.streaming_content)))
-        self.assertEqual(image.size, photobooth.SIZE)
-        x0, y0, x1, y1 = photobooth.WINDOW
-        self.assertEqual(image.getpixel(((x0 + x1) // 2, (y0 + y1) // 2))[3], 0)   # the photo shows through
-        self.assertEqual(image.getpixel((540, 20))[3], 255)                       # top band
-        self.assertEqual(image.getpixel((540, 1900))[3], 255)                     # bottom band
+        self.assertEqual([l['id'] for l in res.data['layouts']], ['single', 'strip', 'grid'])
+        self.assertEqual(res.data['names'], 'Andini & Bagus')
+        self.assertTrue(res.data['paper'].startswith('#'))
+
+    def test_card_is_a_printable_png_pointing_at_the_photobooth(self):
+        res, image = self._image('/api/invitations/live/photobooth-card.png')
+        self.assertIn('attachment', res['Content-Disposition'])
+        self.assertEqual(image.size, photobooth.CARD_SIZE)
+        self.assertEqual(photobooth.card_data(self.inv, 'https://vowvella.id/live/photobooth')['card'],
+                         'https://vowvella.id/live/photobooth')
 
     def test_frame_shows_brand_names_and_date_only(self):
         data = photobooth.frame_data(self.inv)
@@ -35,8 +61,9 @@ class PhotoboothFrameTests(APITestBase):
     def test_drafts_and_unknown_packs_are_404(self):
         self.make_invitation(slug='draft', active=False, theme='javanese')
         self.make_invitation(slug='retired', active=True, theme='retired-pack')
-        self.assertEqual(self.client.get('/api/invitations/draft/photobooth.png').status_code, 404)
-        self.assertEqual(self.client.get('/api/invitations/retired/photobooth.png').status_code, 404)
+        for url in ('photobooth.png', 'photobooth/', 'photobooth-card.png'):
+            self.assertEqual(self.client.get(f'/api/invitations/draft/{url}').status_code, 404)
+            self.assertEqual(self.client.get(f'/api/invitations/retired/{url}').status_code, 404)
 
     def test_hash_follows_edits(self):
         before = photobooth.frame_hash(photobooth.frame_data(self.inv))

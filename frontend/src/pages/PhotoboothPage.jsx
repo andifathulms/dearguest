@@ -1,0 +1,263 @@
+import { useEffect, useRef, useState } from 'react'
+import { Link, useParams } from 'react-router-dom'
+import api from '../api/client.js'
+import { useCopy } from '../copy/CopyContext.jsx'
+import {
+  canShare, capture, compose, fileImage, layoutById, loadImage, save, share, windowAspect,
+} from '../components/photobooth/compose.js'
+import './PhotoboothPage.css'
+
+// /<slug>/photobooth: guests at the event pick a frame (one photo, a strip of
+// three, a grid of four), take the shots with a countdown or pick them from the
+// gallery, then save or share the framed picture. Reached from the invitation's
+// Photobooth section and from the QR card on the tables. Everything happens on
+// the phone: the photos are never uploaded.
+
+const COUNTDOWN = 3
+const wait = ms => new Promise(resolve => setTimeout(resolve, ms))
+
+// A frame (or its thumbnail) as an object URL, through the API client so the
+// couple can try a draft.
+function useBlobUrl(path) {
+  const [loaded, setLoaded] = useState({ path: '', url: '' })
+  useEffect(() => {
+    if (!path) return undefined
+    let live = true
+    let made = ''
+    api.get(path, { responseType: 'blob' })
+      .then(({ data }) => { made = URL.createObjectURL(data); if (live) setLoaded({ path, url: made }) })
+      .catch(() => {})
+    return () => { live = false; if (made) URL.revokeObjectURL(made) }
+  }, [path])
+  // Only the current path's answer: never a previous layout's (already revoked) frame.
+  return loaded.path === path ? loaded.url : ''
+}
+
+function LayoutOption({ slug, layout, selected, onSelect }) {
+  const thumb = useBlobUrl(`/invitations/${slug}/photobooth.png?layout=${layout.id}&thumb=1`)
+  return (
+    <button type="button" className={`pb-layout${selected ? ' is-selected' : ''}`} aria-pressed={selected} onClick={onSelect}>
+      <span className="pb-layout-thumb">
+        {layout.windows.map((w, i) => (
+          <span key={i} className="pb-layout-window" style={{
+            left: `${(w[0] / 1080) * 100}%`, top: `${(w[1] / 1920) * 100}%`,
+            width: `${((w[2] - w[0]) / 1080) * 100}%`, height: `${((w[3] - w[1]) / 1920) * 100}%`,
+          }} />
+        ))}
+        {thumb && <img src={thumb} alt="" width="360" height="640" />}
+      </span>
+      <span className="pb-layout-label">{layout.label}</span>
+    </button>
+  )
+}
+
+function Camera({ layout, onDone, onCancel, onError }) {
+  const { t } = useCopy()
+  const video = useRef(null)
+  const stream = useRef(null)
+  const cancelled = useRef(false)
+  const [facing, setFacing] = useState('user')
+  const [count, setCount] = useState(0)
+  const [flash, setFlash] = useState(false)
+  const [shots, setShots] = useState([])
+  const [running, setRunning] = useState(false)
+  const total = layout.windows.length
+  const failed = useRef(onError)   // the parent's callback changes each render: don't restart the camera for it
+  failed.current = onError
+
+  useEffect(() => {
+    let live = true
+    navigator.mediaDevices.getUserMedia({
+      video: { facingMode: facing, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false,
+    }).then(s => {
+      if (!live) { s.getTracks().forEach(track => track.stop()); return }
+      stream.current = s
+      if (video.current) video.current.srcObject = s
+    }).catch(() => failed.current())
+    return () => {
+      live = false
+      stream.current?.getTracks().forEach(track => track.stop())
+      stream.current = null
+    }
+  }, [facing])
+
+  useEffect(() => {
+    cancelled.current = false   // StrictMode mounts twice: reset what the first unmount set
+    return () => { cancelled.current = true }
+  }, [])
+
+  async function run() {
+    setRunning(true)
+    const taken = []
+    for (let i = 0; i < total; i += 1) {
+      for (let c = COUNTDOWN; c > 0; c -= 1) {
+        setCount(c)
+        await wait(1000)
+        if (cancelled.current) return
+      }
+      setCount(0)
+      taken.push(capture(video.current, layout, facing === 'user'))
+      setShots([...taken])
+      setFlash(true)
+      await wait(180)
+      setFlash(false)
+      await wait(i < total - 1 ? 700 : 300)
+      if (cancelled.current) return
+    }
+    onDone(taken)
+  }
+
+  function cancel() {
+    cancelled.current = true
+    onCancel()
+  }
+
+  return (
+    <div className="pb-camera">
+      <div className="pb-viewfinder" style={{ aspectRatio: String(windowAspect(layout)) }}>
+        <video ref={video} autoPlay playsInline muted className={facing === 'user' ? 'is-mirrored' : ''} />
+        {count > 0 && <span className="pb-count" key={`${shots.length}-${count}`} aria-live="assertive">{count}</span>}
+        {flash && <span className="pb-flash" />}
+        {total > 1 && <span className="pb-progress">{t('photobooth.shot', { n: Math.min(shots.length + 1, total), total })}</span>}
+      </div>
+      {total > 1 && (
+        <div className="pb-shots" aria-hidden="true">
+          {Array.from({ length: total }, (_, i) => (
+            <span key={i} className={`pb-shot${shots[i] ? ' is-taken' : ''}`} />
+          ))}
+        </div>
+      )}
+      <div className="pb-actions">
+        <button type="button" className="pb-btn" disabled={running} onClick={run}>{t('photobooth.start')}</button>
+        <button type="button" className="pb-btn pb-btn-ghost" disabled={running}
+          onClick={() => setFacing(f => (f === 'user' ? 'environment' : 'user'))}>{t('photobooth.flip')}</button>
+        <button type="button" className="pb-btn pb-btn-ghost" onClick={cancel}>{t('photobooth.cancel')}</button>
+      </div>
+    </div>
+  )
+}
+
+export default function PhotoboothPage() {
+  const { slug } = useParams()
+  const { t } = useCopy()
+  const gallery = useRef(null)
+  const [info, setInfo] = useState(null)
+  const [missing, setMissing] = useState(false)
+  const [layoutId, setLayoutId] = useState('strip')
+  const [step, setStep] = useState('choose')    // choose | camera | working | result
+  const [notice, setNotice] = useState('')
+  const [result, setResult] = useState(null)    // { file, url } of the framed picture
+  const layout = layoutById(layoutId)
+  const frameUrl = useBlobUrl(info ? `/invitations/${slug}/photobooth.png?layout=${layout.id}` : '')
+
+  useEffect(() => {
+    api.get(`/invitations/${slug}/photobooth/`)
+      .then(({ data }) => setInfo(data))
+      .catch(() => setMissing(true))
+  }, [slug])
+
+  useEffect(() => {
+    if (info?.names) document.title = `Photobooth · ${info.names}`
+  }, [info])
+
+  useEffect(() => () => { if (result) URL.revokeObjectURL(result.url) }, [result])
+
+  async function finish(photos) {
+    setStep('working')
+    try {
+      const frame = await loadImage(frameUrl)
+      const blob = await compose(frame, photos, layout)
+      const file = new File([blob], `photobooth-${slug}-${layout.id}.jpg`, { type: 'image/jpeg' })
+      setResult({ file, url: URL.createObjectURL(file) })
+      setStep('result')
+    } catch {
+      setStep('choose')
+    }
+  }
+
+  async function onPick(e) {
+    const files = Array.from(e.target.files || []).slice(0, layout.windows.length)
+    e.target.value = ''
+    if (!files.length || !frameUrl) return
+    setStep('working')
+    try {
+      finish(await Promise.all(files.map(fileImage)))
+    } catch {
+      setStep('choose')
+    }
+  }
+
+  function openCamera() {
+    setNotice('')
+    if (!navigator.mediaDevices?.getUserMedia) { setNotice(t('photobooth.noCamera')); return }
+    setStep('camera')
+  }
+
+  if (missing) {
+    return (
+      <main className="pb-page pb-missing">
+        <p>Photobooth tidak ditemukan.</p>
+      </main>
+    )
+  }
+  if (!info) return <main className="pb-page" aria-busy="true" />
+
+  const style = { '--pb-paper': info.paper, '--pb-ink': info.ink, '--pb-accent': info.accent }
+  const many = layout.windows.length > 1
+  return (
+    <main className="pb-page" style={style}>
+      <header className="pb-head">
+        <p className="pb-eyebrow">{t('photobooth.title')}</p>
+        <h1 className="pb-names">{info.names}</h1>
+        {info.date && <p className="pb-date">{info.date}</p>}
+      </header>
+
+      {step === 'choose' && (
+        <section className="pb-choose" aria-labelledby="pb-choose-title">
+          <h2 id="pb-choose-title" className="pb-step-title">{t('photobooth.choose')}</h2>
+          <div className="pb-layouts">
+            {info.layouts.map(l => (
+              <LayoutOption key={l.id} slug={slug} layout={layoutById(l.id)} selected={l.id === layout.id}
+                onSelect={() => setLayoutId(l.id)} />
+            ))}
+          </div>
+          {notice && <p className="pb-notice" role="alert">{notice}</p>}
+          <div className="pb-actions">
+            <button type="button" className="pb-btn" disabled={!frameUrl} onClick={openCamera}>{t('photobooth.camera')}</button>
+            <button type="button" className="pb-btn pb-btn-ghost" disabled={!frameUrl} onClick={() => gallery.current?.click()}>
+              {t('photobooth.gallery')}
+            </button>
+          </div>
+          {many && <p className="pb-hint">{t('photobooth.galleryHint', { n: layout.windows.length })}</p>}
+          <input ref={gallery} type="file" accept="image/*" multiple={many} hidden onChange={onPick} />
+        </section>
+      )}
+
+      {step === 'camera' && (
+        <Camera layout={layout} onDone={finish} onCancel={() => setStep('choose')}
+          onError={() => { setNotice(t('photobooth.noCamera')); setStep('choose') }} />
+      )}
+
+      {step === 'working' && <p className="pb-working" role="status">{t('photobooth.working')}</p>}
+
+      {step === 'result' && result && (
+        <section className="pb-result">
+          <img className="pb-result-img" src={result.url} alt="" width="1080" height="1920" />
+          <div className="pb-actions">
+            {canShare(result.file) && (
+              <button type="button" className="pb-btn" onClick={() => share(result.file)}>{t('photobooth.share')}</button>
+            )}
+            <button type="button" className={canShare(result.file) ? 'pb-btn pb-btn-ghost' : 'pb-btn'}
+              onClick={() => save(result.file, result.url)}>{t('photobooth.save')}</button>
+            <button type="button" className="pb-btn pb-btn-ghost" onClick={() => setStep('choose')}>{t('photobooth.again')}</button>
+          </div>
+        </section>
+      )}
+
+      <footer className="pb-foot">
+        <p className="pb-private">{t('photobooth.private')}</p>
+        <Link className="pb-back" to={`/${slug}`}>{t('photobooth.back')}</Link>
+      </footer>
+    </main>
+  )
+}

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { QRCodeCanvas } from 'qrcode.react'
 import api from '../api/client.js'
 import { formatDateOnly } from '../utils/dates.js'
-import { usherUrl, welcomeScreenUrl } from '../utils/publicUrl.js'
+import { photoboothUrl, usherUrl, welcomeScreenUrl } from '../utils/publicUrl.js'
 import { tableSummary } from '../utils/seat.js'
 import { waLink } from '../utils/whatsapp.js'
 
@@ -14,6 +14,44 @@ async function downloadGuestbook(slug) {
   const a = Object.assign(document.createElement('a'), { href: url, download: `buku-tamu-${slug}.csv` })
   a.click()
   URL.revokeObjectURL(url)
+}
+
+async function downloadPhotoboothCard(slug) {
+  const res = await api.get(`/invitations/${slug}/photobooth-card.png`, { responseType: 'blob' })
+  const url = URL.createObjectURL(res.data)
+  const a = Object.assign(document.createElement('a'), { href: url, download: `photobooth-${slug}.png` })
+  a.click()
+  URL.revokeObjectURL(url)
+}
+
+// The guests' photobooth: a QR card to print for the tables. Free, always on.
+function PhotoboothCard({ slug, copy, flash }) {
+  const link = photoboothUrl(slug)
+  return (
+    <section className="vs-card" aria-labelledby="vs-photobooth-title">
+      <div className="vs-link">
+        <div>
+          <h3 id="vs-photobooth-title">Photobooth tamu</h3>
+          <p className="vs-hint">
+            Tamu memindai QR ini di acara, memilih bingkai (1 foto, strip 3 foto atau grid 4 foto), berfoto dengan kamera HP
+            mereka, lalu menyimpan atau membagikannya ke story. Foto tidak diunggah ke mana pun. Cetak kartunya (A6) dan
+            letakkan di meja tamu atau di dekat pelaminan. Link yang sama juga ada di undangan.
+          </p>
+          <code className="vs-url">{link}</code>
+          <div className="vs-actions">
+            <button type="button" className="dg-btn dg-btn-ink dg-btn-sm"
+              onClick={() => downloadPhotoboothCard(slug).catch(() => flash('Gagal mengunduh'))}>Unduh kartu QR (cetak)</button>
+            <button type="button" className="dg-btn dg-btn-line dg-btn-sm" onClick={() => copy(link)}>Salin link</button>
+            <a className="dg-btn dg-btn-line dg-btn-sm" href={link} target="_blank" rel="noopener noreferrer">Coba photobooth</a>
+          </div>
+        </div>
+        <div className="vs-qr" aria-label="QR photobooth">
+          <QRCodeCanvas value={link} size={148} level="M" includeMargin />
+          <small>Scan untuk mencoba</small>
+        </div>
+      </div>
+    </section>
+  )
 }
 
 // Who sits where, from the guest list (tables are set there or in the import).
@@ -183,6 +221,7 @@ export default function VenueSetup({ slug }) {
         </>
       )}
 
+      <PhotoboothCard slug={slug} copy={copy} flash={flash} />
       <Tables slug={slug} />
     </div>
   )

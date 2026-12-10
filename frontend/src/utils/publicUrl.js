@@ -25,3 +25,6 @@ export const shareUrl = (slug, qs = '') => publicUrl(`/share/${slug}${qs}`)
 // Mode Penerima Tamu: the ushers' screen and the welcome screen for a TV.
 export const usherUrl = token => publicUrl(`/penerima/${token}`)
 export const welcomeScreenUrl = token => publicUrl(`/penerima/${token}/layar`)
+
+// The guests' photobooth (frames for their own photos), e.g. for the QR card on the tables.
+export const photoboothUrl = slug => publicUrl(`/${slug}/photobooth`)

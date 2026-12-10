@@ -1,4 +1,5 @@
 from datetime import date
+from django.conf import settings
 from django.core.cache import cache
 from django.db import IntegrityError, transaction
 from django.db.models import F, Value
@@ -346,25 +347,67 @@ class EventCalendarView(APIView):
         return response
 
 
-class PhotoboothFrameView(APIView):
-    """`/api/invitations/<slug>/photobooth.png`: the transparent frame guests lay
-    over their own photo in the browser (photobooth.py). Public once the
+def _photobooth_invitation(slug, request):
+    invitation, error = _public_or_404(slug, request)
+    if error:
+        return None, error
+    if not photobooth.available(invitation.theme):
+        return None, Response({'detail': 'Bingkai foto belum tersedia untuk tema ini.'},
+                              status=status.HTTP_404_NOT_FOUND)
+    return invitation, None
+
+
+def _private_file(path, content_type, filename=None):
+    response = FileResponse(open(path, 'rb'), content_type=content_type,
+                            as_attachment=bool(filename), filename=filename or '')
+    response['Cache-Control'] = 'no-cache'
+    response['X-Robots-Tag'] = 'noindex, nofollow'
+    return response
+
+
+class PhotoboothInfoView(APIView):
+    """`/api/invitations/<slug>/photobooth/`: what the photobooth page needs (the
+    layouts' windows, the couple's names, the theme's colours). Public once the
     invitation is; its owner can preview a draft."""
     permission_classes = [AllowAny]
 
     def get(self, request, slug):
-        invitation, error = _public_or_404(slug, request)
+        invitation, error = _photobooth_invitation(slug, request)
         if error:
             return error
-        if not photobooth.available(invitation.theme):
-            return Response({'detail': 'Bingkai foto belum tersedia untuk tema ini.'},
-                            status=status.HTTP_404_NOT_FOUND)
-        data = photobooth.frame_data(invitation)
-        path = photobooth.ensure_rendered(invitation.slug, data, photobooth.frame_hash(data))
-        response = FileResponse(open(path, 'rb'), content_type='image/png')
-        response['Cache-Control'] = 'no-cache'
-        response['X-Robots-Tag'] = 'noindex, nofollow'
-        return response
+        return Response(photobooth.page_info(invitation))
+
+
+class PhotoboothFrameView(APIView):
+    """`/api/invitations/<slug>/photobooth.png?layout=<id>`: the transparent frame
+    guests lay over their own photos in the browser (photobooth.py); `&thumb=1`
+    gives a small WebP for the invitation's teaser."""
+    permission_classes = [AllowAny]
+
+    def get(self, request, slug):
+        invitation, error = _photobooth_invitation(slug, request)
+        if error:
+            return error
+        data = photobooth.frame_data(invitation, request.query_params.get('layout', ''))
+        digest = photobooth.data_hash(data)
+        if request.query_params.get('thumb'):
+            return _private_file(photobooth.ensure_thumbnail(invitation.slug, data, digest), 'image/webp')
+        return _private_file(photobooth.ensure_rendered(invitation.slug, data, digest), 'image/png')
+
+
+class PhotoboothCardView(APIView):
+    """`/api/invitations/<slug>/photobooth-card.png`: the printable A6 card with a QR
+    to the photobooth page, for the couple to put on the tables."""
+    permission_classes = [AllowAny]
+
+    def get(self, request, slug):
+        invitation, error = _photobooth_invitation(slug, request)
+        if error:
+            return error
+        url = f"{settings.FRONTEND_URL.rstrip('/')}/{invitation.slug}/photobooth"
+        data = photobooth.card_data(invitation, url)
+        path = photobooth.ensure_card(invitation.slug, data, photobooth.data_hash(data))
+        return _private_file(path, 'image/png', filename=f'photobooth-{invitation.slug}.png')
 
 
 class MusicPresetListView(generics.ListAPIView):

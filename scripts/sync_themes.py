@@ -8,6 +8,7 @@ copy instead; scripts/check_themes.py fails if a copy ever drifts.
   shared/themes.json         theme registry
   shared/copy/copy.json      guest-facing copy per locale and religion variant
   shared/copy/scripture.json scripture entries (built by scripts/build_scripture.py)
+  shared/photobooth.json     photobooth layouts: the frames' photo windows (photobooth.py, Photobooth page)
   shared/crawlers.txt        link-preview crawler user-agents (nginx map, Vite proxy, backend)
   packs/<id>/theme.json og   each pack's link-preview layout, template and fonts -> backend og_assets/
   src/fonts/pairings.js      each font pairing's names face -> backend og_assets/_pairings/
@@ -35,6 +36,10 @@ FILES = {
     ROOT / 'shared' / 'copy' / 'scripture.json': [
         BACKEND / 'copy_data' / 'scripture.json',
         FRONTEND / 'copy' / 'scripture.json',
+    ],
+    ROOT / 'shared' / 'photobooth.json': [
+        BACKEND / 'photobooth_layouts.json',
+        FRONTEND / 'components' / 'photobooth' / 'layouts.json',
     ],
 }
 

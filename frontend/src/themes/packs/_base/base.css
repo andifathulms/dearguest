@@ -423,13 +423,16 @@ span.pk-slot > svg { width: var(--slot-w); max-width: 100%; height: auto; margin
 .pk-root .rsvp-error { margin: 0; color: #a33a2a; font-size: var(--dg-fs-small); }
 .pk-root .rsvp-success { padding: var(--dg-space-5) var(--dg-space-4); border: 1px solid var(--dg-line); border-radius: var(--dg-radius-card); font-family: var(--dg-font-display); font-size: 1.25rem; }
 
-/* photobooth: the frame (or the framed photo) at phone-screen proportions */
+/* photobooth teaser: the frames fanned out like prints, and the link to the photobooth page */
 .pk-root .photobooth-section { text-align: center; padding-inline: var(--dg-space-4); }
 .pk-root .photobooth-text { margin: 0 auto var(--dg-space-4); max-width: 30rem; color: var(--dg-ink-muted); }
-.pk-root .photobooth-preview { width: min(17rem, 72vw); margin: 0 auto; aspect-ratio: 9 / 16; border-radius: var(--dg-radius-card); overflow: hidden; background: repeating-linear-gradient(45deg, var(--dg-line), var(--dg-line) 6px, transparent 6px, transparent 14px); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18); }
-.pk-root .photobooth-preview img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.pk-root .photobooth-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--dg-space-3); margin-top: var(--dg-space-4); }
-.pk-root .photobooth-btn-ghost { background: transparent; }
+.pk-root .photobooth-fan { position: relative; display: flex; justify-content: center; align-items: flex-end; height: min(19rem, 62vw); margin: 0 auto; }
+.pk-root .photobooth-print { position: relative; width: auto; height: 88%; aspect-ratio: 9 / 16; border-radius: 6px; background: repeating-linear-gradient(45deg, var(--dg-line), var(--dg-line) 6px, transparent 6px, transparent 14px); box-shadow: 0 10px 26px rgba(0, 0, 0, 0.2); }
+.pk-root .photobooth-fan-3 .photobooth-print:nth-child(1) { transform: translateX(28%) rotate(-9deg); }
+.pk-root .photobooth-fan-3 .photobooth-print:nth-child(2) { z-index: 1; height: 100%; }
+.pk-root .photobooth-fan-3 .photobooth-print:nth-child(3) { transform: translateX(-28%) rotate(9deg); }
+.pk-root .photobooth-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--dg-space-3); margin-top: var(--dg-space-5); }
+.pk-root a.photobooth-btn { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
 .pk-root .photobooth-private { margin: var(--dg-space-3) 0 0; color: var(--dg-ink-faint); font-size: var(--dg-fs-small); }
 
 /* wishes */
