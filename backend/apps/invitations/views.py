@@ -357,6 +357,18 @@ def _photobooth_invitation(slug, request):
     return invitation, None
 
 
+def _photobooth_access(request, invitation):
+    """(frames allowed, a trial): Photobooth is an add-on (entitlements); the
+    couple may always try it out, and the demos show it."""
+    from .kamera import _is_owner
+    owned = has_feature(invitation, 'photobooth')
+    own = _is_owner(request, invitation)
+    return owned or own, own and not owned
+
+
+_NO_PHOTOBOOTH = {'detail': 'Photobooth tidak aktif untuk undangan ini.'}
+
+
 def _private_file(path, content_type, filename=None):
     response = FileResponse(open(path, 'rb'), content_type=content_type,
                             as_attachment=bool(filename), filename=filename or '')
@@ -368,14 +380,17 @@ def _private_file(path, content_type, filename=None):
 class PhotoboothInfoView(APIView):
     """`/api/invitations/<slug>/photobooth/`: what the photobooth page needs (the
     layouts' windows, the couple's names, the theme's colours). Public once the
-    invitation is; its owner can preview a draft."""
+    invitation is; its owner can preview a draft. `photobooth` says whether the
+    frames are on (the add-on, or the couple trying it: `trial`); the page also
+    serves Kamera Tamu, so it answers without them."""
     permission_classes = [AllowAny]
 
     def get(self, request, slug):
         invitation, error = _photobooth_invitation(slug, request)
         if error:
             return error
-        return Response(photobooth.page_info(invitation))
+        allowed, trial = _photobooth_access(request, invitation)
+        return Response({**photobooth.page_info(invitation), 'photobooth': allowed, 'trial': trial})
 
 
 class PhotoboothFrameView(APIView):
@@ -388,6 +403,8 @@ class PhotoboothFrameView(APIView):
         invitation, error = _photobooth_invitation(slug, request)
         if error:
             return error
+        if not _photobooth_access(request, invitation)[0]:
+            return Response(_NO_PHOTOBOOTH, status=status.HTTP_404_NOT_FOUND)
         data = photobooth.frame_data(invitation, request.query_params.get('layout', ''))
         digest = photobooth.data_hash(data)
         if request.query_params.get('thumb'):
@@ -397,13 +414,17 @@ class PhotoboothFrameView(APIView):
 
 class PhotoboothCardView(APIView):
     """`/api/invitations/<slug>/photobooth-card.png`: the printable A6 card with a QR
-    to the photobooth page, for the couple to put on the tables."""
+    to the photobooth page, for the couple to put on the tables. With Photobooth
+    or Kamera Tamu bought; the couple may always see it."""
     permission_classes = [AllowAny]
 
     def get(self, request, slug):
         invitation, error = _photobooth_invitation(slug, request)
         if error:
             return error
+        from .kamera import tier
+        if not (_photobooth_access(request, invitation)[0] or tier(invitation)):
+            return Response(_NO_PHOTOBOOTH, status=status.HTTP_404_NOT_FOUND)
         url = f"{settings.FRONTEND_URL.rstrip('/')}/{invitation.slug}/photobooth"
         data = photobooth.card_data(invitation, url)
         path = photobooth.ensure_card(invitation.slug, data, photobooth.data_hash(data))

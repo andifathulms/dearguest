@@ -34,7 +34,7 @@ function Viewfinder({ slug, demo, left, setLeft, onClose, onStory }) {
   }, [facing, t])
 
   // Leaving with photos still on their way loses them: ask first.
-  const sending = queue.some(item => item.state === 'sending')
+  const sending = queue.some(item => item.state === 'sending' || item.state === 'failed')
   useEffect(() => {
     if (!sending) return undefined
     const warn = e => { e.preventDefault(); e.returnValue = t('kamera.leave') }
@@ -42,11 +42,13 @@ function Viewfinder({ slug, demo, left, setLeft, onClose, onStory }) {
     return () => window.removeEventListener('beforeunload', warn)
   }, [sending, t])
 
-  // A frame is taken off the counter while its photo is on the way, and given
-  // back if the upload fails (the server frees it too): a retry takes it again.
+  // A frame is taken off the counter while its photo is on the way. If the
+  // upload fails the server frees it, and so does the counter; a retry takes it
+  // again. A photo that did upload but wasn't confirmed keeps its frame
+  // (shot.claim): the retry only confirms it.
   function upload(key, shot, retry = false) {
     setQueue(q => q.map(item => (item.key === key ? { ...item, state: 'sending' } : item)))
-    if (retry) setLeft(l => l - 1)
+    if (retry && !shot.claim) setLeft(l => l - 1)
     send(slug, shot)
       .then(serverLeft => {
         setQueue(q => q.map(item => (item.key === key ? { ...item, state: 'sent' } : item)))
@@ -57,7 +59,7 @@ function Viewfinder({ slug, demo, left, setLeft, onClose, onStory }) {
         const message = err?.response?.data?.detail
         setQueue(q => q.map(item => (item.key === key ? { ...item, state: code ? 'refused' : 'failed', message } : item)))
         if (code === 'roll' || code === 'full') setLeft(0)
-        else setLeft(l => l + 1)
+        else if (!shot.claim) setLeft(l => l + 1)
       })
   }
 
@@ -104,7 +106,7 @@ function Viewfinder({ slug, demo, left, setLeft, onClose, onStory }) {
         <button type="button" className="kt-shutter" aria-label={t('kamera.shutter')} disabled={busy || left <= 0 || Boolean(error)} onClick={shoot} />
         <button type="button" className="kt-side" onClick={onClose}>{t('kamera.close')}</button>
       </div>
-      {last && (
+      {last && onStory && (
         <button type="button" className="pb-btn pb-btn-ghost kt-story" onClick={() => onStory(last.photo)}>{t('kamera.story')}</button>
       )}
     </div>

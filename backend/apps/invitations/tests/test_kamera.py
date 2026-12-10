@@ -150,8 +150,55 @@ class KameraTests(APITestBase):
         self.assertEqual(KameraShot.objects.filter(ready=True).count(), 11)
 
     def test_the_bigger_tier_wins(self):
-        self.inv.addons = ['kamera-tamu-10', 'kamera-tamu-24']
+        self.inv.addons = ['kamera-tamu-5', 'kamera-tamu-10']
+        self.assertEqual(kamera.tier(self.inv), {'roll': 10, 'cap': 1500})
+        self.inv.addons = ['kamera-tamu-5']
+        self.assertEqual(kamera.tier(self.inv)['roll'], 5)
+        self.inv.addons = ['kamera-tamu-24']   # off sale, still honoured
         self.assertEqual(kamera.tier(self.inv)['roll'], 24)
+
+    def claim_and_upload(self, device=DEVICE):
+        """A phone that uploaded both files, then lost its signal before confirming."""
+        self.join(device)
+        photo, thumb = jpeg((1200, 900)), jpeg((300, 225))
+        res = self.client.post('/api/invitations/live/kamera/shots/',
+                               {'device': device, 'size': len(photo), 'thumb_size': len(thumb)}, format='json')
+        for part, data in (('photo', photo), ('thumb', thumb)):
+            self.client.generic('PUT', res.data[part]['url'], data, content_type='image/jpeg')
+        return res.data['id']
+
+    def test_a_photo_uploaded_but_never_confirmed_is_kept(self):
+        with at(DURING):
+            self.claim_and_upload()
+            self.client.post('/api/invitations/live/kamera/shots/', {'device': DEVICE, 'size': 5000, 'thumb_size': 500},
+                             format='json')   # claimed, never uploaded
+        self.assertEqual(KameraShot.objects.filter(ready=True).count(), 0)
+        self.assertEqual(kamera.purge(DURING + timedelta(hours=3)),
+                         {'kamera_unfinished': 1, 'kamera_rescued': 1, 'kamera_expired': 0})
+        self.assertEqual(KameraShot.objects.filter(ready=True).count(), 1)
+
+    def test_the_album_settles_unconfirmed_photos_without_waiting_for_the_night(self):
+        with at(DURING):
+            self.claim_and_upload()
+        self.login(self.owner)
+        with at(DURING + timedelta(minutes=5)):   # its upload link is still alive: left alone
+            self.assertEqual(self.client.get('/api/my/invitations/live/kamera/').data['count'], 0)
+        with at(DURING + timedelta(minutes=25)):
+            album = self.client.get('/api/my/invitations/live/kamera/').data
+        self.assertEqual((album['count'], [p['by'] for p in album['photos']]), (1, ['Raka']))
+
+    def test_a_confirmation_sent_twice_is_harmless(self):
+        with at(DURING):
+            shot = self.claim_and_upload()
+            for _ in range(2):
+                res = self.client.post(f'/api/invitations/live/kamera/shots/{shot}/done/', {'device': DEVICE}, format='json')
+                self.assertEqual(res.status_code, 200)
+            self.assertEqual(self.client.get(f'/api/invitations/live/kamera/?device={DEVICE}').data['used'], 1)
+
+    def test_a_whole_wedding_fits_through_one_venue_wifi(self):
+        rate = kamera.KameraThrottle().get_rate()
+        per_hour = int(rate.split('/')[0])
+        self.assertGreaterEqual(per_hour, 2 * kamera.TIERS['kamera-tamu-24']['cap'])   # two calls per photo
 
     def test_closed_before_the_day_and_after_six(self):
         for moment in (BEFORE, NEXT_EARLY):
@@ -238,7 +285,7 @@ class KameraTests(APITestBase):
             self.shoot()
             self.client.post('/api/invitations/live/kamera/shots/', {'device': DEVICE, 'size': 5000, 'thumb_size': 500}, format='json')
         self.assertTrue(KameraGuest.objects.exists())
-        self.assertEqual(kamera.purge(DURING + timedelta(minutes=5)), {'kamera_unfinished': 0, 'kamera_expired': 0})
+        self.assertEqual(kamera.purge(DURING + timedelta(minutes=5)), {'kamera_unfinished': 0, 'kamera_rescued': 0, 'kamera_expired': 0})
         self.assertEqual(kamera.purge(DURING + timedelta(hours=3))['kamera_unfinished'], 1)
         self.assertEqual(kamera.purge(NEXT_MORNING + timedelta(days=61))['kamera_expired'], 1)
         self.assertFalse(KameraShot.objects.exists())

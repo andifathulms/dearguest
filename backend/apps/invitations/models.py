@@ -630,7 +630,9 @@ class AddOn(models.Model):
     - undangan-kedua: the account may hold one more invitation;
     - aktif-1-tahun: online until 1 year after the wedding instead of 90 days;
     - bantu-isi: a service, staff fill in the invitation (nothing in code);
-    - kamera-tamu-10 / kamera-tamu-24: Kamera Tamu with that roll per phone (kamera.py)."""
+    - kamera-tamu-5 / kamera-tamu-10: Kamera Tamu with that roll per phone (kamera.py);
+      kamera-tamu-24 is retired (off sale) but still honoured;
+    - photobooth: the photo frames on /<slug>/photobooth (entitlements, photobooth.py)."""
     slug = models.SlugField(max_length=30, unique=True)
     name = models.CharField(max_length=60)
     description = models.CharField(max_length=200, blank=True)

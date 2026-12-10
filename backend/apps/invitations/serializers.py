@@ -327,11 +327,12 @@ class InvitationPublicSerializer(serializers.ModelSerializer):
     hero_photo = serializers.SerializerMethodField()
     hero_photo_meta = serializers.SerializerMethodField()
     watermark = serializers.SerializerMethodField()
+    photobooth = serializers.SerializerMethodField()
 
     class Meta:
         model = Invitation
         fields = [
-            'slug', 'theme', 'wedding_date', 'expires_at',
+            'slug', 'theme', 'wedding_date', 'expires_at', 'photobooth',
             'opening_text', 'closing_text', 'dress_code', 'photo_filter', 'portrait_style', 'watermark', 'music_file',
             'hero_photo', 'hero_photo_meta', 'livestream_url', 'gallery_videos', 'gallery_videos_place', 'wishlist_url', 'gift_confirm', 'default_max_pax', 'font_choice', 'text_scale',
             'copy_variant', 'scripture_mode', 'scripture_ref', 'scripture_text',
@@ -356,6 +357,10 @@ class InvitationPublicSerializer(serializers.ModelSerializer):
 
     def get_hero_photo_meta(self, obj):
         return image_meta(self, obj.hero_photo)
+
+    def get_photobooth(self, obj):
+        # The invitation's Photobooth section shows only with the add-on.
+        return entitlements.has_feature(obj, 'photobooth')
 
     def get_watermark(self, obj):
         # Watermark is shown only on the free tier; paid tiers remove it.

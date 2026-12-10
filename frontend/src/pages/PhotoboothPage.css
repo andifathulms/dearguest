@@ -252,3 +252,5 @@
   .pb-count, .pb-flash { animation: none; }
   .pb-layout, .kt-shutter { transition: none; }
 }
+
+.pb-trial { max-width: 26rem; text-align: center; }

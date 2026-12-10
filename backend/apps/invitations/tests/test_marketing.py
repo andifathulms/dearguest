@@ -18,8 +18,10 @@ class MarketingEndpointTests(TestCase):
         premium = data['plans'][1]
         self.assertEqual((premium['name'], premium['price'], premium['compare_at_price']), ('Undangan', 79000, None))
         self.assertTrue(premium['is_featured'])
+        # 0080: Photobooth and Kamera Tamu's two tiers on sale (0078's 24-photo tier off sale).
         self.assertEqual([(a['slug'], a['price']) for a in data['addons']],
-                         [('buku-tamu', 50000), ('undangan-kedua', 49000), ('bantu-isi', 50000), ('aktif-1-tahun', 25000)])
+                         [('buku-tamu', 50000), ('undangan-kedua', 49000), ('bantu-isi', 50000), ('aktif-1-tahun', 25000),
+                          ('photobooth', 15000), ('kamera-tamu-5', 49000), ('kamera-tamu-10', 89000)])
 
     def test_inactive_plans_are_hidden(self):
         Plan.objects.filter(slug='gratis').update(is_active=False)

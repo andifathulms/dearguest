@@ -152,16 +152,16 @@ export default function PhotoboothPage() {
   const [step, setStep] = useState('choose')    // choose | camera | working | result
   const [notice, setNotice] = useState('')
   const [result, setResult] = useState(null)    // { file, url } of the framed picture
-  const [kamera, setKamera] = useState(null)    // Kamera Tamu status for this phone (kamera.py), or null
+  const [kamera, setKamera] = useState(undefined)   // Kamera Tamu status for this phone (kamera.py); false when off
   const [tab, setTab] = useState('kamera')      // kamera | photobooth, when Kamera Tamu is on
   const layout = layoutById(layoutId)
-  const frameUrl = useBlobUrl(info ? `/invitations/${slug}/photobooth.png?layout=${layout.id}` : '')
+  const frameUrl = useBlobUrl(info?.photobooth ? `/invitations/${slug}/photobooth.png?layout=${layout.id}` : '')
 
   useEffect(() => {
     api.get(`/invitations/${slug}/photobooth/`)
       .then(({ data }) => setInfo(data))
       .catch(() => setMissing(true))
-    kameraStatus(slug).then(data => setKamera(data.enabled ? data : null)).catch(() => {})
+    kameraStatus(slug).then(data => setKamera(data.enabled ? data : false)).catch(() => setKamera(false))
   }, [slug])
 
   useEffect(() => {
@@ -220,26 +220,30 @@ export default function PhotoboothPage() {
     setStep('camera')
   }
 
-  if (missing) {
+  // Photobooth (the frames) and Kamera Tamu are add-ons: a page with neither has nothing for guests.
+  if (missing || (info && !info.photobooth && kamera === false)) {
     return (
       <main className="pb-page pb-missing">
-        <p>Photobooth tidak ditemukan.</p>
+        <p>Photobooth tidak tersedia untuk undangan ini.</p>
       </main>
     )
   }
-  if (!info) return <main className="pb-page" aria-busy="true" />
+  if (!info || (!info.photobooth && kamera === undefined)) return <main className="pb-page" aria-busy="true" />
+  const frames = info.photobooth
 
   const style = { '--pb-paper': info.paper, '--pb-ink': info.ink, '--pb-accent': info.accent }
   const many = layout.windows.length > 1
   return (
     <main className="pb-page" style={style}>
       <header className="pb-head">
-        <p className="pb-eyebrow">{t('photobooth.title')}</p>
+        <p className="pb-eyebrow">{t(frames ? 'photobooth.title' : 'kamera.tab')}</p>
         <h1 className="pb-names">{info.names}</h1>
         {info.date && <p className="pb-date">{info.date}</p>}
       </header>
 
-      {kamera && (
+      {info.trial && <p className="kt-note pb-trial">{t('photobooth.trial')}</p>}
+
+      {kamera && frames && (
         <div className="pb-tabs" role="tablist" aria-label={t('photobooth.title')}>
           {[['kamera', t('kamera.tab')], ['photobooth', t('photobooth.title')]].map(([id, label]) => (
             <button key={id} type="button" role="tab" aria-selected={tab === id} className={`pb-tab${tab === id ? ' is-on' : ''}`}
@@ -250,9 +254,9 @@ export default function PhotoboothPage() {
         </div>
       )}
 
-      {kamera && tab === 'kamera' && <KameraTamu slug={slug} status={kamera} onStory={storyFrom} />}
+      {kamera && (tab === 'kamera' || !frames) && <KameraTamu slug={slug} status={kamera} onStory={frames ? storyFrom : null} />}
 
-      {(!kamera || tab === 'photobooth') && step === 'choose' && (
+      {frames && (!kamera || tab === 'photobooth') && step === 'choose' && (
         <section className="pb-choose" aria-labelledby="pb-choose-title">
           <h2 id="pb-choose-title" className="pb-step-title">{t('photobooth.choose')}</h2>
           <div className="pb-layouts">
@@ -273,7 +277,7 @@ export default function PhotoboothPage() {
         </section>
       )}
 
-      {(!kamera || tab === 'photobooth') && step === 'camera' && (
+      {frames && (!kamera || tab === 'photobooth') && step === 'camera' && (
         <Camera layout={layout} onDone={finish} onCancel={() => setStep('choose')}
           onError={err => {
             // NotAllowedError: the guest (or an earlier visit) said no; the browser won't ask again by itself.
@@ -282,9 +286,9 @@ export default function PhotoboothPage() {
           }} />
       )}
 
-      {(!kamera || tab === 'photobooth') && step === 'working' && <p className="pb-working" role="status">{t('photobooth.working')}</p>}
+      {frames && (!kamera || tab === 'photobooth') && step === 'working' && <p className="pb-working" role="status">{t('photobooth.working')}</p>}
 
-      {(!kamera || tab === 'photobooth') && step === 'result' && result && (
+      {frames && (!kamera || tab === 'photobooth') && step === 'result' && result && (
         <section className="pb-result">
           <img className="pb-result-img" src={result.url} alt="" width="1080" height="1920" />
           <div className="pb-actions">

@@ -172,8 +172,10 @@ const ADDON_EFFECT = {
   'buku-tamu': 'Membuka link penerima tamu.',
   'undangan-kedua': 'Menambah satu undangan di akun pasangan.',
   'aktif-1-tahun': 'Undangan aktif sampai 1 tahun setelah pernikahan.',
-  'kamera-tamu-10': 'Membuka Kamera Tamu: 10 foto per HP tamu, maks. 1.000 foto per pernikahan.',
-  'kamera-tamu-24': 'Membuka Kamera Tamu: 24 foto per HP tamu, maks. 2.500 foto per pernikahan.',
+  'photobooth': 'Membuka Photobooth: bingkai undangan untuk foto tamu, dan bagiannya di undangan.',
+  'kamera-tamu-5': 'Membuka Kamera Tamu: 5 foto per HP tamu, maks. 750 foto per pernikahan.',
+  'kamera-tamu-10': 'Membuka Kamera Tamu: 10 foto per HP tamu, maks. 1.500 foto per pernikahan.',
+  'kamera-tamu-24': 'Membuka Kamera Tamu: 24 foto per HP tamu, maks. 2.500 foto per pernikahan (tidak dijual lagi).',
 }
 
 function NewAddon({ reload }) {

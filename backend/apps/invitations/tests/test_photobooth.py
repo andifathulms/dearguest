@@ -1,6 +1,7 @@
 """Photobooth frames (photobooth.py): who can fetch them and what they show."""
 import io
 
+from django.contrib.auth.models import User
 from django.test import override_settings
 from PIL import Image
 
@@ -13,7 +14,7 @@ from .base import APITestBase
 class PhotoboothFrameTests(APITestBase):
     def setUp(self):
         super().setUp()
-        self.inv = self.make_invitation(slug='live', active=True, theme='javanese')
+        self.inv = self.make_invitation(slug='live', active=True, theme='javanese', addons=['photobooth'])
 
     def _image(self, url):
         res = self.client.get(url)
@@ -68,6 +69,26 @@ class PhotoboothFrameTests(APITestBase):
         for url in ('photobooth.png', 'photobooth/', 'photobooth-card.png'):
             self.assertEqual(self.client.get(f'/api/invitations/draft/{url}').status_code, 404)
             self.assertEqual(self.client.get(f'/api/invitations/retired/{url}').status_code, 404)
+
+    def test_photobooth_is_an_add_on_the_couple_may_try(self):
+        owner = User.objects.create_user('sari', password='x-Strong-pass-91')
+        self.make_invitation(slug='plain', active=True, theme='javanese', owner=owner)
+        info = self.client.get('/api/invitations/plain/photobooth/').data
+        self.assertEqual((info['photobooth'], info['trial']), (False, False))   # the page still answers (Kamera Tamu)
+        self.assertEqual(self.client.get('/api/invitations/plain/photobooth.png?layout=single').status_code, 404)
+        self.assertEqual(self.client.get('/api/invitations/plain/photobooth-card.png').status_code, 404)
+        self.assertFalse(self.client.get('/api/invitations/plain/').data['photobooth'])
+        self.assertTrue(self.client.get('/api/invitations/live/').data['photobooth'])
+        self.login(owner)
+        info = self.client.get('/api/invitations/plain/photobooth/').data
+        self.assertEqual((info['photobooth'], info['trial']), (True, True))
+        self.assertEqual(self.client.get('/api/invitations/plain/photobooth.png?layout=single').status_code, 200)
+        self.assertEqual(self.client.get('/api/invitations/plain/photobooth-card.png').status_code, 200)
+
+    def test_kamera_tamu_alone_gets_the_card_but_no_frames(self):
+        self.make_invitation(slug='kamera', active=True, theme='javanese', addons=['kamera-tamu-5'])
+        self.assertEqual(self.client.get('/api/invitations/kamera/photobooth-card.png').status_code, 200)
+        self.assertEqual(self.client.get('/api/invitations/kamera/photobooth.png?layout=single').status_code, 404)
 
     def test_hash_follows_edits(self):
         before = photobooth.frame_hash(photobooth.frame_data(self.inv))

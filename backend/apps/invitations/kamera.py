@@ -1,4 +1,4 @@
-"""Kamera Tamu: a disposable camera for the guests (add-ons kamera-tamu-10 / -24).
+"""Kamera Tamu: a disposable camera for the guests (add-ons kamera-tamu-5 / -10).
 
 Guests open /<slug>/photobooth (the QR card on the tables) and take up to a
 roll of photos each on their own phone. The phone adds the film look, then
@@ -41,12 +41,14 @@ from rest_framework.views import APIView
 from . import kamera_storage as storage, themes
 from .admin_access import is_admin
 from .editor_views import _owned
+from .entitlements import has_feature
 from .models import Invitation, KameraGuest, KameraShot
 from .throttling import ClientIPScopedRateThrottle
 
 TIERS = {   # add-on slug -> photos per phone, photos per wedding
-    'kamera-tamu-10': {'roll': 10, 'cap': 1000},
-    'kamera-tamu-24': {'roll': 24, 'cap': 2500},
+    'kamera-tamu-5': {'roll': 5, 'cap': 750},
+    'kamera-tamu-10': {'roll': 10, 'cap': 1500},
+    'kamera-tamu-24': {'roll': 24, 'cap': 2500},   # off sale since December 2026, honoured if bought
 }
 # The events that make the wedding day; any other opens the camera only if the
 # couple marked it as the main event (or they have none of these).
@@ -56,7 +58,9 @@ TEST_ROLL = 10
 KEEP_DAYS = 60
 CLOSE_AT = time(6, 0)       # the morning after the last event
 REVEAL_AT = time(7, 0)
-PENDING_TTL = timedelta(hours=2)   # an upload never finished: dropped by the purge
+PENDING_TTL = timedelta(hours=2)   # an upload never confirmed: settled by the purge
+SETTLE_AFTER = timedelta(minutes=20)   # past the upload link's life: the files are there or never will be
+SETTLE_BATCH = 50
 MAX_PHOTO = 3 * 1024 * 1024
 MAX_THUMB = 300 * 1024
 PAGE = 200
@@ -158,12 +162,14 @@ def status_for(request, invitation, raw_device):
 # ---- the guests' camera ------------------------------------------------------
 
 class KameraThrottle(ClientIPScopedRateThrottle):
-    """Guests at a venue may share its Wi-Fi (one IP): generous per IP. The roll
-    per phone and the cap per wedding are the real limits."""
+    """Guests share one IP on the venue's Wi-Fi, and on mobile data behind the
+    carrier's NAT: generous enough that a whole wedding's roll fits through one
+    address (a photo costs two calls; the biggest cap is 2,500). The roll per
+    phone and the cap per wedding are the real limits."""
     scope = 'kamera'
 
     def get_rate(self):
-        return '900/hour'
+        return '6000/hour'
 
 
 def _invitation(slug, request):
@@ -273,8 +279,7 @@ class KameraShotDoneView(APIView):
         if not shot:
             return Response({'detail': 'Foto tidak ditemukan.'}, status=status.HTTP_404_NOT_FOUND)
         if not shot.ready:
-            thumb = storage.read(shot.thumb_key, MAX_THUMB)
-            if storage.size(shot.key) != shot.size or not thumb or not _looks_like_jpeg(thumb):
+            if not _arrived(shot):
                 shot.delete()
                 return Response({'detail': 'Foto gagal terkirim. Coba lagi.'}, status=status.HTTP_400_BAD_REQUEST)
             shot.ready = True
@@ -347,6 +352,8 @@ class KameraAlbumView(APIView):
             return Response({'detail': 'Undangan tidak ditemukan.'}, status=status.HTTP_404_NOT_FOUND)
         opens, closes, reveal, delete_at = schedule(inv)
         now = timezone.now()
+        # Photos whose phone lost its signal before confirming: shown without waiting for the nightly purge.
+        settle(inv.kamera_shots.filter(ready=False, created_at__lt=now - SETTLE_AFTER)[:SETTLE_BATCH])
         ready = KameraShot.objects.filter(invitation=inv, ready=True)
         guests = ready.filter(test=False)
         revealed = now >= reveal
@@ -366,6 +373,7 @@ class KameraAlbumView(APIView):
         return Response({
             'available': storage.available(),
             'tier': owned,
+            'photobooth': has_feature(inv, 'photobooth'),
             'requested': any(a in TIERS for a in (inv.requested_addons or [])),
             'opens_at': opens, 'closes_at': closes, 'reveal_at': reveal, 'delete_at': delete_at, 'timezone': zone(inv),
             'open': opens <= now < closes, 'revealed': revealed,
@@ -393,15 +401,35 @@ class KameraAlbumShotView(APIView):
 
 # ---- retention (purge_expired) -----------------------------------------------
 
+def _arrived(shot):
+    """Both files are in storage, whole: the phone uploaded them, whatever
+    happened to its confirmation."""
+    if storage.size(shot.key) != shot.size:
+        return False
+    thumb = storage.read(shot.thumb_key, MAX_THUMB)
+    return bool(thumb) and _looks_like_jpeg(thumb)
+
+
+def settle(shots):
+    """Uploads never confirmed: kept if their files arrived (the phone lost its
+    signal after uploading), else dropped. Returns (rescued, dropped)."""
+    rescued = dropped = 0
+    for shot in shots:
+        if _arrived(shot):
+            shot.ready = True
+            shot.save(update_fields=['ready'])
+            rescued += 1
+        else:
+            shot.delete()
+            dropped += 1
+    return rescued, dropped
+
+
 def purge(now=None):
-    """Delete albums KEEP_DAYS after their reveal, and uploads never finished.
-    Returns counts."""
+    """Settle uploads never confirmed, and delete albums KEEP_DAYS after the
+    morning after the wedding. Returns counts."""
     now = now or timezone.now()
-    stale = KameraShot.objects.filter(ready=False, created_at__lt=now - PENDING_TTL)
-    unfinished = 0
-    for shot in stale.iterator():
-        shot.delete()
-        unfinished += 1
+    rescued, unfinished = settle(KameraShot.objects.filter(ready=False, created_at__lt=now - PENDING_TTL).iterator())
     expired = 0
     with_data = Invitation.objects.filter(kamera_shots__isnull=False) | Invitation.objects.filter(kamera_guests__isnull=False)
     for inv in with_data.distinct().prefetch_related('events'):
@@ -410,4 +438,4 @@ def purge(now=None):
                 shot.delete()
                 expired += 1
             inv.kamera_guests.all().delete()   # the names and messages go with the photos
-    return {'kamera_unfinished': unfinished, 'kamera_expired': expired}
+    return {'kamera_unfinished': unfinished, 'kamera_rescued': rescued, 'kamera_expired': expired}
