@@ -58,6 +58,10 @@ class PhotoboothFrameTests(APITestBase):
         self.assertEqual((data['bride'], data['groom']), ('Andini', 'Bagus'))
         self.assertNotIn('guest', data)
 
+    def test_card_qr_carries_the_couples_initials(self):
+        self.assertEqual(photobooth.initials(photobooth.frame_data(self.inv)), 'A&B')
+        self.assertEqual(photobooth.initials({'bride': 'Andini', 'groom': ''}), '')
+
     def test_drafts_and_unknown_packs_are_404(self):
         self.make_invitation(slug='draft', active=False, theme='javanese')
         self.make_invitation(slug='retired', active=True, theme='retired-pack')
