@@ -7,6 +7,8 @@ import {
 } from '../components/photobooth/compose.js'
 import KameraTamu from '../components/photobooth/KameraTamu.jsx'
 import { kameraStatus } from '../components/photobooth/kamera.js'
+import { buzz, cameraErrorKey, inAppBrowser, useCameraStream, useNoScroll, useWakeLock } from '../components/photobooth/camera.js'
+import { CloseIcon, FlipIcon } from '../components/photobooth/icons.jsx'
 import './PhotoboothPage.css'
 
 // /<slug>/photobooth: guests at the event pick a frame (one photo, a strip of
@@ -56,10 +58,8 @@ function LayoutOption({ slug, layout, selected, onSelect }) {
   )
 }
 
-function Camera({ layout, onDone, onCancel, onError }) {
+function Camera({ layout, names, onDone, onCancel, onError }) {
   const { t } = useCopy()
-  const video = useRef(null)
-  const stream = useRef(null)
   const cancelled = useRef(false)
   const [facing, setFacing] = useState('user')
   const [count, setCount] = useState(0)
@@ -67,24 +67,9 @@ function Camera({ layout, onDone, onCancel, onError }) {
   const [shots, setShots] = useState([])
   const [running, setRunning] = useState(false)
   const total = layout.windows.length
-  const failed = useRef(onError)   // the parent's callback changes each render: don't restart the camera for it
-  failed.current = onError
-
-  useEffect(() => {
-    let live = true
-    navigator.mediaDevices.getUserMedia({
-      video: { facingMode: facing, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false,
-    }).then(s => {
-      if (!live) { s.getTracks().forEach(track => track.stop()); return }
-      stream.current = s
-      if (video.current) video.current.srcObject = s
-    }).catch(err => failed.current(err))
-    return () => {
-      live = false
-      stream.current?.getTracks().forEach(track => track.stop())
-      stream.current = null
-    }
-  }, [facing])
+  const video = useCameraStream(facing, [1920, 1080], onError)
+  useWakeLock(true)
+  useNoScroll(true)
 
   useEffect(() => {
     cancelled.current = false   // StrictMode mounts twice: reset what the first unmount set
@@ -103,6 +88,7 @@ function Camera({ layout, onDone, onCancel, onError }) {
       setCount(0)
       taken.push(capture(video.current, layout, facing === 'user'))
       setShots([...taken])
+      buzz()
       setFlash(true)
       await wait(180)
       setFlash(false)
@@ -118,26 +104,49 @@ function Camera({ layout, onDone, onCancel, onError }) {
   }
 
   return (
-    <div className="pb-camera">
-      <div className="pb-viewfinder" style={{ aspectRatio: String(windowAspect(layout)) }}>
-        <video ref={video} autoPlay playsInline muted className={facing === 'user' ? 'is-mirrored' : ''} />
-        {count > 0 && <span className="pb-count" key={`${shots.length}-${count}`} aria-live="assertive">{count}</span>}
-        {flash && <span className="pb-flash" />}
-        {total > 1 && <span className="pb-progress">{t('photobooth.shot', { n: Math.min(shots.length + 1, total), total })}</span>}
+    <div className="cam pb-cam" role="dialog" aria-modal="true" aria-label={t('photobooth.title')}>
+      <div className="cam-top">
+        <button type="button" className="cam-icon" aria-label={t('photobooth.cancel')} onClick={cancel}><CloseIcon /></button>
+        <span className="cam-title">{names}</span>
+        {total > 1 ? <span className="cam-pill">{t('photobooth.shot', { n: Math.min(shots.length + 1, total), total })}</span> : <span className="cam-spacer" />}
       </div>
-      {total > 1 && (
-        <div className="pb-shots" aria-hidden="true">
-          {Array.from({ length: total }, (_, i) => (
-            <span key={i} className={`pb-shot${shots[i] ? ' is-taken' : ''}`} />
-          ))}
+      <div className="cam-stage">
+        <div className="cam-frame" style={{ '--ar': windowAspect(layout) }}>
+          <video ref={video} autoPlay playsInline muted className={facing === 'user' ? 'is-mirrored' : ''} />
+          {count > 0 && <span className="pb-count" key={`${shots.length}-${count}`} aria-live="assertive">{count}</span>}
+          {flash && <span className="pb-flash" />}
         </div>
-      )}
-      <div className="pb-actions">
-        <button type="button" className="pb-btn" disabled={running} onClick={run}>{t('photobooth.start')}</button>
-        <button type="button" className="pb-btn pb-btn-ghost" disabled={running}
-          onClick={() => setFacing(f => (f === 'user' ? 'environment' : 'user'))}>{t('photobooth.flip')}</button>
-        <button type="button" className="pb-btn pb-btn-ghost" onClick={cancel}>{t('photobooth.cancel')}</button>
       </div>
+      <div className="cam-dock">
+        {total > 1 && (
+          <div className="pb-shots" aria-hidden="true">
+            {Array.from({ length: total }, (_, i) => (
+              <span key={i} className={`pb-shot${shots[i] ? ' is-taken' : ''}`} />
+            ))}
+          </div>
+        )}
+        <div className="cam-controls">
+          <button type="button" className="cam-icon cam-icon-lg" aria-label={t('photobooth.flip')} disabled={running}
+            onClick={() => setFacing(f => (f === 'user' ? 'environment' : 'user'))}><FlipIcon /></button>
+          <button type="button" className="cam-shutter" aria-label={t('photobooth.start')} disabled={running} onClick={run} />
+          <span className="cam-spacer" />
+        </div>
+      </div>
+    </div>
+  )
+}
+
+// Instagram's, Facebook's and TikTok's own browsers often won't open the camera.
+function InAppNotice() {
+  const { t } = useCopy()
+  const [copied, setCopied] = useState(false)
+  function copy() {
+    navigator.clipboard?.writeText(window.location.href).then(() => setCopied(true)).catch(() => {})
+  }
+  return (
+    <div className="kt-note pb-inapp" role="note">
+      <p>{t('photobooth.inApp')}</p>
+      <button type="button" className="pb-btn pb-btn-ghost pb-btn-sm" onClick={copy}>{t(copied ? 'photobooth.linkCopied' : 'photobooth.copyLink')}</button>
     </div>
   )
 }
@@ -155,6 +164,7 @@ export default function PhotoboothPage() {
   const [kamera, setKamera] = useState(undefined)   // Kamera Tamu status for this phone (kamera.py); false when off
   const [tab, setTab] = useState('kamera')      // kamera | photobooth, when Kamera Tamu is on
   const layout = layoutById(layoutId)
+  const [inApp] = useState(inAppBrowser)
   const frameUrl = useBlobUrl(info?.photobooth ? `/invitations/${slug}/photobooth.png?layout=${layout.id}` : '')
 
   useEffect(() => {
@@ -236,12 +246,13 @@ export default function PhotoboothPage() {
   return (
     <main className="pb-page" style={style}>
       <header className="pb-head">
-        <p className="pb-eyebrow">{t(frames ? 'photobooth.title' : 'kamera.tab')}</p>
+        <p className="pb-eyebrow">{t(kamera && (tab === 'kamera' || !frames) ? 'kamera.tab' : 'photobooth.title')}</p>
         <h1 className="pb-names">{info.names}</h1>
         {info.date && <p className="pb-date">{info.date}</p>}
       </header>
 
       {info.trial && <p className="kt-note pb-trial">{t('photobooth.trial')}</p>}
+      {inApp && <InAppNotice />}
 
       {kamera && frames && (
         <div className="pb-tabs" role="tablist" aria-label={t('photobooth.title')}>
@@ -254,7 +265,7 @@ export default function PhotoboothPage() {
         </div>
       )}
 
-      {kamera && (tab === 'kamera' || !frames) && <KameraTamu slug={slug} status={kamera} onStory={frames ? storyFrom : null} />}
+      {kamera && (tab === 'kamera' || !frames) && <KameraTamu slug={slug} status={kamera} names={info.names} onStory={frames ? storyFrom : null} />}
 
       {frames && (!kamera || tab === 'photobooth') && step === 'choose' && (
         <section className="pb-choose" aria-labelledby="pb-choose-title">
@@ -278,10 +289,10 @@ export default function PhotoboothPage() {
       )}
 
       {frames && (!kamera || tab === 'photobooth') && step === 'camera' && (
-        <Camera layout={layout} onDone={finish} onCancel={() => setStep('choose')}
+        <Camera layout={layout} names={info.names} onDone={finish} onCancel={() => setStep('choose')}
           onError={err => {
             // NotAllowedError: the guest (or an earlier visit) said no; the browser won't ask again by itself.
-            setNotice(t(err?.name === 'NotAllowedError' ? 'photobooth.cameraDenied' : 'photobooth.noCamera'))
+            setNotice(t(cameraErrorKey(err, 'photobooth')))
             setStep('choose')
           }} />
       )}
