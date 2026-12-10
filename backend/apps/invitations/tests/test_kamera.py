@@ -1,5 +1,6 @@
-"""Kamera Tamu (kamera.py): the roll per phone, the window, the overnight reveal,
-the couple's album, and the local storage stand-in used in tests."""
+"""Kamera Tamu (kamera.py): the roll per phone, the window, the reveal (at once
+or overnight), the photographer's name and message, the couple's album, and
+the local storage stand-in used in tests."""
 import io
 import shutil
 import tempfile
@@ -11,7 +12,7 @@ from django.test import override_settings
 from PIL import Image
 
 from apps.invitations import kamera
-from apps.invitations.models import Event, KameraShot
+from apps.invitations.models import Event, KameraGuest, KameraShot
 
 from .base import APITestBase
 
@@ -48,8 +49,13 @@ class KameraTests(APITestBase):
         Event.objects.create(invitation=self.inv, event_type='akad', venue_name='-', address='-', start=AKAD, is_primary=True)
         Event.objects.create(invitation=self.inv, event_type='resepsi', venue_name='-', address='-', start=RESEPSI)
 
+    def join(self, device=DEVICE, slug='live', name='Raka', message='Selamat menempuh hidup baru!'):
+        return self.client.post(f'/api/invitations/{slug}/kamera/guest/',
+                                {'device': device, 'name': name, 'message': message}, format='json')
+
     def shoot(self, device=DEVICE, slug='live'):
-        """The phone's whole flow: claim, upload both files, confirm. Returns the last response."""
+        """The phone's whole flow: name, claim, upload both files, confirm. Returns the last response."""
+        self.join(device, slug)
         photo, thumb = jpeg((1200, 900)), jpeg((300, 225))
         res = self.client.post(f'/api/invitations/{slug}/kamera/shots/',
                                {'device': device, 'size': len(photo), 'thumb_size': len(thumb)}, format='json')
@@ -61,11 +67,59 @@ class KameraTests(APITestBase):
         return self.client.post(f"/api/invitations/{slug}/kamera/shots/{res.data['id']}/done/", {'device': device}, format='json')
 
     def test_schedule_opens_on_the_day_closes_at_six_reveals_at_seven(self):
+        self.inv.kamera_reveal = 'morning'
         opens, closes, reveal, delete_at = kamera.schedule(self.inv)
         self.assertEqual(opens.isoformat(), '2026-12-12T00:00:00+07:00')
         self.assertEqual(closes.isoformat(), '2026-12-13T06:00:00+07:00')
         self.assertEqual(reveal.isoformat(), '2026-12-13T07:00:00+07:00')
         self.assertEqual(delete_at - reveal, timedelta(days=kamera.KEEP_DAYS))
+
+    def test_by_default_the_couple_sees_the_photos_at_once(self):
+        self.assertEqual(self.inv.kamera_reveal, 'now')
+        opens, _, reveal, delete_at = kamera.schedule(self.inv)
+        self.assertEqual(reveal, opens)
+        self.assertEqual(delete_at.isoformat(), '2027-02-11T07:00:00+07:00')   # still 60 days after the morning
+        with at(DURING):
+            self.shoot()
+        self.login(self.owner)
+        with at(DURING):
+            album = self.client.get('/api/my/invitations/live/kamera/').data
+        self.assertTrue(album['revealed'])
+        self.assertEqual(len(album['photos']), 1)
+
+    def test_the_couple_chooses_when_the_photos_show(self):
+        self.login(self.owner)
+        res = self.client.patch('/api/my/invitations/live/kamera/', {'reveal': 'morning'}, format='json')
+        self.assertEqual(res.data['reveal'], 'morning')
+        self.inv.refresh_from_db()
+        self.assertEqual(self.inv.kamera_reveal, 'morning')
+        self.assertEqual(self.client.patch('/api/my/invitations/live/kamera/', {'reveal': 'later'}, format='json').status_code, 400)
+
+    def test_no_photo_before_a_name_and_a_message(self):
+        with at(DURING):
+            res = self.client.post('/api/invitations/live/kamera/shots/', {'device': DEVICE, 'size': 5000, 'thumb_size': 500},
+                                   format='json')
+            self.assertEqual((res.status_code, res.data['code']), (403, 'name'))
+            self.assertEqual(self.join(name='  ').status_code, 400)
+            self.assertEqual(self.join(message='').data['field'], 'message')
+            self.assertEqual(self.join(name='x' * 61).status_code, 400)
+            self.assertEqual(self.join(name='  Raka   Pratama ').data['name'], 'Raka Pratama')
+            self.assertEqual(self.join(name='Raka P.').status_code, 200)   # changed, not doubled
+            status = self.client.get(f'/api/invitations/live/kamera/?device={DEVICE}').data
+            self.assertEqual((status['name'], status['message']), ('Raka P.', 'Selamat menempuh hidup baru!'))
+            self.assertEqual(self.client.get('/api/invitations/live/kamera/?device=another-phone-12345678').data['name'], '')
+        self.assertEqual(KameraGuest.objects.count(), 1)
+
+    def test_the_album_shows_who_took_each_photo_and_their_message(self):
+        with at(DURING):
+            self.shoot()
+            self.shoot()
+            self.join('quiet-phone-1234567890', name='Sari')   # named, never shot: not listed
+        self.login(self.owner)
+        with at(DURING):
+            album = self.client.get('/api/my/invitations/live/kamera/').data
+        self.assertEqual([p['by'] for p in album['photos']], ['Raka', 'Raka'])
+        self.assertEqual(album['guests'], [{'name': 'Raka', 'message': 'Selamat menempuh hidup baru!', 'photos': 2}])
 
     def test_pre_wedding_events_and_ngunduh_mantu_dont_open_the_camera(self):
         Event.objects.create(invitation=self.inv, event_type='lainnya', title='Pengajian', venue_name='-', address='-',
@@ -124,12 +178,14 @@ class KameraTests(APITestBase):
         self.assertEqual(album['count'], 0)   # tests are not the guests' album
 
     def test_the_album_develops_the_next_morning(self):
+        self.inv.kamera_reveal = 'morning'
+        self.inv.save()
         with at(DURING):
             self.shoot()
         self.login(self.owner)
         with at(NEXT_EARLY):
             album = self.client.get('/api/my/invitations/live/kamera/').data
-            self.assertEqual((album['revealed'], album['count'], album['photos']), (False, 1, []))
+            self.assertEqual((album['revealed'], album['count'], album['photos'], album['guests']), (False, 1, [], []))
         with at(NEXT_MORNING):
             album = self.client.get('/api/my/invitations/live/kamera/').data
         self.assertTrue(album['revealed'])
@@ -139,6 +195,7 @@ class KameraTests(APITestBase):
 
     def test_a_bad_upload_is_refused_and_frees_the_frame(self):
         with at(DURING):
+            self.join()
             res = self.client.post('/api/invitations/live/kamera/shots/', {'device': DEVICE, 'size': 5000, 'thumb_size': 500},
                                    format='json')
             # Nothing uploaded: the confirmation fails and the frame is given back.
@@ -148,6 +205,7 @@ class KameraTests(APITestBase):
 
     def test_upload_link_pins_the_length(self):
         with at(DURING):
+            self.join()
             res = self.client.post('/api/invitations/live/kamera/shots/', {'device': DEVICE, 'size': 5000, 'thumb_size': 500},
                                    format='json')
         put = self.client.generic('PUT', res.data['photo']['url'], b'x' * 4999, content_type='image/jpeg')
@@ -179,10 +237,12 @@ class KameraTests(APITestBase):
         with at(DURING):
             self.shoot()
             self.client.post('/api/invitations/live/kamera/shots/', {'device': DEVICE, 'size': 5000, 'thumb_size': 500}, format='json')
+        self.assertTrue(KameraGuest.objects.exists())
         self.assertEqual(kamera.purge(DURING + timedelta(minutes=5)), {'kamera_unfinished': 0, 'kamera_expired': 0})
         self.assertEqual(kamera.purge(DURING + timedelta(hours=3))['kamera_unfinished'], 1)
         self.assertEqual(kamera.purge(NEXT_MORNING + timedelta(days=61))['kamera_expired'], 1)
         self.assertFalse(KameraShot.objects.exists())
+        self.assertFalse(KameraGuest.objects.exists())   # the names and messages go too
 
     @override_settings(DEBUG=False, TESTING=False)
     def test_off_in_production_until_r2_is_set(self):

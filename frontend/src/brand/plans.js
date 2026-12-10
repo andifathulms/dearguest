@@ -16,8 +16,8 @@ export const DEFAULT_PLANS = [
 ]
 
 export const DEFAULT_ADDONS = [
-  { slug: 'kamera-tamu-10', name: 'Kamera Tamu (10 foto)', price: 49000, description: 'Tamu memotret dengan HP mereka, 10 foto per HP. Fotonya "dicuci" semalam dan jadi besok pagi, hanya untuk kalian.' },
-  { slug: 'kamera-tamu-24', name: 'Kamera Tamu (24 foto)', price: 89000, description: 'Seperti kamera sekali pakai: 24 foto per HP tamu. Fotonya jadi besok pagi, hanya untuk kalian.' },
+  { slug: 'kamera-tamu-10', name: 'Kamera Tamu (10 foto)', price: 49000, description: 'Tamu memotret dengan HP mereka, 10 foto per HP, lengkap dengan nama dan ucapan. Fotonya langsung masuk ke album kalian, hanya untuk kalian.' },
+  { slug: 'kamera-tamu-24', name: 'Kamera Tamu (24 foto)', price: 89000, description: 'Seperti kamera sekali pakai: 24 foto per HP tamu, lengkap dengan nama dan ucapan. Hanya untuk kalian.' },
 ]
 
 // 99000 -> "Rp99.000" (or "99.000" without the prefix).

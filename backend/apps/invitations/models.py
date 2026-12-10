@@ -122,6 +122,9 @@ class Invitation(models.Model):
     # requested_addons is what the couple asked for and still waits for them.
     addons = models.JSONField(default=list, blank=True)
     requested_addons = models.JSONField(default=list, blank=True)
+    # Kamera Tamu (kamera.py): when the couple sees their guests' photos.
+    KAMERA_REVEAL_CHOICES = [('now', 'Langsung'), ('morning', 'Besok pagi')]
+    kamera_reveal = models.CharField(max_length=10, choices=KAMERA_REVEAL_CHOICES, default='now')
     music_file = SafeFileField(upload_to='music/', validators=[validate_audio_upload], null=True, blank=True)
     music_preset = models.ForeignKey('MusicPreset', null=True, blank=True, on_delete=models.SET_NULL, related_name='+')
     livestream_url = models.URLField(blank=True)  # YouTube/Instagram/Zoom link for remote guests
@@ -1079,6 +1082,22 @@ class KameraShot(models.Model):
     @property
     def thumb_key(self):
         return self.key.replace('.jpg', '-thumb.jpg')
+
+
+class KameraGuest(models.Model):
+    """Who holds a phone's Kamera Tamu roll (kamera.py): the name the guest gives
+    before the camera opens, and their message to the couple. Seen only by the
+    couple, with the photos; deleted with them."""
+    invitation = models.ForeignKey(Invitation, on_delete=models.CASCADE, related_name='kamera_guests')
+    device = models.CharField(max_length=32, help_text='The same hash as KameraShot.device.')
+    name = models.CharField(max_length=60)
+    message = models.TextField(max_length=300)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['created_at']
+        constraints = [models.UniqueConstraint(fields=['invitation', 'device'], name='kamera_guest_one_per_phone')]
 
 
 def _delete_kamera_files(sender, instance, **kwargs):

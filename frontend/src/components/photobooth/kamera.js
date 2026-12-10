@@ -101,4 +101,10 @@ export async function send(slug, shot) {
   return data.left
 }
 
+// The photographer behind this phone: name and message for the couple.
+export async function saveGuest(slug, name, message) {
+  const { data } = await api.post(`/invitations/${slug}/kamera/guest/`, { device: deviceId(), name, message })
+  return data
+}
+
 export const kameraStatus = slug => api.get(`/invitations/${slug}/kamera/`, { params: { device: deviceId() } }).then(r => r.data)
