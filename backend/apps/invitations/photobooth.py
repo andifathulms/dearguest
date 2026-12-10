@@ -41,7 +41,10 @@ THUMB_SIZE = (360, 640)
 CARD_SIZE = (1240, 1748)
 CARD_TITLE = 'Photobooth'
 CARD_TEXT = ('Scan dan berfoto', 'dengan bingkai undangan kami')
-CARD_VERSION = 3
+# With Kamera Tamu (kamera.py) the same QR opens the camera first.
+KAMERA_TITLE = 'Kamera Tamu'
+KAMERA_TEXT = ('Jadi fotografer kami hari ini:', 'ambil {roll} foto dari HP Anda')
+CARD_VERSION = 4
 
 
 def _pack_dir(pack):
@@ -125,7 +128,9 @@ def frame_data(invitation, layout=DEFAULT_LAYOUT):
 
 
 def card_data(invitation, url):
-    return {'v': CARD_VERSION, 'card': url, **_base_data(invitation)}
+    from . import kamera
+    owned = kamera.tier(invitation)
+    return {'v': CARD_VERSION, 'card': url, 'kamera': owned['roll'] if owned else 0, **_base_data(invitation)}
 
 
 def page_info(invitation):
@@ -328,10 +333,13 @@ def render_card(data):
     font = og._font(pack, 'label', BRAND_SIZE)
     _draw_centred(draw, w / 2, 100, data['brand'].upper(), font, small_ink, 0.28 * BRAND_SIZE, stroke=1)
 
-    title_font, [title] = og._fit_line(pack, 'names', CARD_TITLE, w - 420, (150, 90), pairing=data.get('font', ''))
+    roll = data.get('kamera')
+    heading = KAMERA_TITLE if roll else CARD_TITLE
+    lines = [line.format(roll=roll) for line in KAMERA_TEXT] if roll else CARD_TEXT
+    title_font, [title] = og._fit_line(pack, 'names', heading, w - 420, (150, 90), pairing=data.get('font', ''))
     _draw_centred(draw, w / 2, 300, title, title_font, look['ink'])
-    text_font = og._font(pack, 'text', 38)
-    for i, line_text in enumerate(CARD_TEXT):
+    for i, line_text in enumerate(lines):
+        text_font, [line_text] = og._fit_line(pack, 'text', line_text, w - 360, (38, 28))
         _draw_centred(draw, w / 2, 420 + i * 54, line_text, text_font, look['ink'])
 
     # The QR on a white plate: scanners want dark on light, whatever the paper.

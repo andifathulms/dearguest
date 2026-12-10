@@ -9,6 +9,9 @@ from .usher import (
     GuestbookCsvView, MyUsherView, UsherArrivalsView, UsherCheckInView, UsherGuestView, UsherHomeView,
     UsherUndoView, UsherWalkInView,
 )
+from .kamera import (
+    KameraAlbumShotView, KameraAlbumView, KameraLocalFileView, KameraShotCreateView, KameraShotDoneView, KameraStatusView,
+)
 from .marketing import MarketingView
 from .views import (
     InvitationDetailView,
@@ -71,6 +74,13 @@ urlpatterns = [
     path('invitations/<slug:slug>/gift/', GiftConfirmCreateView.as_view()),
     path('invitations/<slug:slug>/events/<int:pk>/calendar.ics', EventCalendarView.as_view()),
     path('invitations/<slug:slug>/photobooth/', PhotoboothInfoView.as_view()),
+    # Kamera Tamu (kamera.py): the guests' disposable camera, the couple's album.
+    path('invitations/<slug:slug>/kamera/', KameraStatusView.as_view()),
+    path('invitations/<slug:slug>/kamera/shots/', KameraShotCreateView.as_view()),
+    path('invitations/<slug:slug>/kamera/shots/<int:shot_id>/done/', KameraShotDoneView.as_view()),
+    path('kamera-local/<str:token>/', KameraLocalFileView.as_view()),
+    path('my/invitations/<slug:slug>/kamera/', KameraAlbumView.as_view()),
+    path('my/invitations/<slug:slug>/kamera/<int:shot_id>/', KameraAlbumShotView.as_view()),
     path('invitations/<slug:slug>/photobooth.png', PhotoboothFrameView.as_view()),
     path('invitations/<slug:slug>/photobooth-card.png', PhotoboothCardView.as_view()),
     path('coupons/validate/', CouponValidateView.as_view()),

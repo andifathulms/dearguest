@@ -129,3 +129,15 @@
 
 /* Buku Tamu Digital not paid yet */
 .vs-addon { margin: 12px 0; padding: 12px 14px; border-radius: 12px; background: #fdf6ea; border: 1px solid #f0dcb8; color: #7a5a22; font-size: 14px; line-height: 1.5; }
+
+/* Kamera Tamu tab (components/KameraAlbum.jsx) */
+.ka-schedule strong { font-weight: 600; }
+.ka-developing { margin: 4px 0 0; font-size: 1.05rem; }
+.ka-grid { list-style: none; margin: 14px 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; }
+.ka-item { position: relative; }
+.ka-thumb { display: block; aspect-ratio: 3 / 4; border-radius: 8px; overflow: hidden; background: #eee; }
+.ka-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.ka-delete {
+  position: absolute; top: 4px; right: 4px; width: 28px; height: 28px; border: 0; border-radius: 50%;
+  background: rgba(0, 0, 0, 0.55); color: #fff; font-size: 1.1rem; line-height: 1; cursor: pointer;
+}

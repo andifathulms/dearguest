@@ -7,6 +7,7 @@ import { logout } from '../api/session.js'
 import GuestManager, { STATUS_FILTERS } from '../components/GuestManager.jsx'
 import WishModeration from '../components/WishModeration.jsx'
 import GiftLog from '../components/GiftLog.jsx'
+import KameraAlbum from '../components/KameraAlbum.jsx'
 import Headcount from '../components/Headcount.jsx'
 import VenueSetup from '../components/VenueSetup.jsx'
 import useWaMessages from '../components/useWaMessages.js'
@@ -26,6 +27,7 @@ const TABS = [
   { id: 'ucapan', label: 'Ucapan', icon: TrIcon.wish },
   { id: 'kado', label: 'Kado', icon: TrIcon.gift },
   { id: 'hari-h', label: 'Hari-H', icon: TrIcon.day },
+  { id: 'kamera', label: 'Kamera Tamu', icon: TrIcon.camera },
 ]
 
 // The server builds the CSV (quoting, BOM, formula guard, event timezone);
@@ -128,6 +130,8 @@ export default function DashboardRSVP() {
               eventFilter={eventFilter} setEventFilter={e => setParam({ acara: e })} />
           ) : tab === 'hari-h' ? (
             <VenueSetup slug={slug} />
+          ) : tab === 'kamera' ? (
+            <KameraAlbum slug={slug} />
           ) : tab === 'kado' ? (
             <GiftLog slug={slug} />
           ) : tab === 'ucapan' ? (

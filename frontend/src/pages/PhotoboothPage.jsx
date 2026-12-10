@@ -5,6 +5,8 @@ import { useCopy } from '../copy/CopyContext.jsx'
 import {
   canShare, capture, compose, fileImage, layoutById, loadImage, save, share, windowAspect,
 } from '../components/photobooth/compose.js'
+import KameraTamu from '../components/photobooth/KameraTamu.jsx'
+import { kameraStatus } from '../components/photobooth/kamera.js'
 import './PhotoboothPage.css'
 
 // /<slug>/photobooth: guests at the event pick a frame (one photo, a strip of
@@ -12,6 +14,9 @@ import './PhotoboothPage.css'
 // gallery, then save or share the framed picture. Reached from the invitation's
 // Photobooth section and from the QR card on the tables. Everything happens on
 // the phone: the photos are never uploaded.
+//
+// With Kamera Tamu (the couple's add-on, components/photobooth/KameraTamu.jsx)
+// the same page opens on that disposable camera first, Photobooth beside it.
 
 const COUNTDOWN = 3
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms))
@@ -147,6 +152,8 @@ export default function PhotoboothPage() {
   const [step, setStep] = useState('choose')    // choose | camera | working | result
   const [notice, setNotice] = useState('')
   const [result, setResult] = useState(null)    // { file, url } of the framed picture
+  const [kamera, setKamera] = useState(null)    // Kamera Tamu status for this phone (kamera.py), or null
+  const [tab, setTab] = useState('kamera')      // kamera | photobooth, when Kamera Tamu is on
   const layout = layoutById(layoutId)
   const frameUrl = useBlobUrl(info ? `/invitations/${slug}/photobooth.png?layout=${layout.id}` : '')
 
@@ -154,6 +161,7 @@ export default function PhotoboothPage() {
     api.get(`/invitations/${slug}/photobooth/`)
       .then(({ data }) => setInfo(data))
       .catch(() => setMissing(true))
+    kameraStatus(slug).then(data => setKamera(data.enabled ? data : null)).catch(() => {})
   }, [slug])
 
   useEffect(() => {
@@ -162,12 +170,12 @@ export default function PhotoboothPage() {
 
   useEffect(() => () => { if (result) URL.revokeObjectURL(result.url) }, [result])
 
-  async function finish(photos) {
+  async function finish(photos, frameSrc = frameUrl, using = layout) {
     setStep('working')
     try {
-      const frame = await loadImage(frameUrl)
-      const blob = await compose(frame, photos, layout)
-      const file = new File([blob], `photobooth-${slug}-${layout.id}.jpg`, { type: 'image/jpeg' })
+      const frame = await loadImage(frameSrc)
+      const blob = await compose(frame, photos, using)
+      const file = new File([blob], `photobooth-${slug}-${using.id}.jpg`, { type: 'image/jpeg' })
       setResult({ file, url: URL.createObjectURL(file) })
       setStep('result')
     } catch {
@@ -182,6 +190,25 @@ export default function PhotoboothPage() {
     setStep('working')
     try {
       finish(await Promise.all(files.map(fileImage)))
+    } catch {
+      setStep('choose')
+    }
+  }
+
+  // A Kamera Tamu shot, framed for the guest's own story (one-photo frame).
+  async function storyFrom(blob) {
+    const single = layoutById('single')
+    setTab('photobooth')
+    setLayoutId(single.id)
+    setStep('working')
+    try {
+      const { data } = await api.get(`/invitations/${slug}/photobooth.png?layout=${single.id}`, { responseType: 'blob' })
+      const url = URL.createObjectURL(data)
+      try {
+        await finish([await fileImage(blob)], url, single)
+      } finally {
+        URL.revokeObjectURL(url)
+      }
     } catch {
       setStep('choose')
     }
@@ -212,7 +239,20 @@ export default function PhotoboothPage() {
         {info.date && <p className="pb-date">{info.date}</p>}
       </header>
 
-      {step === 'choose' && (
+      {kamera && (
+        <div className="pb-tabs" role="tablist" aria-label={t('photobooth.title')}>
+          {[['kamera', t('kamera.tab')], ['photobooth', t('photobooth.title')]].map(([id, label]) => (
+            <button key={id} type="button" role="tab" aria-selected={tab === id} className={`pb-tab${tab === id ? ' is-on' : ''}`}
+              onClick={() => { setTab(id); if (id === 'photobooth' && step === 'camera') setStep('choose') }}>
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {kamera && tab === 'kamera' && <KameraTamu slug={slug} status={kamera} onStory={storyFrom} />}
+
+      {(!kamera || tab === 'photobooth') && step === 'choose' && (
         <section className="pb-choose" aria-labelledby="pb-choose-title">
           <h2 id="pb-choose-title" className="pb-step-title">{t('photobooth.choose')}</h2>
           <div className="pb-layouts">
@@ -233,7 +273,7 @@ export default function PhotoboothPage() {
         </section>
       )}
 
-      {step === 'camera' && (
+      {(!kamera || tab === 'photobooth') && step === 'camera' && (
         <Camera layout={layout} onDone={finish} onCancel={() => setStep('choose')}
           onError={err => {
             // NotAllowedError: the guest (or an earlier visit) said no; the browser won't ask again by itself.
@@ -242,9 +282,9 @@ export default function PhotoboothPage() {
           }} />
       )}
 
-      {step === 'working' && <p className="pb-working" role="status">{t('photobooth.working')}</p>}
+      {(!kamera || tab === 'photobooth') && step === 'working' && <p className="pb-working" role="status">{t('photobooth.working')}</p>}
 
-      {step === 'result' && result && (
+      {(!kamera || tab === 'photobooth') && step === 'result' && result && (
         <section className="pb-result">
           <img className="pb-result-img" src={result.url} alt="" width="1080" height="1920" />
           <div className="pb-actions">
@@ -259,7 +299,7 @@ export default function PhotoboothPage() {
       )}
 
       <footer className="pb-foot">
-        <p className="pb-private">{t('photobooth.private')}</p>
+        {(!kamera || tab === 'photobooth') && <p className="pb-private">{t('photobooth.private')}</p>}
         <Link className="pb-back" to={`/${slug}`}>{t('photobooth.back')}</Link>
       </footer>
     </main>

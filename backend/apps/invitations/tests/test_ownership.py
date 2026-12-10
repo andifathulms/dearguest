@@ -12,7 +12,7 @@ from django.urls import URLResolver, get_resolver
 
 from config.urls import INVITATION
 
-from apps.invitations.models import RSVP, BankAccount, Event, GiftConfirmation, Guest, MusicPreset, Photo, Story
+from apps.invitations.models import RSVP, BankAccount, Event, GiftConfirmation, Guest, KameraShot, MusicPreset, Photo, Story
 
 from .base import APITestBase, mp3_upload, png_upload
 
@@ -43,6 +43,12 @@ OWNERSHIP = {
     'api/invitations/<slug:slug>/photobooth/': 'public',
     'api/invitations/<slug:slug>/photobooth.png': 'public',
     'api/invitations/<slug:slug>/photobooth-card.png': 'public',
+    # Kamera Tamu: a stranger gets 404 on a draft (tests/test_kamera.py); the
+    # local file stand-in is guarded by a signed token and off in production.
+    'api/invitations/<slug:slug>/kamera/': 'public',
+    'api/invitations/<slug:slug>/kamera/shots/': 'public',
+    'api/invitations/<slug:slug>/kamera/shots/<int:shot_id>/done/': 'public',
+    'api/kamera-local/<str:token>/': 'public',
     'share/<slug:slug>/': 'public',
     # The blog: live articles only (test_blog.py checks drafts stay hidden).
     'api/blog/': 'public',
@@ -104,6 +110,8 @@ OWNERSHIP = {
         ('patch', '/api/my/invitations/{slug}/'),
         ('delete', '/api/my/invitations/{slug}/'),
     ]),
+    'api/my/invitations/<slug:slug>/kamera/': ('owner', [('get', '/api/my/invitations/{slug}/kamera/')]),
+    'api/my/invitations/<slug:slug>/kamera/<int:shot_id>/': ('owner', [('delete', '/api/my/invitations/{slug}/kamera/{kamera}/')]),
     'api/my/invitations/<slug:slug>/export.zip': ('owner', [('get', '/api/my/invitations/{slug}/export.zip')]),
     'api/my/invitations/<slug:slug>/request-activation/': ('owner', [('post', '/api/my/invitations/{slug}/request-activation/')]),
     'api/my/invitations/<slug:slug>/request-addons/': ('owner', [('post', '/api/my/invitations/{slug}/request-addons/')]),
@@ -187,6 +195,7 @@ class OwnershipSweep(APITestBase):
             'bank': BankAccount.objects.create(invitation=self.inv, bank_name='BCA', account_number='1234567890',
                                                account_name='Andini').pk,
             'gift': GiftConfirmation.objects.create(invitation=self.inv, sender_name='Tamu Rahasia', amount=100000).pk,
+            'kamera': KameraShot.objects.create(invitation=self.inv, device='d' * 32, key='kamera/x/rahasia.jpg', ready=True).pk,
         }
         self.preset = MusicPreset.objects.create(title='Lagu', audio=mp3_upload())
 
@@ -197,7 +206,7 @@ class OwnershipSweep(APITestBase):
                     self.inv.usher_enabled, self.inv.usher_token, self.inv.souvenir_stock),
             'couple': (self.inv.couple.bride_name, self.inv.couple.groom_name),
             'counts': [m.objects.filter(invitation=self.inv).count()
-                       for m in (Guest, RSVP, Event, Story, Photo, BankAccount, GiftConfirmation)],
+                       for m in (Guest, RSVP, Event, Story, Photo, BankAccount, GiftConfirmation, KameraShot)],
             'gift': GiftConfirmation.objects.get(pk=self.ids['gift']).thanked_at,
             'rsvp': RSVP.objects.get(pk=self.ids['rsvp']).wish_status,
             'photo_file': Photo.objects.get(pk=self.ids['photo']).image.storage.exists(Photo.objects.get(pk=self.ids['photo']).image.name),
