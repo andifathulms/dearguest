@@ -2,8 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useCopy } from '../../copy/CopyContext.jsx'
 import { formatEventDate } from '../../utils/dates.js'
 import { develop, saveGuest, send } from './kamera.js'
-import { buzz, cameraErrorKey, useCameraStream, useNoScroll, useWakeLock } from './camera.js'
-import { CloseIcon, FlipIcon, StoryIcon } from './icons.jsx'
+import { buzz, cameraErrorKey, click, useCameraStream, useNoScroll, useSound, useWakeLock } from './camera.js'
+import { CloseIcon, FlipIcon, SoundIcon, StoryIcon } from './icons.jsx'
 
 // Kamera Tamu on the photobooth page (backend kamera.py): a disposable camera.
 // The guest shoots their roll; each photo gets the film look on the phone and
@@ -106,6 +106,7 @@ function Viewfinder({ status, names, roll, onClose, onStory }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [last, setLast] = useState(null)
+  const [sound, toggleSound] = useSound()
   const video = useCameraStream(facing, [1920, 1440], err => setError(t(cameraErrorKey(err, 'kamera'))))
   useWakeLock(true)
   useNoScroll(true)
@@ -115,6 +116,7 @@ function Viewfinder({ status, names, roll, onClose, onStory }) {
     setBusy(true)
     setFlash(true)
     buzz()
+    if (sound) click()
     try {
       const shot = await develop(video.current, facing === 'user')
       setLast(shot)
@@ -133,8 +135,13 @@ function Viewfinder({ status, names, roll, onClose, onStory }) {
       <div className="cam-top">
         <button type="button" className="cam-icon" aria-label={t('kamera.close')} onClick={onClose}><CloseIcon /></button>
         <span className="cam-title">{names}</span>
-        <span className="kt-dial" role="status" aria-label={t('kamera.left', { n: left, roll: status.roll })}>
-          <span key={left} className="kt-dial-num">{String(left).padStart(2, '0')}</span>
+        <span className="cam-right">
+          <button type="button" className="cam-icon" aria-pressed={sound} aria-label={t('kamera.sound')} onClick={toggleSound}>
+            <SoundIcon on={sound} />
+          </button>
+          <span className="kt-dial" role="status" aria-label={t('kamera.left', { n: left, roll: status.roll })}>
+            <span key={left} className="kt-dial-num">{String(left).padStart(2, '0')}</span>
+          </span>
         </span>
       </div>
 
@@ -143,7 +150,13 @@ function Viewfinder({ status, names, roll, onClose, onStory }) {
           <video ref={video} autoPlay playsInline muted className={facing === 'user' ? 'is-mirrored' : ''} />
           {flash && <span className="pb-flash" />}
           {error && <p className="cam-error" role="alert">{error}</p>}
-          {left <= 0 && !error && <p className="cam-error kt-empty-note">{t('kamera.empty')}</p>}
+          {left <= 0 && !error && (
+            <div className="kt-done">
+              <p className="kt-done-title">{t('kamera.doneTitle')}</p>
+              <p>{t('kamera.doneText')}</p>
+              <button type="button" className="pb-btn kt-done-btn" onClick={onClose}>{t('kamera.done')}</button>
+            </div>
+          )}
         </div>
       </div>
 
@@ -175,28 +188,44 @@ function Viewfinder({ status, names, roll, onClose, onStory }) {
   )
 }
 
+// The disposable camera, drawn in the theme's colours, its frame counter showing
+// what's left on this phone's roll.
+function DisposableCamera({ left }) {
+  return (
+    <svg className="kt-art" viewBox="0 0 200 124" role="img" aria-hidden="true">
+      <rect x="6" y="20" width="188" height="100" rx="14" className="kt-art-body" />
+      <path d="M6 48V34a14 14 0 0 1 14-14h160a14 14 0 0 1 14 14v14z" className="kt-art-band" />
+      <rect x="150" y="8" width="30" height="16" rx="4" className="kt-art-band" />
+      <rect x="22" y="58" width="40" height="26" rx="5" className="kt-art-dark" />
+      <circle cx="118" cy="76" r="31" className="kt-art-dark" />
+      <circle cx="118" cy="76" r="21" className="kt-art-lens" />
+      <circle cx="110" cy="68" r="6" className="kt-art-glint" />
+      <rect x="24" y="94" width="34" height="18" rx="4" className="kt-art-counter" />
+      <text x="41" y="107.5" textAnchor="middle" className="kt-art-num">{String(left).padStart(2, '0')}</text>
+      <rect x="168" y="58" width="14" height="14" rx="3" className="kt-art-flash" />
+    </svg>
+  )
+}
+
 // The photographer: a name and a message for the couple. Required before the
-// camera opens; filled again from this phone's saved entry.
-function Photographer({ slug, status, onReady }) {
+// camera opens; the saved entry goes back up (onReady), so this visit asks once.
+function Photographer({ slug, demo, onReady }) {
   const { t } = useCopy()
-  const demo = status.mode === 'demo'
-  const [saved, setSaved] = useState({ name: status.name || '', message: status.message || '' })
-  const [name, setName] = useState(saved.name)
-  const [message, setMessage] = useState(saved.message)
+  const [name, setName] = useState('')
+  const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const ready = name.trim() && message.trim()
+  const ideas = t('kamera.ideas').split('|').map(x => x.trim()).filter(Boolean)
 
   async function submit(e) {
     e.preventDefault()
     if (!ready || busy) return
     setError('')
-    if (demo || (name.trim() === saved.name && message.trim() === saved.message)) { onReady(); return }
+    if (demo) { onReady({ name: name.trim(), message: message.trim() }); return }
     setBusy(true)
     try {
-      const entry = await saveGuest(slug, name, message)
-      setSaved(entry)
-      onReady()
+      onReady(await saveGuest(slug, name, message))
     } catch (err) {
       setError(err?.response?.data?.detail || t('kamera.saveFailed'))
     } finally {
@@ -216,6 +245,13 @@ function Photographer({ slug, status, onReady }) {
           aria-describedby="kt-message-hint" />
         <small id="kt-message-hint">{t('kamera.messageHint')}</small>
       </label>
+      {ideas.length > 0 && (
+        <div className="kt-ideas" role="group" aria-label={t('kamera.ideasLabel')}>
+          {ideas.map(idea => (
+            <button key={idea} type="button" className={`kt-idea${message === idea ? ' is-on' : ''}`} onClick={() => setMessage(idea)}>{idea}</button>
+          ))}
+        </div>
+      )}
       {error && <p className="kt-form-error" role="alert">{error}</p>}
       <div className="pb-actions">
         <button type="submit" className="pb-btn" disabled={!ready || busy}>{t('kamera.open')}</button>
@@ -225,34 +261,87 @@ function Photographer({ slug, status, onReady }) {
   )
 }
 
-export default function KameraTamu({ slug, status, names, onStory }) {
+// Until the camera opens on the wedding day: a countdown, then a fresh status.
+function Countdown({ at, onOpen }) {
   const { t } = useCopy()
-  const [open, setOpen] = useState(false)
+  const [now, setNow] = useState(Date.now)
+  const target = new Date(at).getTime()
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 30000)
+    return () => clearInterval(timer)
+  }, [])
+  const ms = target - now
+  useEffect(() => { if (ms <= 0) onOpen?.() }, [ms <= 0])   // eslint-disable-line react-hooks/exhaustive-deps
+  if (ms <= 0) return null
+  const mins = Math.ceil(ms / 60000)
+  const d = Math.floor(mins / 1440)
+  const h = Math.floor((mins % 1440) / 60)
+  const m = mins % 60
+  return <p className="kt-countdown">{d > 0 ? t('kamera.opensInDays', { d, h }) : t('kamera.opensIn', { h, m })}</p>
+}
+
+export default function KameraTamu({ slug, status, names, onStory, onPhotobooth, onRefresh }) {
+  const { t } = useCopy()
+  const [stage, setStage] = useState('hello')   // hello | photographer | camera
+  const [who, setWho] = useState({ name: status.name || '', message: status.message || '' })   // this phone's photographer
+  const known = Boolean(who.name && who.message)
   const roll = useRoll(slug, status)
   const now = Date.now()
   const before = status.mode === 'live' && now < new Date(status.opens_at).getTime()
   const closed = !status.open
-  const { left } = roll
+  const { left, queue } = roll
+  const sent = queue.filter(item => item.state === 'sent' || item.state === 'demo').length
+  const last = [...queue].reverse().find(item => item.state === 'sent' || item.state === 'demo')
 
   return (
     <section className="kt-intro" aria-label={t('kamera.tab')}>
-      {open && <Viewfinder status={status} names={names} roll={roll} onClose={() => setOpen(false)} onStory={onStory} />}
+      {stage === 'camera' && (
+        <Viewfinder status={status} names={names} roll={roll} onClose={() => setStage('hello')} onStory={onStory} />
+      )}
       {status.mode === 'test' && <p className="kt-note">{t('kamera.test')}</p>}
       {status.mode === 'demo' && <p className="kt-note">{t('kamera.demo')}</p>}
-      <p className="kt-text">{t(status.instant ? 'kamera.introNow' : 'kamera.intro')}</p>
+
       {closed ? (
-        <p className="kt-closed">
-          {before ? t('kamera.before', { date: formatEventDate(status.opens_at, status.timezone) }) : t(status.instant ? 'kamera.afterNow' : 'kamera.after')}
-        </p>
-      ) : left > 0 ? (
-        <>
+        <div className="kt-card">
+          <DisposableCamera left={before ? status.roll : 0} />
+          <p className="kt-closed">
+            {before ? t('kamera.before', { date: formatEventDate(status.opens_at, status.timezone) }) : t(status.instant ? 'kamera.afterNow' : 'kamera.after')}
+          </p>
+          {before && <Countdown at={status.opens_at} onOpen={onRefresh} />}
+        </div>
+      ) : left <= 0 ? (
+        <div className="kt-card kt-end">
+          <DisposableCamera left={0} />
+          <h2 className="kt-title">{t('kamera.doneTitle')}</h2>
+          <p className="kt-text">{sent > 0 ? t('kamera.doneSent', { n: sent }) : t('kamera.empty')}</p>
+          <div className="pb-actions">
+            {last && onStory && <button type="button" className="pb-btn" onClick={() => onStory(last.shot.photo)}>{t('kamera.story')}</button>}
+            {onPhotobooth && <button type="button" className={last && onStory ? 'pb-btn pb-btn-ghost' : 'pb-btn'} onClick={onPhotobooth}>{t('kamera.tryPhotobooth')}</button>}
+          </div>
+        </div>
+      ) : stage === 'hello' ? (
+        <div className="kt-card">
+          <DisposableCamera left={left} />
+          <p className="kt-text">{t(status.instant ? 'kamera.introNow' : 'kamera.intro')}</p>
           <p className="kt-left">{t('kamera.left', { n: left, roll: status.roll })}</p>
-          <Photographer slug={slug} status={status} onReady={() => setOpen(true)} />
-        </>
+          <div className="pb-actions">
+            <button type="button" className="pb-btn pb-btn-lg" onClick={() => setStage(known ? 'camera' : 'photographer')}>
+              {t(sent > 0 || status.used > 0 ? 'kamera.resume' : 'kamera.begin')}
+            </button>
+          </div>
+          {known && (
+            <button type="button" className="kt-link" onClick={() => setStage('photographer')}>{t('kamera.notMe', { name: who.name })}</button>
+          )}
+        </div>
       ) : (
-        <p className="kt-closed">{t('kamera.empty')}</p>
+        <div className="kt-card">
+          <h2 className="kt-title">{t('kamera.whoTitle')}</h2>
+          <p className="kt-text kt-text-sm">{t('kamera.whoText')}</p>
+          <Photographer slug={slug} demo={status.mode === 'demo'} onReady={entry => { setWho(entry); setStage('camera') }} />
+          <button type="button" className="kt-link" onClick={() => setStage('hello')}>{t('kamera.backStep')}</button>
+        </div>
       )}
-      {roll.failed > 0 && !open && (
+      {roll.failed > 0 && stage !== 'camera' && (
         <button type="button" className="kt-retry kt-retry-page" onClick={() => roll.retryAll()}>{t('kamera.retryAll', { n: roll.failed })}</button>
       )}
       <p className="pb-hint">{t('kamera.private')}</p>

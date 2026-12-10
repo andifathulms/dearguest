@@ -134,8 +134,9 @@ def card_data(invitation, url):
 
 
 def page_info(invitation):
-    """What the photobooth page needs besides the frames: the layouts and the colours
-    it dresses itself in."""
+    """What the photobooth page needs besides the frames: the layouts, the colours
+    it dresses itself in, and the theme and font pairing whose fonts and art it
+    loads (the pack's own chunk on the frontend)."""
     look = _look(invitation.theme)
     data = _base_data(invitation)
     return {
@@ -144,6 +145,8 @@ def page_info(invitation):
         'paper': look['paper'],
         'ink': look['ink'],
         'accent': _small_ink(look),
+        'theme': invitation.theme,
+        'font_choice': invitation.font_choice or '',
         'size': list(SIZE),
         'layouts': [{'id': l['id'], 'label': l['label'], 'windows': l['windows']} for l in _LAYOUTS['layouts']],
     }

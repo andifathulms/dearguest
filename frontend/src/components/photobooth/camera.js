@@ -79,6 +79,17 @@ export function click() {
   } catch { /* no audio: silent */ }
 }
 
+// The guest's sound choice, kept on this phone. Off by default.
+const SOUND_KEY = 'vv-camera-sound'
+export function useSound() {
+  const [on, setOn] = useState(() => { try { return localStorage.getItem(SOUND_KEY) === '1' } catch { return false } })
+  const toggle = () => setOn(v => {
+    try { localStorage.setItem(SOUND_KEY, v ? '0' : '1') } catch { /* private mode */ }
+    return !v
+  })
+  return [on, toggle]
+}
+
 const ua = () => (typeof navigator === 'undefined' ? '' : navigator.userAgent || '')
 
 // In-app browsers that often refuse the camera (Instagram, Facebook, TikTok, LINE).
