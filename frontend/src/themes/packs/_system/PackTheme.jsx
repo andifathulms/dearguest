@@ -102,8 +102,8 @@ export default function PackTheme({ entry, pack, invitation, guestName, preview 
     [has(invitation.bank_accounts) || Boolean(invitation.wishlist_url || invitation.gift_address?.trim()), <AmplodDigital bankAccounts={invitation.bank_accounts} wishlistUrl={invitation.wishlist_url} />, 'prop-3'],
     [true, <RSVPForm slug={invitation.slug} />, 'prop-4'],
     [true, <WishesWall slug={invitation.slug} />],
-    // Packs with a frame (theme.json → photobooth): guests frame their own photos from the event.
-    [Boolean(m.photobooth), <PhotoboothSection slug={invitation.slug} />],
+    // Packs with a frame (theme.json → photobooth), with the Photobooth add-on: guests frame their own photos from the event.
+    [Boolean(m.photobooth) && Boolean(invitation.photobooth ?? invitation.features?.photobooth), <PhotoboothSection slug={invitation.slug} />],
     [events.some(e => e.maps_url || e.embed_url), <MapsSection events={events} />],
   ].filter(([show]) => show)
 

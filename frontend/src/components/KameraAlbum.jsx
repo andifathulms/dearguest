@@ -155,7 +155,7 @@ export default function KameraAlbum({ slug }) {
         <RevealChoice album={album} onChange={setReveal} />
       </section>
 
-      <PhotoboothQrCard slug={slug} kamera={Boolean(album.tier)} />
+      <PhotoboothQrCard slug={slug} owned={{ kamera: Boolean(album.tier), photobooth: album.photobooth }} />
 
       {album.tier && (
         <section className="vs-card" aria-labelledby="ka-album-title">

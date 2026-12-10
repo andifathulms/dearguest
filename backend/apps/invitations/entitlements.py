@@ -10,11 +10,12 @@ FEATURES = (
     'guest_import',          # paste / CSV guest import
     'open_tracking',         # "opened" state per guest
     'guest_book',            # the usher link for the ushers (add-on "buku-tamu")
+    'photobooth',            # the guests' photo frames on /<slug>/photobooth (add-on "photobooth")
 )
 
 # Feature -> the add-on that unlocks it. Invitations on the retired Bisnis plan
 # and the demos keep everything.
-ADDON_FEATURES = {'guest_book': 'buku-tamu'}
+ADDON_FEATURES = {'guest_book': 'buku-tamu', 'photobooth': 'photobooth'}
 
 
 def has_feature(invitation, key):

@@ -30,7 +30,7 @@ class PaymentSettingsTests(StaffBase):
         self.assertFalse(data['can_change'])
         self.assertEqual([m['label'] for m in data['methods']], ['BCA'])
         self.assertEqual([p['slug'] for p in data['plans']], ['premium'])
-        self.assertEqual(len(data['addons']), 6)   # the four of 0064 and Kamera Tamu's two (0078, off sale)
+        self.assertEqual(len(data['addons']), 8)   # the four of 0064, Kamera Tamu's three (0078, 0080) and Photobooth (0080)
         plan = Plan.objects.get(slug='premium')
         self.assertEqual(self.client.patch(f'/api/staff/plans/{plan.pk}/', {'price': 1}, format='json').status_code, 403)
         self.assertEqual(self.client.post('/api/staff/payment-methods/', {'kind': 'bank', 'label': 'X', 'account_number': '1'}).status_code, 403)

@@ -82,23 +82,55 @@ async function put(link, blob) {
   if (!res.ok) throw new Error(`upload ${res.status}`)
 }
 
+const wait = ms => new Promise(resolve => setTimeout(resolve, ms))
+// The server's answer is final (the files aren't there): no point retrying.
+const final = err => [400, 403, 404].includes(err?.response?.status)
+
+// Confirm an uploaded shot, retrying through a weak signal or a busy moment.
+async function confirm(slug, id, device) {
+  for (const delay of [0, 1000, 3000, 7000]) {
+    if (delay) await wait(delay)
+    try {
+      return await api.post(`/invitations/${slug}/kamera/shots/${id}/done/`, { device })
+    } catch (err) {
+      if (final(err) || delay === 7000) throw err
+    }
+  }
+  return null
+}
+
 // Claim a frame of the roll, upload both files, confirm. Returns the frames left.
-// After a failed upload the confirmation frees the claimed frame, so a retry
-// costs the guest nothing.
+// The shot remembers how far it got (shot.claim, shot.uploaded), so a retry
+// picks up there: an uploaded photo is only confirmed again, never re-sent or
+// counted twice. A failed upload frees its frame (the confirmation tells the
+// server the files never came), so the retry starts afresh.
 export async function send(slug, shot) {
   const device = deviceId()
-  const { data } = await api.post(`/invitations/${slug}/kamera/shots/`,
-    { device, size: shot.photo.size, thumb_size: shot.thumb.size })
-  const done = () => api.post(`/invitations/${slug}/kamera/shots/${data.id}/done/`, { device })
+  if (!shot.claim) {
+    const { data } = await api.post(`/invitations/${slug}/kamera/shots/`,
+      { device, size: shot.photo.size, thumb_size: shot.thumb.size })
+    shot.claim = data
+    shot.uploaded = false
+  }
+  const { claim } = shot
+  if (!shot.uploaded) {
+    try {
+      await put(claim.photo, shot.photo)
+      await put(claim.thumb, shot.thumb)
+    } catch (err) {
+      shot.claim = null
+      await confirm(slug, claim.id, device).catch(() => {})
+      throw err
+    }
+    shot.uploaded = true
+  }
   try {
-    await put(data.photo, shot.photo)
-    await put(data.thumb, shot.thumb)
+    await confirm(slug, claim.id, device)
   } catch (err) {
-    await done().catch(() => {})
+    if (final(err)) shot.claim = null   // refused: the files didn't arrive whole; start again
     throw err
   }
-  await done()
-  return data.left
+  return claim.left
 }
 
 // The photographer behind this phone: name and message for the couple.

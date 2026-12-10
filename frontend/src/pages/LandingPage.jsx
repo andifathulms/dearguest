@@ -73,7 +73,7 @@ const FAQS = [
   { q: 'Berapa lama membuat undangannya?', a: 'Isi data mempelai, acara, dan foto, lalu lihat pratinjaunya langsung. Semua tersimpan, jadi bisa dilanjutkan kapan saja.' },
   { q: 'Apakah nama tamu bisa muncul otomatis?', a: 'Bisa. Masukkan daftar tamu (bisa ditempel dari Excel atau Google Sheets), dan setiap tamu mendapat tautan pribadi dengan namanya di sampul undangan.' },
   { q: 'Apakah tautannya aman dibuka tamu?', a: 'Aman. Undangan ini tautan web biasa yang dibuka di browser, bukan file APK yang harus diunduh atau dipasang. Di WhatsApp, pratinjau tautan pribadi menampilkan sampul undangan dan nama tamu itu sendiri, jadi tamu tahu pesannya memang dari kalian.' },
-  { q: 'Apa itu Photobooth dan Kamera Tamu?', a: 'Dua keseruan dari satu kartu QR di meja tamu. Photobooth sudah termasuk di setiap undangan: tamu memasang bingkai undangan kalian di foto mereka (1 foto, strip 3 foto, atau grid 4 foto) lalu membagikannya ke story. Kamera Tamu adalah tambahan: seperti kamera sekali pakai, setiap tamu menulis nama dan ucapan lalu memotret 10 atau 24 foto dari HP-nya. Fotonya langsung masuk ke album kalian (atau "dicuci" semalam, kalian yang pilih), hanya untuk kalian. Tamu tidak perlu memasang aplikasi.' },
+  { q: 'Apa itu Photobooth dan Kamera Tamu?', a: 'Dua keseruan dari satu kartu QR di meja tamu. Keduanya tambahan, boleh dipilih salah satu atau keduanya. Photobooth: tamu memasang bingkai undangan kalian di foto mereka (1 foto, strip 3 foto, atau grid 4 foto) lalu membagikannya ke story. Kamera Tamu: seperti kamera sekali pakai, setiap tamu menulis nama dan ucapan lalu memotret 5 atau 10 foto dari HP-nya. Fotonya langsung masuk ke album kalian (atau "dicuci" semalam, kalian yang pilih), hanya untuk kalian. Tamu tidak perlu memasang aplikasi.' },
   { q: 'Bagaimana cara membayar?', a: 'Coba gratis dulu. Saat siap, pilih tambahan bila perlu, bayar lewat QRIS atau transfer dari editor, lalu kirim bukti ke admin lewat WhatsApp. Admin mengirim kode aktivasi, dan undangan langsung aktif tanpa watermark.' },
   { q: 'Apakah ada pilihan untuk agama selain Islam?', a: `Ada. Pilih gaya teks ${joinId(VARIANTS.map(v => v.label))}. Salam pembuka, nama acara, dan ayat mengikuti pilihan itu, dan bisa diubah kapan saja.` },
   { q: 'Bisakah ganti tema setelah undangan dibuat?', a: 'Bisa, kapan saja dari editor. Data, foto, dan daftar tamu tetap utuh.' },
@@ -368,12 +368,13 @@ function Features() {
   )
 }
 
-// The day itself: one QR card on the tables, two keepsakes. Photobooth comes with
-// every invitation; Kamera Tamu is the add-on (its price from the live add-ons).
+// The day itself: one QR card on the tables, two keepsakes, both add-ons (their
+// prices from the live add-ons).
 function Moments({ addons }) {
   const ref = useReveal()
   const kamera = addons.filter(a => a.slug.startsWith('kamera-tamu'))
   const from = kamera.length ? Math.min(...kamera.map(a => a.price)) : null
+  const booth = addons.find(a => a.slug === 'photobooth')
   return (
     <section className="dg-band dg-dark hm-moments" id="photobooth">
       <div className="dg-container">
@@ -388,7 +389,7 @@ function Moments({ addons }) {
             <figure className="hm-moment-art hm-moment-strip">
               <img src={shotPhotobooth} alt="Strip tiga foto dalam bingkai tema Sulam Perak, dengan nama mempelai dan tanggal" width="540" height="960" loading="lazy" decoding="async" />
             </figure>
-            <span className="hm-moment-tag">Termasuk di setiap undangan</span>
+            <span className="hm-moment-tag gold">{booth ? `Tambahan, ${formatRp(booth.price)}` : 'Tambahan'}</span>
             <h3 className="dg-h3">Photobooth</h3>
             <p>Bingkai undangan kalian untuk foto tamu: 1 foto, strip 3 foto, atau grid 4 foto, lengkap dengan nama dan tanggal kalian.</p>
             <ul>
@@ -408,7 +409,7 @@ function Moments({ addons }) {
             </figure>
             <span className="hm-moment-tag gold">{from ? `Tambahan, mulai ${formatRp(from)}` : 'Tambahan'}</span>
             <h3 className="dg-h3">Kamera Tamu</h3>
-            <p>Seperti kamera sekali pakai: setiap tamu menulis nama dan ucapan, lalu memotret 10 atau 24 foto dengan HP-nya. Fotonya langsung masuk ke album kalian, lengkap dengan siapa fotografernya.</p>
+            <p>Seperti kamera sekali pakai: setiap tamu menulis nama dan ucapan, lalu memotret 5 atau 10 foto dengan HP-nya. Fotonya langsung masuk ke album kalian, lengkap dengan siapa fotografernya.</p>
             <ul>
               {['Tanpa aplikasi, cukup pindai QR', 'Efek film dan cap tanggal seperti kamera analog', 'Unduh semua foto sekaligus'].map(i => (
                 <li key={i}>{Icon.check}<span>{i}</span></li>
