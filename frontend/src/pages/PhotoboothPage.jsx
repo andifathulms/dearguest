@@ -73,7 +73,7 @@ function Camera({ layout, onDone, onCancel, onError }) {
       if (!live) { s.getTracks().forEach(track => track.stop()); return }
       stream.current = s
       if (video.current) video.current.srcObject = s
-    }).catch(() => failed.current())
+    }).catch(err => failed.current(err))
     return () => {
       live = false
       stream.current?.getTracks().forEach(track => track.stop())
@@ -235,7 +235,11 @@ export default function PhotoboothPage() {
 
       {step === 'camera' && (
         <Camera layout={layout} onDone={finish} onCancel={() => setStep('choose')}
-          onError={() => { setNotice(t('photobooth.noCamera')); setStep('choose') }} />
+          onError={err => {
+            // NotAllowedError: the guest (or an earlier visit) said no; the browser won't ask again by itself.
+            setNotice(t(err?.name === 'NotAllowedError' ? 'photobooth.cameraDenied' : 'photobooth.noCamera'))
+            setStep('choose')
+          }} />
       )}
 
       {step === 'working' && <p className="pb-working" role="status">{t('photobooth.working')}</p>}
