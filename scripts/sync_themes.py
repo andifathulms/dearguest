@@ -130,6 +130,15 @@ def render_og():
         files[dest / 'template.jpg'] = (d / og['template']).read_bytes()
         for role in OG_ROLES:
             files[dest / f'{role}.woff2'] = (d / og['fonts'][role]).read_bytes()
+        # Photobooth frame (photobooth.py): the pack's corner and garland round a clear window.
+        booth = json.loads((d / 'theme.json').read_text(encoding='utf-8')).get('photobooth')
+        if booth:
+            meta = {k: v for k, v in booth.items() if k not in ('corner', 'garland')}
+            meta['_generated'] = MARKER.format(src=(d / 'theme.json').relative_to(ROOT))
+            files[dest / 'frame.json'] = (json.dumps(meta, indent=2) + '\n').encode()
+            for role in ('corner', 'garland'):
+                if booth.get(role):
+                    files[dest / f'frame-{role}.webp'] = (d / booth[role]).read_bytes()
     generic = og_sources().get(OG_GENERIC_FONTS)
     if generic:
         d, og = generic

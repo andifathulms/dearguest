@@ -266,5 +266,6 @@
       "label": "fonts/label-600.woff2",
       "text": "fonts/body-400.woff2"
     }
-  }
+  },
+  "photobooth": {"corner": "assets/corner-tl.webp", "garland": "assets/section-garland.webp", "paper": "#e8eee3", "ink": "#3a2a22", "accent": "#3d6c52"}
 }

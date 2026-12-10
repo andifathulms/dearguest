@@ -4,7 +4,7 @@ from django.db import IntegrityError, transaction
 from django.db.models import F, Value
 from django.db.models.functions import Coalesce
 from django.utils import timezone
-from django.http import HttpResponse
+from django.http import FileResponse, HttpResponse
 from rest_framework import generics, status
 from rest_framework.response import Response
 from rest_framework.pagination import PageNumberPagination
@@ -14,7 +14,7 @@ from rest_framework.views import APIView
 from .admin_access import is_admin
 from .models import MAX_PAX, Invitation, RSVP, Guest, Coupon, EventPreset, MusicPreset, find_guest, normalise_whatsapp
 from .serializers import MusicPresetSerializer
-from . import activity, audience, copy, csv_export, guest_import, ics, maps, moderation, payload_cache, themes, vouchers
+from . import activity, audience, copy, csv_export, guest_import, ics, maps, moderation, payload_cache, photobooth, themes, vouchers
 from .crawlers import is_crawler
 from .entitlements import has_feature
 from .throttling import client_ip
@@ -343,6 +343,27 @@ class EventCalendarView(APIView):
         body = ics.event_ics(event, invitation, host=request.get_host().split(':')[0], maps_url=maps.open_url(event))
         response = HttpResponse(body, content_type='text/calendar; charset=utf-8')
         response['Content-Disposition'] = f'attachment; filename="{invitation.slug}-{event.pk}.ics"'
+        return response
+
+
+class PhotoboothFrameView(APIView):
+    """`/api/invitations/<slug>/photobooth.png`: the transparent frame guests lay
+    over their own photo in the browser (photobooth.py). Public once the
+    invitation is; its owner can preview a draft."""
+    permission_classes = [AllowAny]
+
+    def get(self, request, slug):
+        invitation, error = _public_or_404(slug, request)
+        if error:
+            return error
+        if not photobooth.available(invitation.theme):
+            return Response({'detail': 'Bingkai foto belum tersedia untuk tema ini.'},
+                            status=status.HTTP_404_NOT_FOUND)
+        data = photobooth.frame_data(invitation)
+        path = photobooth.ensure_rendered(invitation.slug, data, photobooth.frame_hash(data))
+        response = FileResponse(open(path, 'rb'), content_type='image/png')
+        response['Cache-Control'] = 'no-cache'
+        response['X-Robots-Tag'] = 'noindex, nofollow'
         return response
 
 

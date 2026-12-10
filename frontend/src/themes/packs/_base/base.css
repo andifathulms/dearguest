@@ -355,7 +355,7 @@ span.pk-slot > svg { width: var(--slot-w); max-width: 100%; height: auto; margin
 .pk-root .profile-instagram { color: var(--dg-accent); font-size: var(--dg-fs-small); text-decoration: none; border-bottom: 1px solid currentColor; }
 
 /* shared button look: copy, RSVP submit, share, load more */
-.pk-root :is(.bank-copy-btn, .rsvp-submit, .wa-share-btn) {
+.pk-root :is(.bank-copy-btn, .rsvp-submit, .wa-share-btn, .photobooth-btn) {
   display: inline-block;
   margin-top: var(--dg-space-2);
   padding: 0.75rem 1.6rem;
@@ -372,7 +372,7 @@ span.pk-slot > svg { width: var(--slot-w); max-width: 100%; height: auto; margin
   cursor: pointer;
   transition: background var(--dg-dur-fast), color var(--dg-dur-fast);
 }
-.pk-root :is(.bank-copy-btn, .rsvp-submit, .wa-share-btn):hover { background: var(--dg-ink); color: var(--dg-bg); }
+.pk-root :is(.bank-copy-btn, .rsvp-submit, .wa-share-btn, .photobooth-btn):hover { background: var(--dg-ink); color: var(--dg-bg); }
 /* Every pack's overrides.css sets the copy button's text to its ink at the same specificity,
    later, which turned its hover into ink on ink (blank; and sticky after a tap on phones).
    [data-pack] lifts the hover above those rules. */
@@ -422,6 +422,15 @@ span.pk-slot > svg { width: var(--slot-w); max-width: 100%; height: auto; margin
 .pk-root .rsvp-pending { margin: var(--dg-space-2) 0 0; font-family: var(--dg-font-body); font-size: var(--dg-fs-small); color: var(--dg-ink-muted); }
 .pk-root .rsvp-error { margin: 0; color: #a33a2a; font-size: var(--dg-fs-small); }
 .pk-root .rsvp-success { padding: var(--dg-space-5) var(--dg-space-4); border: 1px solid var(--dg-line); border-radius: var(--dg-radius-card); font-family: var(--dg-font-display); font-size: 1.25rem; }
+
+/* photobooth: the frame (or the framed photo) at phone-screen proportions */
+.pk-root .photobooth-section { text-align: center; padding-inline: var(--dg-space-4); }
+.pk-root .photobooth-text { margin: 0 auto var(--dg-space-4); max-width: 30rem; color: var(--dg-ink-muted); }
+.pk-root .photobooth-preview { width: min(17rem, 72vw); margin: 0 auto; aspect-ratio: 9 / 16; border-radius: var(--dg-radius-card); overflow: hidden; background: repeating-linear-gradient(45deg, var(--dg-line), var(--dg-line) 6px, transparent 6px, transparent 14px); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18); }
+.pk-root .photobooth-preview img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.pk-root .photobooth-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--dg-space-3); margin-top: var(--dg-space-4); }
+.pk-root .photobooth-btn-ghost { background: transparent; }
+.pk-root .photobooth-private { margin: var(--dg-space-3) 0 0; color: var(--dg-ink-faint); font-size: var(--dg-fs-small); }
 
 /* wishes */
 .pk-root .wishes-list { display: grid; gap: var(--dg-space-3); max-height: 34rem; overflow-y: auto; text-align: left; }

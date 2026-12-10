@@ -102,5 +102,6 @@
     "template": "assets/og-template.jpg", "box": [430, 70, 770, 560],
     "ink": "#3b2416", "accent": "#9c7429", "shadow": false,
     "fonts": { "names": "fonts/script-400.woff2", "label": "fonts/label-600.woff2", "text": "fonts/body-400.woff2" }
-  }
+  },
+  "photobooth": {"corner": "assets/corner-tl.webp", "garland": "assets/section-garland.webp", "paper": "#f7f0e3", "ink": "#3b2416", "accent": "#9c7429"}
 }

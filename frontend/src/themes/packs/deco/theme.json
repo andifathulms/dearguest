@@ -285,5 +285,6 @@
       "label": "fonts/body-var.woff2",
       "text": "fonts/body-var.woff2"
     }
-  }
+  },
+  "photobooth": {"corner": "assets/corner-tl.webp", "garland": "assets/section-garland.webp", "paper": "#10221d", "ink": "#f2e8d3", "accent": "#d8b66a"}
 }
