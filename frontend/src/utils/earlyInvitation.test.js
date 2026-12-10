@@ -10,7 +10,7 @@ test('invitation addresses are recognised', () => {
 
 test('app routes, previews and odd shapes are not invitations', () => {
   for (const path of ['/', '/tema', '/tema/sage', '/blog/x', '/dashboard', '/dashboard/x/edit', '/my',
-    '/penerima/tok', '/backoffice/voucher', '/register', '/a/b/c', '/x/no!', '/x/AB'])
+    '/penerima/tok', '/backoffice/voucher', '/register', '/a/b/c', '/x/no!', '/x/AB', '/rina-dimas/photobooth'])
     assert.equal(parseInvitationUrl(path, ''), null, path)
   assert.equal(parseInvitationUrl('/rina-dimas', '?preview=1'), null)
   assert.equal(parseInvitationUrl('/rina-dimas', '?g=bad code'), null)

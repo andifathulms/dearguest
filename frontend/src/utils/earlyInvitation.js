@@ -13,6 +13,8 @@ const ROUTES = new Set([
   'tema', 'blog', 'register', 'dashboard', 'forgot-password', 'reset-password',
   'my', 'onboarding', 'penerima', 'backoffice',
 ])
+// Second segments that are an invitation's own pages, not guest codes (App.jsx).
+const PAGES = new Set(['photobooth'])
 // The shapes nginx routes as invitations (default.conf.template).
 const SLUG = /^[-\w]+$/
 const CODE = /^[A-Za-z0-9]{4,12}$/
@@ -34,7 +36,7 @@ export function parseInvitationUrl(pathname, search) {
   const parts = pathname.replace(/^\/+|\/+$/g, '').split('/')
   if (parts.length < 1 || parts.length > 2 || !parts[0]) return null
   const [slug, pathCode = ''] = parts
-  if (ROUTES.has(slug) || !SLUG.test(slug)) return null
+  if (ROUTES.has(slug) || !SLUG.test(slug) || PAGES.has(pathCode)) return null
   if (pathCode && !CODE.test(pathCode)) return null
   const params = new URLSearchParams(search)
   // The editor's preview reads the draft through the owner's endpoint.

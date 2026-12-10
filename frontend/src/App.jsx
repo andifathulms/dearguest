@@ -18,6 +18,7 @@ const EditorPage = lazy(() => import('./pages/EditorPage.jsx'))
 const SendQueuePage = lazy(() => import('./pages/SendQueuePage.jsx'))
 const InvitationPage = lazy(() => import('./pages/InvitationPage.jsx'))
 const UsherPage = lazy(() => import('./pages/UsherPage.jsx'))
+const PhotoboothPage = lazy(() => import('./pages/PhotoboothPage.jsx'))
 const WelcomeScreen = lazy(() => import('./pages/WelcomeScreen.jsx'))
 const BackofficeApp = lazy(() => import('./backoffice/BackofficeApp.jsx'))
 const BlogPage = lazy(() => import('./pages/blog/BlogPage.jsx'))
@@ -54,6 +55,7 @@ export default function App() {
           <Route path="/penerima/:token" element={<UsherPage />} />
           <Route path="/penerima/:token/layar" element={<WelcomeScreen />} />
           <Route path="/backoffice/*" element={<BackofficeApp />} />
+          <Route path="/:slug/photobooth" element={<PhotoboothPage />} />
           <Route path="/:slug/:code" element={<InvitationPage />} />
           <Route path="/:slug" element={<InvitationPage />} />
         </Routes>
