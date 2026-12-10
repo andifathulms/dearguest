@@ -233,6 +233,20 @@
 .kt-shutter:active { transform: scale(0.92); }
 .kt-shutter:disabled { opacity: 0.4; cursor: default; }
 .kt-story { margin-top: 14px; }
+.kt-form { margin: 16px auto 0; max-width: 26rem; text-align: left; }
+.kt-field { display: block; margin: 0 0 12px; font: 0.9rem system-ui, sans-serif; }
+.kt-field span { display: block; margin-bottom: 5px; font-weight: 600; }
+.kt-field input, .kt-field textarea {
+  box-sizing: border-box; width: 100%; padding: 11px 12px; border-radius: 10px;
+  border: 1.5px solid color-mix(in srgb, var(--pb-ink) 22%, transparent);
+  background: color-mix(in srgb, var(--pb-ink) 7%, var(--pb-paper)); color: var(--pb-ink);
+  font: 1rem system-ui, sans-serif; resize: vertical;
+}
+.kt-field input:focus, .kt-field textarea:focus { outline: 2px solid var(--pb-accent); outline-offset: 1px; border-color: transparent; }
+.kt-field small { display: block; margin-top: 4px; opacity: 0.72; }
+.kt-form .pb-actions { justify-content: center; }
+.kt-form .pb-hint { text-align: center; }
+.kt-form-error { margin: 0 0 10px; color: #b3261e; font: 0.9rem system-ui, sans-serif; }
 
 @media (prefers-reduced-motion: reduce) {
   .pb-count, .pb-flash { animation: none; }

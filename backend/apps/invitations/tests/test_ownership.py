@@ -46,6 +46,7 @@ OWNERSHIP = {
     # Kamera Tamu: a stranger gets 404 on a draft (tests/test_kamera.py); the
     # local file stand-in is guarded by a signed token and off in production.
     'api/invitations/<slug:slug>/kamera/': 'public',
+    'api/invitations/<slug:slug>/kamera/guest/': 'public',
     'api/invitations/<slug:slug>/kamera/shots/': 'public',
     'api/invitations/<slug:slug>/kamera/shots/<int:shot_id>/done/': 'public',
     'api/kamera-local/<str:token>/': 'public',
@@ -110,7 +111,10 @@ OWNERSHIP = {
         ('patch', '/api/my/invitations/{slug}/'),
         ('delete', '/api/my/invitations/{slug}/'),
     ]),
-    'api/my/invitations/<slug:slug>/kamera/': ('owner', [('get', '/api/my/invitations/{slug}/kamera/')]),
+    'api/my/invitations/<slug:slug>/kamera/': ('owner', [
+        ('get', '/api/my/invitations/{slug}/kamera/'),
+        ('patch', '/api/my/invitations/{slug}/kamera/'),
+    ]),
     'api/my/invitations/<slug:slug>/kamera/<int:shot_id>/': ('owner', [('delete', '/api/my/invitations/{slug}/kamera/{kamera}/')]),
     'api/my/invitations/<slug:slug>/export.zip': ('owner', [('get', '/api/my/invitations/{slug}/export.zip')]),
     'api/my/invitations/<slug:slug>/request-activation/': ('owner', [('post', '/api/my/invitations/{slug}/request-activation/')]),
@@ -203,7 +207,7 @@ class OwnershipSweep(APITestBase):
         self.inv.refresh_from_db()
         return {
             'inv': (self.inv.is_active, self.inv.dress_code, self.inv.theme, self.inv.music_preset_id, self.inv.activation_requested,
-                    self.inv.usher_enabled, self.inv.usher_token, self.inv.souvenir_stock),
+                    self.inv.usher_enabled, self.inv.usher_token, self.inv.souvenir_stock, self.inv.kamera_reveal),
             'couple': (self.inv.couple.bride_name, self.inv.couple.groom_name),
             'counts': [m.objects.filter(invitation=self.inv).count()
                        for m in (Guest, RSVP, Event, Story, Photo, BankAccount, GiftConfirmation, KameraShot)],
@@ -224,7 +228,7 @@ class OwnershipSweep(APITestBase):
                    'start': '2026-12-12T01:00:00Z', 'dress_code': 'Diretas', 'theme': 'floral', 'code': 'ABC123',
                    'preset': self.preset.pk, 'bride_name': 'Diretas', 'wish_status': 'hidden', 'rows': [{'name': 'x'}],
                    'sent_at': '2026-10-28T10:00:00Z', 'thanked': True, 'sender_name': 'x',
-                   'usher_enabled': True, 'rotate': True, 'souvenir_stock': 5}
+                   'usher_enabled': True, 'rotate': True, 'souvenir_stock': 5, 'reveal': 'morning'}
         before = self.snapshot()
         for who in ('stranger', 'anonymous'):
             if who == 'stranger':

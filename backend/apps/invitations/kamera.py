@@ -3,9 +3,13 @@
 Guests open /<slug>/photobooth (the QR card on the tables) and take up to a
 roll of photos each on their own phone. The phone adds the film look, then
 uploads the photo and a thumbnail straight to storage through signed links
-(kamera_storage.py): this server only signs and counts. The photos "develop"
-overnight: the couple sees them from 07:00 the morning after the last event,
-and nobody else ever does. They are deleted KEEP_DAYS later (purge_expired).
+(kamera_storage.py): this server only signs and counts. Only the couple ever
+sees them: as they arrive (Invitation.kamera_reveal 'now', the default) or,
+like film, from 07:00 the morning after the last event ('morning'). They are
+deleted KEEP_DAYS after that morning (purge_expired).
+
+- Before the camera opens, the guest gives a name and a message for the couple
+  (KameraGuest, one per phone): the album shows who took each photo.
 
 - The camera is open on the wedding day itself: from 00:00 on the day of the
   first ceremony or reception (WEDDING_TYPES, plus the event the couple marked
@@ -37,7 +41,7 @@ from rest_framework.views import APIView
 from . import kamera_storage as storage, themes
 from .admin_access import is_admin
 from .editor_views import _owned
-from .models import Invitation, KameraShot
+from .models import Invitation, KameraGuest, KameraShot
 from .throttling import ClientIPScopedRateThrottle
 
 TIERS = {   # add-on slug -> photos per phone, photos per wedding
@@ -57,6 +61,8 @@ MAX_PHOTO = 3 * 1024 * 1024
 MAX_THUMB = 300 * 1024
 PAGE = 200
 DEVICE = re.compile(r'^[A-Za-z0-9-]{16,64}$')
+NAME_MAX = 60
+MESSAGE_MAX = 300
 
 
 def tier(invitation):
@@ -72,7 +78,8 @@ def _wedding_events(invitation):
 
 
 def schedule(invitation):
-    """(opens, closes, reveal, delete) as aware datetimes."""
+    """(opens, closes, reveal, delete) as aware datetimes. With the reveal
+    'now' the couple sees the photos from the moment the camera opens."""
     events = _wedding_events(invitation)
     if events:
         first = min(events, key=lambda e: e.start)
@@ -86,8 +93,9 @@ def schedule(invitation):
     morning = last_day + timedelta(days=1)
     opens = datetime.combine(first_day, time(0, 0), first_tz)
     closes = datetime.combine(morning, CLOSE_AT, last_tz)
-    reveal = datetime.combine(morning, REVEAL_AT, last_tz)
-    return opens, closes, reveal, reveal + timedelta(days=KEEP_DAYS)
+    developed = datetime.combine(morning, REVEAL_AT, last_tz)
+    reveal = opens if invitation.kamera_reveal == 'now' else developed
+    return opens, closes, reveal, developed + timedelta(days=KEEP_DAYS)
 
 
 def zone(invitation):
@@ -135,11 +143,15 @@ def status_for(request, invitation, raw_device):
     roll = _roll(kind, invitation)
     device = _device(raw_device, invitation)
     used = _used(invitation, device, kind == 'test') if device and kind != 'demo' else 0
+    guest = KameraGuest.objects.filter(invitation=invitation, device=device).first() if device and kind != 'demo' else None
     return {
         'enabled': True, 'mode': kind, 'roll': roll, 'used': used, 'left': max(roll - used, 0),
         # The couple's try-outs and the demo work any time.
         'open': kind != 'live' or opens <= now < closes,
         'opens_at': opens, 'closes_at': closes, 'reveal_at': reveal, 'timezone': zone(invitation),
+        'instant': invitation.kamera_reveal == 'now',
+        # This phone's own entry, to fill the form again.
+        'name': guest.name if guest else '', 'message': guest.message if guest else '',
     }
 
 
@@ -172,6 +184,34 @@ class KameraStatusView(APIView):
         return Response(status_for(request, inv, request.query_params.get('device')))
 
 
+class KameraGuestView(APIView):
+    """POST /api/invitations/<slug>/kamera/guest/ {device, name, message}: the
+    photographer behind this phone. Required before its first photo; may be
+    changed any time."""
+    permission_classes = [AllowAny]
+    throttle_classes = [KameraThrottle]
+
+    def post(self, request, slug):
+        inv = _invitation(slug, request)
+        if not inv:
+            return Response({'detail': 'Kamera Tamu tidak aktif.'}, status=status.HTTP_404_NOT_FOUND)
+        if mode(request, inv) == 'demo':
+            return Response({'detail': 'Ini undangan contoh: tidak disimpan.'}, status=status.HTTP_403_FORBIDDEN)
+        device = _device(request.data.get('device'), inv)
+        name = ' '.join(str(request.data.get('name') or '').split())
+        message = str(request.data.get('message') or '').strip()
+        if not device:
+            return Response({'detail': 'HP tidak dikenali.'}, status=status.HTTP_400_BAD_REQUEST)
+        if not name or len(name) > NAME_MAX:
+            return Response({'detail': f'Isi nama Anda (maksimal {NAME_MAX} huruf).', 'field': 'name'},
+                            status=status.HTTP_400_BAD_REQUEST)
+        if not message or len(message) > MESSAGE_MAX:
+            return Response({'detail': f'Tulis ucapan untuk mempelai (maksimal {MESSAGE_MAX} huruf).', 'field': 'message'},
+                            status=status.HTTP_400_BAD_REQUEST)
+        KameraGuest.objects.update_or_create(invitation=inv, device=device, defaults={'name': name, 'message': message})
+        return Response({'name': name, 'message': message})
+
+
 class KameraShotCreateView(APIView):
     """POST /api/invitations/<slug>/kamera/shots/ {device, size, thumb_size}:
     claims a frame of this phone's roll and returns where to upload it."""
@@ -195,6 +235,8 @@ class KameraShotCreateView(APIView):
         state = status_for(request, inv, request.data.get('device'))
         if not state['open']:
             return Response({'detail': 'Kamera Tamu sedang tutup.', 'code': 'closed'}, status=status.HTTP_403_FORBIDDEN)
+        if not KameraGuest.objects.filter(invitation=inv, device=device).exists():
+            return Response({'detail': 'Isi nama dan ucapan dulu.', 'code': 'name'}, status=status.HTTP_403_FORBIDDEN)
         if state['left'] <= 0:
             return Response({'detail': 'Jatah foto di HP ini sudah habis.', 'code': 'roll'}, status=status.HTTP_403_FORBIDDEN)
         if kind == 'live' and KameraShot.objects.filter(invitation=inv, test=False).count() >= tier(inv)['cap']:
@@ -277,15 +319,27 @@ class KameraLocalFileView(APIView):
 
 # ---- the couple's album ------------------------------------------------------
 
-def _photo(shot):
+def _photo(shot, names):
     return {'id': shot.pk, 'thumb': storage.view_link(shot.thumb_key), 'photo': storage.view_link(shot.key),
-            'taken_at': shot.created_at, 'test': shot.test}
+            'taken_at': shot.created_at, 'test': shot.test, 'by': names.get(shot.device, '')}
 
 
 class KameraAlbumView(APIView):
     """GET /api/my/invitations/<slug>/kamera/?offset=: the couple's album. Guests'
-    photos only from the reveal on; the couple's own tests at once."""
+    photos and messages only from the reveal on; the couple's own tests at once.
+    PATCH {reveal: 'now' | 'morning'}: when the guests' photos show."""
     permission_classes = [IsAuthenticated]
+
+    def patch(self, request, slug):
+        inv = _owned(request, slug)
+        if not inv:
+            return Response({'detail': 'Undangan tidak ditemukan.'}, status=status.HTTP_404_NOT_FOUND)
+        reveal = request.data.get('reveal')
+        if reveal not in dict(Invitation.KAMERA_REVEAL_CHOICES):
+            return Response({'detail': 'Pilihan tidak dikenal.'}, status=status.HTTP_400_BAD_REQUEST)
+        inv.kamera_reveal = reveal
+        inv.save(update_fields=['kamera_reveal'])
+        return self.get(request, slug)
 
     def get(self, request, slug):
         inv = _owned(request, slug)
@@ -302,6 +356,13 @@ class KameraAlbumView(APIView):
             offset = 0
         page = list(guests[offset:offset + PAGE]) if revealed else []
         owned = tier(inv)
+        people = list(inv.kamera_guests.all())
+        names = {g.device: g.name for g in people}
+        counts = {}
+        for device in guests.values_list('device', flat=True):
+            counts[device] = counts.get(device, 0) + 1
+        # The guests' messages, with the photos (a test phone's is the couple's own).
+        shown = [g for g in people if counts.get(g.device)] if revealed else []
         return Response({
             'available': storage.available(),
             'tier': owned,
@@ -309,9 +370,11 @@ class KameraAlbumView(APIView):
             'opens_at': opens, 'closes_at': closes, 'reveal_at': reveal, 'delete_at': delete_at, 'timezone': zone(inv),
             'open': opens <= now < closes, 'revealed': revealed,
             'count': guests.count(), 'phones': guests.values('device').distinct().count(),
-            'photos': [_photo(s) for s in page],
+            'reveal': inv.kamera_reveal,
+            'photos': [_photo(s, names) for s in page],
             'next_offset': offset + PAGE if revealed and guests.count() > offset + PAGE else None,
-            'tests': [_photo(s) for s in ready.filter(test=True)],
+            'tests': [_photo(s, names) for s in ready.filter(test=True)],
+            'guests': [{'name': g.name, 'message': g.message, 'photos': counts[g.device]} for g in shown],
         })
 
 
@@ -340,9 +403,11 @@ def purge(now=None):
         shot.delete()
         unfinished += 1
     expired = 0
-    for inv in Invitation.objects.filter(kamera_shots__isnull=False).distinct().prefetch_related('events'):
+    with_data = Invitation.objects.filter(kamera_shots__isnull=False) | Invitation.objects.filter(kamera_guests__isnull=False)
+    for inv in with_data.distinct().prefetch_related('events'):
         if now >= schedule(inv)[3]:
             for shot in inv.kamera_shots.all().iterator():
                 shot.delete()
                 expired += 1
+            inv.kamera_guests.all().delete()   # the names and messages go with the photos
     return {'kamera_unfinished': unfinished, 'kamera_expired': expired}

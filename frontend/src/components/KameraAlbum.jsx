@@ -5,13 +5,44 @@ import PhotoboothQrCard from './PhotoboothQrCard.jsx'
 import { zip } from '../utils/zip.js'
 
 // The couple's "Kamera Tamu" tab (backend kamera.py): their guests' disposable-
-// camera photos. Hidden until they "develop" (07:00 the morning after the
-// last event), then a grid to view, delete and download; deleted for good
-// 60 days later. Their own try-outs show at once.
+// camera photos, each with who took it, and the photographers' messages. Shown
+// as they arrive, or hidden until they "develop" at 07:00 the morning after the
+// last event (the couple's choice); a grid to view, delete and download;
+// deleted for good 60 days after that morning. Their own try-outs show at once.
 
 // In the wedding's own zone ("Minggu, 13 Desember 2026 pukul 07.00 WIB"), never the device's.
 const at = tz => iso => `${formatEventDate(iso, tz)} pukul ${formatEventTime(iso, tz)}`
 const ZIP_BATCH = 300   // photos per zip file: keeps each download a sane size
+// "0007-raka-pratama.jpg": the photographer in the file name.
+const fileName = (n, by) => {
+  const who = (by || '').normalize('NFKD').replace(/[^\w\s-]/g, '').trim().toLowerCase().replace(/[\s_]+/g, '-').slice(0, 40)
+  return `${String(n).padStart(4, '0')}${who ? `-${who}` : ''}.jpg`
+}
+
+// When the guests' photos show: as they arrive, or like film, the next morning.
+function RevealChoice({ album, onChange }) {
+  const [busy, setBusy] = useState(false)
+  async function pick(reveal) {
+    if (reveal === album.reveal || busy) return
+    setBusy(true)
+    try { await onChange(reveal) } finally { setBusy(false) }
+  }
+  const options = [
+    ['now', 'Langsung', 'Setiap foto muncul di sini begitu tamu memotretnya.'],
+    ['morning', 'Besok pagi', 'Seperti film: semua foto "dicuci" semalam dan muncul bersamaan pukul 07.00.'],
+  ]
+  return (
+    <fieldset className="ka-reveal" disabled={busy}>
+      <legend>Kapan foto tamu terlihat</legend>
+      {options.map(([value, label, hint]) => (
+        <label key={value} className={`ka-reveal-option${album.reveal === value ? ' is-on' : ''}`}>
+          <input type="radio" name="ka-reveal" value={value} checked={album.reveal === value} onChange={() => pick(value)} />
+          <span><strong>{label}</strong><small>{hint}</small></span>
+        </label>
+      ))}
+    </fieldset>
+  )
+}
 
 function Grid({ photos, onDelete, label }) {
   return (
@@ -19,8 +50,9 @@ function Grid({ photos, onDelete, label }) {
       {photos.map(p => (
         <li key={p.id} className="ka-item">
           <a href={p.photo} target="_blank" rel="noopener noreferrer" className="ka-thumb">
-            <img src={p.thumb} alt="" loading="lazy" width="300" height="400" />
+            <img src={p.thumb} alt={p.by ? `Foto dari ${p.by}` : ''} loading="lazy" width="300" height="400" />
           </a>
+          {p.by && <span className="ka-by">{p.by}</span>}
           <button type="button" className="ka-delete" aria-label="Hapus foto"
             onClick={() => { if (window.confirm('Hapus foto ini? Tidak bisa dikembalikan.')) onDelete(p.id) }}>×</button>
         </li>
@@ -47,6 +79,12 @@ export default function KameraAlbum({ slug }) {
     setAlbum(a => ({ ...a, next_offset: data.next_offset }))
   }
 
+  async function setReveal(reveal) {
+    const { data } = await api.patch(`/my/invitations/${slug}/kamera/`, { reveal })
+    setAlbum(data)
+    setPhotos(data.photos)
+  }
+
   async function remove(id) {
     await api.delete(`/my/invitations/${slug}/kamera/${id}/`)
     setPhotos(list => list.filter(p => p.id !== id))
@@ -70,7 +108,7 @@ export default function KameraAlbum({ slug }) {
           setProgress(`Mengunduh ${start + i + 1} dari ${all.length}…`)
           const res = await fetch(p.photo)
           if (!res.ok) throw new Error(`photo ${res.status}`)
-          files.push({ name: `kamera-tamu-${String(start + i + 1).padStart(4, '0')}.jpg`, data: new Uint8Array(await res.arrayBuffer()) })
+          files.push({ name: fileName(start + i + 1, p.by), data: new Uint8Array(await res.arrayBuffer()) })
         }
         const part = all.length > ZIP_BATCH ? `-${start / ZIP_BATCH + 1}` : ''
         const url = URL.createObjectURL(zip(files))
@@ -95,13 +133,14 @@ export default function KameraAlbum({ slug }) {
         <h3 id="ka-title">Kamera Tamu</h3>
         <p className="vs-hint">
           Seperti kamera sekali pakai: tamu memindai QR di meja, lalu memotret dengan HP mereka sendiri
-          {album.tier ? `, ${album.tier.roll} foto per HP` : ''}. Fotonya &ldquo;dicuci&rdquo; semalam dan hanya kalian yang bisa melihatnya.
-          Tamu membukanya dengan memindai kartu QR di bawah.
+          {album.tier ? `, ${album.tier.roll} foto per HP` : ''}. Sebelum memotret, tamu menulis nama dan ucapan untuk kalian.
+          Hanya kalian yang bisa melihat foto dan ucapannya. Tamu membukanya dengan memindai kartu QR di bawah.
         </p>
         {album.tier ? (
           <p className="vs-hint ka-schedule">
             Kamera dibuka <strong>{when(album.opens_at)}</strong> sampai <strong>{when(album.closes_at)}</strong>.
-            Foto jadi <strong>{when(album.reveal_at)}</strong>, dan dihapus otomatis <strong>{when(album.delete_at)}</strong>, jadi unduh sebelum itu.
+            {album.reveal === 'morning' && <>Foto jadi <strong>{when(album.reveal_at)}</strong>, dan </>}
+            {album.reveal === 'morning' ? 'dihapus' : 'Foto dihapus'} otomatis <strong>{when(album.delete_at)}</strong>, jadi unduh sebelum itu.
           </p>
         ) : (
           <p className="vs-addon">
@@ -110,6 +149,10 @@ export default function KameraAlbum({ slug }) {
             {album.requested ? ' Permintaan kalian sudah kami terima.' : ''}
           </p>
         )}
+      </section>
+
+      <section className="vs-card" aria-label="Pengaturan Kamera Tamu">
+        <RevealChoice album={album} onChange={setReveal} />
       </section>
 
       <PhotoboothQrCard slug={slug} kamera={Boolean(album.tier)} />
@@ -137,6 +180,20 @@ export default function KameraAlbum({ slug }) {
               )}
             </>
           )}
+        </section>
+      )}
+
+      {album.guests?.length > 0 && (
+        <section className="vs-card" aria-labelledby="ka-guests-title">
+          <h3 id="ka-guests-title">Ucapan dari para fotografer</h3>
+          <ul className="ka-guests">
+            {album.guests.map((g, i) => (
+              <li key={i}>
+                <p className="ka-guest-name"><strong>{g.name}</strong> <span className="dg-num">· {g.photos} foto</span></p>
+                <p className="ka-guest-message">{g.message}</p>
+              </li>
+            ))}
+          </ul>
         </section>
       )}
 

@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import { useCopy } from '../../copy/CopyContext.jsx'
 import { formatEventDate } from '../../utils/dates.js'
-import { develop, send } from './kamera.js'
+import { develop, saveGuest, send } from './kamera.js'
 
 // Kamera Tamu on the photobooth page (backend kamera.py): a disposable camera.
 // The guest shoots their roll; each photo gets the film look on the phone and
-// goes straight to the couple's album. No preview, no retake: the photos
-// "develop" overnight. A shot can also become a framed copy for the guest's
-// story (onStory).
+// goes straight to the couple's album, at once or "developed" overnight (the
+// couple's choice: status.instant). No preview, no retake. Before the camera
+// opens the guest gives a name and a message for the couple, kept with the
+// photos. A shot can also become a framed copy for the guest's story (onStory).
 
 function Viewfinder({ slug, demo, left, setLeft, onClose, onStory }) {
   const { t } = useCopy()
@@ -110,6 +111,56 @@ function Viewfinder({ slug, demo, left, setLeft, onClose, onStory }) {
   )
 }
 
+// The photographer: a name and a message for the couple. Required before the
+// camera opens; filled again from this phone's saved entry.
+function Photographer({ slug, status, onReady }) {
+  const { t } = useCopy()
+  const demo = status.mode === 'demo'
+  const [saved, setSaved] = useState({ name: status.name || '', message: status.message || '' })
+  const [name, setName] = useState(saved.name)
+  const [message, setMessage] = useState(saved.message)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const ready = name.trim() && message.trim()
+
+  async function submit(e) {
+    e.preventDefault()
+    if (!ready || busy) return
+    setError('')
+    if (demo || (name.trim() === saved.name && message.trim() === saved.message)) { onReady(); return }
+    setBusy(true)
+    try {
+      const entry = await saveGuest(slug, name, message)
+      setSaved(entry)
+      onReady()
+    } catch (err) {
+      setError(err?.response?.data?.detail || t('kamera.saveFailed'))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <form className="kt-form" onSubmit={submit}>
+      <label className="kt-field">
+        <span>{t('kamera.name')}</span>
+        <input value={name} onChange={e => setName(e.target.value)} maxLength={60} autoComplete="name" required />
+      </label>
+      <label className="kt-field">
+        <span>{t('kamera.message')}</span>
+        <textarea value={message} onChange={e => setMessage(e.target.value)} maxLength={300} rows={3} required
+          aria-describedby="kt-message-hint" />
+        <small id="kt-message-hint">{t('kamera.messageHint')}</small>
+      </label>
+      {error && <p className="kt-form-error" role="alert">{error}</p>}
+      <div className="pb-actions">
+        <button type="submit" className="pb-btn" disabled={!ready || busy}>{t('kamera.open')}</button>
+      </div>
+      {!ready && <p className="pb-hint">{t('kamera.needs')}</p>}
+    </form>
+  )
+}
+
 export default function KameraTamu({ slug, status, onStory }) {
   const { t } = useCopy()
   const [open, setOpen] = useState(false)
@@ -126,15 +177,15 @@ export default function KameraTamu({ slug, status, onStory }) {
       <h2 id="kt-title" className="pb-step-title">{t('kamera.tab')}</h2>
       {status.mode === 'test' && <p className="kt-note">{t('kamera.test')}</p>}
       {status.mode === 'demo' && <p className="kt-note">{t('kamera.demo')}</p>}
-      <p className="kt-text">{t('kamera.intro')}</p>
+      <p className="kt-text">{t(status.instant ? 'kamera.introNow' : 'kamera.intro')}</p>
       {closed ? (
-        <p className="kt-closed">{before ? t('kamera.before', { date: formatEventDate(status.opens_at, status.timezone) }) : t('kamera.after')}</p>
+        <p className="kt-closed">
+          {before ? t('kamera.before', { date: formatEventDate(status.opens_at, status.timezone) }) : t(status.instant ? 'kamera.afterNow' : 'kamera.after')}
+        </p>
       ) : left > 0 ? (
         <>
           <p className="kt-left">{t('kamera.left', { n: left, roll: status.roll })}</p>
-          <div className="pb-actions">
-            <button type="button" className="pb-btn" onClick={() => setOpen(true)}>{t('kamera.open')}</button>
-          </div>
+          <Photographer slug={slug} status={status} onReady={() => setOpen(true)} />
         </>
       ) : (
         <p className="kt-closed">{t('kamera.empty')}</p>

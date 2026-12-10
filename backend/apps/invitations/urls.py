@@ -10,7 +10,7 @@ from .usher import (
     UsherUndoView, UsherWalkInView,
 )
 from .kamera import (
-    KameraAlbumShotView, KameraAlbumView, KameraLocalFileView, KameraShotCreateView, KameraShotDoneView, KameraStatusView,
+    KameraAlbumShotView, KameraAlbumView, KameraGuestView, KameraLocalFileView, KameraShotCreateView, KameraShotDoneView, KameraStatusView,
 )
 from .marketing import MarketingView
 from .views import (
@@ -76,6 +76,7 @@ urlpatterns = [
     path('invitations/<slug:slug>/photobooth/', PhotoboothInfoView.as_view()),
     # Kamera Tamu (kamera.py): the guests' disposable camera, the couple's album.
     path('invitations/<slug:slug>/kamera/', KameraStatusView.as_view()),
+    path('invitations/<slug:slug>/kamera/guest/', KameraGuestView.as_view()),
     path('invitations/<slug:slug>/kamera/shots/', KameraShotCreateView.as_view()),
     path('invitations/<slug:slug>/kamera/shots/<int:shot_id>/done/', KameraShotDoneView.as_view()),
     path('kamera-local/<str:token>/', KameraLocalFileView.as_view()),

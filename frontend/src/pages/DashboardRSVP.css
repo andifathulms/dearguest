@@ -137,6 +137,20 @@
 .ka-item { position: relative; }
 .ka-thumb { display: block; aspect-ratio: 3 / 4; border-radius: 8px; overflow: hidden; background: #eee; }
 .ka-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.ka-by { display: block; margin-top: 4px; font-size: 0.78rem; line-height: 1.3; opacity: 0.75; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ka-reveal { margin: 0; padding: 0; border: 0; display: grid; gap: 8px; }
+.ka-reveal legend { padding: 0; margin-bottom: 8px; font-weight: 600; }
+.ka-reveal-option { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border: 1px solid rgba(0,0,0,0.14); border-radius: 10px; cursor: pointer; }
+.ka-reveal-option.is-on { border-color: currentColor; box-shadow: 0 0 0 1px currentColor; }
+.ka-reveal-option input { margin-top: 3px; }
+.ka-reveal-option span { display: grid; gap: 2px; }
+.ka-reveal-option small { opacity: 0.72; font-size: 0.85rem; }
+.ka-reveal:disabled .ka-reveal-option { opacity: 0.6; cursor: default; }
+.ka-guests { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 12px; }
+.ka-guests li { padding-bottom: 12px; border-bottom: 1px solid rgba(0,0,0,0.08); }
+.ka-guests li:last-child { border-bottom: 0; padding-bottom: 0; }
+.ka-guest-name { margin: 0 0 4px; }
+.ka-guest-message { margin: 0; white-space: pre-line; line-height: 1.5; }
 .ka-delete {
   position: absolute; top: 4px; right: 4px; width: 28px; height: 28px; border: 0; border-radius: 50%;
   background: rgba(0, 0, 0, 0.55); color: #fff; font-size: 1.1rem; line-height: 1; cursor: pointer;
