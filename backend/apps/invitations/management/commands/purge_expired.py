@@ -1,5 +1,6 @@
 """Daily retention job (scheduler): email couples a week ahead, then delete
-guests' personal data RETENTION_DAYS after an invitation expires, and prune
+guests' personal data RETENTION_DAYS after an invitation expires, delete Kamera
+Tamu albums 60 days after their reveal, and prune
 backoffice activity older than activity.KEEP_DAYS and abuse reports after a year.
 
     python manage.py purge_expired --dry-run   # what would happen, changes nothing
@@ -12,7 +13,7 @@ from datetime import timedelta
 from django.core.management.base import BaseCommand
 from django.utils import timezone
 
-from apps.invitations import activity, ops, retention
+from apps.invitations import activity, kamera, ops, retention
 from apps.invitations.models import AbuseReport
 
 log = logging.getLogger('vowvella.retention')
@@ -47,6 +48,7 @@ class Command(BaseCommand):
             for inv in purges:
                 for key, n in retention.purge(inv).items():
                     totals[key] = totals.get(key, 0) + n
+            totals.update(kamera.purge(now))   # Kamera Tamu albums KEEP_DAYS after their reveal
             totals['activity_pruned'] = activity.prune(now)
             totals['reports_pruned'] = AbuseReport.objects.filter(
                 created_at__lt=now - timedelta(days=AbuseReport.KEEP_DAYS)).delete()[0]

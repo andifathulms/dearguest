@@ -1,4 +1,5 @@
 from pathlib import Path
+import sys
 from decouple import config
 from datetime import timedelta
 
@@ -166,6 +167,16 @@ TELEGRAM_CHAT_ID = config('TELEGRAM_CHAT_ID', default='')
 
 # Public URLs used in emails, share pages, and redirects.
 FRONTEND_URL = config('FRONTEND_URL', default='http://localhost:5173').rstrip('/')
+
+# Kamera Tamu (kamera.py): guests' photos go straight from their phones to this
+# Cloudflare R2 bucket through signed links; the server never carries them. All
+# four set = R2. Unset: development and tests keep the photos in MEDIA_ROOT, and
+# production leaves Kamera Tamu off.
+TESTING = len(sys.argv) > 1 and sys.argv[1] == 'test'
+KAMERA_R2_ENDPOINT = config('KAMERA_R2_ENDPOINT', default='')   # https://<account-id>.r2.cloudflarestorage.com
+KAMERA_R2_ACCESS_KEY_ID = config('KAMERA_R2_ACCESS_KEY_ID', default='')
+KAMERA_R2_SECRET_ACCESS_KEY = config('KAMERA_R2_SECRET_ACCESS_KEY', default='')
+KAMERA_R2_BUCKET = config('KAMERA_R2_BUCKET', default='')
 
 # "Masuk dengan Google": the OAuth client id from Google Cloud (a Web client
 # whose authorised JavaScript origin is FRONTEND_URL). Empty = no Google button.

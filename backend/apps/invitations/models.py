@@ -626,7 +626,8 @@ class AddOn(models.Model):
     - buku-tamu: the usher link works for the ushers (Mode Penerima Tamu);
     - undangan-kedua: the account may hold one more invitation;
     - aktif-1-tahun: online until 1 year after the wedding instead of 90 days;
-    - bantu-isi: a service, staff fill in the invitation (nothing in code)."""
+    - bantu-isi: a service, staff fill in the invitation (nothing in code);
+    - kamera-tamu-10 / kamera-tamu-24: Kamera Tamu with that roll per phone (kamera.py)."""
     slug = models.SlugField(max_length=30, unique=True)
     name = models.CharField(max_length=60)
     description = models.CharField(max_length=200, blank=True)
@@ -1057,3 +1058,37 @@ def _forget_deleted_event(sender, instance, **kwargs):
 
 
 models.signals.post_delete.connect(_forget_deleted_event, sender=Event, dispatch_uid='forget-deleted-event')
+
+
+class KameraShot(models.Model):
+    """One Kamera Tamu photo (kamera.py): taken on a guest's phone, uploaded
+    straight to storage (kamera_storage.py), seen only by the couple from the
+    morning after the wedding. The row holds no picture, only where it is."""
+    invitation = models.ForeignKey(Invitation, on_delete=models.CASCADE, related_name='kamera_shots')
+    device = models.CharField(max_length=32, help_text="A hash of the phone's own random id: counts its roll.")
+    key = models.CharField(max_length=120, unique=True, help_text='Storage key of the photo; the thumbnail adds -thumb.')
+    ready = models.BooleanField(default=False, help_text='False until the phone has finished uploading.')
+    test = models.BooleanField(default=False, help_text="The couple's own try-out: shown at once, not counted.")
+    size = models.PositiveIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['created_at']
+        indexes = [models.Index(fields=['invitation', 'device'])]
+
+    @property
+    def thumb_key(self):
+        return self.key.replace('.jpg', '-thumb.jpg')
+
+
+def _delete_kamera_files(sender, instance, **kwargs):
+    """A shot's photo and thumbnail go with its row (also when the invitation is deleted)."""
+    from . import kamera_storage
+    try:
+        kamera_storage.delete([instance.key, instance.thumb_key])
+    except Exception:   # storage down: the purge job retries orphans later; never block the delete
+        import logging
+        logging.getLogger('vowvella.kamera').exception('kamera delete failed')
+
+
+models.signals.post_delete.connect(_delete_kamera_files, sender=KameraShot, dispatch_uid='kamera-delete-files')

@@ -1,0 +1,330 @@
+"""Kamera Tamu: a disposable camera for the guests (add-ons kamera-tamu-10 / -24).
+
+Guests open /<slug>/photobooth (the QR card on the tables) and take up to a
+roll of photos each on their own phone. The phone adds the film look, then
+uploads the photo and a thumbnail straight to storage through signed links
+(kamera_storage.py): this server only signs and counts. The photos "develop"
+overnight: the couple sees them from 07:00 the morning after the last event,
+and nobody else ever does. They are deleted KEEP_DAYS later (purge_expired).
+
+- The camera is open from 00:00 on the first event day until 06:00 the morning
+  after the last one, in the events' own time zones.
+- The roll is counted per phone (a random id the phone keeps; a hash of it is
+  stored), the cap per wedding. Clearing the browser gives a fresh roll: the
+  cap is the real limit.
+- The couple (signed in) may try it at any time, bought or not: their shots are
+  tests, shown at once and not counted (TEST_ROLL per phone).
+- Demo invitations show the camera but upload nothing.
+- Production without R2 configured: off (kamera_storage.available())."""
+import io
+import re
+import uuid
+from datetime import datetime, time, timedelta
+from hashlib import sha256
+from zoneinfo import ZoneInfo
+
+from django.http import FileResponse, Http404, HttpResponse
+from django.utils import timezone
+from PIL import Image
+from rest_framework import status
+from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework.response import Response
+from rest_framework.views import APIView
+
+from . import kamera_storage as storage, themes
+from .admin_access import is_admin
+from .editor_views import _owned
+from .models import Invitation, KameraShot
+from .throttling import ClientIPScopedRateThrottle
+
+TIERS = {   # add-on slug -> photos per phone, photos per wedding
+    'kamera-tamu-10': {'roll': 10, 'cap': 1000},
+    'kamera-tamu-24': {'roll': 24, 'cap': 2500},
+}
+DEMO_ROLL = 10
+TEST_ROLL = 10
+KEEP_DAYS = 60
+CLOSE_AT = time(6, 0)       # the morning after the last event
+REVEAL_AT = time(7, 0)
+PENDING_TTL = timedelta(hours=2)   # an upload never finished: dropped by the purge
+MAX_PHOTO = 3 * 1024 * 1024
+MAX_THUMB = 300 * 1024
+PAGE = 200
+DEVICE = re.compile(r'^[A-Za-z0-9-]{16,64}$')
+
+
+def tier(invitation):
+    """{'roll', 'cap'} of the best Kamera Tamu add-on the couple owns, or None."""
+    owned = [TIERS[a] for a in (invitation.addons or []) if a in TIERS]
+    return max(owned, key=lambda t: t['roll']) if owned else None
+
+
+def schedule(invitation):
+    """(opens, closes, reveal, delete) as aware datetimes."""
+    events = list(invitation.events.all())
+    if events:
+        first = min(events, key=lambda e: e.start)
+        last = max(events, key=lambda e: e.end or e.start)
+        first_tz, last_tz = ZoneInfo(first.timezone), ZoneInfo(last.timezone)
+        first_day = first.start.astimezone(first_tz).date()
+        last_day = (last.end or last.start).astimezone(last_tz).date()
+    else:
+        first_tz = last_tz = ZoneInfo('Asia/Jakarta')
+        first_day = last_day = invitation.wedding_date
+    morning = last_day + timedelta(days=1)
+    opens = datetime.combine(first_day, time(0, 0), first_tz)
+    closes = datetime.combine(morning, CLOSE_AT, last_tz)
+    reveal = datetime.combine(morning, REVEAL_AT, last_tz)
+    return opens, closes, reveal, reveal + timedelta(days=KEEP_DAYS)
+
+
+def _is_owner(request, invitation):
+    return request.user.is_authenticated and (invitation.couple_user_id == request.user.id or is_admin(request))
+
+
+def mode(request, invitation):
+    """'test' for the couple, 'demo' on a theme's demo, 'live' with the add-on, else None."""
+    if _is_owner(request, invitation):
+        return 'test' if storage.available() else None
+    if themes.is_demo_slug(invitation.slug):
+        return 'demo'
+    if tier(invitation) and storage.available() and invitation.is_active:
+        return 'live'
+    return None
+
+
+def _device(raw, invitation):
+    raw = (raw or '').strip()
+    if not DEVICE.match(raw):
+        return None
+    return sha256(f'{invitation.pk}:{raw}'.encode()).hexdigest()[:32]
+
+
+def _roll(kind, invitation):
+    return {'live': (tier(invitation) or {}).get('roll', 0), 'test': TEST_ROLL, 'demo': DEMO_ROLL}.get(kind, 0)
+
+
+def _used(invitation, device, test):
+    return KameraShot.objects.filter(invitation=invitation, device=device, test=test).count()
+
+
+def status_for(request, invitation, raw_device):
+    kind = mode(request, invitation)
+    if not kind:
+        return {'enabled': False}
+    opens, closes, reveal, _ = schedule(invitation)
+    now = timezone.now()
+    roll = _roll(kind, invitation)
+    device = _device(raw_device, invitation)
+    used = _used(invitation, device, kind == 'test') if device and kind != 'demo' else 0
+    return {
+        'enabled': True, 'mode': kind, 'roll': roll, 'used': used, 'left': max(roll - used, 0),
+        # The couple's try-outs and the demo work any time.
+        'open': kind != 'live' or opens <= now < closes,
+        'opens_at': opens, 'closes_at': closes, 'reveal_at': reveal,
+    }
+
+
+# ---- the guests' camera ------------------------------------------------------
+
+class KameraThrottle(ClientIPScopedRateThrottle):
+    """Guests at a venue may share its Wi-Fi (one IP): generous per IP. The roll
+    per phone and the cap per wedding are the real limits."""
+    scope = 'kamera'
+
+    def get_rate(self):
+        return '900/hour'
+
+
+def _invitation(slug, request):
+    inv = Invitation.objects.filter(slug=slug).first()
+    if not inv or not mode(request, inv):
+        return None
+    return inv
+
+
+class KameraStatusView(APIView):
+    """GET /api/invitations/<slug>/kamera/?device=<id>: what this phone may do."""
+    permission_classes = [AllowAny]
+
+    def get(self, request, slug):
+        inv = Invitation.objects.filter(slug=slug).first()
+        if not inv:
+            return Response({'detail': 'Undangan tidak ditemukan.'}, status=status.HTTP_404_NOT_FOUND)
+        return Response(status_for(request, inv, request.query_params.get('device')))
+
+
+class KameraShotCreateView(APIView):
+    """POST /api/invitations/<slug>/kamera/shots/ {device, size, thumb_size}:
+    claims a frame of this phone's roll and returns where to upload it."""
+    permission_classes = [AllowAny]
+    throttle_classes = [KameraThrottle]
+
+    def post(self, request, slug):
+        inv = _invitation(slug, request)
+        if not inv:
+            return Response({'detail': 'Kamera Tamu tidak aktif.'}, status=status.HTTP_404_NOT_FOUND)
+        kind = mode(request, inv)
+        if kind == 'demo':
+            return Response({'detail': 'Ini undangan contoh: foto tidak dikirim.'}, status=status.HTTP_403_FORBIDDEN)
+        device = _device(request.data.get('device'), inv)
+        try:
+            size, thumb_size = int(request.data.get('size')), int(request.data.get('thumb_size'))
+        except (TypeError, ValueError):
+            size = thumb_size = 0
+        if not device or not (1024 <= size <= MAX_PHOTO) or not (256 <= thumb_size <= MAX_THUMB):
+            return Response({'detail': 'Foto tidak valid.'}, status=status.HTTP_400_BAD_REQUEST)
+        state = status_for(request, inv, request.data.get('device'))
+        if not state['open']:
+            return Response({'detail': 'Kamera Tamu sedang tutup.', 'code': 'closed'}, status=status.HTTP_403_FORBIDDEN)
+        if state['left'] <= 0:
+            return Response({'detail': 'Jatah foto di HP ini sudah habis.', 'code': 'roll'}, status=status.HTTP_403_FORBIDDEN)
+        if kind == 'live' and KameraShot.objects.filter(invitation=inv, test=False).count() >= tier(inv)['cap']:
+            return Response({'detail': 'Album sudah penuh.', 'code': 'full'}, status=status.HTTP_403_FORBIDDEN)
+        shot = KameraShot.objects.create(invitation=inv, device=device, test=kind == 'test', size=size,
+                                         key=f'kamera/{inv.pk}/{uuid.uuid4().hex}.jpg')
+        return Response({
+            'id': shot.pk,
+            'photo': storage.upload_link(shot.key, size),
+            'thumb': storage.upload_link(shot.thumb_key, thumb_size),
+            'left': state['left'] - 1,
+        }, status=status.HTTP_201_CREATED)
+
+
+def _looks_like_jpeg(data):
+    try:
+        with Image.open(io.BytesIO(data)) as im:
+            im.verify()
+            return im.format == 'JPEG'
+    except Exception:
+        return False
+
+
+class KameraShotDoneView(APIView):
+    """POST /api/invitations/<slug>/kamera/shots/<id>/done/ {device}: the phone
+    has uploaded both files; checked and kept."""
+    permission_classes = [AllowAny]
+    throttle_classes = [KameraThrottle]
+
+    def post(self, request, slug, shot_id):
+        inv = _invitation(slug, request)
+        device = _device(request.data.get('device'), inv) if inv else None
+        shot = KameraShot.objects.filter(pk=shot_id, invitation=inv, device=device).first() if device else None
+        if not shot:
+            return Response({'detail': 'Foto tidak ditemukan.'}, status=status.HTTP_404_NOT_FOUND)
+        if not shot.ready:
+            thumb = storage.read(shot.thumb_key, MAX_THUMB)
+            if storage.size(shot.key) != shot.size or not thumb or not _looks_like_jpeg(thumb):
+                shot.delete()
+                return Response({'detail': 'Foto gagal terkirim. Coba lagi.'}, status=status.HTTP_400_BAD_REQUEST)
+            shot.ready = True
+            shot.save(update_fields=['ready'])
+        return Response({'ok': True})
+
+
+# ---- local storage stand-in (development and tests only) ---------------------
+
+class KameraLocalFileView(APIView):
+    """/api/kamera-local/<token>/: PUT and GET for kamera_storage's local mode.
+    The token is signed and names one key and one operation."""
+    permission_classes = [AllowAny]
+    authentication_classes = []
+
+    def _payload(self, token, op, max_age):
+        if storage.r2_configured() or not storage.available():
+            raise Http404
+        try:
+            payload = storage.read_local_token(token, max_age)
+        except Exception:
+            raise Http404
+        if payload.get('op') != op:
+            raise Http404
+        return payload
+
+    def put(self, request, token):
+        payload = self._payload(token, 'put', storage.UPLOAD_TTL)
+        data = request.body
+        if len(data) != payload['len'] or request.content_type != payload['ct']:
+            return HttpResponse(status=400)
+        storage.write_local(payload['k'], data)
+        return HttpResponse(status=200)
+
+    def get(self, request, token):
+        payload = self._payload(token, 'get', storage.VIEW_TTL)
+        path = storage._local_path(payload['k'])
+        if not path.is_file():
+            raise Http404
+        return FileResponse(open(path, 'rb'), content_type='image/jpeg')
+
+
+# ---- the couple's album ------------------------------------------------------
+
+def _photo(shot):
+    return {'id': shot.pk, 'thumb': storage.view_link(shot.thumb_key), 'photo': storage.view_link(shot.key),
+            'taken_at': shot.created_at, 'test': shot.test}
+
+
+class KameraAlbumView(APIView):
+    """GET /api/my/invitations/<slug>/kamera/?offset=: the couple's album. Guests'
+    photos only from the reveal on; the couple's own tests at once."""
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request, slug):
+        inv = _owned(request, slug)
+        if not inv:
+            return Response({'detail': 'Undangan tidak ditemukan.'}, status=status.HTTP_404_NOT_FOUND)
+        opens, closes, reveal, delete_at = schedule(inv)
+        now = timezone.now()
+        ready = KameraShot.objects.filter(invitation=inv, ready=True)
+        guests = ready.filter(test=False)
+        revealed = now >= reveal
+        try:
+            offset = max(int(request.query_params.get('offset', 0)), 0)
+        except ValueError:
+            offset = 0
+        page = list(guests[offset:offset + PAGE]) if revealed else []
+        owned = tier(inv)
+        return Response({
+            'available': storage.available(),
+            'tier': owned,
+            'requested': any(a in TIERS for a in (inv.requested_addons or [])),
+            'opens_at': opens, 'closes_at': closes, 'reveal_at': reveal, 'delete_at': delete_at,
+            'open': opens <= now < closes, 'revealed': revealed,
+            'count': guests.count(), 'phones': guests.values('device').distinct().count(),
+            'photos': [_photo(s) for s in page],
+            'next_offset': offset + PAGE if revealed and guests.count() > offset + PAGE else None,
+            'tests': [_photo(s) for s in ready.filter(test=True)],
+        })
+
+
+class KameraAlbumShotView(APIView):
+    """DELETE /api/my/invitations/<slug>/kamera/<id>/: the couple removes a photo."""
+    permission_classes = [IsAuthenticated]
+
+    def delete(self, request, slug, shot_id):
+        inv = _owned(request, slug)
+        shot = KameraShot.objects.filter(pk=shot_id, invitation=inv).first() if inv else None
+        if not shot:
+            return Response({'detail': 'Foto tidak ditemukan.'}, status=status.HTTP_404_NOT_FOUND)
+        shot.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+# ---- retention (purge_expired) -----------------------------------------------
+
+def purge(now=None):
+    """Delete albums KEEP_DAYS after their reveal, and uploads never finished.
+    Returns counts."""
+    now = now or timezone.now()
+    stale = KameraShot.objects.filter(ready=False, created_at__lt=now - PENDING_TTL)
+    unfinished = 0
+    for shot in stale.iterator():
+        shot.delete()
+        unfinished += 1
+    expired = 0
+    for inv in Invitation.objects.filter(kamera_shots__isnull=False).distinct().prefetch_related('events'):
+        if now >= schedule(inv)[3]:
+            for shot in inv.kamera_shots.all().iterator():
+                shot.delete()
+                expired += 1
+    return {'kamera_unfinished': unfinished, 'kamera_expired': expired}
