@@ -7,8 +7,11 @@ uploads the photo and a thumbnail straight to storage through signed links
 overnight: the couple sees them from 07:00 the morning after the last event,
 and nobody else ever does. They are deleted KEEP_DAYS later (purge_expired).
 
-- The camera is open from 00:00 on the first event day until 06:00 the morning
-  after the last one, in the events' own time zones.
+- The camera is open on the wedding day itself: from 00:00 on the day of the
+  first ceremony or reception (WEDDING_TYPES, plus the event the couple marked
+  as the main one) until 06:00 the morning after the last; pre-wedding events
+  such as a pengajian, and a later ngunduh mantu, don't open it. In the events'
+  own time zones.
 - The roll is counted per phone (a random id the phone keeps; a hash of it is
   stored), the cap per wedding. Clearing the browser gives a fresh roll: the
   cap is the real limit.
@@ -41,6 +44,9 @@ TIERS = {   # add-on slug -> photos per phone, photos per wedding
     'kamera-tamu-10': {'roll': 10, 'cap': 1000},
     'kamera-tamu-24': {'roll': 24, 'cap': 2500},
 }
+# The events that make the wedding day; any other opens the camera only if the
+# couple marked it as the main event (or they have none of these).
+WEDDING_TYPES = {'akad', 'pemberkatan', 'sakramen', 'resepsi'}
 DEMO_ROLL = 10
 TEST_ROLL = 10
 KEEP_DAYS = 60
@@ -59,9 +65,15 @@ def tier(invitation):
     return max(owned, key=lambda t: t['roll']) if owned else None
 
 
+def _wedding_events(invitation):
+    events = list(invitation.events.all())
+    main = [e for e in events if e.event_type in WEDDING_TYPES or e.is_primary]
+    return main or events
+
+
 def schedule(invitation):
     """(opens, closes, reveal, delete) as aware datetimes."""
-    events = list(invitation.events.all())
+    events = _wedding_events(invitation)
     if events:
         first = min(events, key=lambda e: e.start)
         last = max(events, key=lambda e: e.end or e.start)
@@ -80,7 +92,7 @@ def schedule(invitation):
 
 def zone(invitation):
     """The time zone the times are shown in: the last event's (where the reveal happens)."""
-    events = list(invitation.events.all())
+    events = _wedding_events(invitation)
     return max(events, key=lambda e: e.end or e.start).timezone if events else 'Asia/Jakarta'
 
 
