@@ -22,9 +22,11 @@ import shotPhonePreview from '../brand/shots/phone-preview.webp'
 import shotCover from '../brand/shots/product-cover.webp'
 import shotGift from '../brand/shots/product-gift.webp'
 import shotGuests from '../brand/shots/product-guests.webp'
-import shotUsher from '../brand/shots/product-usher.webp'
 import shotSend from '../brand/shots/product-send.webp'
 import shotEdit from '../brand/shots/product-edit.webp'
+import shotPhotobooth from '../brand/shots/product-photobooth.webp'
+import shotKamera from '../brand/shots/product-kamera.webp'
+import shotQrCard from '../brand/shots/product-qrcard.webp'
 
 // Everything theme-related reads the registry, so a new pack shows up here
 // (counts, categories, picker, hero) without touching this file.
@@ -59,11 +61,6 @@ const GROUPS = [
     alt: 'Amplop digital di undangan: rekening dengan tombol Salin Nomor',
     items: ['Amplop digital, salin rekening sekali tap', 'Dinding ucapan yang bisa kalian saring', `Teks ${joinId(VARIANTS.map(v => v.label))}`],
   },
-  {
-    who: 'Untuk hari-H', title: 'Penerima tamu tanpa buku tamu', shot: shotUsher,
-    alt: 'Mode penerima tamu: jumlah yang hadir, tombol Scan QR tamu, dan daftar tamu',
-    items: ['Pindai QR tamu di meja penerima, cukup dari ponsel', 'Catat jumlah yang datang, meja, dan nomor amplop', 'Stok suvenir terhitung otomatis'],
-  },
 ]
 
 const STEPS = [
@@ -73,14 +70,14 @@ const STEPS = [
 ]
 
 const FAQS = [
-  { q: 'Berapa lama membuat undangannya?', a: 'Isi data mempelai, acara, dan foto, lalu lihat pratinjaunya langsung. Semua tersimpan, jadi bisa dilanjutkan kapan saja. Kalau ingin disiapkan oleh admin, pilih tambahan Kami Bantu Isi.' },
+  { q: 'Berapa lama membuat undangannya?', a: 'Isi data mempelai, acara, dan foto, lalu lihat pratinjaunya langsung. Semua tersimpan, jadi bisa dilanjutkan kapan saja.' },
   { q: 'Apakah nama tamu bisa muncul otomatis?', a: 'Bisa. Masukkan daftar tamu (bisa ditempel dari Excel atau Google Sheets), dan setiap tamu mendapat tautan pribadi dengan namanya di sampul undangan.' },
   { q: 'Apakah tautannya aman dibuka tamu?', a: 'Aman. Undangan ini tautan web biasa yang dibuka di browser, bukan file APK yang harus diunduh atau dipasang. Di WhatsApp, pratinjau tautan pribadi menampilkan sampul undangan dan nama tamu itu sendiri, jadi tamu tahu pesannya memang dari kalian.' },
-  { q: 'Bisakah dipakai untuk menyambut tamu di hari-H?', a: 'Bisa. Penerima tamu membuka tautan khusus di ponselnya, memindai QR di undangan tamu, lalu mencatat jumlah yang datang, meja, nomor amplop, dan suvenir. Daftar tamu yang hadir bisa diunduh setelah acara.' },
+  { q: 'Apa itu Photobooth dan Kamera Tamu?', a: 'Dua keseruan dari satu kartu QR di meja tamu. Photobooth sudah termasuk di setiap undangan: tamu memasang bingkai undangan kalian di foto mereka (1 foto, strip 3 foto, atau grid 4 foto) lalu membagikannya ke story. Kamera Tamu adalah tambahan: seperti kamera sekali pakai, setiap tamu memotret 10 atau 24 foto dari HP-nya, dan fotonya jadi besok pagi, hanya untuk kalian. Tamu tidak perlu memasang aplikasi.' },
   { q: 'Bagaimana cara membayar?', a: 'Coba gratis dulu. Saat siap, pilih tambahan bila perlu, bayar lewat QRIS atau transfer dari editor, lalu kirim bukti ke admin lewat WhatsApp. Admin mengirim kode aktivasi, dan undangan langsung aktif tanpa watermark.' },
   { q: 'Apakah ada pilihan untuk agama selain Islam?', a: `Ada. Pilih gaya teks ${joinId(VARIANTS.map(v => v.label))}. Salam pembuka, nama acara, dan ayat mengikuti pilihan itu, dan bisa diubah kapan saja.` },
   { q: 'Bisakah ganti tema setelah undangan dibuat?', a: 'Bisa, kapan saja dari editor. Data, foto, dan daftar tamu tetap utuh.' },
-  { q: 'Berapa lama undangan bisa diakses?', a: 'Undangan aktif hingga 90 hari setelah tanggal pernikahan, atau 1 tahun dengan tambahan Aktif 1 Tahun. Selama masih coba gratis, undangan belum bisa dibuka tamu.' },
+  { q: 'Berapa lama undangan bisa diakses?', a: 'Undangan aktif hingga 90 hari setelah tanggal pernikahan. Selama masih coba gratis, undangan belum bisa dibuka tamu.' },
 ]
 
 // Adds .is-in once the element scrolls into view, for the boutique's entrances
@@ -337,8 +334,7 @@ function HelpCard() {
         <p className="dg-eyebrow">Lebih suka dibantu?</p>
         <h3 className="dg-h3">Tanya admin dulu, <em>gratis</em>.</h3>
         <p>
-          Bingung memilih tema, soal harga, atau cara mengisi? Chat saja. Mau terima beres, kirim data dan
-          foto kalian, admin yang menyiapkan undangannya (tambahan Kami Bantu Isi).
+          Bingung memilih tema, soal harga, atau cara mengisi? Chat saja, admin siap membantu.
         </p>
       </div>
       <div className="hm-helpcard-act">
@@ -366,6 +362,59 @@ function Features() {
               <ul>{g.items.map(i => <li key={i}>{Icon.check}<span>{i}</span></li>)}</ul>
             </div>
           ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+// The day itself: one QR card on the tables, two keepsakes. Photobooth comes with
+// every invitation; Kamera Tamu is the add-on (its price from the live add-ons).
+function Moments({ addons }) {
+  const ref = useReveal()
+  const kamera = addons.filter(a => a.slug.startsWith('kamera-tamu'))
+  const from = kamera.length ? Math.min(...kamera.map(a => a.price)) : null
+  return (
+    <section className="dg-band dg-dark hm-moments" id="photobooth">
+      <div className="dg-container">
+        <div className="dg-head center">
+          <span className="dg-garland" aria-hidden="true" />
+          <p className="dg-eyebrow">Di hari-H</p>
+          <h2 className="dg-h2">Satu QR di meja, <em>dua kenangan</em>.</h2>
+          <p className="dg-lead">Letakkan kartu QR di meja tamu. Tamu memotret untuk story mereka, dan untuk album kalian.</p>
+        </div>
+        <div className="hm-moments-grid" ref={ref}>
+          <article className="hm-moment">
+            <figure className="hm-moment-art hm-moment-strip">
+              <img src={shotPhotobooth} alt="Strip tiga foto dalam bingkai tema Sulam Perak, dengan nama mempelai dan tanggal" width="540" height="960" loading="lazy" decoding="async" />
+            </figure>
+            <span className="hm-moment-tag">Termasuk di setiap undangan</span>
+            <h3 className="dg-h3">Photobooth</h3>
+            <p>Bingkai undangan kalian untuk foto tamu: 1 foto, strip 3 foto, atau grid 4 foto, lengkap dengan nama dan tanggal kalian.</p>
+            <ul>
+              {['Bingkai mengikuti tema undangan', 'Kamera dengan hitungan mundur, atau pilih dari galeri', 'Langsung simpan atau bagikan ke story'].map(i => (
+                <li key={i}>{Icon.check}<span>{i}</span></li>
+              ))}
+            </ul>
+          </article>
+          <figure className="hm-moment-card">
+            <img src={shotQrCard} alt="Kartu QR Kamera Tamu siap cetak dalam tema undangan" width="620" height="874" loading="lazy" decoding="async" />
+            <figcaption>Kartu QR siap cetak, dalam tema undangan kalian. Pindai untuk mencoba contohnya.</figcaption>
+          </figure>
+          <article className="hm-moment">
+            <figure className="hm-moment-art hm-moment-film">
+              <img src={shotKamera} alt="Foto Kamera Tamu dengan efek film dan cap tanggal oranye" width="600" height="800" loading="lazy" decoding="async" />
+              <span className="hm-moment-counter" aria-hidden="true">7</span>
+            </figure>
+            <span className="hm-moment-tag gold">{from ? `Tambahan, mulai ${formatRp(from)}` : 'Tambahan'}</span>
+            <h3 className="dg-h3">Kamera Tamu</h3>
+            <p>Seperti kamera sekali pakai: setiap tamu memotret dengan HP-nya, 10 atau 24 foto. Fotonya &ldquo;dicuci&rdquo; semalam dan jadi besok pagi, hanya untuk kalian.</p>
+            <ul>
+              {['Tanpa aplikasi, cukup pindai QR', 'Efek film dan cap tanggal seperti kamera analog', 'Unduh semua foto sekaligus'].map(i => (
+                <li key={i}>{Icon.check}<span>{i}</span></li>
+              ))}
+            </ul>
+          </article>
         </div>
       </div>
     </section>
@@ -630,6 +679,7 @@ export default function LandingPage() {
         <ThemePicker />
         <Why />
         <Features />
+        <Moments addons={addons} />
         <Steps plans={plans} />
         <Pricing plans={plans} addons={addons} />
         <Testimonials items={testimonials} />
