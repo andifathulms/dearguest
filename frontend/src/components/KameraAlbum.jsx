@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import api from '../api/client.js'
 import { formatEventDate, formatEventTime } from '../utils/dates.js'
 import PhotoboothQrCard from './PhotoboothQrCard.jsx'
+import KameraViewer from './KameraViewer.jsx'
 import { zip } from '../utils/zip.js'
 
 // The couple's "Kamera Tamu" tab (backend kamera.py): their guests' disposable-
@@ -44,14 +45,14 @@ function RevealChoice({ album, onChange }) {
   )
 }
 
-function Grid({ photos, onDelete, label }) {
+function Grid({ photos, onDelete, onOpen, label }) {
   return (
     <ul className="ka-grid" aria-label={label}>
-      {photos.map(p => (
+      {photos.map((p, i) => (
         <li key={p.id} className="ka-item">
-          <a href={p.photo} target="_blank" rel="noopener noreferrer" className="ka-thumb">
-            <img src={p.thumb} alt={p.by ? `Foto dari ${p.by}` : ''} loading="lazy" width="300" height="400" />
-          </a>
+          <button type="button" className="ka-thumb" onClick={() => onOpen(i)} aria-label={p.by ? `Lihat foto dari ${p.by}` : 'Lihat foto'}>
+            <img src={p.thumb} alt="" loading="lazy" width="300" height="400" />
+          </button>
           {p.by && <span className="ka-by">{p.by}</span>}
           <button type="button" className="ka-delete" aria-label="Hapus foto"
             onClick={() => { if (window.confirm('Hapus foto ini? Tidak bisa dikembalikan.')) onDelete(p.id) }}>×</button>
@@ -65,6 +66,10 @@ export default function KameraAlbum({ slug }) {
   const [album, setAlbum] = useState(null)
   const [photos, setPhotos] = useState([])
   const [progress, setProgress] = useState('')
+  const [viewer, setViewer] = useState(null)   // { list: 'guests' | 'tests', start, play }
+  const [who, setWho] = useState('')            // show one photographer's photos ('' = all)
+  const loading = useRef(false)
+  const closeViewer = useCallback(() => setViewer(null), [])
 
   const load = useCallback(() => api.get(`/my/invitations/${slug}/kamera/`).then(({ data }) => {
     setAlbum(data)
@@ -73,11 +78,17 @@ export default function KameraAlbum({ slug }) {
 
   useEffect(() => { load() }, [load])
 
-  async function more() {
-    const { data } = await api.get(`/my/invitations/${slug}/kamera/`, { params: { offset: album.next_offset } })
-    setPhotos(list => [...list, ...data.photos])
-    setAlbum(a => ({ ...a, next_offset: data.next_offset }))
-  }
+  const more = useCallback(async () => {
+    if (loading.current || album?.next_offset == null) return
+    loading.current = true
+    try {
+      const { data } = await api.get(`/my/invitations/${slug}/kamera/`, { params: { offset: album.next_offset } })
+      setPhotos(list => [...list, ...data.photos])
+      setAlbum(a => ({ ...a, next_offset: data.next_offset }))
+    } finally {
+      loading.current = false
+    }
+  }, [slug, album?.next_offset])
 
   async function setReveal(reveal) {
     const { data } = await api.patch(`/my/invitations/${slug}/kamera/`, { reveal })
@@ -127,6 +138,9 @@ export default function KameraAlbum({ slug }) {
   }
 
   const when = at(album.timezone)
+  const photographers = [...new Set(photos.map(p => p.by).filter(Boolean))]
+  const shown = who ? photos.filter(p => p.by === who) : photos
+  const viewing = viewer?.list === 'tests' ? album.tests : shown
   return (
     <div className="dg dg-inline ka">
       <section className="vs-card" aria-labelledby="ka-title">
@@ -171,10 +185,19 @@ export default function KameraAlbum({ slug }) {
           ) : (
             <>
               <div className="vs-actions">
-                <button type="button" className="dg-btn dg-btn-ink dg-btn-sm" onClick={downloadAll}>Unduh semua ({album.count} foto, ZIP)</button>
+                <button type="button" className="dg-btn dg-btn-ink dg-btn-sm" onClick={() => setViewer({ list: 'guests', start: 0, play: true })}>Putar slideshow</button>
+                <button type="button" className="dg-btn dg-btn-line dg-btn-sm" onClick={downloadAll}>Unduh semua ({album.count} foto, ZIP)</button>
                 {progress && <span className="vs-hint" role="status">{progress}</span>}
               </div>
-              <Grid photos={photos} onDelete={remove} label="Foto dari tamu" />
+              {photographers.length > 1 && (
+                <div className="ka-filter" role="group" aria-label="Fotografer">
+                  {['', ...photographers].map(name => (
+                    <button key={name || '*'} type="button" aria-pressed={who === name}
+                      className={`ka-chip${who === name ? ' is-on' : ''}`} onClick={() => setWho(name)}>{name || 'Semua'}</button>
+                  ))}
+                </div>
+              )}
+              <Grid photos={shown} onDelete={remove} onOpen={i => setViewer({ list: 'guests', start: i, play: false })} label="Foto dari tamu" />
               {album.next_offset != null && (
                 <button type="button" className="dg-btn dg-btn-line dg-btn-sm" onClick={more}>Tampilkan lebih banyak</button>
               )}
@@ -201,8 +224,12 @@ export default function KameraAlbum({ slug }) {
         <section className="vs-card" aria-labelledby="ka-tests-title">
           <h3 id="ka-tests-title">Foto uji coba kalian</h3>
           <p className="vs-hint">Hanya terlihat oleh kalian dan tidak dihitung sebagai foto tamu.</p>
-          <Grid photos={album.tests} onDelete={remove} label="Foto uji coba" />
+          <Grid photos={album.tests} onDelete={remove} onOpen={i => setViewer({ list: 'tests', start: i, play: false })} label="Foto uji coba" />
         </section>
+      )}
+      {viewer && viewing.length > 0 && (
+        <KameraViewer photos={viewing} start={Math.min(viewer.start, viewing.length - 1)} play={viewer.play}
+          onClose={closeViewer} onDelete={remove} onNeedMore={viewer.list === 'guests' && !who ? more : undefined} />
       )}
     </div>
   )

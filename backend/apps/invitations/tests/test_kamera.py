@@ -119,6 +119,7 @@ class KameraTests(APITestBase):
         with at(DURING):
             album = self.client.get('/api/my/invitations/live/kamera/').data
         self.assertEqual([p['by'] for p in album['photos']], ['Raka', 'Raka'])
+        self.assertEqual(album['photos'][0]['message'], 'Selamat menempuh hidup baru!')   # beside the photo in the viewer
         self.assertEqual(album['guests'], [{'name': 'Raka', 'message': 'Selamat menempuh hidup baru!', 'photos': 2}])
 
     def test_pre_wedding_events_and_ngunduh_mantu_dont_open_the_camera(self):
