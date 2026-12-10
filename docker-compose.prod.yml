@@ -135,7 +135,9 @@ services:
       # enforce | report-only (debugging a blocked resource: see RUNBOOK.md)
       CSP_MODE: ${CSP_MODE:-enforce}
       HSTS_SECONDS: ${SECURE_HSTS_SECONDS:-3600}
-      NGINX_ENVSUBST_FILTER: DOMAIN|ADMIN_PATH|CSP_MODE|HSTS_SECONDS
+      # Kamera Tamu's R2 endpoint, allowed in the CSP (the phones upload straight to it).
+      KAMERA_R2_ORIGIN: ${KAMERA_R2_ENDPOINT:-https://kamera.invalid}
+      NGINX_ENVSUBST_FILTER: DOMAIN|ADMIN_PATH|CSP_MODE|HSTS_SECONDS|KAMERA_R2_ORIGIN
     volumes:
       - media_data:/app/media:ro
       - static_data:/app/staticfiles:ro

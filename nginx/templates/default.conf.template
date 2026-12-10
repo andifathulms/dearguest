@@ -1,6 +1,6 @@
 # Edge nginx for production. Rendered at container start by the nginx image's
-# envsubst step; only ${DOMAIN}, ${MEDIA_DOMAIN}, ${ADMIN_PATH}, ${CSP_MODE}
-# and ${HSTS_SECONDS} are substituted (NGINX_ENVSUBST_FILTER), so nginx's own
+# envsubst step; only ${DOMAIN}, ${MEDIA_DOMAIN}, ${ADMIN_PATH}, ${CSP_MODE},
+# ${HSTS_SECONDS} and ${KAMERA_R2_ORIGIN} are substituted (NGINX_ENVSUBST_FILTER), so nginx's own
 # $variables are left alone.
 
 # Compress text responses (JS, CSS, JSON, SVG): roughly 3x smaller on mobile data.
@@ -58,11 +58,13 @@ map $uri $html_cache {
 
 # Content Security Policy for the SPA. Sources: pack fonts and art are
 # same-origin (fonts are self-hosted); uploads on MEDIA_DOMAIN; Google Maps
-# and YouTube embeds and thumbnails (MapsSection, LiveStreamSection); Sentry ingest; the
+# and YouTube embeds and thumbnails (MapsSection, LiveStreamSection); Sentry ingest;
+# Kamera Tamu's R2 bucket (the phone uploads to it, the couple's album shows and
+# zips from it: connect-src and img-src, KAMERA_R2_ORIGIN); the
 # "Masuk dengan Google" button (accounts.google.com/gsi: script, style, frame).
 # Phase 3: add the payment provider's script/frame/connect origins here.
 map $host $csp_policy {
-    default "default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; font-src 'self' data:; img-src 'self' data: blob: https://${MEDIA_DOMAIN} https://i.ytimg.com; media-src 'self' blob: https://${MEDIA_DOMAIN}; connect-src 'self' https://accounts.google.com/gsi/ https://*.ingest.sentry.io https://*.ingest.us.sentry.io https://*.ingest.de.sentry.io; frame-src 'self' https://accounts.google.com/gsi/ https://www.google.com https://maps.google.com https://www.youtube.com https://www.youtube-nocookie.com; worker-src 'self' blob:; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'; report-uri /api/csp-report/";
+    default "default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; font-src 'self' data:; img-src 'self' data: blob: https://${MEDIA_DOMAIN} https://i.ytimg.com ${KAMERA_R2_ORIGIN}; media-src 'self' blob: https://${MEDIA_DOMAIN}; connect-src 'self' https://accounts.google.com/gsi/ https://*.ingest.sentry.io https://*.ingest.us.sentry.io https://*.ingest.de.sentry.io ${KAMERA_R2_ORIGIN}; frame-src 'self' https://accounts.google.com/gsi/ https://www.google.com https://maps.google.com https://www.youtube.com https://www.youtube-nocookie.com; worker-src 'self' blob:; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'; report-uri /api/csp-report/";
 }
 map "${CSP_MODE}" $csp_enforce {
     default    "";

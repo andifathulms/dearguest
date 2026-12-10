@@ -41,8 +41,11 @@ function Viewfinder({ slug, demo, left, setLeft, onClose, onStory }) {
     return () => window.removeEventListener('beforeunload', warn)
   }, [sending, t])
 
-  function upload(key, shot) {
+  // A frame is taken off the counter while its photo is on the way, and given
+  // back if the upload fails (the server frees it too): a retry takes it again.
+  function upload(key, shot, retry = false) {
     setQueue(q => q.map(item => (item.key === key ? { ...item, state: 'sending' } : item)))
+    if (retry) setLeft(l => l - 1)
     send(slug, shot)
       .then(serverLeft => {
         setQueue(q => q.map(item => (item.key === key ? { ...item, state: 'sent' } : item)))
@@ -53,6 +56,7 @@ function Viewfinder({ slug, demo, left, setLeft, onClose, onStory }) {
         const message = err?.response?.data?.detail
         setQueue(q => q.map(item => (item.key === key ? { ...item, state: code ? 'refused' : 'failed', message } : item)))
         if (code === 'roll' || code === 'full') setLeft(0)
+        else setLeft(l => l + 1)
       })
   }
 
@@ -87,7 +91,7 @@ function Viewfinder({ slug, demo, left, setLeft, onClose, onStory }) {
       <p className="kt-status" aria-live="polite">
         {demo && last ? t('kamera.demo')
           : latest?.state === 'failed' ? (
-            <button type="button" className="kt-retry" onClick={() => upload(latest.key, latest.shot)}>{t('kamera.failed')}</button>
+            <button type="button" className="kt-retry" onClick={() => upload(latest.key, latest.shot, true)}>{t('kamera.failed')}</button>
           ) : latest?.state === 'refused' ? latest.message
             : latest ? t(latest.state === 'sent' ? 'kamera.sent' : 'kamera.sending') : ' '}
       </p>
