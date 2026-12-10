@@ -3,7 +3,6 @@ import { motion } from 'framer-motion'
 import api from '../../api/client.js'
 import SectionTitle from './SectionTitle.jsx'
 import { useCopy } from '../../copy/CopyContext.jsx'
-import { shareStoryFile } from '../ui/StoryShare.jsx'
 
 // Photobooth: a guest lays the invitation's frame (backend photobooth.py) over
 // their own photo from the event. Everything happens here in the browser: the
@@ -11,6 +10,28 @@ import { shareStoryFile } from '../ui/StoryShare.jsx'
 const SIZE = [1080, 1920]
 // The frame's clear window: keep in step with photobooth.WINDOW.
 const WINDOW = [44, 160, 1036, 1490]
+
+// Phones that can pass files to the share sheet (Instagram, WhatsApp, Photos).
+const canShare = file => typeof navigator !== 'undefined' && Boolean(navigator.canShare?.({ files: [file] }))
+
+async function share(file) {
+  try {
+    await navigator.share({ files: [file] })
+  } catch {
+    /* closed the sheet */
+  }
+}
+
+// A plain download: on Android it lands in Downloads (and the gallery), on an
+// iPhone Safari offers to save it to Photos or Files, on a laptop it's a file.
+function save(file, url) {
+  const a = document.createElement('a')
+  a.href = url
+  a.download = file.name
+  document.body.appendChild(a)
+  a.click()
+  a.remove()
+}
 
 function loadImage(src) {
   return new Promise((resolve, reject) => {
@@ -101,8 +122,13 @@ export default function PhotoboothSection({ slug }) {
       <div className="photobooth-actions">
         {result ? (
           <>
-            <button type="button" className="photobooth-btn" onClick={() => shareStoryFile(result.file, result.url)}>
-              {t('photobooth.share')}
+            {canShare(result.file) && (
+              <button type="button" className="photobooth-btn" onClick={() => share(result.file)}>
+                {t('photobooth.share')}
+              </button>
+            )}
+            <button type="button" className="photobooth-btn" onClick={() => save(result.file, result.url)}>
+              {t('photobooth.save')}
             </button>
             <button type="button" className="photobooth-btn photobooth-btn-ghost" onClick={() => input.current?.click()}>
               {t('photobooth.again')}

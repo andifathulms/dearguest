@@ -18,7 +18,7 @@ from pathlib import Path
 from django.conf import settings
 from PIL import Image, ImageDraw, ImageOps
 
-from . import og, story
+from . import og
 
 SIZE = (1080, 1920)
 # The clear window the photo shows through (x0, y0, x1, y1). Photobooth.jsx
@@ -28,10 +28,10 @@ RADIUS = 28
 LAYOUT_VERSION = 1
 
 BRAND_Y = 82
-BRAND_SIZE = 30
+BRAND_SIZE = 32
 CORNER_W = 330
 NAMES_SIZE = (128, 60)
-DATE_SIZE = (36, 24)
+DATE_SIZE = (40, 26)
 
 
 def _pack_dir(pack):
@@ -59,27 +59,64 @@ def _fingerprint(pack):
     return h.hexdigest()[:12]
 
 
-def _piece(pack, name, width):
+def _piece(pack, name, width, max_height=None):
     f = _pack_dir(pack) / name
     if not f.is_file():
         return None
     image = Image.open(f).convert('RGBA')
+    if max_height:   # tall garlands (sprays, bouquets) would crowd the names
+        width = min(width, round(image.width * max_height / image.height))
     return image.resize((width, round(image.height * width / image.width)), Image.LANCZOS)
 
 
+def _luminance(hex_colour):
+    r, g, b = (int(hex_colour.lstrip('#')[i:i + 2], 16) / 255 for i in (0, 2, 4))
+    lin = [c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4 for c in (r, g, b)]
+    return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2]
+
+
+def _contrast(a, b):
+    la, lb = sorted((_luminance(a), _luminance(b)), reverse=True)
+    return (la + 0.05) / (lb + 0.05)
+
+
+def _small_ink(layout):
+    """The colour for the brand and the date, set small: the pack's accent where it
+    reads on the paper, else its ink."""
+    accent = layout['accent']
+    return accent if _contrast(accent, layout['paper']) >= 3.5 else layout['ink']
+
+
 def frame_data(invitation):
-    """Everything drawn into the frame, and therefore everything the hash covers."""
-    data = story.card_data(invitation, 'couple')
+    """Everything drawn into the frame, and therefore everything the hash covers.
+    The couple's names and the date only: never the venue or a guest's name."""
+    couple = getattr(invitation, 'couple', None)
+    first, second = couple.ordered_names() if couple else ('', '')
+    event = og.primary_event(invitation)
     return {
         'v': LAYOUT_VERSION,
         'pack': invitation.theme,
         'art': _fingerprint(invitation.theme),
         'brand': settings.FRONTEND_URL.split('://', 1)[-1],
-        'bride': data['bride'],
-        'groom': data['groom'],
-        'date': data['date'],
-        **({'font': data['font']} if 'font' in data else {}),
+        'bride': first.strip(),
+        'groom': second.strip(),
+        'date': og.date_text(event) if event else '',
+        # The couple's font pairing sets the names here too, as on the page.
+        **({'font': font} if (font := og._pairing_font(invitation.font_choice)) else {}),
     }
+
+
+def _draw_centred(draw, cx, cy, text, font, fill, tracking=0, stroke=0):
+    """Text centred on (cx, cy), with letter-spacing. `stroke` thickens hairline
+    label faces (several packs' labels are light weights) for the small lines."""
+    x = cx - og._width(font, text, tracking) / 2
+    opts = {'font': font, 'fill': fill, 'anchor': 'lm', 'stroke_width': stroke, 'stroke_fill': fill}
+    if not tracking:
+        draw.text((x, cy), text, **opts)
+        return
+    for ch in text:
+        draw.text((x, cy), ch, **opts)
+        x += font.getlength(ch) + tracking
 
 
 def frame_hash(data):
@@ -104,7 +141,8 @@ def render(data):
 
     # Top band: the brand, small and tracked.
     font = og._font(pack, 'label', BRAND_SIZE)
-    story._draw_centred(draw, SIZE[0] / 2, BRAND_Y, data['brand'].upper(), font, layout['accent'], 0.28 * BRAND_SIZE)
+    small_ink = _small_ink(layout)
+    _draw_centred(draw, SIZE[0] / 2, BRAND_Y, data['brand'].upper(), font, small_ink, 0.28 * BRAND_SIZE, stroke=1)
 
     # The painted corners reach over the window's top corners, and (flipped) its bottom ones.
     corner = _piece(pack, 'frame-corner.webp', CORNER_W)
@@ -118,7 +156,7 @@ def render(data):
 
     # Bottom band: garland, names, date.
     band_top, band_bottom = y1 + 24, SIZE[1] - 40
-    garland = _piece(pack, 'frame-garland.webp', 520)
+    garland = _piece(pack, 'frame-garland.webp', 520, max_height=120)
     names = og.names_text(data)
     names_font, [names_line] = og._fit_line(pack, 'names', names, 940, NAMES_SIZE, pairing=data.get('font', '')) if names else (None, [''])
     date_font, [date_line] = og._fit_line(pack, 'label', data['date'].upper(), 900, DATE_SIZE, tracking=0.18) if data['date'] else (None, [''])
@@ -136,9 +174,9 @@ def render(data):
         if kind == 'img':
             image.alpha_composite(obj, (round((SIZE[0] - obj.width) / 2), round(y)))
         elif kind == 'names':
-            story._draw_centred(draw, SIZE[0] / 2, y + h / 2, names_line, obj, layout['ink'], 0)
+            _draw_centred(draw, SIZE[0] / 2, y + h / 2, names_line, obj, layout['ink'], 0)
         else:
-            story._draw_centred(draw, SIZE[0] / 2, y + h / 2, date_line, obj, layout['accent'], 0.18 * obj.size)
+            _draw_centred(draw, SIZE[0] / 2, y + h / 2, date_line, obj, small_ink, 0.18 * obj.size, stroke=1)
         y += h + gap
 
     out = io.BytesIO()
@@ -147,7 +185,7 @@ def render(data):
 
 
 def ensure_rendered(slug, data, digest):
-    path = Path(settings.MEDIA_ROOT) / 'story' / slug / 'frame' / f'{digest}.png'
+    path = Path(settings.MEDIA_ROOT) / 'photobooth' / slug / f'{digest}.png'
     if not path.is_file():
         path.parent.mkdir(parents=True, exist_ok=True)
         for stale in path.parent.glob('*.png'):

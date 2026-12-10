@@ -354,11 +354,6 @@
 .ed-pub-base b { color: var(--dg-ink); }
 .ed-pub-base s, .ed-pub-base small { color: var(--dg-muted); }
 .ed-pub-owned { color: var(--dg-good); font-size: 0.82rem; margin: 0.8rem 0 0; }
-.ed-story { display: flex; gap: 1rem; align-items: center; justify-self: stretch; padding: 0.75rem; border: 1px solid var(--dg-line, #e4ded3); border-radius: 12px; }
-.ed-story img { width: 108px; height: 192px; object-fit: cover; border-radius: 8px; flex: none; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12); }
-.ed-story > div { display: grid; gap: 0.5rem; justify-items: start; }
-.ed-story p { margin: 0; }
-.ed-story-title { font-weight: 600; }
 .ed-more { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #e3eee6; display: grid; gap: 0.6rem; }
 .ed-pub-note { display: block; color: var(--dg-muted); font-size: 0.76rem; margin-bottom: 0.4rem; }
 .ed-pay { margin: 0.8rem 0; padding: 0.85rem; border-radius: 12px; background: #fff; border: 1px solid #eadfcd; display: grid; gap: 0.7rem; }

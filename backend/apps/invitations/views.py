@@ -14,7 +14,7 @@ from rest_framework.views import APIView
 from .admin_access import is_admin
 from .models import MAX_PAX, Invitation, RSVP, Guest, Coupon, EventPreset, MusicPreset, find_guest, normalise_whatsapp
 from .serializers import MusicPresetSerializer
-from . import activity, audience, copy, csv_export, guest_import, ics, maps, moderation, payload_cache, photobooth, story, themes, vouchers
+from . import activity, audience, copy, csv_export, guest_import, ics, maps, moderation, payload_cache, photobooth, themes, vouchers
 from .crawlers import is_crawler
 from .entitlements import has_feature
 from .throttling import client_ip
@@ -343,28 +343,6 @@ class EventCalendarView(APIView):
         body = ics.event_ics(event, invitation, host=request.get_host().split(':')[0], maps_url=maps.open_url(event))
         response = HttpResponse(body, content_type='text/calendar; charset=utf-8')
         response['Content-Disposition'] = f'attachment; filename="{invitation.slug}-{event.pk}.ics"'
-        return response
-
-
-class StoryCardView(APIView):
-    """`/api/invitations/<slug>/story/<kind>.jpg`: the Instagram-story card
-    (story.py). Public once the invitation is; its owner can preview a draft."""
-    permission_classes = [AllowAny]
-
-    def get(self, request, slug, kind):
-        invitation, error = _public_or_404(slug, request)
-        if error:
-            return error
-        if kind not in story.KINDS or not story.available(invitation.theme):
-            return Response({'detail': 'Kartu story belum tersedia untuk tema ini.'},
-                            status=status.HTTP_404_NOT_FOUND)
-        data = story.card_data(invitation, kind)
-        path = story.ensure_rendered(invitation.slug, data, story.card_hash(data))
-        response = FileResponse(open(path, 'rb'), content_type='image/jpeg')
-        response['Content-Disposition'] = f'inline; filename="vowvella-{invitation.slug}-{kind}.jpg"'
-        # The card follows edits to the names, date and theme: always revalidate.
-        response['Cache-Control'] = 'no-cache'
-        response['X-Robots-Tag'] = 'noindex, nofollow'
         return response
 
 

@@ -58,6 +58,5 @@
     "ink": "#f4e8da", "accent": "#c9a55c", "shadow": true,
     "fonts": { "names": "fonts/script-400.woff2", "label": "fonts/label-600.woff2", "text": "fonts/body-400.woff2" }
   },
-  "story": {"template": "assets/cover-bg.jpg", "ornament": "assets/section-garland.webp", "box": [230, 690, 850, 1350], "ink": "#f4e8da", "accent": "#c9a55c", "shadow": true, "plate": "#2a0a12d9", "link": "#ead6b4"},
   "photobooth": {"corner": "assets/corner-tl.webp", "garland": "assets/section-garland.webp", "paper": "#3d0f19", "ink": "#f4e8da", "accent": "#c9a55c"}
 }

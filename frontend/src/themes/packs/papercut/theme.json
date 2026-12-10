@@ -285,6 +285,5 @@
       "text": "fonts/body-400.woff2"
     }
   },
-  "story": {"template": "assets/cover-bg.jpg", "ornament": "assets/section-garland.webp", "box": [140, 610, 940, 1250], "ink": "#3d4636", "accent": "#8c4a4a", "shadow": false, "plate": "#f4f0e7eb", "link": "#3d4636"},
   "photobooth": {"corner": "assets/corner-tl.webp", "garland": "assets/section-garland.webp", "paper": "#f4f0e7", "ink": "#3d4636", "accent": "#8c4a4a"}
 }
