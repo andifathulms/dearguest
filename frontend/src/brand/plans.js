@@ -16,10 +16,8 @@ export const DEFAULT_PLANS = [
 ]
 
 export const DEFAULT_ADDONS = [
-  { slug: 'buku-tamu', name: 'Buku Tamu Digital', price: 50000, description: 'Penerima tamu memindai QR tamu di pintu: hitung kehadiran, nomor amplop, suvenir, dan layar sambutan.' },
-  { slug: 'undangan-kedua', name: 'Undangan Kedua', price: 49000, description: 'Satu undangan lagi di akun yang sama, mis. untuk ngunduh mantu atau resepsi keluarga.' },
-  { slug: 'bantu-isi', name: 'Kami Bantu Isi', price: 50000, description: 'Kirim data dan foto lewat WhatsApp, admin yang mengisi undangannya untuk kalian.' },
-  { slug: 'aktif-1-tahun', name: 'Aktif 1 Tahun', price: 25000, description: 'Undangan tetap bisa dibuka sampai 1 tahun setelah pernikahan (standar 90 hari).' },
+  { slug: 'kamera-tamu-10', name: 'Kamera Tamu (10 foto)', price: 49000, description: 'Tamu memotret dengan HP mereka, 10 foto per HP. Fotonya "dicuci" semalam dan jadi besok pagi, hanya untuk kalian.' },
+  { slug: 'kamera-tamu-24', name: 'Kamera Tamu (24 foto)', price: 89000, description: 'Seperti kamera sekali pakai: 24 foto per HP tamu. Fotonya jadi besok pagi, hanya untuk kalian.' },
 ]
 
 // 99000 -> "Rp99.000" (or "99.000" without the prefix).

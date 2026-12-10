@@ -44,7 +44,7 @@ CARD_TEXT = ('Scan dan berfoto', 'dengan bingkai undangan kami')
 # With Kamera Tamu (kamera.py) the same QR opens the camera first.
 KAMERA_TITLE = 'Kamera Tamu'
 KAMERA_TEXT = ('Jadi fotografer kami hari ini:', 'ambil {roll} foto dari HP Anda')
-CARD_VERSION = 4
+CARD_VERSION = 5
 
 
 def _pack_dir(pack):
@@ -313,7 +313,8 @@ def _qr(url, ink, corner_ink, size, pack, centre='', pairing=''):
     if centre:
         draw.ellipse((mid - logo_r, mid - logo_r, mid + logo_r, mid + logo_r), fill='#ffffff',
                      outline=corner_ink, width=round(m * 0.45))
-        font, [text] = og._fit_line(pack, 'names', centre, logo_r * 1.45, (round(logo_r * 0.95), round(logo_r * 0.4)), pairing=pairing)
+        # The body face, not the script: an ornate script is unreadable this small.
+        font, [text] = og._fit_line(pack, 'text', centre, logo_r * 1.4, (round(logo_r * 0.72), round(logo_r * 0.36)))
         draw.text((mid, mid), text, font=font, fill=ink, anchor='mm')
     return image.resize((size, size), Image.LANCZOS)
 
