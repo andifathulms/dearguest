@@ -41,7 +41,7 @@ THUMB_SIZE = (360, 640)
 CARD_SIZE = (1240, 1748)
 CARD_TITLE = 'Photobooth'
 CARD_TEXT = ('Scan dan berfoto', 'dengan bingkai undangan kami')
-CARD_VERSION = 1
+CARD_VERSION = 3
 
 
 def _pack_dir(pack):
@@ -260,12 +260,57 @@ def thumbnail(png):
     return out.getvalue()
 
 
-def _qr(url, ink, size):
-    qr = qrcode.QRCode(error_correction=qrcode.constants.ERROR_CORRECT_M, border=0, box_size=10)
+QR_SCALE = 4          # drawn this much larger, then scaled down for smooth dots
+QR_DOT = 1.06         # a dot's diameter, as a share of the module: neighbours just join (gaps confuse some readers)
+QR_LOGO = 0.24        # the initials' disc, as a share of the code's width (H corrects ~30%)
+
+
+def initials(data):
+    """'A&B' from the couple's names (in their order), or '' if either is missing."""
+    first, second = data['bride'][:1].upper(), data['groom'][:1].upper()
+    return f'{first}&{second}' if first and second else ''
+
+
+def _qr(url, ink, corner_ink, size, pack, centre='', pairing=''):
+    """The QR as rounded dots, its three finder squares in `corner_ink`, and the
+    couple's initials on a disc in the middle. Error correction H lets the disc
+    cover modules and still scan."""
+    qr = qrcode.QRCode(error_correction=qrcode.constants.ERROR_CORRECT_H, border=0)
     qr.add_data(url)
     qr.make(fit=True)
-    image = qr.make_image(fill_color=ink, back_color='#ffffff').get_image().convert('RGBA')
-    return image.resize((size, size), Image.NEAREST)
+    matrix = qr.get_matrix()
+    n = len(matrix)
+    big = size * QR_SCALE
+    m = big / n
+    image = Image.new('RGBA', (big, big), '#ffffff')
+    draw = ImageDraw.Draw(image)
+
+    finders = [(0, 0), (n - 7, 0), (0, n - 7)]
+    in_finder = lambda r, c: any(fr <= r < fr + 7 and fc <= c < fc + 7 for fc, fr in finders)
+    mid, logo_r = big / 2, big * QR_LOGO / 2
+    clear_r = logo_r + m * 0.6   # no dot right against the disc
+    for r, row in enumerate(matrix):
+        for c, on in enumerate(row):
+            if not on or in_finder(r, c):
+                continue
+            cx, cy = (c + 0.5) * m, (r + 0.5) * m
+            if centre and (cx - mid) ** 2 + (cy - mid) ** 2 < clear_r ** 2:
+                continue
+            d = m * QR_DOT / 2
+            draw.ellipse((cx - d, cy - d, cx + d, cy + d), fill=ink)
+
+    for fc, fr in finders:   # a rounded ring of 7 modules round a rounded 3x3 square
+        x, y = fc * m, fr * m
+        draw.rounded_rectangle((x, y, x + 7 * m - 1, y + 7 * m - 1), radius=1.6 * m, fill=corner_ink)
+        draw.rounded_rectangle((x + m, y + m, x + 6 * m - 1, y + 6 * m - 1), radius=1.1 * m, fill="#ffffff")
+        draw.rounded_rectangle((x + 2 * m, y + 2 * m, x + 5 * m - 1, y + 5 * m - 1), radius=0.8 * m, fill=corner_ink)
+
+    if centre:
+        draw.ellipse((mid - logo_r, mid - logo_r, mid + logo_r, mid + logo_r), fill='#ffffff',
+                     outline=corner_ink, width=round(m * 0.45))
+        font, [text] = og._fit_line(pack, 'names', centre, logo_r * 1.45, (round(logo_r * 0.95), round(logo_r * 0.4)), pairing=pairing)
+        draw.text((mid, mid), text, font=font, fill=ink, anchor='mm')
+    return image.resize((size, size), Image.LANCZOS)
 
 
 def render_card(data):
@@ -293,9 +338,12 @@ def render_card(data):
     plate = (w // 2 - 330, 520, w // 2 + 330, 1180)
     draw.rounded_rectangle(plate, radius=28, fill='#ffffff', outline=line, width=3)
     ink = look['ink'] if _contrast(look['ink'], '#ffffff') >= 7 else '#1d1d1d'
-    image.alpha_composite(_qr(data['card'], ink, 560), (w // 2 - 280, 570))
+    corner_ink = look['accent'] if _contrast(look['accent'], '#ffffff') >= 4.5 else ink
+    qr = _qr(data['card'], ink, corner_ink, 520, pack, initials(data), data.get('font', ''))
+    image.alpha_composite(qr, (w // 2 - 260, 590))   # a quiet margin of 4+ modules on the plate
 
-    url_font, [url_line] = og._fit_line(pack, 'label', data['card'].split('://', 1)[-1], w - 240, (30, 20), tracking=0.06)
+    # Between the lower painted corners (each ~240 px wide at the card's edges).
+    url_font, [url_line] = og._fit_line(pack, 'label', data['card'].split('://', 1)[-1], w - 600, (30, 18), tracking=0.06)
     _band(image, draw, data, look, 1200, h - 70, w, extra=[('text', (url_line, url_font), og._line_height(url_font))])
 
     out = io.BytesIO()
