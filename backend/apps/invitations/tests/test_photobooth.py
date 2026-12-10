@@ -45,6 +45,8 @@ class PhotoboothFrameTests(APITestBase):
         self.assertEqual([l['id'] for l in res.data['layouts']], ['single', 'strip', 'grid'])
         self.assertEqual(res.data['names'], 'Andini & Bagus')
         self.assertTrue(res.data['paper'].startswith('#'))
+        self.assertEqual(res.data['theme'], self.inv.theme)   # the page loads the pack's fonts and art
+        self.assertIn('font_choice', res.data)
 
     def test_card_is_a_printable_png_pointing_at_the_photobooth(self):
         res, image = self._image('/api/invitations/live/photobooth-card.png')

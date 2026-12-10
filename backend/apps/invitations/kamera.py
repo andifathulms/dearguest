@@ -324,9 +324,13 @@ class KameraLocalFileView(APIView):
 
 # ---- the couple's album ------------------------------------------------------
 
-def _photo(shot, names):
+def _photo(shot, people):
+    """One photo for the couple's album, with who took it and their message
+    (`people`: device → KameraGuest)."""
+    guest = people.get(shot.device)
     return {'id': shot.pk, 'thumb': storage.view_link(shot.thumb_key), 'photo': storage.view_link(shot.key),
-            'taken_at': shot.created_at, 'test': shot.test, 'by': names.get(shot.device, '')}
+            'taken_at': shot.created_at, 'test': shot.test,
+            'by': guest.name if guest else '', 'message': guest.message if guest else ''}
 
 
 class KameraAlbumView(APIView):
@@ -364,7 +368,7 @@ class KameraAlbumView(APIView):
         page = list(guests[offset:offset + PAGE]) if revealed else []
         owned = tier(inv)
         people = list(inv.kamera_guests.all())
-        names = {g.device: g.name for g in people}
+        by_device = {g.device: g for g in people}
         counts = {}
         for device in guests.values_list('device', flat=True):
             counts[device] = counts.get(device, 0) + 1
@@ -379,9 +383,9 @@ class KameraAlbumView(APIView):
             'open': opens <= now < closes, 'revealed': revealed,
             'count': guests.count(), 'phones': guests.values('device').distinct().count(),
             'reveal': inv.kamera_reveal,
-            'photos': [_photo(s, names) for s in page],
+            'photos': [_photo(s, by_device) for s in page],
             'next_offset': offset + PAGE if revealed and guests.count() > offset + PAGE else None,
-            'tests': [_photo(s, names) for s in ready.filter(test=True)],
+            'tests': [_photo(s, by_device) for s in ready.filter(test=True)],
             'guests': [{'name': g.name, 'message': g.message, 'photos': counts[g.device]} for g in shown],
         })
 
