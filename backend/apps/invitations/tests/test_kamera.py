@@ -67,6 +67,20 @@ class KameraTests(APITestBase):
         self.assertEqual(reveal.isoformat(), '2026-12-13T07:00:00+07:00')
         self.assertEqual(delete_at - reveal, timedelta(days=kamera.KEEP_DAYS))
 
+    def test_pre_wedding_events_and_ngunduh_mantu_dont_open_the_camera(self):
+        Event.objects.create(invitation=self.inv, event_type='lainnya', title='Pengajian', venue_name='-', address='-',
+                             start=AKAD - timedelta(days=7))
+        Event.objects.create(invitation=self.inv, event_type='ngunduh_mantu', venue_name='-', address='-',
+                             start=AKAD + timedelta(days=14))
+        opens, closes, reveal, _ = kamera.schedule(self.inv)
+        self.assertEqual((opens.isoformat(), closes.isoformat()), ('2026-12-12T00:00:00+07:00', '2026-12-13T06:00:00+07:00'))
+
+    def test_an_event_marked_main_counts_whatever_its_type(self):
+        Event.objects.filter(invitation=self.inv).delete()
+        Event.objects.create(invitation=self.inv, event_type='adat', venue_name='-', address='-', start=AKAD, is_primary=True)
+        Event.objects.create(invitation=self.inv, event_type='lainnya', venue_name='-', address='-', start=AKAD - timedelta(days=3))
+        self.assertEqual(kamera.schedule(self.inv)[0].isoformat(), '2026-12-12T00:00:00+07:00')
+
     def test_a_guest_shoots_their_roll_and_no_more(self):
         self.inv.addons = ['kamera-tamu-10']
         self.inv.save()
