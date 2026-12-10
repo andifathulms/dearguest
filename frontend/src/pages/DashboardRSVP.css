@@ -141,3 +141,16 @@
   position: absolute; top: 4px; right: 4px; width: 28px; height: 28px; border: 0; border-radius: 50%;
   background: rgba(0, 0, 0, 0.55); color: #fff; font-size: 1.1rem; line-height: 1; cursor: pointer;
 }
+
+/* The printable QR card, with the card itself as preview (components/PhotoboothQrCard.jsx) */
+.pq-body { display: grid; grid-template-columns: minmax(0, 1fr) 220px; gap: 24px; align-items: start; }
+.pq-preview { margin: 0; }
+.pq-preview img, .pq-placeholder {
+  display: block; width: 100%; height: auto; aspect-ratio: 1240 / 1748; border-radius: 8px;
+  box-shadow: 0 14px 30px -18px rgba(0, 0, 0, .45), 0 0 0 1px rgba(0, 0, 0, .06);
+}
+.pq-placeholder { background: #f1ede6; }
+@media (max-width: 640px) {
+  .pq-body { grid-template-columns: minmax(0, 1fr); }
+  .pq-preview { max-width: 220px; }
+}

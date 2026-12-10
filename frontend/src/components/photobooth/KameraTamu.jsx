@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useCopy } from '../../copy/CopyContext.jsx'
+import { formatEventDate } from '../../utils/dates.js'
 import { develop, send } from './kamera.js'
 
 // Kamera Tamu on the photobooth page (backend kamera.py): a disposable camera.
@@ -7,8 +8,6 @@ import { develop, send } from './kamera.js'
 // goes straight to the couple's album. No preview, no retake: the photos
 // "develop" overnight. A shot can also become a framed copy for the guest's
 // story (onStory).
-
-const day = iso => new Date(iso).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long' })
 
 function Viewfinder({ slug, demo, left, setLeft, onClose, onStory }) {
   const { t } = useCopy()
@@ -125,7 +124,7 @@ export default function KameraTamu({ slug, status, onStory }) {
       {status.mode === 'demo' && <p className="kt-note">{t('kamera.demo')}</p>}
       <p className="kt-text">{t('kamera.intro')}</p>
       {closed ? (
-        <p className="kt-closed">{before ? t('kamera.before', { date: day(status.opens_at) }) : t('kamera.after')}</p>
+        <p className="kt-closed">{before ? t('kamera.before', { date: formatEventDate(status.opens_at, status.timezone) }) : t('kamera.after')}</p>
       ) : left > 0 ? (
         <>
           <p className="kt-left">{t('kamera.left', { n: left, roll: status.roll })}</p>

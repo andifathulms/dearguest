@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import api from '../api/client.js'
-import { photoboothUrl } from '../utils/publicUrl.js'
+import { formatEventDate, formatEventTime } from '../utils/dates.js'
+import PhotoboothQrCard from './PhotoboothQrCard.jsx'
 import { zip } from '../utils/zip.js'
 
 // The couple's "Kamera Tamu" tab (backend kamera.py): their guests' disposable-
@@ -8,9 +9,8 @@ import { zip } from '../utils/zip.js'
 // last event), then a grid to view, delete and download; deleted for good
 // 60 days later. Their own try-outs show at once.
 
-const when = iso => new Date(iso).toLocaleString('id-ID', {
-  weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit',
-})
+// In the wedding's own zone ("Minggu, 13 Desember 2026 pukul 07.00 WIB"), never the device's.
+const at = tz => iso => `${formatEventDate(iso, tz)} pukul ${formatEventTime(iso, tz)}`
 const ZIP_BATCH = 300   // photos per zip file: keeps each download a sane size
 
 function Grid({ photos, onDelete, label }) {
@@ -88,7 +88,7 @@ export default function KameraAlbum({ slug }) {
     return <div className="dg dg-inline ka"><section className="vs-card"><h3>Kamera Tamu</h3><p className="vs-hint">Segera hadir.</p></section></div>
   }
 
-  const tryLink = photoboothUrl(slug)
+  const when = at(album.timezone)
   return (
     <div className="dg dg-inline ka">
       <section className="vs-card" aria-labelledby="ka-title">
@@ -96,7 +96,7 @@ export default function KameraAlbum({ slug }) {
         <p className="vs-hint">
           Seperti kamera sekali pakai: tamu memindai QR di meja, lalu memotret dengan HP mereka sendiri
           {album.tier ? `, ${album.tier.roll} foto per HP` : ''}. Fotonya &ldquo;dicuci&rdquo; semalam dan hanya kalian yang bisa melihatnya.
-          QR-nya sama dengan kartu Photobooth di tab Hari-H.
+          Tamu membukanya dengan memindai kartu QR di bawah.
         </p>
         {album.tier ? (
           <p className="vs-hint ka-schedule">
@@ -110,10 +110,9 @@ export default function KameraAlbum({ slug }) {
             {album.requested ? ' Permintaan kalian sudah kami terima.' : ''}
           </p>
         )}
-        <div className="vs-actions">
-          <a className="dg-btn dg-btn-line dg-btn-sm" href={tryLink} target="_blank" rel="noopener noreferrer">Coba kamera</a>
-        </div>
       </section>
+
+      <PhotoboothQrCard slug={slug} kamera={Boolean(album.tier)} />
 
       {album.tier && (
         <section className="vs-card" aria-labelledby="ka-album-title">

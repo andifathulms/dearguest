@@ -78,6 +78,12 @@ def schedule(invitation):
     return opens, closes, reveal, reveal + timedelta(days=KEEP_DAYS)
 
 
+def zone(invitation):
+    """The time zone the times are shown in: the last event's (where the reveal happens)."""
+    events = list(invitation.events.all())
+    return max(events, key=lambda e: e.end or e.start).timezone if events else 'Asia/Jakarta'
+
+
 def _is_owner(request, invitation):
     return request.user.is_authenticated and (invitation.couple_user_id == request.user.id or is_admin(request))
 
@@ -121,7 +127,7 @@ def status_for(request, invitation, raw_device):
         'enabled': True, 'mode': kind, 'roll': roll, 'used': used, 'left': max(roll - used, 0),
         # The couple's try-outs and the demo work any time.
         'open': kind != 'live' or opens <= now < closes,
-        'opens_at': opens, 'closes_at': closes, 'reveal_at': reveal,
+        'opens_at': opens, 'closes_at': closes, 'reveal_at': reveal, 'timezone': zone(invitation),
     }
 
 
@@ -288,7 +294,7 @@ class KameraAlbumView(APIView):
             'available': storage.available(),
             'tier': owned,
             'requested': any(a in TIERS for a in (inv.requested_addons or [])),
-            'opens_at': opens, 'closes_at': closes, 'reveal_at': reveal, 'delete_at': delete_at,
+            'opens_at': opens, 'closes_at': closes, 'reveal_at': reveal, 'delete_at': delete_at, 'timezone': zone(inv),
             'open': opens <= now < closes, 'revealed': revealed,
             'count': guests.count(), 'phones': guests.values('device').distinct().count(),
             'photos': [_photo(s) for s in page],
