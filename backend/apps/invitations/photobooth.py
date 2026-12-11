@@ -41,10 +41,14 @@ THUMB_SIZE = (360, 640)
 CARD_SIZE = (1240, 1748)
 CARD_TITLE = 'Photobooth'
 CARD_TEXT = ('Scan dan berfoto', 'dengan bingkai undangan kami')
-# With Kamera Tamu (kamera.py) the same QR opens the camera first.
+# Kamera Tamu (kamera.py) has its own card: the plain page link, which opens the
+# camera first. The Photobooth card's link (CARD_QUERY) opens the frames.
 KAMERA_TITLE = 'Kamera Tamu'
 KAMERA_TEXT = ('Jadi fotografer kami hari ini:', 'ambil {roll} foto dari HP Anda')
-CARD_VERSION = 5
+KAMERA_TEXT_TRIAL = ('Jadi fotografer kami hari ini:', 'ambil foto dari HP Anda')
+CARD_KINDS = ('photobooth', 'kamera')
+CARD_QUERY = '?buka=foto'
+CARD_VERSION = 6
 
 
 def _pack_dir(pack):
@@ -127,10 +131,25 @@ def frame_data(invitation, layout=DEFAULT_LAYOUT):
     return {'v': LAYOUT_VERSION, 'layout': layout_id(layout), **_base_data(invitation)}
 
 
-def card_data(invitation, url):
+def card_kind(invitation, asked=''):
+    """'photobooth' or 'kamera'. Asked for by name; unnamed (the old single card),
+    Kamera Tamu when the couple has it, else Photobooth."""
+    if asked in CARD_KINDS:
+        return asked
+    from . import kamera
+    return 'kamera' if kamera.tier(invitation) else 'photobooth'
+
+
+def card_url(invitation, kind):
+    page = f"{settings.FRONTEND_URL.rstrip('/')}/{invitation.slug}/photobooth"
+    return page if kind == 'kamera' else page + CARD_QUERY
+
+
+def card_data(invitation, kind='photobooth'):
     from . import kamera
     owned = kamera.tier(invitation)
-    return {'v': CARD_VERSION, 'card': url, 'kamera': owned['roll'] if owned else 0, **_base_data(invitation)}
+    return {'v': CARD_VERSION, 'kind': kind, 'card': card_url(invitation, kind),
+            'kamera': owned['roll'] if owned else 0, **_base_data(invitation)}
 
 
 def page_info(invitation):
@@ -338,8 +357,11 @@ def render_card(data):
     _draw_centred(draw, w / 2, 100, data['brand'].upper(), font, small_ink, 0.28 * BRAND_SIZE, stroke=1)
 
     roll = data.get('kamera')
-    heading = KAMERA_TITLE if roll else CARD_TITLE
-    lines = [line.format(roll=roll) for line in KAMERA_TEXT] if roll else CARD_TEXT
+    if data.get('kind') == 'kamera':
+        heading = KAMERA_TITLE
+        lines = [line.format(roll=roll) for line in KAMERA_TEXT] if roll else KAMERA_TEXT_TRIAL
+    else:
+        heading, lines = CARD_TITLE, CARD_TEXT
     title_font, [title] = og._fit_line(pack, 'names', heading, w - 420, (150, 90), pairing=data.get('font', ''))
     _draw_centred(draw, w / 2, 300, title, title_font, look['ink'])
     for i, line_text in enumerate(lines):
@@ -355,7 +377,7 @@ def render_card(data):
     image.alpha_composite(qr, (w // 2 - 260, 590))   # a quiet margin of 4+ modules on the plate
 
     # Between the lower painted corners (each ~240 px wide at the card's edges).
-    url_font, [url_line] = og._fit_line(pack, 'label', data['card'].split('://', 1)[-1], w - 600, (30, 18), tracking=0.06)
+    url_font, [url_line] = og._fit_line(pack, 'label', data['card'].split('://', 1)[-1].split('?', 1)[0], w - 600, (30, 18), tracking=0.06)
     _band(image, draw, data, look, 1200, h - 70, w, extra=[('text', (url_line, url_font), og._line_height(url_font))])
 
     out = io.BytesIO()
@@ -388,4 +410,4 @@ def ensure_thumbnail(slug, data, digest):
 
 
 def ensure_card(slug, data, digest):
-    return _cached(slug, 'card', digest, 'png', lambda: render_card(data))
+    return _cached(slug, f"card-{data['kind']}", digest, 'png', lambda: render_card(data))

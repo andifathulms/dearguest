@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { QRCodeCanvas } from 'qrcode.react'
 import api from '../api/client.js'
 import { formatDateOnly } from '../utils/dates.js'
-import PhotoboothQrCard from './PhotoboothQrCard.jsx'
+import { TableQrCards } from './PhotoboothQrCard.jsx'
 import { usherUrl, welcomeScreenUrl } from '../utils/publicUrl.js'
 import { tableSummary } from '../utils/seat.js'
 import { waLink } from '../utils/whatsapp.js'
@@ -184,7 +184,7 @@ export default function VenueSetup({ slug }) {
         </>
       )}
 
-      <PhotoboothQrCard slug={slug} />
+      <TableQrCards slug={slug} />
       <Tables slug={slug} />
     </div>
   )

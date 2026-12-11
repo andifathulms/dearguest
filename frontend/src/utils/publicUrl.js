@@ -26,5 +26,7 @@ export const shareUrl = (slug, qs = '') => publicUrl(`/share/${slug}${qs}`)
 export const usherUrl = token => publicUrl(`/penerima/${token}`)
 export const welcomeScreenUrl = token => publicUrl(`/penerima/${token}/layar`)
 
-// The guests' photobooth (frames for their own photos), e.g. for the QR card on the tables.
-export const photoboothUrl = slug => publicUrl(`/${slug}/photobooth`)
+// The guests' photobooth page, for the QR cards on the tables: Kamera Tamu opens on
+// the plain link, the frames on `?buka=foto` (backend photobooth.card_url).
+export const photoboothUrl = (slug, kind = 'photobooth') =>
+  publicUrl(`/${slug}/photobooth${kind === 'kamera' ? '' : '?buka=foto'}`)

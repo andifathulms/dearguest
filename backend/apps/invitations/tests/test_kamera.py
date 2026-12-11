@@ -299,6 +299,6 @@ class KameraTests(APITestBase):
 
     def test_the_card_speaks_of_kamera_tamu_when_bought(self):
         from apps.invitations import photobooth
-        self.assertEqual(photobooth.card_data(self.inv, 'u')['kamera'], 10)
+        self.assertEqual(photobooth.card_data(self.inv, 'kamera')['kamera'], 10)
         self.inv.addons = []
-        self.assertEqual(photobooth.card_data(self.inv, 'u')['kamera'], 0)
+        self.assertEqual(photobooth.card_data(self.inv, 'kamera')['kamera'], 0)

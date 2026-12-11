@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useParams, useSearchParams } from 'react-router-dom'
 import api from '../api/client.js'
 import { useCopy } from '../copy/CopyContext.jsx'
 import {
@@ -230,7 +230,9 @@ export default function PhotoboothPage() {
   const [notice, setNotice] = useState('')
   const [result, setResult] = useState(null)    // { file, url, photos, layout } of the framed picture
   const [kamera, setKamera] = useState(undefined)   // Kamera Tamu status for this phone (kamera.py); false when off
-  const [tab, setTab] = useState('kamera')      // kamera | photobooth, when Kamera Tamu is on
+  const [searchParams] = useSearchParams()
+  // kamera | photobooth, when Kamera Tamu is on. The Photobooth card's QR opens the frames.
+  const [tab, setTab] = useState(() => (searchParams.get('buka') === 'foto' ? 'photobooth' : 'kamera'))
   const [inApp] = useState(inAppBrowser)
   const layout = layoutById(layoutId)
   const frameUrl = useBlobUrl(info?.photobooth ? `/invitations/${slug}/photobooth.png?layout=${layout.id}` : '')

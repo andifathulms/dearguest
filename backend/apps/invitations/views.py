@@ -413,22 +413,25 @@ class PhotoboothFrameView(APIView):
 
 
 class PhotoboothCardView(APIView):
-    """`/api/invitations/<slug>/photobooth-card.png`: the printable A6 card with a QR
-    to the photobooth page, for the couple to put on the tables. With Photobooth
-    or Kamera Tamu bought; the couple may always see it."""
+    """`/api/invitations/<slug>/photobooth-card.png?kind=photobooth|kamera`: a
+    printable A6 card with a QR, for the couple to put on the tables. Each add-on
+    has its own card and link (photobooth.card_url); with no kind, the old single
+    card. Guests get it once the add-on is bought; the couple may always see it."""
     permission_classes = [AllowAny]
 
     def get(self, request, slug):
         invitation, error = _photobooth_invitation(slug, request)
         if error:
             return error
-        from .kamera import tier
-        if not (_photobooth_access(request, invitation)[0] or tier(invitation)):
+        from .kamera import _is_owner, tier
+        kind = photobooth.card_kind(invitation, request.query_params.get('kind', ''))
+        allowed = (_photobooth_access(request, invitation)[0] if kind == 'photobooth'
+                   else tier(invitation) or _is_owner(request, invitation))
+        if not allowed:
             return Response(_NO_PHOTOBOOTH, status=status.HTTP_404_NOT_FOUND)
-        url = f"{settings.FRONTEND_URL.rstrip('/')}/{invitation.slug}/photobooth"
-        data = photobooth.card_data(invitation, url)
+        data = photobooth.card_data(invitation, kind)
         path = photobooth.ensure_card(invitation.slug, data, photobooth.data_hash(data))
-        return _private_file(path, 'image/png', filename=f'photobooth-{invitation.slug}.png')
+        return _private_file(path, 'image/png', filename=f'{kind}-{invitation.slug}.png')
 
 
 class MusicPresetListView(generics.ListAPIView):

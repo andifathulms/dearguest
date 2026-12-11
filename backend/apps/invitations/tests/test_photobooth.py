@@ -52,8 +52,20 @@ class PhotoboothFrameTests(APITestBase):
         res, image = self._image('/api/invitations/live/photobooth-card.png')
         self.assertIn('attachment', res['Content-Disposition'])
         self.assertEqual(image.size, photobooth.CARD_SIZE)
-        self.assertEqual(photobooth.card_data(self.inv, 'https://vowvella.id/live/photobooth')['card'],
-                         'https://vowvella.id/live/photobooth')
+        self.assertEqual(photobooth.card_data(self.inv)['card'], 'https://vowvella.id/live/photobooth?buka=foto')
+
+    def test_photobooth_and_kamera_tamu_each_have_their_own_card(self):
+        both = self.make_invitation(slug='both', active=True, theme='javanese', addons=['photobooth', 'kamera-tamu-5'])
+        frames, camera = photobooth.card_data(both, 'photobooth'), photobooth.card_data(both, 'kamera')
+        self.assertEqual(frames['card'], 'https://vowvella.id/both/photobooth?buka=foto')
+        self.assertEqual(camera['card'], 'https://vowvella.id/both/photobooth')   # the link printed before
+        self.assertNotEqual(photobooth.data_hash(frames), photobooth.data_hash(camera))
+        self.assertEqual(photobooth.card_kind(both), 'kamera')   # no kind: the old single card
+        a, frames_png = self._image('/api/invitations/both/photobooth-card.png?kind=photobooth')
+        b, camera_png = self._image('/api/invitations/both/photobooth-card.png?kind=kamera')
+        self.assertNotEqual(frames_png.tobytes(), camera_png.tobytes())
+        self.assertIn('photobooth-both', a['Content-Disposition'])
+        self.assertIn('kamera-both', b['Content-Disposition'])
 
     def test_frame_shows_brand_names_and_date_only(self):
         data = photobooth.frame_data(self.inv)
@@ -90,6 +102,8 @@ class PhotoboothFrameTests(APITestBase):
     def test_kamera_tamu_alone_gets_the_card_but_no_frames(self):
         self.make_invitation(slug='kamera', active=True, theme='javanese', addons=['kamera-tamu-5'])
         self.assertEqual(self.client.get('/api/invitations/kamera/photobooth-card.png').status_code, 200)
+        self.assertEqual(self.client.get('/api/invitations/kamera/photobooth-card.png?kind=kamera').status_code, 200)
+        self.assertEqual(self.client.get('/api/invitations/kamera/photobooth-card.png?kind=photobooth').status_code, 404)
         self.assertEqual(self.client.get('/api/invitations/kamera/photobooth.png?layout=single').status_code, 404)
 
     def test_hash_follows_edits(self):
