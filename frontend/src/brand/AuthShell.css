@@ -22,3 +22,23 @@
   .auth-main { align-content: start; padding-top: 28px; }
   .auth-mobile-brand { display: inline-flex; justify-self: start; }
 }
+
+/* phones: a 220px night band, two covers fanned out from behind the porcelain sheet */
+.auth-band { display: none; }
+@media (max-width: 900px) {
+  .auth-band { display: block; position: relative; height: 220px; overflow: hidden; padding: 20px max(20px, env(safe-area-inset-left, 0px));
+    background: url('./art/hero-bg-portrait.webp') 50% 30% / cover no-repeat, var(--dg-malam); }
+  .auth-band .dg-brand { position: relative; z-index: 2; color: var(--dg-on-malam); }
+  .auth-fan { position: absolute; left: 50%; top: 64px; width: 0; }
+  .auth-fan img { position: absolute; top: 0; width: 118px; max-width: none; aspect-ratio: 360 / 560; object-fit: cover; object-position: top; border-radius: 12px;
+    box-shadow: 0 18px 40px -18px rgba(0, 0, 0, .7); left: calc(var(--n) * 84px - 104px); transform: rotate(calc((var(--n) * 12deg) - 6deg));
+    animation: auth-fan-in .9s var(--dg-ease) both; animation-delay: calc(var(--n) * 80ms); }
+  @keyframes auth-fan-in { from { opacity: 0; transform: translateY(60px) rotate(0deg); } }
+  .auth-main { position: relative; z-index: 1; margin-top: -40px; border-radius: 24px 24px 0 0; background: var(--dg-porcelain); padding-top: 28px; }
+  .auth-mobile-brand { display: none !important; }
+}
+@media (prefers-reduced-motion: reduce) { .auth-fan img { animation: none; } }
+@media (max-width: 900px) {
+  .auth { align-content: start; }
+  .auth-main { min-height: calc(100svh - 180px); align-content: start; }
+}

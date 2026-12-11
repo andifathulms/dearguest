@@ -68,3 +68,8 @@
 .auth-hint-gap { margin-top: 18px; }
 .auth-btn-link { display: block; text-align: center; text-decoration: none; box-sizing: border-box; }
 @media (prefers-reduced-motion: reduce) { .auth-error, .auth-ok, .auth-sent { animation: none; } }
+/* alert tones: the details (red), too many tries (gold, the admin can help), no connection (neutral) */
+.auth-error.auth-warn { background: #FBF1DC; border-color: #EBD5A4; color: #7A5418; }
+.auth-error.auth-info { background: #F1EEEA; border-color: #DDD5CC; color: var(--dg-ink-soft); }
+.auth-error a { color: inherit; font-weight: 600; }
+.auth-drop { margin-top: 2px; animation: auth-in .16s var(--dg-ease) both; }
