@@ -72,25 +72,25 @@ function ThemeUnavailable() {
   )
 }
 
-export default function ThemeRenderer({ invitation: raw, guestName, preview = false }) {
+export default function ThemeRenderer({ invitation: raw, guestName, preview = false, previewCover = false }) {
   // Greeting/closing fall back to the couple's variant defaults; the pack reads
   // copy from the provider below.
   const invitation = useMemo(() => withDefaultTexts(raw), [raw])
   return (
     <CopyProvider invitation={invitation}>
-      <ThemeBody invitation={invitation} guestName={guestName} preview={preview} />
+      <ThemeBody invitation={invitation} guestName={guestName} preview={preview} previewCover={previewCover} />
     </CopyProvider>
   )
 }
 
-function ThemeBody({ invitation, guestName, preview }) {
+function ThemeBody({ invitation, guestName, preview, previewCover }) {
   const entry = resolveEntry(invitation.theme)
   const Theme = themeComponent(entry)
   // Packs bring their own opening (packs/_system/openings) and motion settings.
   return (
     <SilentBoundary fallback={<ThemeUnavailable />}>
       <Suspense fallback={<div style={{ minHeight: '100vh' }} />}>
-        <Theme invitation={invitation} guestName={guestName} preview={preview} />
+        <Theme invitation={invitation} guestName={guestName} preview={preview} previewCover={previewCover} />
       </Suspense>
     </SilentBoundary>
   )

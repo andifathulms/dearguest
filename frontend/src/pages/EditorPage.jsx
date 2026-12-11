@@ -6,6 +6,7 @@ import { invitationUrl } from '../utils/publicUrl.js'
 import { getTheme } from '../themes/registry.js'
 import { makeT, variantOptions, variantMeta } from '../copy/copy.js'
 import { EVENT_TIMEZONES, TZ_LABEL, fromLocalInput, toLocalInputValue } from '../utils/dates.js'
+import Segmented from '../brand/Segmented.jsx'
 import { readMapsInput, previewMapUrls } from '../utils/maps.js'
 import { seesEvent } from '../utils/events.js'
 import { parseStream } from '../utils/livestream.js'
@@ -48,7 +49,7 @@ import PublishCard, { StatusStrip } from './editor/PublishCard.jsx'
 import { StepTabs, StepRail, useStep } from './editor/StepNav.jsx'
 import { checksFor, SECTIONS, goTo, firstOpenStep } from './editor/progress.js'
 import { EditorProvider, useEditor, useEditorState, useAutosaveForm, useMergedInvitation, SaveStatus, errorText, useListAutosave, withKeys, RowState } from './editor/autosave.jsx'
-import { DRAFT, FOCUS, READY, postToPreview } from '../utils/previewChannel.js'
+import { DRAFT, FOCUS, GUEST, READY, postToPreview } from '../utils/previewChannel.js'
 import { PhotoDrop, PhotosDrop, AudioPick } from './editor/media.jsx'
 import { Item, useOpenItems, whenLabel, dateLabel } from './editor/Item.jsx'
 
@@ -578,16 +579,13 @@ function EventsSection({ inv, reload, notify, patchInv }) {
               <button className="ed-mini ed-btn-danger" onClick={() => delOne(it)}>Hapus</button>
             </>}>
           <div className="ed-row2">
-            <div className="ed-field"><label htmlFor={`evt-${i}-type`}>Jenis acara</label>
-              <select id={`evt-${i}-type`} className="ed-select" value={typeValue(it)} onChange={e => pickType(i, e.target.value)}>
-                {EVENT_TYPES.filter(type => type !== 'lainnya').map(type => <option key={type} value={type}>{t(`events.type.${type}`)}</option>)}
-                {presets.length > 0 && (
-                  <optgroup label="Acara lain">
-                    {presets.map(name => <option key={name} value={`preset:${name}`}>{name}</option>)}
-                  </optgroup>
-                )}
-                <option value="lainnya">Acara lain (tulis namanya)</option>
-              </select>
+            <div className="ed-field ed-field-wide"><span className="ed-label-like" id={`evt-${i}-type`}>Jenis acara</span>
+              <div className="ed-chips" role="radiogroup" aria-labelledby={`evt-${i}-type`}>
+                {[...EVENT_TYPES.filter(type => type !== 'lainnya').map(type => [type, t(`events.type.${type}`)]),
+                  ...presets.map(name => [`preset:${name}`, name]), ['lainnya', 'Acara lain']].map(([value, label]) => (
+                  <button key={value} type="button" role="radio" aria-checked={typeValue(it) === value} className="ed-chip" onClick={() => pickType(i, value)}>{label}</button>
+                ))}
+              </div>
             </div>
             <div className="ed-field"><label htmlFor={`evt-${i}-title`}>Nama sendiri (opsional)</label>
               <input id={`evt-${i}-title`} className="ed-input" value={it.title} onChange={e => update(i, 'title', e.target.value)} placeholder="mis. Mappacci, Siraman, Midodareni" />
@@ -598,10 +596,9 @@ function EventsSection({ inv, reload, notify, patchInv }) {
             <div className="ed-field"><label htmlFor={`evt-${i}-end`}>Selesai (kosongkan = "s.d. selesai")</label><input id={`evt-${i}-end`} className="ed-input" type="datetime-local" value={it.endLocal} onChange={e => update(i, 'endLocal', e.target.value)} /></div>
           </div>
           <div className="ed-row2">
-            <div className="ed-field"><label htmlFor={`evt-${i}-tz`}>Zona waktu</label>
-              <select id={`evt-${i}-tz`} className="ed-select" value={it.timezone} onChange={e => update(i, 'timezone', e.target.value)}>
-                {EVENT_TIMEZONES.map(tz => <option key={tz} value={tz}>{TZ_LABEL[tz]} ({tz})</option>)}
-              </select>
+            <div className="ed-field"><span className="ed-label-like" id={`evt-${i}-tz-l`}>Zona waktu</span>
+              <Segmented label="Zona waktu" id={`evt-${i}-tz`} value={it.timezone} onChange={v => update(i, 'timezone', v)}
+                options={EVENT_TIMEZONES.map(tz => ({ value: tz, label: TZ_LABEL[tz], title: tz }))} />
             </div>
             <div className="ed-field"><label htmlFor={`evt-${i}-primary`}>Acara utama</label>
               <label className="ed-check"><input id={`evt-${i}-primary`} type="radio" name="primary-event" checked={Boolean(it.is_primary)} onChange={() => setItems(arr => arr.map((x, j) => ({ ...x, is_primary: j === i })))} /> Hitung mundur ke acara ini</label>
@@ -1043,9 +1040,11 @@ export default function EditorPage() {
   // Live preview: the draft goes to the iframe as the couple types, and the
   // preview scrolls to the section being edited.
   const iframeRef = useRef(null)
+  const [previewPart, setPreviewPart] = useState('isi')
+  const [asGuest, setAsGuest] = useState('')
   const merged = useMergedInvitation(inv, editor.drafts)
-  const latest = useRef({ merged, active })
-  latest.current = { merged, active }
+  const latest = useRef({ merged, active, asGuest })
+  latest.current = { merged, active, asGuest }
   useEffect(() => {
     if (!merged) return
     const t = setTimeout(() => postToPreview(iframeRef.current, { type: DRAFT, invitation: latest.current.merged }), 120)
@@ -1053,6 +1052,7 @@ export default function EditorPage() {
   }, [merged])
   useEffect(() => {
     if (!showPreview) return
+    setPreviewPart('isi')   // a new step shows its part of the invitation, not the cover
     const t = setTimeout(() => postToPreview(iframeRef.current, { type: FOCUS, section: latest.current.active }), 350)
     return () => clearTimeout(t)
   }, [active, showPreview])
@@ -1061,6 +1061,7 @@ export default function EditorPage() {
       if (e.origin !== window.location.origin || e.source !== iframeRef.current?.contentWindow || e.data?.type !== READY) return
       postToPreview(iframeRef.current, { type: DRAFT, invitation: latest.current.merged })
       postToPreview(iframeRef.current, { type: FOCUS, section: latest.current.active })
+      if (latest.current.asGuest) postToPreview(iframeRef.current, { type: GUEST, name: latest.current.asGuest })
     }
     window.addEventListener('message', onMessage)
     return () => window.removeEventListener('message', onMessage)
@@ -1138,9 +1139,18 @@ export default function EditorPage() {
         <div className="ed-preview" hidden={!showPreview}>
           <div className="ed-preview-head">
             <span>Pratinjau</span>
+            <Segmented small label="Bagian pratinjau" value={previewPart} onChange={v => {
+              setPreviewPart(v)
+              postToPreview(iframeRef.current, { type: FOCUS, section: v === 'sampul' ? 'sampul' : (active === 'tema' || active === 'publikasi' ? 'acara' : active) })
+            }} options={[{ value: 'sampul', label: 'Sampul' }, { value: 'isi', label: 'Isi' }]} />
             <a className="ed-icon-btn" href={`/${inv.slug}`} target="_blank" rel="noopener noreferrer" aria-label="Buka di tab baru" title="Buka di tab baru">{Icon.external}</a>
             <button type="button" className="ed-icon-btn ed-preview-close" onClick={() => setShowPreview(false)} aria-label="Tutup pratinjau" title="Tutup pratinjau">{Icon.close}</button>
           </div>
+          <label className="ed-asguest">
+            <span>Lihat sebagai tamu</span>
+            <input className="ed-input" value={asGuest} maxLength={60} placeholder="mis. Bapak Ahmad Fauzi" autoComplete="off"
+              onChange={e => { setAsGuest(e.target.value); setPreviewPart('sampul'); postToPreview(iframeRef.current, { type: GUEST, name: e.target.value }); postToPreview(iframeRef.current, { type: FOCUS, section: 'sampul' }) }} />
+          </label>
           <iframe ref={iframeRef} title="Pratinjau undangan" src={`/${inv.slug}?preview=1`} />
         </div>
       )}

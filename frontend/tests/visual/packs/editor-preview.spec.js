@@ -24,7 +24,11 @@ test('live preview follows theme and photo-filter changes', async ({ page }) => 
   }
 
   // One step on screen at a time: open "Tema & tampilan" (rail) or "Tampilan" (tabs).
-  const openStep = re => page.locator('.ed-rail-steps a:visible, .ed-nav a:visible').filter({ hasText: re }).first().click()
+  // Wide screens have the rail; below 1200px the step bar opens a sheet of steps.
+  const openStep = async re => {
+    if (!(await page.locator('.ed-rail-steps a:visible').count())) await page.locator('.ed-stepbar').click()
+    await page.locator('.ed-rail-steps a:visible, .ed-nav a:visible').filter({ hasText: re }).first().click()
+  }
 
   await show()
   // The pack renders in the preview, without the opening gate. (On phones the
