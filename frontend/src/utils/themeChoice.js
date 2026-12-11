@@ -12,3 +12,18 @@ export function chosenTheme(validIds) {
   if (!id) try { id = sessionStorage.getItem(KEY) } catch { id = null }
   return id && validIds.includes(id) ? id : null
 }
+
+// The names typed in the landing hero or on a theme page: the start wizard
+// prefills them. Only what the visitor typed, never the demo names.
+const NAMES = 'vowvella.names'
+
+export function rememberNames(bride, groom) {
+  const b = (bride || '').trim(), g = (groom || '').trim()
+  try {
+    if (b || g) sessionStorage.setItem(NAMES, JSON.stringify({ bride: b.slice(0, 40), groom: g.slice(0, 40) }))
+  } catch { /* private mode */ }
+}
+
+export function chosenNames() {
+  try { return { bride: '', groom: '', ...JSON.parse(sessionStorage.getItem(NAMES) || '{}') } } catch { return { bride: '', groom: '' } }
+}

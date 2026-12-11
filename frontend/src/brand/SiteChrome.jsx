@@ -16,7 +16,7 @@ export function SiteNav({ tone = 'dark' }) {
 
   const primary = session
     ? { to: '/my', label: 'Undangan Saya' }
-    : { to: '/register', label: 'Buat Undangan' }
+    : { to: '/register', label: 'Coba Gratis' }
 
   return (
     <header className={`dg-nav ${tone === 'light' ? 'light' : ''}`}>
@@ -59,7 +59,7 @@ export function WaFloat({ phone = false }) {
 // Phone-only bar that slides in once the visitor scrolls past the first
 // screen: the next step stays one thumb away. On wider screens, a floating
 // "Tanya Admin" button instead, so asking never takes a search.
-export function StickyBar({ primary = { to: '/register', label: 'Buat Undangan' }, secondary }) {
+export function StickyBar({ primary = { to: '/register', label: 'Coba Gratis' }, secondary }) {
   const [show, setShow] = useState(false)
   useEffect(() => {
     const onScroll = () => setShow(window.scrollY > window.innerHeight * 0.6)
