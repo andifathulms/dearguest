@@ -57,7 +57,7 @@ export function listenForNames(onNames) {
   function onMessage(e) {
     if (e.origin !== origin || e.source !== window.parent) return
     const msg = e.data || {}
-    if (msg.type === NAMES) onNames({ bride: String(msg.bride || '').slice(0, 40), groom: String(msg.groom || '').slice(0, 40) })
+    if (msg.type === NAMES) onNames({ bride: String(msg.bride || '').slice(0, 40), groom: String(msg.groom || '').slice(0, 40), guest: String(msg.guest || '').slice(0, 60) })
   }
   window.addEventListener('message', onMessage)
   window.parent.postMessage({ type: READY }, origin)

@@ -125,7 +125,7 @@ export default function InvitationPage() {
   }
 
   // A ?to= name still shows on the cover of a general link (never on previews).
-  const guestName = guest?.name || (pathCode ? '' : searchParams.get('to') || '')
+  const guestName = tryNames?.guest?.trim() || guest?.name || (pathCode ? '' : searchParams.get('to') || '')
   // Only on a demo opened from the theme page, never inside its phone frame.
   const demoTheme = searchParams.get('from') === 'tema' && window.self === window.top
     ? catalogThemes().find(t => t.demo === slug) : null
