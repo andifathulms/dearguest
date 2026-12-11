@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Icon } from '../../brand/icons.jsx'
 import { invitationUrl } from '../../utils/publicUrl.js'
+import { stageOf, StatusPill } from '../../brand/status.jsx'
 
 // The editor's top bar: who this invitation is for, its status, and one
 // primary action. Everything used less often sits in the menu.
@@ -60,7 +61,7 @@ export default function EditorHeader({ inv, saveStatus, showPreview, onTogglePre
       <div className="ed-bar-title">
         <span className="ed-bar-names">{coupleTitle(inv)}</span>
         <small>
-          <span className={`ed-badge ${live ? 'active' : 'draft'}`}>{live ? 'Aktif' : 'Coba gratis'}</span>
+          <StatusPill stage={stageOf(inv)} />
           <span className="ed-bar-url">{invitationUrl(inv.slug).replace(/^https?:\/\//, '')}</span>
         </small>
       </div>

@@ -14,6 +14,9 @@ import useWaMessages from '../components/useWaMessages.js'
 import { TrIcon, eventName, eventWhen } from '../components/guests/shared.jsx'
 import Logo from '../brand/Logo.jsx'
 import { Icon } from '../brand/icons.jsx'
+import { stageOf, StatusPill } from '../brand/status.jsx'
+import { CountUp } from '../brand/useCountUp.js'
+import { PageSkeleton } from '../brand/Skeleton.jsx'
 import { summaryText, label as eventLine } from '../components/Headcount.jsx'
 import { copyText } from '../utils/clipboard.js'
 import '../brand/brand.css'
@@ -38,7 +41,6 @@ const VIEWS = {
 }
 const HOME = Object.fromEntries(Object.entries(VIEWS).flatMap(([home, views]) => views.map(([id]) => [id, home])))
 const ALL_VIEWS = new Set(['tamu', 'kirim', ...Object.keys(HOME)])
-const STAGE = inv => (inv.is_active ? ['aktif', 'Aktif'] : inv.has_activation_code ? ['kode', 'Lunas · masukkan kode'] : inv.activation_requested ? ['menunggu', 'Menunggu konfirmasi'] : ['coba', 'Coba gratis'])
 const daysTo = iso => {
   if (!iso) return null
   const [y, m, d] = iso.split('-').map(Number)
@@ -95,7 +97,7 @@ export default function DashboardRSVP() {
   useEffect(() => { reloadAll() }, [reloadAll])
 
   if (error) return <div className="dr"><div className="dr-center">{error}</div></div>
-  if (!answers || !guestData) return <div className="dr"><div className="dr-center">Memuat data…</div></div>
+  if (!answers || !guestData) return <PageSkeleton label="Memuat tamu dan RSVP" cards={3} />
 
   const { rsvps = [], stats = {} } = answers
   const gstats = guestData.stats
@@ -104,7 +106,7 @@ export default function DashboardRSVP() {
   const inv = wa.invitation
   const c = inv?.couple || {}
   const names = inv ? (c.groom_first ? [c.groom_name, c.bride_name] : [c.bride_name, c.groom_name]).filter(Boolean).join(' & ') : ''
-  const [stageId, stageLabel] = inv ? STAGE(inv) : ['', '']
+  const stage = stageOf(inv)
   const days = inv ? daysTo(inv.wedding_date) : null
   const csv = () => downloadCSV(slug).catch(() => window.alert('Gagal mengunduh CSV.'))
 
@@ -114,7 +116,7 @@ export default function DashboardRSVP() {
         <div className="dr-bar-left">
           <Link to="/my" className="tr-back" aria-label="Kembali ke Beranda">{Icon.back}</Link>
           <h1>{names || 'Tamu & RSVP'}<small>{names ? `Tamu & RSVP · ${slug}` : slug}</small></h1>
-          {stageId && <span className={`tr-pill ${stageId}`}>{stageLabel}</span>}
+          <StatusPill stage={stage} className="on-dark" />
           {days !== null && days >= 0 && <span className="tr-days">{days === 0 ? 'Hari ini' : `${days} hari lagi`}</span>}
         </div>
         <div className="dr-bar-actions">
@@ -237,7 +239,7 @@ function Summary({ slug, g, answers, setParam }) {
       <dl className="tr-sum-counts">
         {[['Diundang', g.total, 'tamu di daftar'], ['Terkirim', g.sent, 'tautan dikirim'], ['Dibuka', g.opened, 'membuka undangan'],
           ['Menjawab', g.responded, 'mengisi RSVP'], ['Orang hadir', pax, 'dari jawaban hadir']].map(([k, v, hint]) => (
-          <div key={k}><dt>{k}</dt><dd className="dg-num">{v}</dd><small>{hint}</small></div>
+          <div key={k}><dt>{k}</dt><dd className="dg-num"><CountUp value={v} /></dd><small>{hint}</small></div>
         ))}
       </dl>
       {hc && hc.events.length > 0 && (

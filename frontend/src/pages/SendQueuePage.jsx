@@ -6,6 +6,7 @@ import { defaultTemplate, renderMessage, TEMPLATE_KEYS, unknownVariables, VARIAB
 import { normaliseWhatsapp, waLink } from '../utils/whatsapp.js'
 import { guestUrl } from '../utils/publicUrl.js'
 import Logo from '../brand/Logo.jsx'
+import { PageSkeleton } from '../brand/Skeleton.jsx'
 import '../brand/brand.css'
 import './Dashboard.css'
 import './DashboardRSVP.css'
@@ -167,7 +168,7 @@ export default function SendQueuePage() {
     copyText(text).then(() => flash(msg))
   }
 
-  if (!guests || !wa.ready) return <div className="dr"><div className="dr-center">Memuat…</div></div>
+  if (!guests || !wa.ready) return <div className="dg"><PageSkeleton label="Memuat antrean kirim" cards={1} cols={2} /></div>
   const allowed = wa.invitation.features?.wa_blast !== false
 
   return (

@@ -7,6 +7,9 @@ import { getTheme, themeName } from '../themes/registry.js'
 import { Icon } from '../brand/icons.jsx'
 import { waLink } from '../brand/site.js'
 import AccountData from '../components/AccountData.jsx'
+import { stageOf, StatusPill } from '../brand/status.jsx'
+import { CountUp } from '../brand/useCountUp.js'
+import { PageSkeleton } from '../brand/Skeleton.jsx'
 import CodeBoxes, { CODE_LEN } from '../brand/CodeBoxes.jsx'
 import LiveCover, { LIVE } from '../brand/LiveCover.jsx'
 import SealMoment, { alreadySealed } from '../brand/SealMoment.jsx'
@@ -14,15 +17,7 @@ import Logo from '../brand/Logo.jsx'
 import '../brand/brand.css'
 import './MyInvitations.css'
 
-// One status vocabulary everywhere (the editor, the dashboard): where the
-// invitation stands, from the list summary.
-function stageOf(it) {
-  if (it.is_active) return 'aktif'
-  if (it.has_activation_code) return 'kode'
-  if (it.activation_requested) return 'menunggu'
-  return 'coba'
-}
-const STAGE_LABEL = { coba: 'Coba gratis', menunggu: 'Menunggu konfirmasi', kode: 'Lunas · masukkan kode', aktif: 'Aktif' }
+// The shared status vocabulary (brand/status.jsx); after the day it reads Selesai or Berakhir.
 const NODES = ['Coba gratis', 'Lunas', 'Aktif', 'Hari-H']
 
 const daysTo = iso => {
@@ -41,6 +36,7 @@ function nextStep(it, stage) {
   if (stage === 'menunggu') return { code: true, note: 'Menunggu konfirmasi admin. Kode aktivasi dikirim lewat WhatsApp setelah pembayaran dicek; masukkan di sini begitu datang.' }
   if (stage === 'kode') return { code: true, note: 'Admin sudah menerbitkan kode. Cek WhatsApp, lalu masukkan di sini.' }
   const g = it.guest_stats || {}
+  if (stage === 'berakhir') return { text: 'Lihat Tamu & RSVP', to: `/dashboard/${it.slug}`, note: 'Masa aktif undangan sudah berakhir. Unduh datanya di bawah sebelum dihapus.' }
   if (!g.total) return { text: 'Tambah tamu & kirim undangan', to: `/dashboard/${it.slug}`, note: 'Undangan aktif. Masukkan daftar tamu, lalu kirim tautan pribadi lewat WhatsApp.' }
   if (g.sent < g.total) return { text: `Kirim undangan ke ${g.total - g.sent} tamu`, to: `/dashboard/${it.slug}/kirim`, note: 'Undangan aktif. Tamu sudah bisa membukanya.' }
   return { text: 'Lihat Tamu & RSVP', to: `/dashboard/${it.slug}`, note: 'Semua tamu sudah dikirimi undangan.' }
@@ -81,7 +77,7 @@ function CoverOf({ it }) {
 // invitation live say so instead of hiding.
 function BeforeTheDay({ it, stage }) {
   const g = it.guest_stats || {}
-  const live = stage === 'aktif'
+  const live = Boolean(it.is_active)
   const owns = slug => (it.addons || []).includes(slug)
   const items = [
     { label: 'Isi undangan sampai siap', done: (it.progress || []).filter(p => p.key !== 'guests' && p.key !== 'active').every(p => p.done), to: `/dashboard/${it.slug}/edit` },
@@ -126,7 +122,7 @@ function InvitationCard({ it, reload }) {
   const names = (first || second) ? `${first || '…'} & ${second || '…'}` : it.slug
   const stage = stageOf(it)
   const days = daysTo(it.wedding_date)
-  const reached = { coba: 0, menunggu: 0, kode: 1, aktif: days !== null && days <= 0 ? 3 : 2 }[stage]
+  const reached = { coba: 0, menunggu: 0, kode: 1, aktif: 2, harih: 3, selesai: 3, berakhir: 3 }[stage]
   const next = nextStep(it, stage)
   const g = it.guest_stats || {}
 
@@ -140,7 +136,7 @@ function InvitationCard({ it, reload }) {
             {themeName(it.theme)}
             {it.wedding_date ? ` · ${formatDateOnly(it.wedding_date, { day: 'numeric', month: 'short', year: 'numeric' })}` : ''}
           </p>
-          <span className={`mi-badge ${stage}`}>{STAGE_LABEL[stage]}</span>
+          <StatusPill stage={stage} />
         </div>
       </div>
 
@@ -162,13 +158,13 @@ function InvitationCard({ it, reload }) {
       {seal && <SealMoment inv={{ slug: it.slug, theme: it.theme, couple: { bride_name: it.bride_name, groom_name: it.groom_name, groom_first: it.groom_first } }}
         onClose={() => { setSeal(false); reload() }} />}
 
-      {stage === 'aktif' && g.total > 0 && (
+      {it.is_active && g.total > 0 && (
         <dl className="mi-counts">
-          <div><dt>Diundang</dt><dd className="dg-num">{g.total}</dd></div>
-          <div><dt>Terkirim</dt><dd className="dg-num">{g.sent}</dd></div>
-          <div><dt>Dibuka</dt><dd className="dg-num">{g.opened}</dd></div>
-          <div><dt>Menjawab</dt><dd className="dg-num">{g.responded}</dd></div>
-          <div><dt>Orang hadir</dt><dd className="dg-num">{g.attending_pax}</dd></div>
+          <div><dt>Diundang</dt><dd className="dg-num"><CountUp value={g.total} /></dd></div>
+          <div><dt>Terkirim</dt><dd className="dg-num"><CountUp value={g.sent} /></dd></div>
+          <div><dt>Dibuka</dt><dd className="dg-num"><CountUp value={g.opened} /></dd></div>
+          <div><dt>Menjawab</dt><dd className="dg-num"><CountUp value={g.responded} /></dd></div>
+          <div><dt>Orang hadir</dt><dd className="dg-num"><CountUp value={g.attending_pax} /></dd></div>
         </dl>
       )}
 
@@ -248,7 +244,7 @@ export default function MyInvitationsPage() {
 
       <main className="dg-container mi-body">
         {items === null ? (
-          <p className="dg-small mi-loading">Memuat…</p>
+          <div className="mi-skel"><PageSkeleton label="Memuat undangan kalian" dark={false} cards={1} /></div>
         ) : (
           <>
             <div className="mi-head">

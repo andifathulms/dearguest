@@ -7,6 +7,7 @@ import { getTheme } from '../themes/registry.js'
 import { makeT, variantOptions, variantMeta } from '../copy/copy.js'
 import { EVENT_TIMEZONES, TZ_LABEL, fromLocalInput, toLocalInputValue } from '../utils/dates.js'
 import Segmented from '../brand/Segmented.jsx'
+import { PageSkeleton } from '../brand/Skeleton.jsx'
 import { readMapsInput, previewMapUrls } from '../utils/maps.js'
 import { seesEvent } from '../utils/events.js'
 import { parseStream } from '../utils/livestream.js'
@@ -1073,7 +1074,7 @@ export default function EditorPage() {
   }
 
   const checks = inv ? checksFor(inv, { figures: Boolean(figureSet(manifestFor(inv.theme), inv.portrait_style, hasCouplePhotos(inv))) }) : []
-  if (status === 'loading') return <div className="dg ed ed-state"><p>Memuat editor…</p></div>
+  if (status === 'loading') return <div className="dg"><PageSkeleton label="Memuat editor" dark={false} cards={2} /></div>
   if (status === 'error') return <div className="dg ed ed-state"><p>Gagal memuat. Coba muat ulang.</p></div>
 
   const cardProps = { inv, patchInv, notify }
