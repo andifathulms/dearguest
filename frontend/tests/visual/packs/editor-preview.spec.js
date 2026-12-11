@@ -23,6 +23,9 @@ test('live preview follows theme and photo-filter changes', async ({ page }) => 
     await show()
   }
 
+  // One step on screen at a time: open "Tema & tampilan" (rail) or "Tampilan" (tabs).
+  const openStep = re => page.locator('.ed-rail-steps a:visible, .ed-nav a:visible').filter({ hasText: re }).first().click()
+
   await show()
   // The pack renders in the preview, without the opening gate. (On phones the
   // preview first loads here, a whole invitation from cold: allow it longer.)
@@ -30,7 +33,7 @@ test('live preview follows theme and photo-filter changes', async ({ page }) => 
   await expect(preview.locator('.pk-opening')).toHaveCount(0)
 
   // Photo filter: offered for this pack; the preview follows, and it saves.
-  await edit(() => page.selectOption('#set-filter', 'bw'))
+  await edit(async () => { await openStep(/ampilan/); await page.selectOption('#set-filter', 'bw') })
   await expect(preview.locator('.pk-root')).toHaveAttribute('data-photo-filter', 'bw')
   await expect(preview.locator('.pk-hero-portrait .profile-photo')).toHaveCSS('filter', /grayscale\(1\)/)
   await expect.poll(() => state.photo_filter).toBe('bw')
@@ -38,6 +41,7 @@ test('live preview follows theme and photo-filter changes', async ({ page }) => 
 
   // Theme: picked from the preview grid (floral sits past the folded first rows).
   const pickTheme = async name => {
+    await openStep(/ampilan/)
     await page.getByRole('group', { name: 'Kategori tema' }).getByRole('button', { name: 'Taman & Bunga' }).click()
     await page.getByRole('radio', { name, exact: true }).click()
   }
@@ -63,7 +67,7 @@ test('a step click lands both sides; an unsaved map link shows in the preview', 
   await page.locator('.ed-rail-steps').getByRole('link', { name: 'Galeri' }).click()
   const topH = await page.evaluate(() => parseFloat(getComputedStyle(document.querySelector('.ed')).getPropertyValue('--ed-top-h')))
   await expect.poll(() => page.locator('#sec-galeri').evaluate(el => Math.round(el.getBoundingClientRect().top)), { timeout: 5000 })
-    .toBeLessThanOrEqual(topH + 40)
+    .toBeLessThanOrEqual(topH + 96)   // one step on screen: under the header and the "Langkah n dari 8" line
   await expect.poll(() => page.locator('#sec-galeri').evaluate(el => Math.round(el.getBoundingClientRect().top)))
     .toBeGreaterThanOrEqual(topH - 40)
   await expect(page.locator('.ed-rail-steps [aria-current="true"]')).toHaveText('Galeri')

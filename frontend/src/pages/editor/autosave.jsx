@@ -110,7 +110,9 @@ export function useMergedInvitation(inv, drafts) {
 }
 
 // "Menyimpan…" / "Tersimpan 10.42" / "Gagal menyimpan · Coba lagi" for the header.
-export function SaveStatus({ status, unsaved, onRetry }) {
+// The header's save state, honest about list entries (events, stories,
+// accounts) still waiting for their "Simpan".
+export function SaveStatus({ status, unsaved, listUnsaved = false, onRetry }) {
   let body
   if (status.pending > 0) body = <span className="ed-save saving">Menyimpan…</span>
   else if (status.error) {
@@ -120,6 +122,7 @@ export function SaveStatus({ status, unsaved, onRetry }) {
       </span>
     )
   } else if (unsaved) body = <span className="ed-save saving">Belum tersimpan</span>
+  else if (listUnsaved) body = <span className="ed-save pending" title="Tekan Simpan di acara, kisah, atau rekening yang sedang diubah">Ada isian belum disimpan</span>
   else if (status.at) {
     const t = status.at.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
     body = <span className="ed-save ok">Tersimpan {t}</span>

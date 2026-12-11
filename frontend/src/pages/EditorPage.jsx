@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import api from '../api/client.js'
 import { logout as logoutSession } from '../api/session.js'
 import { invitationUrl } from '../utils/publicUrl.js'
@@ -45,8 +45,8 @@ import ThemePicker from './editor/ThemePicker.jsx'
 import FontPicker from './editor/FontPicker.jsx'
 import { orderedNames } from '../utils/coupleOrder.js'
 import PublishCard, { StatusStrip } from './editor/PublishCard.jsx'
-import { StepTabs, StepRail, useActiveSection } from './editor/StepNav.jsx'
-import { checksFor, SECTIONS, goTo } from './editor/progress.js'
+import { StepTabs, StepRail, useStep } from './editor/StepNav.jsx'
+import { checksFor, SECTIONS, goTo, firstOpenStep } from './editor/progress.js'
 import { EditorProvider, useEditor, useEditorState, useAutosaveForm, useMergedInvitation, SaveStatus, errorText } from './editor/autosave.jsx'
 import { DRAFT, FOCUS, READY, postToPreview } from '../utils/previewChannel.js'
 import { PhotoDrop, PhotosDrop, AudioPick } from './editor/media.jsx'
@@ -1010,7 +1010,16 @@ export default function EditorPage() {
   const reloadPhotos = useCallback(() => refresh(['photos']), [refresh])
   const reloadAccounts = useCallback(() => refresh(['bank_accounts']), [refresh])
 
-  const active = useActiveSection(status === 'ok')
+  // One step on screen: the one in the address, else the first unfinished.
+  const location = useLocation()
+  const [fresh, setFresh] = useState(() => Boolean(location.state?.fresh))
+  const initialStep = useMemo(() => {
+    if (!inv) return null
+    const fromHash = (location.hash || '').replace('#sec-', '')
+    if (SECTIONS.some(x => x.id === fromHash)) return fromHash
+    return firstOpenStep(inv, checksFor(inv, { figures: Boolean(figureSet(manifestFor(inv.theme), inv.portrait_style, hasCouplePhotos(inv))) }))
+  }, [Boolean(inv)]) // eslint-disable-line react-hooks/exhaustive-deps
+  const active = useStep(status === 'ok', initialStep) || SECTIONS[0].id
 
   // Live preview: the draft goes to the iframe as the couple types, and the
   // preview scrolls to the section being edited.
@@ -1048,13 +1057,16 @@ export default function EditorPage() {
   if (status === 'error') return <div className="dg ed ed-state"><p>Gagal memuat. Coba muat ulang.</p></div>
 
   const cardProps = { inv, patchInv, notify }
+  const stepIndex = Math.max(0, SECTIONS.findIndex(x => x.id === active))
+  const prevStep = SECTIONS[stepIndex - 1]
+  const nextStep = SECTIONS[stepIndex + 1]
   return (
     <EditorProvider value={editor.ctx}>
     <div className="dg ed" ref={rootRef}>
       <header className="ed-top" ref={topRef}>
       <EditorHeader
         inv={inv}
-        saveStatus={<SaveStatus status={editor.status} unsaved={editor.dirty.size > 0} onRetry={editor.retry} />}
+        saveStatus={<SaveStatus status={editor.status} unsaved={editor.dirty.size > 0} listUnsaved={listDirty} onRetry={editor.retry} />}
         showPreview={showPreview}
         onTogglePreview={() => setShowPreview(v => !v)}
         onCopyLink={copyLink}
@@ -1069,21 +1081,38 @@ export default function EditorPage() {
       <div className={`ed-main ${showPreview ? 'with-preview' : ''}`}>
       <StepRail inv={inv} checks={checks} active={active} />
       <div className="ed-body" onChange={e => { if (e.target.closest('[data-list]')) setListDirty(true) }}>
-        <StatusStrip inv={inv} checks={checks} />
-        <section className="ed-anchor" id="sec-tema"><ThemeSection {...cardProps} /></section>
-        <section className="ed-anchor" id="sec-mempelai"><CoupleSection {...cardProps} /></section>
-        <section className="ed-anchor" id="sec-acara">
+        {fresh && (
+          <div className="ed-welcome" role="status">
+            <p><b>Draf kalian sudah tersimpan.</b> Nama, tema, dan tanggal sudah terisi. Lengkapi acara &amp; lokasi, lalu foto dan amplop.</p>
+            <button type="button" className="ed-icon-btn" onClick={() => setFresh(false)} aria-label="Tutup">{Icon.close}</button>
+          </div>
+        )}
+        <p className="ed-step-eyebrow">Langkah {stepIndex + 1} dari {SECTIONS.length} · {SECTIONS[stepIndex].long || SECTIONS[stepIndex].label}</p>
+        <section className="ed-anchor" id="sec-mempelai" hidden={active !== 'mempelai'}><CoupleSection {...cardProps} /></section>
+        <section className="ed-anchor" id="sec-acara" hidden={active !== 'acara'}>
           <div data-list><EventsSection inv={inv} reload={reloadEvents} notify={notify} /></div>
           <GuestInfoCard {...cardProps} />
         </section>
-        <section className="ed-anchor" id="sec-teks"><TextSection {...cardProps} /></section>
-        <section className="ed-anchor" id="sec-kisah" data-list><StoriesSection inv={inv} reload={reloadStories} notify={notify} /></section>
-        <section className="ed-anchor" id="sec-galeri"><GallerySection inv={inv} reload={reloadPhotos} notify={notify} patchInv={patchInv} /></section>
-        <section className="ed-anchor" id="sec-amplop">
+        <section className="ed-anchor" id="sec-tema" hidden={active !== 'tema'}><ThemeSection {...cardProps} /></section>
+        <section className="ed-anchor" id="sec-galeri" hidden={active !== 'galeri'}><GallerySection inv={inv} reload={reloadPhotos} notify={notify} patchInv={patchInv} /></section>
+        <section className="ed-anchor" id="sec-amplop" hidden={active !== 'amplop'}>
           <div data-list><GiftsSection inv={inv} reload={reloadAccounts} notify={notify} /></div>
           <GiftExtrasCard {...cardProps} />
         </section>
-        <section className="ed-anchor" id="sec-publikasi"><PublishCard inv={inv} checks={checks} reload={load} notify={notify} /></section>
+        <section className="ed-anchor" id="sec-teks" hidden={active !== 'teks'}><TextSection {...cardProps} /></section>
+        <section className="ed-anchor" id="sec-kisah" data-list hidden={active !== 'kisah'}><StoriesSection inv={inv} reload={reloadStories} notify={notify} /></section>
+        <section className="ed-anchor" id="sec-publikasi" hidden={active !== 'publikasi'}><PublishCard inv={inv} checks={checks} reload={load} notify={notify} /></section>
+        <nav className="ed-stepnav" aria-label="Pindah langkah">
+          {prevStep
+            ? <button type="button" className="ed-link" onClick={() => goTo(`sec-${prevStep.id}`)}>{Icon.back}{prevStep.label}</button>
+            : <span />}
+          {nextStep && (
+            <button type="button" className="ed-btn" onClick={() => goTo(`sec-${nextStep.id}`)}>
+              {nextStep.id === 'publikasi' ? 'Lanjut: Publikasikan' : `Lanjut: ${nextStep.label}`}{Icon.arrow}
+            </button>
+          )}
+        </nav>
+        <StatusStrip inv={inv} checks={checks} />
       </div>
 
       {previewLoaded && (
