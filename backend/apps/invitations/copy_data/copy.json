@@ -186,6 +186,8 @@
         "kamera.afterNow": "Kamera Tamu sudah ditutup. Terima kasih sudah memotret untuk kami!",
         "kamera.full": "Album mempelai sudah penuh. Terima kasih!",
         "kamera.test": "Mode uji coba: foto langsung muncul di dashboard kalian dan tidak dihitung.",
+        "kamera.rehearsal": "Gladi Kamera Tamu: foto ini uji coba, tidak masuk album mempelai dan tidak mengurangi jatah foto di hari-H.",
+        "kamera.sentRehearsal": "Tersimpan sebagai uji coba",
         "kamera.demo": "Ini undangan contoh: foto tidak dikirim ke mana pun.",
         "kamera.sending": "Mengirim…",
         "kamera.sent": "Terkirim ke album mempelai",

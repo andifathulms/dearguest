@@ -122,6 +122,13 @@ def set_watermark(inv, user, on):
     record(user, inv, 'Watermark dipasang' if on else 'Watermark dihapus')
 
 
+def set_kamera_rehearsal(inv, user, on):
+    """Open Kamera Tamu to guests now, as a rehearsal until the real window opens (kamera.py)."""
+    inv.kamera_rehearsal_from = timezone.now() if on else None
+    inv.save(update_fields=['kamera_rehearsal_from'])
+    record(user, inv, 'Gladi Kamera Tamu dibuka' if on else 'Gladi Kamera Tamu ditutup')
+
+
 def allow_two(couple_user, user):
     profile, _ = CoupleProfile.objects.get_or_create(user=couple_user)
     profile.max_invitations = max(profile.max_invitations, 2)

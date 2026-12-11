@@ -138,6 +138,8 @@ INVITATION_ACTIONS = {
     'extend': lambda inv, user: staff_actions.extend(inv, user),
     'watermark_off': lambda inv, user: staff_actions.set_watermark(inv, user, False),
     'watermark_on': lambda inv, user: staff_actions.set_watermark(inv, user, True),
+    'kamera_rehearsal_on': lambda inv, user: staff_actions.set_kamera_rehearsal(inv, user, True),
+    'kamera_rehearsal_off': lambda inv, user: staff_actions.set_kamera_rehearsal(inv, user, False),
 }
 
 
