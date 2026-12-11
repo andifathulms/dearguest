@@ -578,10 +578,34 @@ class InvitationListSerializer(serializers.ModelSerializer):
     groom_name = serializers.SerializerMethodField()
 
     progress = serializers.SerializerMethodField()
+    # The home's status timeline: paid and the admin issued the code, not entered yet.
+    has_activation_code = serializers.SerializerMethodField()
+    groom_first = serializers.SerializerMethodField()
+    # The five standard counts the home shows once the invitation is live.
+    guest_stats = serializers.SerializerMethodField()
 
     class Meta:
         model = Invitation
-        fields = ['slug', 'theme', 'tier', 'wedding_date', 'is_active', 'activation_requested', 'bride_name', 'groom_name', 'progress']
+        fields = ['slug', 'theme', 'tier', 'wedding_date', 'is_active', 'activation_requested', 'has_activation_code',
+                  'bride_name', 'groom_name', 'groom_first', 'progress', 'guest_stats']
+
+    def get_has_activation_code(self, obj):
+        return bool(obj.activation_code)
+
+    def get_groom_first(self, obj):
+        c = self._couple(obj)
+        return bool(c and c.groom_first)
+
+    def get_guest_stats(self, obj):
+        from django.db.models import Sum
+        guests = obj.guests.all()
+        return {
+            'total': guests.count(),
+            'sent': guests.filter(sent_at__isnull=False).count(),
+            'opened': guests.filter(first_opened_at__isnull=False).count(),
+            'responded': guests.filter(rsvps__isnull=False).distinct().count(),
+            'attending_pax': obj.rsvps.filter(attending=True).aggregate(n=Sum('pax'))['n'] or 0,
+        }
 
     def get_progress(self, obj):
         """The "siap" checklist on the couple's invitation card, in editing order."""

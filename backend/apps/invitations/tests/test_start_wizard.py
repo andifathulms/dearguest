@@ -89,3 +89,21 @@ class CreateWithNamesTests(APITestBase):
         self.assertEqual(res.status_code, 403)
         self.assertIn('Undangan Kedua', res.data['detail'])
         self.assertNotIn('Bisnis', res.data['detail'])
+
+
+class HomeSummaryTests(APITestBase):
+    """/my reads its status timeline and counts from the list summary."""
+    def test_list_carries_code_state_order_and_counts(self):
+        from apps.invitations.models import RSVP, Guest
+        user = self.make_user()
+        inv = self.make_invitation(owner=user, slug='andini-bagus', active=False)
+        inv.activation_code = 'A7K2QX'
+        inv.save(update_fields=['activation_code'])
+        Guest.objects.create(invitation=inv, name='Ibu Ratna')
+        RSVP.objects.create(invitation=inv, guest_name='Budi', attending=True, pax=2)
+        self.client.force_authenticate(user)
+        row = self.client.get('/api/my/invitations/').data['invitations'][0]
+        self.assertTrue(row['has_activation_code'])
+        self.assertFalse(row['groom_first'])
+        self.assertEqual(row['guest_stats']['total'], 1)
+        self.assertEqual(row['guest_stats']['attending_pax'], 2)

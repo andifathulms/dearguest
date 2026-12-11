@@ -11,21 +11,48 @@ import Logo from '../brand/Logo.jsx'
 import '../brand/brand.css'
 import './MyInvitations.css'
 
-function statusBadge(it) {
-  if (it.is_active) return <span className="mi-badge active">Aktif</span>
-  if (it.activation_requested) return <span className="mi-badge req">Menunggu aktivasi</span>
-  return <span className="mi-badge draft">Draft</span>
+// One status vocabulary everywhere (the editor, the dashboard): where the
+// invitation stands, from the list summary.
+function stageOf(it) {
+  if (it.is_active) return 'aktif'
+  if (it.has_activation_code) return 'kode'
+  if (it.activation_requested) return 'menunggu'
+  return 'coba'
+}
+const STAGE_LABEL = { coba: 'Coba gratis', menunggu: 'Menunggu konfirmasi', kode: 'Lunas · masukkan kode', aktif: 'Aktif' }
+const NODES = ['Coba gratis', 'Lunas', 'Aktif', 'Hari-H']
+
+const daysTo = iso => {
+  if (!iso) return null
+  const [y, m, d] = iso.split('-').map(Number)
+  const now = new Date()
+  return Math.round((Date.UTC(y, m - 1, d) - Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000)
 }
 
-// The couple's hub: each invitation with its real cover, how ready it is,
-// and one button to the next step.
-function InvitationCard({ it }) {
-  const names = (it.bride_name || it.groom_name) ? `${it.bride_name || '…'} & ${it.groom_name || '…'}` : it.slug
-  const cover = getTheme(it.theme)?.previewImage
+// The one next step, matching the stage: fill in, pay, wait, enter the code, send.
+function nextStep(it, stage) {
   const steps = it.progress || []
-  const done = steps.filter(s => s.done).length
-  const pct = steps.length ? Math.round((done / steps.length) * 100) : 0
-  const next = steps.find(s => !s.done)
+  const todo = steps.find(s => !s.done && s.key !== 'active' && s.key !== 'guests')
+  if (stage === 'coba' && todo) return { text: `Lanjutkan mengisi: ${todo.label.toLowerCase()}`, to: `/dashboard/${it.slug}/edit` }
+  if (stage === 'coba') return { text: 'Publikasikan undangan', to: `/dashboard/${it.slug}/edit#sec-publikasi`, note: 'Semua bagian utama sudah terisi. Bayar sekali, lalu bagikan ke tamu.' }
+  if (stage === 'menunggu') return { text: 'Lihat status pembayaran', to: `/dashboard/${it.slug}/edit#sec-publikasi`, note: 'Menunggu konfirmasi admin. Kode aktivasi dikirim lewat WhatsApp setelah pembayaran dicek.' }
+  if (stage === 'kode') return { text: 'Masukkan kode aktivasi', to: `/dashboard/${it.slug}/edit#sec-publikasi`, note: 'Admin sudah menerbitkan kode. Cek WhatsApp, lalu masukkan di editor.' }
+  const g = it.guest_stats || {}
+  if (!g.total) return { text: 'Tambah tamu & kirim undangan', to: `/dashboard/${it.slug}`, note: 'Undangan aktif. Masukkan daftar tamu, lalu kirim tautan pribadi lewat WhatsApp.' }
+  if (g.sent < g.total) return { text: `Kirim undangan ke ${g.total - g.sent} tamu`, to: `/dashboard/${it.slug}/kirim`, note: 'Undangan aktif. Tamu sudah bisa membukanya.' }
+  return { text: 'Lihat Tamu & RSVP', to: `/dashboard/${it.slug}`, note: 'Semua tamu sudah dikirimi undangan.' }
+}
+
+// The couple's hub: their cover, a status timeline, and ONE next step.
+function InvitationCard({ it }) {
+  const [first, second] = it.groom_first ? [it.groom_name, it.bride_name] : [it.bride_name, it.groom_name]
+  const names = (first || second) ? `${first || '…'} & ${second || '…'}` : it.slug
+  const cover = getTheme(it.theme)?.previewImage
+  const stage = stageOf(it)
+  const days = daysTo(it.wedding_date)
+  const reached = { coba: 0, menunggu: 0, kode: 1, aktif: days !== null && days <= 0 ? 3 : 2 }[stage]
+  const next = nextStep(it, stage)
+  const g = it.guest_stats || {}
 
   return (
     <article className="mi-card">
@@ -36,29 +63,37 @@ function InvitationCard({ it }) {
           <p className="mi-card-meta">
             {themeName(it.theme)}
             {it.wedding_date ? ` · ${formatDateOnly(it.wedding_date, { day: 'numeric', month: 'short', year: 'numeric' })}` : ''}
-            {it.tier && it.tier !== 'free' ? ' · Lunas' : ''}
           </p>
-          {statusBadge(it)}
+          <span className={`mi-badge ${stage}`}>{STAGE_LABEL[stage]}</span>
         </div>
       </div>
 
-      {steps.length > 0 && (
-        <div className="mi-progress">
-          <div className="mi-progress-head">
-            <b className="dg-num">{pct}% siap</b>
-            <span>{next ? `Berikutnya: ${next.label.toLowerCase()}` : 'Semua siap. Saatnya dikirim.'}</span>
-          </div>
-          <div className="mi-bar-track" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Kesiapan undangan">
-            <i style={{ width: `${pct}%` }} />
-          </div>
-          <ul className="mi-steps">
-            {steps.map(s => <li key={s.key} className={s.done ? 'ok' : ''}>{s.done ? Icon.check : <span className="mi-dot" />}{s.label}</li>)}
-          </ul>
-        </div>
+      <ol className={`mi-timeline${stage === 'menunggu' ? ' waiting' : ''}`} aria-label="Status undangan" style={{ '--mi-reached': reached }}>
+        {NODES.map((n, i) => (
+          <li key={n} className={i < reached ? 'done' : i === reached ? 'now' : ''} aria-current={i === reached ? 'step' : undefined}>
+            <span aria-hidden="true">{i < reached ? Icon.check : null}</span>{n}
+          </li>
+        ))}
+      </ol>
+
+      <div className="mi-next">
+        <p className="mi-next-label">Langkah berikutnya</p>
+        {next.note && <p className="mi-next-note">{next.note}</p>}
+        <Link className="dg-btn dg-btn-ink" to={next.to}>{next.text} {Icon.arrow}</Link>
+      </div>
+
+      {stage === 'aktif' && g.total > 0 && (
+        <dl className="mi-counts">
+          <div><dt>Diundang</dt><dd className="dg-num">{g.total}</dd></div>
+          <div><dt>Terkirim</dt><dd className="dg-num">{g.sent}</dd></div>
+          <div><dt>Dibuka</dt><dd className="dg-num">{g.opened}</dd></div>
+          <div><dt>Menjawab</dt><dd className="dg-num">{g.responded}</dd></div>
+          <div><dt>Orang hadir</dt><dd className="dg-num">{g.attending_pax}</dd></div>
+        </dl>
       )}
 
       <div className="mi-card-actions">
-        <Link className="dg-btn dg-btn-ink dg-btn-sm" to={`/dashboard/${it.slug}/edit`}>{next && next.key !== 'guests' ? 'Lanjutkan mengisi' : 'Buka editor'}</Link>
+        <Link className="dg-btn dg-btn-line dg-btn-sm" to={`/dashboard/${it.slug}/edit`}>Buka editor</Link>
         <Link className="dg-btn dg-btn-line dg-btn-sm" to={`/dashboard/${it.slug}`}>Tamu &amp; RSVP</Link>
         <a className="dg-btn dg-btn-line dg-btn-sm" href={`/${it.slug}`} target="_blank" rel="noopener noreferrer">Lihat {Icon.external}</a>
       </div>
@@ -69,6 +104,13 @@ function InvitationCard({ it }) {
       </a>
     </article>
   )
+}
+
+function Countdown({ items }) {
+  const soonest = items.map(it => ({ it, d: daysTo(it.wedding_date) })).filter(x => x.d !== null && x.d >= 0).sort((a, b) => a.d - b.d)[0]
+  if (!soonest) return null
+  const date = formatDateOnly(soonest.it.wedding_date)
+  return <p className="dg-small mi-countdown">{soonest.d === 0 ? `Hari ini · ${date}` : `Pernikahan kalian ${soonest.d} hari lagi · ${date}`}</p>
 }
 
 export default function MyInvitationsPage() {
@@ -108,7 +150,7 @@ export default function MyInvitationsPage() {
               <div>
                 <p className="dg-eyebrow">Undangan saya</p>
                 <h1 className="dg-h2">{items.length ? <>Selamat datang <em>kembali</em>.</> : <>Mari mulai <em>undangan kalian</em>.</>}</h1>
-                {items.length > 0 && <p className="dg-small">{items.length} dari {max} undangan terpakai.</p>}
+                {items.length > 0 && <Countdown items={items} />}
               </div>
               {items.length > 0 && (items.length < max ? (
                 <Link to="/onboarding" className="dg-btn dg-btn-line">{Icon.plus} Undangan baru</Link>
