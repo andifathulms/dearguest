@@ -68,7 +68,7 @@ test('personal link: name from the guest list, one open beacon, none on preview'
 
 test('import: paste, mapped columns, preview flags, save', async ({ page }) => {
   const state = await stubDashboard(page)
-  await page.goto(`/dashboard/${SLUG}`)
+  await page.goto(`/dashboard/${SLUG}?tab=tamu`)   // Ringkasan opens first; the list has the import
   await page.getByRole('button', { name: /Tambah tamu/ }).click()
   await page.getByRole('tab', { name: 'Tempel dari Excel / CSV' }).click()
   await page.getByLabel('Tempel daftar tamu').fill(
@@ -84,7 +84,7 @@ test('import: paste, mapped columns, preview flags, save', async ({ page }) => {
 
 test('guest list: sent and opened, filter "Terkirim tapi belum dibuka"', async ({ page }) => {
   await stubDashboard(page)
-  await page.goto(`/dashboard/${SLUG}`)
+  await page.goto(`/dashboard/${SLUG}?tab=tamu`)
   await expect(page.locator('.tr-step')).toHaveText([/2\s*dari 3 sudah dikirim/, /1\s*sudah dibuka/, /1\s*sudah RSVP/, /0\s*check-in/])
   await expect(page.locator('.tr-row').first()).toContainText('Dibuka 2×')
   await page.getByRole('button', { name: /^Belum dibuka/ }).click()

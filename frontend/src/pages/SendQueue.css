@@ -90,3 +90,22 @@ a.gm-btn, a.gm-btn:hover { text-decoration: none; }
   .sq-send { flex: 0 1 auto; }
   .gi-map { grid-template-columns: repeat(4, 1fr); }
 }
+
+/* ---- on the brand layer : the queue reads like the rest of the app ---- */
+.sq.dg { min-height: 0; background: var(--dg-porcelain); color: var(--dg-ink); font-family: var(--dg-f-ui); max-width: 1100px; margin: 0 auto; }
+.sq .sq-panel { background: var(--dg-white); border-color: var(--dg-line); border-radius: var(--dg-r-m); padding: 20px; }
+.sq .sq-panel h2 { font: 400 26px/1.1 var(--dg-f-display); }
+.sq .sq-progress { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--dg-muted); }
+.sq .sq-hint { font-size: 13px; color: var(--dg-muted); }
+.sq .sq-filters select { min-height: 44px; border-color: var(--dg-line-strong); border-radius: 10px; }
+.sq .sq-card { background: var(--dg-porcelain); border-color: var(--dg-line); border-radius: 18px; padding: 18px; animation: sq-next .26s var(--dg-ease) both; box-shadow: 0 6px 0 -3px var(--dg-paper), 0 6px 0 -2px var(--dg-line); }
+.sq .sq-name { font: 400 30px/1.1 var(--dg-f-display); }
+.sq .sq-meta, .sq .sq-count { font-size: 13.5px; color: var(--dg-muted); }
+.sq .sq-message { background: var(--dg-white); border-color: var(--dg-line); border-radius: 14px 14px 14px 4px; font-size: 14px; line-height: 1.55; }
+.sq .sq-link { font-size: 12.5px; color: var(--dg-muted); }
+.sq .gm-btn { min-height: 44px; border-radius: 999px; font-family: var(--dg-f-ui); }
+.sq .sq-send { font-size: 15px; min-height: 52px !important; }
+.sq .sq-done { padding: 22px; border-radius: 16px; background: #EEF5F0; color: #2F5E41; font-size: 15px; animation: sq-next .3s var(--dg-ease) both; }
+.sq .sq-ring { flex: none; }
+@keyframes sq-next { from { opacity: 0; transform: translateY(10px) scale(.98); } }
+@media (prefers-reduced-motion: reduce) { .sq .sq-card, .sq .sq-done { animation: none; } }
