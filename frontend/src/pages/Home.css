@@ -6,7 +6,8 @@
 /* The painting's gilded silk falls down the right, behind the phones; its calm left
    (~58 %) holds the copy. Phones: the jasmine band on top, the silk band at the foot. */
 .hm-hero {
-  background: url('../brand/art/hero-bg-desktop.webp') 72% 50% / cover no-repeat, var(--dg-malam);
+  /* the foot darkens, so the figures across it read over the silk's gold */
+  background: linear-gradient(transparent 56%, rgba(23, 17, 26, .9) 84%), url('../brand/art/hero-bg-desktop.webp') 72% 50% / cover no-repeat, var(--dg-malam);
   padding-block: clamp(40px, 7vw, 88px) clamp(56px, 8vw, 104px);
 }
 @media (max-width: 900px) {
@@ -41,7 +42,7 @@
 .hm-live-pick button[aria-checked="true"] { border-color: var(--dg-prada); }
 .hm-live-pick button:active { transform: scale(.94); }
 .hm-live-pick img { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
-.hm-live-name { margin: 0; font-size: 13.5px; color: var(--dg-on-malam-soft); }
+.hm-live-name { margin: 0; padding: 4px 12px; border-radius: 999px; font-size: 13.5px; color: var(--dg-on-malam-soft); background: rgba(23, 17, 26, .72); }
 .hm-live-name b { color: var(--dg-on-malam); font-weight: 600; }
 /* The names form */
 .hm-names { display: grid; gap: 14px; max-width: 560px; padding: 18px; border-radius: 22px; background: rgba(251, 249, 246, .06); border: 1px solid rgba(243, 236, 230, .16); }
@@ -357,6 +358,16 @@
   gap: clamp(24px, 3.4vw, 52px); align-items: start;
 }
 .hm-moment { display: grid; gap: 12px; align-content: start; }
+/* on wide screens both sides share one set of rows, so the two pictures end on one
+   line and the tags, titles and lists line up across the QR card */
+@media (min-width: 961px) {
+  .hm-moments-grid { row-gap: 12px; }
+  .hm-moment { grid-row: span 5; grid-template-rows: subgrid; }
+  .hm-moment .hm-moment-art { align-self: end; }
+  .hm-moment:first-child { grid-column: 1; }
+  .hm-moment-card { grid-row: 1 / span 5; grid-column: 2; }
+  .hm-moment:last-child { grid-column: 3; }
+}
 .hm-moment p { margin: 0; color: var(--dg-on-malam-soft); line-height: 1.6; }
 .hm-moment ul { list-style: none; margin: 0; padding: 12px 0 0; display: grid; gap: 10px; border-top: 1px solid rgba(210, 174, 98, .25); }
 .hm-moment li { display: grid; grid-template-columns: 18px 1fr; gap: 10px; font-size: 15px; line-height: 1.5; color: var(--dg-on-malam-soft); }
