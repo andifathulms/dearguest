@@ -92,6 +92,11 @@ export default function DashboardRSVP() {
         </div>
         <div className="dr-bar-actions">
           <Link className="dr-bar-link" to={`/dashboard/${slug}/edit`}>Edit undangan</Link>
+          {/* The couple may try both any time (their shots are tests: not counted, never shown to guests). */}
+          <a className="dr-bar-link dr-try" href={`/${slug}/photobooth`} target="_blank" rel="noopener noreferrer"
+            title="Hanya kalian yang bisa mencoba sebelum hari-H. Foto uji coba tidak dihitung dan tidak terlihat tamu.">
+            {TrIcon.camera}Uji coba Photobooth &amp; Kamera
+          </a>
           <Link className="dg-btn dg-btn-gold dg-btn-sm" to={`/dashboard/${slug}/kirim`}>Kirim undangan</Link>
           <button className="dg-btn dg-btn-line dg-btn-sm" onClick={() => logout(navigate)}>Keluar</button>
         </div>

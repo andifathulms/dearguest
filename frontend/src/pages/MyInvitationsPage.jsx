@@ -62,6 +62,11 @@ function InvitationCard({ it }) {
         <Link className="dg-btn dg-btn-line dg-btn-sm" to={`/dashboard/${it.slug}`}>Tamu &amp; RSVP</Link>
         <a className="dg-btn dg-btn-line dg-btn-sm" href={`/${it.slug}`} target="_blank" rel="noopener noreferrer">Lihat {Icon.external}</a>
       </div>
+      {/* Photobooth and Kamera Tamu open to guests on the day; the couple can try them now. */}
+      <a className="mi-try" href={`/${it.slug}/photobooth`} target="_blank" rel="noopener noreferrer">
+        Uji coba Photobooth &amp; Kamera Tamu {Icon.external}
+        <small>Hanya kalian yang bisa mencoba sebelum hari-H. Foto uji coba tidak dihitung dan tidak terlihat tamu.</small>
+      </a>
     </article>
   )
 }

@@ -77,6 +77,7 @@ export default function EditorHeader({ inv, saveStatus, showPreview, onTogglePre
           { label: 'Undangan Saya', href: '/my', onClick: guardNav },
           { label: 'Tamu & RSVP', href: `/dashboard/${inv.slug}`, onClick: guardNav },
           { label: 'Buka pratinjau di tab baru', href: `/${inv.slug}`, external: true },
+          { label: 'Uji coba Photobooth & Kamera Tamu', href: `/${inv.slug}/photobooth`, external: true },
           { label: 'Salin link undangan', onClick: onCopyLink },
           { label: 'Keluar', onClick: onLogout, danger: true },
         ]} />

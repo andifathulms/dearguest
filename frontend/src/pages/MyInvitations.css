@@ -63,3 +63,10 @@
 .mi-modal-label { font: 600 13px/1.3 var(--dg-f-ui); color: var(--dg-ink-soft); }
 .mi-modal-error { color: var(--dg-bad) !important; }
 .mi-modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
+
+/* "Uji coba Photobooth & Kamera Tamu": always there, before the day too */
+.mi-try { display: grid; gap: 2px; margin-top: 14px; padding: 12px 14px; border-radius: var(--dg-r-s); border: 1px dashed var(--dg-line);
+  font: 600 14px/1.3 var(--dg-f-ui); color: var(--dg-ink); text-decoration: none; transition: border-color .2s; }
+.mi-try:hover { border-color: var(--dg-prada-deep); }
+.mi-try svg { width: 14px; height: 14px; vertical-align: -2px; }
+.mi-try small { font: 400 12.5px/1.45 var(--dg-f-ui); color: #6B5F67; }
