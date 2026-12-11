@@ -157,6 +157,18 @@ def invitations(request):
     return {**meta, 'results': [invitation_row(inv, today) for inv in rows], 'status_counts': counts}
 
 
+def _kamera_state(inv):
+    """Kamera Tamu in the backoffice: bought or not, the real window, and the rehearsal."""
+    from . import kamera, kamera_storage
+    opens, closes, _, _ = kamera.schedule(inv)
+    return {
+        'tier': kamera.tier(inv), 'available': kamera_storage.available(),
+        'opens_at': iso(opens), 'closes_at': iso(closes),
+        'rehearsal_from': iso(inv.kamera_rehearsal_from) if inv.kamera_rehearsal_from else None,
+        'rehearsal_open': kamera.in_rehearsal(inv),
+    }
+
+
 def invitation_detail(inv, user):
     inv = with_counts(Invitation.objects.select_related('couple', 'couple_user__profile')).get(pk=inv.pk)
     events = [{'title': e.title or e.get_event_type_display(), 'start': iso(e.start), 'venue': e.venue_name}
@@ -166,6 +178,7 @@ def invitation_detail(inv, user):
         'pax': RSVP.objects.filter(invitation=inv, attending=True).aggregate(n=Sum('pax'))['n'] or 0,
         'wishes_held': RSVP.objects.filter(invitation=inv, wish_status='pending').count(),
         'usher_enabled': inv.usher_enabled,
+        'kamera': _kamera_state(inv),
         'reports': [report_row(r) for r in inv.reports.all()[:10]],
         'feed': feed_rows(ActivityEvent.objects.filter(invitation=inv).select_related('invitation', 'user')[:20]),
         # for "Beri tambahan": any add-on, asked for or not, granted like a paid one

@@ -36,7 +36,8 @@ def at(moment):
     return mock.patch('apps.invitations.kamera.timezone.now', return_value=moment)
 
 
-class KameraTests(APITestBase):
+class KameraBase(APITestBase):
+    """A live invitation with Kamera Tamu, and a phone's flow."""
     def setUp(self):
         super().setUp()
         self.media = tempfile.mkdtemp()
@@ -66,6 +67,8 @@ class KameraTests(APITestBase):
             self.assertEqual(put.status_code, 200)
         return self.client.post(f"/api/invitations/{slug}/kamera/shots/{res.data['id']}/done/", {'device': device}, format='json')
 
+
+class KameraTests(KameraBase):
     def test_schedule_opens_on_the_day_closes_at_six_reveals_at_seven(self):
         self.inv.kamera_reveal = 'morning'
         opens, closes, reveal, delete_at = kamera.schedule(self.inv)
@@ -175,7 +178,7 @@ class KameraTests(APITestBase):
                              format='json')   # claimed, never uploaded
         self.assertEqual(KameraShot.objects.filter(ready=True).count(), 0)
         self.assertEqual(kamera.purge(DURING + timedelta(hours=3)),
-                         {'kamera_unfinished': 1, 'kamera_rescued': 1, 'kamera_expired': 0})
+                         {'kamera_unfinished': 1, 'kamera_rescued': 1, 'kamera_expired': 0, 'kamera_tests': 0})
         self.assertEqual(KameraShot.objects.filter(ready=True).count(), 1)
 
     def test_the_album_settles_unconfirmed_photos_without_waiting_for_the_night(self):
@@ -286,7 +289,7 @@ class KameraTests(APITestBase):
             self.shoot()
             self.client.post('/api/invitations/live/kamera/shots/', {'device': DEVICE, 'size': 5000, 'thumb_size': 500}, format='json')
         self.assertTrue(KameraGuest.objects.exists())
-        self.assertEqual(kamera.purge(DURING + timedelta(minutes=5)), {'kamera_unfinished': 0, 'kamera_rescued': 0, 'kamera_expired': 0})
+        self.assertEqual(kamera.purge(DURING + timedelta(minutes=5)), {'kamera_unfinished': 0, 'kamera_rescued': 0, 'kamera_expired': 0, 'kamera_tests': 0})
         self.assertEqual(kamera.purge(DURING + timedelta(hours=3))['kamera_unfinished'], 1)
         self.assertEqual(kamera.purge(NEXT_MORNING + timedelta(days=61))['kamera_expired'], 1)
         self.assertFalse(KameraShot.objects.exists())
@@ -302,3 +305,53 @@ class KameraTests(APITestBase):
         self.assertEqual(photobooth.card_data(self.inv, 'kamera')['kamera'], 10)
         self.inv.addons = []
         self.assertEqual(photobooth.card_data(self.inv, 'kamera')['kamera'], 0)
+
+
+class KameraRehearsalTests(KameraBase):
+    """A rehearsal (gladi): staff open the camera before the day; guests' shots are tests."""
+    def open_rehearsal(self, moment=BEFORE):
+        self.inv.kamera_rehearsal_from = moment - timedelta(minutes=1)
+        self.inv.save(update_fields=['kamera_rehearsal_from'])
+
+    def test_closed_the_day_before_unless_staff_open_a_rehearsal(self):
+        with at(BEFORE):
+            self.assertEqual(self.shoot().data['code'], 'closed')
+        self.open_rehearsal()
+        with at(BEFORE):
+            status = self.client.get(f'/api/invitations/live/kamera/?device={DEVICE}').data
+            self.assertEqual((status['mode'], status['open'], status['rehearsal']), ('rehearsal', True, True))
+            self.assertEqual(status['roll'], kamera.tier(self.inv)['roll'])   # the wedding's own roll
+            self.assertEqual(self.shoot().status_code, 200)
+        shot = KameraShot.objects.get(invitation=self.inv)
+        self.assertTrue(shot.test)
+
+    def test_rehearsal_shots_are_not_counted_nor_in_the_album(self):
+        self.open_rehearsal()
+        with at(BEFORE):
+            self.shoot()
+        with at(DURING):   # the real window: a fresh roll, the real mode
+            status = self.client.get(f'/api/invitations/live/kamera/?device={DEVICE}').data
+            self.assertEqual((status['mode'], status['used']), ('live', 0))
+            self.shoot()
+        self.login(self.owner)
+        with at(DURING):
+            album = self.client.get('/api/my/invitations/live/kamera/').data
+        self.assertEqual((album['count'], len(album['photos']), len(album['tests'])), (1, 1, 1))
+
+    def test_test_shots_go_once_the_day_is_over(self):
+        self.open_rehearsal()
+        with at(BEFORE):
+            self.shoot()
+        with at(DURING):
+            self.shoot()
+        self.assertEqual(kamera.purge(NEXT_MORNING)['kamera_tests'], 1)
+        self.assertEqual(list(KameraShot.objects.values_list('test', flat=True)), [False])
+
+    def test_staff_open_and_close_it_from_the_backoffice(self):
+        from apps.invitations import staff_actions
+        staff = User.objects.create_user('admin', password='x-Strong-pass-91', is_staff=True)
+        staff_actions.set_kamera_rehearsal(self.inv, staff, True)
+        self.assertIsNotNone(self.inv.kamera_rehearsal_from)
+        staff_actions.set_kamera_rehearsal(self.inv, staff, False)
+        self.inv.refresh_from_db()
+        self.assertIsNone(self.inv.kamera_rehearsal_from)

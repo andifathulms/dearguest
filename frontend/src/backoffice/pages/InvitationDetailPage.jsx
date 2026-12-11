@@ -119,6 +119,7 @@ function Detail({ d, reload }) {
             )}
             <p className="bo-quiet bo-note">Setiap tindakan dicatat atas nama kamu di Aktivitas.</p>
           </Card>
+          {d.kamera && <KameraCard d={d} act={act} reload={reload} />}
           {d.can_record_payment && d.addon_catalogue?.some(a => !d.addons.includes(a.slug)) && (
             <AddonRequest key={d.addons.join()} r={d} onDone={reload} inline />
           )}
@@ -129,5 +130,41 @@ function Detail({ d, reload }) {
         </div>
       </div>
     </>
+  )
+}
+
+// Kamera Tamu: the real window, and a rehearsal (gladi) staff can open before it.
+// During a rehearsal guests' shots are tests: not counted, not in the album,
+// deleted after the day (kamera.py).
+function KameraCard({ d, act, reload }) {
+  const k = d.kamera
+  const open = k.rehearsal_open
+  const link = `${invitationUrl(d.slug)}/photobooth`
+  const before = k.opens_at && new Date(k.opens_at) > new Date()
+  return (
+    <Card title="Kamera Tamu" aside={open ? <Badge tone="warn">Gladi dibuka</Badge> : null}>
+      <dl className="bo-facts">
+        <div><dt>Paket</dt><dd>{k.tier ? `${k.tier.roll} foto per HP, maks. ${num(k.tier.cap)}` : 'Belum dibeli'}</dd></div>
+        <div><dt>Dibuka untuk tamu</dt><dd>{dateTime(k.opens_at)} sampai {dateTime(k.closes_at)}</dd></div>
+        {k.rehearsal_from && <div><dt>Gladi sejak</dt><dd>{dateTime(k.rehearsal_from)}</dd></div>}
+      </dl>
+      {!k.available && <p className="bo-quiet bo-note">Penyimpanan foto (R2) belum diatur: Kamera Tamu belum bisa dipakai.</p>}
+      {k.tier && k.available && d.status === 'live' && before && (
+        <div className="bo-actions">
+          {open
+            ? <ActionButton run={act('kamera_rehearsal_off')} onDone={reload}>Tutup gladi</ActionButton>
+            : <ActionButton run={act('kamera_rehearsal_on')} onDone={reload}
+                confirm="Buka Kamera Tamu sekarang sebagai gladi? Siapa pun dengan tautan undangan bisa memotret; fotonya uji coba, tidak dihitung, tidak masuk album, dan dihapus setelah hari-H.">
+                Buka gladi sekarang
+              </ActionButton>}
+          <a className="dg-btn dg-btn-line dg-btn-sm" href={link} target="_blank" rel="noopener noreferrer">Buka kamera</a>
+        </div>
+      )}
+      <p className="bo-quiet bo-note">
+        {open ? 'Gladi berjalan sampai Kamera Tamu dibuka sungguhan di hari-H. Foto gladi tidak dihitung dan tidak masuk album pasangan.'
+          : before ? 'Gladi membuka kamera untuk tamu sebelum hari-H, untuk uji coba di HP sungguhan. Fotonya uji coba saja.'
+            : 'Waktu gladi sudah lewat: kamera mengikuti jadwal hari-H.'}
+      </p>
+    </Card>
   )
 }

@@ -124,6 +124,9 @@ class Invitation(models.Model):
     requested_addons = models.JSONField(default=list, blank=True)
     # The going-live seal plays once per invitation, on whichever device sees it first.
     sealed_at = models.DateTimeField(null=True, blank=True)
+    # Kamera Tamu rehearsal (gladi): staff open the camera to guests before the real
+    # window; those shots are tests (kamera.py), not counted and not in the album.
+    kamera_rehearsal_from = models.DateTimeField(null=True, blank=True)
     # Kamera Tamu (kamera.py): when the couple sees their guests' photos.
     KAMERA_REVEAL_CHOICES = [('now', 'Langsung'), ('morning', 'Besok pagi')]
     kamera_reveal = models.CharField(max_length=10, choices=KAMERA_REVEAL_CHOICES, default='now')

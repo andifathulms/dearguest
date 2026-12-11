@@ -21,6 +21,10 @@ deleted KEEP_DAYS after that morning (purge_expired).
   cap is the real limit.
 - The couple (signed in) may try it at any time, bought or not: their shots are
   tests, shown at once and not counted (TEST_ROLL per phone).
+- A rehearsal (gladi): staff may open the camera to guests before the real window
+  (Invitation.kamera_rehearsal_from, the backoffice). Until the window opens, guests'
+  shots are tests too: a full roll per phone, not counted toward the roll or the cap,
+  kept out of the album. Every test shot is deleted once the real window closes.
 - Demo invitations show the camera but upload nothing.
 - Production without R2 configured: off (kamera_storage.available())."""
 import io
@@ -113,14 +117,27 @@ def _is_owner(request, invitation):
 
 
 def mode(request, invitation):
-    """'test' for the couple, 'demo' on a theme's demo, 'live' with the add-on, else None."""
+    """'test' for the couple, 'demo' on a theme's demo, 'rehearsal' for guests while staff
+    have it open before the real window, 'live' with the add-on, else None."""
     if _is_owner(request, invitation):
         return 'test' if storage.available() else None
     if themes.is_demo_slug(invitation.slug):
         return 'demo'
     if tier(invitation) and storage.available() and invitation.is_active:
-        return 'live'
+        return 'rehearsal' if in_rehearsal(invitation) else 'live'
     return None
+
+
+def in_rehearsal(invitation, now=None):
+    """Staff opened the camera early and the real window hasn't opened yet."""
+    start = invitation.kamera_rehearsal_from
+    if not start:
+        return False
+    now = now or timezone.now()
+    return start <= now < schedule(invitation)[0]
+
+
+TESTING = ('test', 'rehearsal')
 
 
 def _device(raw, invitation):
@@ -131,7 +148,9 @@ def _device(raw, invitation):
 
 
 def _roll(kind, invitation):
-    return {'live': (tier(invitation) or {}).get('roll', 0), 'test': TEST_ROLL, 'demo': DEMO_ROLL}.get(kind, 0)
+    live = (tier(invitation) or {}).get('roll', 0)
+    # A rehearsal gives each phone the wedding's own roll, so it plays like the day.
+    return {'live': live, 'rehearsal': live or TEST_ROLL, 'test': TEST_ROLL, 'demo': DEMO_ROLL}.get(kind, 0)
 
 
 def _used(invitation, device, test):
@@ -146,10 +165,11 @@ def status_for(request, invitation, raw_device):
     now = timezone.now()
     roll = _roll(kind, invitation)
     device = _device(raw_device, invitation)
-    used = _used(invitation, device, kind == 'test') if device and kind != 'demo' else 0
+    used = _used(invitation, device, kind in TESTING) if device and kind != 'demo' else 0
     guest = KameraGuest.objects.filter(invitation=invitation, device=device).first() if device and kind != 'demo' else None
     return {
         'enabled': True, 'mode': kind, 'roll': roll, 'used': used, 'left': max(roll - used, 0),
+        'rehearsal': kind == 'rehearsal',
         # The couple's try-outs and the demo work any time.
         'open': kind != 'live' or opens <= now < closes,
         'opens_at': opens, 'closes_at': closes, 'reveal_at': reveal, 'timezone': zone(invitation),
@@ -247,7 +267,7 @@ class KameraShotCreateView(APIView):
             return Response({'detail': 'Jatah foto di HP ini sudah habis.', 'code': 'roll'}, status=status.HTTP_403_FORBIDDEN)
         if kind == 'live' and KameraShot.objects.filter(invitation=inv, test=False).count() >= tier(inv)['cap']:
             return Response({'detail': 'Album sudah penuh.', 'code': 'full'}, status=status.HTTP_403_FORBIDDEN)
-        shot = KameraShot.objects.create(invitation=inv, device=device, test=kind == 'test', size=size,
+        shot = KameraShot.objects.create(invitation=inv, device=device, test=kind in TESTING, size=size,
                                          key=f'kamera/{inv.pk}/{uuid.uuid4().hex}.jpg')
         return Response({
             'id': shot.pk,
@@ -436,10 +456,17 @@ def purge(now=None):
     rescued, unfinished = settle(KameraShot.objects.filter(ready=False, created_at__lt=now - PENDING_TTL).iterator())
     expired = 0
     with_data = Invitation.objects.filter(kamera_shots__isnull=False) | Invitation.objects.filter(kamera_guests__isnull=False)
+    tests = 0
     for inv in with_data.distinct().prefetch_related('events'):
-        if now >= schedule(inv)[3]:
+        opens, closes, _, delete_at = schedule(inv)
+        if now >= closes and now < delete_at:
+            # The day is over: the couple's and the rehearsal's test shots go.
+            for shot in inv.kamera_shots.filter(test=True).iterator():
+                shot.delete()
+                tests += 1
+        if now >= delete_at:
             for shot in inv.kamera_shots.all().iterator():
                 shot.delete()
                 expired += 1
             inv.kamera_guests.all().delete()   # the names and messages go with the photos
-    return {'kamera_unfinished': unfinished, 'kamera_rescued': rescued, 'kamera_expired': expired}
+    return {'kamera_unfinished': unfinished, 'kamera_rescued': rescued, 'kamera_expired': expired, 'kamera_tests': tests}

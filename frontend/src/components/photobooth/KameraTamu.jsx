@@ -168,7 +168,7 @@ function Viewfinder({ status, names, roll, onClose, onStory }) {
             {demo && latest ? t('kamera.demo')
               : refused && refused === latest ? refused.message
                 : sending ? t('kamera.sending')
-                  : latest ? t('kamera.sent') : t('kamera.hint')}
+                  : latest ? t(status.rehearsal ? 'kamera.sentRehearsal' : 'kamera.sent') : t('kamera.hint')}
           </p>
         )}
         <Tray roll={status.roll} earlier={status.used} queue={queue} />
@@ -299,6 +299,7 @@ export default function KameraTamu({ slug, status, names, onStory, onPhotobooth,
         <Viewfinder status={status} names={names} roll={roll} onClose={() => setStage('hello')} onStory={onStory} />
       )}
       {status.mode === 'test' && <p className="kt-note">{t('kamera.test')}</p>}
+      {status.rehearsal && <p className="kt-note">{t('kamera.rehearsal')}</p>}
       {status.mode === 'demo' && <p className="kt-note">{t('kamera.demo')}</p>}
 
       {closed ? (
