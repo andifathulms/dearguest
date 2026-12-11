@@ -132,3 +132,26 @@ class PasswordResetByWhatsappTests(APITestBase):
         res = self.client.post('/api/auth/password-reset/', {'username_or_email': '089999999999'}, format='json')
         self.assertEqual(res.status_code, 200)
         self.assertEqual(len(mail.outbox), 0)
+
+
+class SealSeenTests(APITestBase):
+    """The going-live seal plays once per invitation, whichever device sees it."""
+    def test_marks_once_and_only_when_live(self):
+        user = self.make_user()
+        inv = self.make_invitation(owner=user, slug='andini-bagus', active=False)
+        self.client.force_authenticate(user)
+        url = '/api/my/invitations/andini-bagus/sealed/'
+        self.assertIsNone(self.client.post(url).data['sealed_at'])   # not live: nothing to remember
+        inv.is_active = True
+        inv.save(update_fields=['is_active'])
+        first = self.client.post(url).data['sealed_at']
+        self.assertIsNotNone(first)
+        self.assertEqual(self.client.post(url).data['sealed_at'], first)
+        row = self.client.get('/api/my/invitations/').data['invitations'][0]
+        self.assertIsNotNone(row['sealed_at'])
+
+    def test_only_the_owner(self):
+        owner, other = self.make_user(), self.make_user('other')
+        self.make_invitation(owner=owner, slug='andini-bagus', active=True)
+        self.client.force_authenticate(other)
+        self.assertEqual(self.client.post('/api/my/invitations/andini-bagus/sealed/').status_code, 404)

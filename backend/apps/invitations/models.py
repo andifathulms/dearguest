@@ -122,6 +122,8 @@ class Invitation(models.Model):
     # requested_addons is what the couple asked for and still waits for them.
     addons = models.JSONField(default=list, blank=True)
     requested_addons = models.JSONField(default=list, blank=True)
+    # The going-live seal plays once per invitation, on whichever device sees it first.
+    sealed_at = models.DateTimeField(null=True, blank=True)
     # Kamera Tamu (kamera.py): when the couple sees their guests' photos.
     KAMERA_REVEAL_CHOICES = [('now', 'Langsung'), ('morning', 'Besok pagi')]
     kamera_reveal = models.CharField(max_length=10, choices=KAMERA_REVEAL_CHOICES, default='now')

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { EdIcon } from './Header.jsx'
+import ImageCropper from '../../components/ui/ImageCropper.jsx'
 
 // File pickers in the editor's own language and look, instead of the
 // browser's "Choose File / no file selected". Each shows what is there now
@@ -29,9 +30,13 @@ function useDrop(onFiles) {
 
 // One photo: a tile with the current picture, "Pilih foto" / "Ganti foto".
 // `shape` sets the thumbnail: 'wide' (hero), 'round' (portraits), 'square'.
-export function PhotoDrop({ id, label, hint, current, pending, onFile, shape = 'square', pendingNote = 'Belum disimpan' }) {
+// With `crop` (a shape: 'portrait', 'square', 'wide'), a picked photo opens the
+// crop dialog first; QRIS images and the like pass straight through.
+export function PhotoDrop({ id, label, hint, current, pending, onFile: give, shape = 'square', crop, pendingNote = 'Belum disimpan' }) {
   const pendingUrl = useObjectUrl(pending)
   const img = pendingUrl || current
+  const [picked, setPicked] = useState(null)
+  const onFile = f => (crop ? setPicked(f) : give(f))
   const { over, handlers } = useDrop(files => onFile(files[0]))
   return (
     <div className="ed-field">
@@ -48,6 +53,7 @@ export function PhotoDrop({ id, label, hint, current, pending, onFile, shape = '
           onChange={e => { const f = e.target.files[0]; e.target.value = ''; if (f) onFile(f) }} />
       </label>
       {hint && <p className="ed-hint">{hint}</p>}
+      {picked && <ImageCropper file={picked} shape={crop} onCancel={() => setPicked(null)} onDone={f => { setPicked(null); give(f) }} />}
     </div>
   )
 }

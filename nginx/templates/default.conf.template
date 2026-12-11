@@ -31,6 +31,13 @@ map $uri $blog_path {
     default                                   0;
     "~^/blog(/[-a-z0-9]+)?/?$"                1;
 }
+# A shared theme shortlist (/tema?pilihan=a,b, the gallery's "Kirim ke pasangan"):
+# crawlers get Django's tag page with the chosen covers (shortlist_og.py); the
+# prerendered /tema serves everyone else.
+map "$og_crawler:$uri:$arg_pilihan" $shortlist_og {
+    default                0;
+    "~^1:/tema/?:.+$"      1;
+}
 map "$og_crawler$invitation_path$blog_path" $og_proxy {
     default 0;
     "110"   1;
@@ -205,6 +212,10 @@ server {
     # Client-side routes (/:slug, /dashboard/...) fall back to the SPA shell;
     # prerendered pages (dist/<path>/index.html) are served as they are.
     location / {
+        error_page 418 = @og;
+        if ($shortlist_og) {
+            return 418;
+        }
         try_files $uri $uri/index.html @spa;
         add_header Cache-Control $html_cache;
         add_header X-Robots-Tag $robots_tag;

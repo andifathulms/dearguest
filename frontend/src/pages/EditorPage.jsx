@@ -136,7 +136,7 @@ function ThemeSection({ inv, patchInv, notify }) {
           <p className="ed-hint">Berlaku untuk semua foto di undangan.</p>
         </div>
       )}
-      <PhotoDrop id="set-hero" label="Foto hero" shape="wide" current={inv.hero_photo} pending={uploading.hero_photo} pendingNote="Mengunggah…" onFile={file => upload('hero_photo', file)}
+      <PhotoDrop id="set-hero" label="Foto hero" shape="wide" crop="portrait" current={inv.hero_photo} pending={uploading.hero_photo} pendingNote="Mengunggah…" onFile={file => upload('hero_photo', file)}
         hint="Tampil penuh di awal undangan, setelah sampul dibuka." />
       {presets.length > 0 && (
         <div className="ed-field">
@@ -717,7 +717,7 @@ function StoriesSection({ inv, reload, notify, patchInv }) {
             <div className="ed-field"><label htmlFor={`sty-${i}-date`}>Tanggal (opsional)</label><input id={`sty-${i}-date`} className="ed-input" type="date" value={it.date || ''} onChange={e => update(i, 'date', e.target.value)} /></div>
           </div>
           <div className="ed-field"><label htmlFor={`sty-${i}-desc`}>Cerita</label><textarea id={`sty-${i}-desc`} className="ed-textarea" value={it.description} onChange={e => update(i, 'description', e.target.value)} /></div>
-          <PhotoDrop id={`sty-${i}-photo`} label="Foto (opsional)" shape="wide" current={it.photo} pending={it._photo}
+          <PhotoDrop id={`sty-${i}-photo`} label="Foto (opsional)" shape="wide" crop="wide" current={it.photo} pending={it._photo}
             hint="Satu foto untuk momen ini, tampil di atas ceritanya. Boleh dilewati." onFile={f => update(i, '_photo', f)} />
           {(it.photo || it._photo) && <button type="button" className="ed-mini ed-btn-danger ed-photo-remove" onClick={() => removePhoto(it, i)}>{it._photo ? 'Batalkan foto' : 'Hapus foto'}</button>}
           <RowState missing={storyMissing(it)} changed={list.changed(it)} />

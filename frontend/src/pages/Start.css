@@ -147,3 +147,15 @@
 /* no "atau" (and no heading gap) until Google's own button has rendered */
 .st-account .auth-google:not([data-shown]) + .st-or { display: none; }
 .st-account .auth-google:not([data-shown]) { display: none; }
+
+/* ---- the date as a button that opens the calendar; replaying the opening ---- */
+.st-date-btn { display: flex; align-items: center; justify-content: space-between; gap: 10px; text-align: left; cursor: pointer; }
+.st-date-btn svg { width: 20px; height: 20px; color: var(--dg-muted); flex: none; }
+.st-play { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 16px; border-radius: 20px; border: 1px solid var(--dg-malam-line); background: rgba(255, 255, 255, .06); color: var(--dg-on-malam); font: 600 13.5px var(--dg-f-ui); cursor: pointer; }
+.st-play svg { width: 14px; height: 14px; }
+.st-play:hover { background: rgba(255, 255, 255, .12); }
+.st-player { position: fixed; inset: 0; z-index: 140; display: grid; place-items: center; align-content: center; gap: 16px; padding: 20px; min-height: 0; animation: st-player-in .3s var(--dg-ease) both; }
+@keyframes st-player-in { from { opacity: 0; } }
+.st-player-phone { width: min(360px, calc((100svh - 110px) * 390 / 844), 100%); aspect-ratio: 390 / 844; }
+.st-player-phone iframe { width: 100%; height: 100%; border: 0; background: #fff; }
+@media (prefers-reduced-motion: reduce) { .st-player { animation: none; } }

@@ -290,16 +290,24 @@ function Moments({ addons }) {
   const kamera = addons.filter(a => a.slug.startsWith('kamera-tamu'))
   const from = kamera.length ? Math.min(...kamera.map(a => a.price)) : null
   const booth = addons.find(a => a.slug === 'photobooth')
+  // Kamera Tamu shows only while it is on sale (it ships off sale until its storage
+  // is set); before the add-ons load, both show.
+  const camera = addons.length === 0 || kamera.length > 0
   return (
     <section className="dg-band dg-dark hm-moments" id="photobooth">
       <div className="dg-container">
         <div className="dg-head center">
           <span className="dg-garland" aria-hidden="true" />
           <p className="dg-eyebrow">Di hari-H</p>
-          <h2 className="dg-h2">Satu QR di meja, <em>dua kenangan</em>.</h2>
-          <p className="dg-lead">Letakkan kartu QR di meja tamu. Tamu memotret untuk story mereka, dan untuk album kalian.</p>
+          {camera ? <>
+            <h2 className="dg-h2">Satu QR di meja, <em>dua kenangan</em>.</h2>
+            <p className="dg-lead">Letakkan kartu QR di meja tamu. Tamu memotret untuk story mereka, dan untuk album kalian.</p>
+          </> : <>
+            <h2 className="dg-h2">Satu QR di meja, <em>bingkai di setiap foto</em>.</h2>
+            <p className="dg-lead">Letakkan kartu QR di meja tamu. Tamu memotret dengan bingkai undangan kalian, lalu membagikannya ke story.</p>
+          </>}
         </div>
-        <div className="hm-moments-grid" ref={ref}>
+        <div className={`hm-moments-grid${camera ? '' : ' one'}`} ref={ref}>
           <article className="hm-moment">
             <figure className="hm-moment-art hm-moment-strip">
               <img src={shotPhotobooth} alt="Strip tiga foto dalam bingkai tema Sulam Perak, dengan nama mempelai dan tanggal" width="540" height="960" loading="lazy" decoding="async" />
@@ -317,7 +325,7 @@ function Moments({ addons }) {
             <img src={shotQrCard} alt="Kartu QR Kamera Tamu siap cetak dalam tema undangan" width="620" height="874" loading="lazy" decoding="async" />
             <figcaption>Kartu QR siap cetak, dalam tema undangan kalian. Pindai untuk mencoba contohnya.</figcaption>
           </figure>
-          <article className="hm-moment">
+          {camera && <article className="hm-moment">
             <figure className="hm-moment-art hm-moment-film">
               <img src={shotKamera} alt="Foto Kamera Tamu dengan efek film dan cap tanggal oranye" width="600" height="800" loading="lazy" decoding="async" />
               <span className="hm-moment-counter" aria-hidden="true">7</span>
@@ -330,7 +338,7 @@ function Moments({ addons }) {
                 <li key={i}>{Icon.check}<span>{i}</span></li>
               ))}
             </ul>
-          </article>
+          </article>}
         </div>
       </div>
     </section>
@@ -363,6 +371,10 @@ function Story({ plans }) {
               <img key={st.key} src={st.shot} alt="" width="520" height="800" loading="lazy" decoding="async" className={i === at ? 'on' : ''} />
             ))}
           </div>
+          {/* Phones: the three screens as one swipeable strip instead of one per step. */}
+          <div className="hm-story-strip" aria-hidden="true">
+            {STEPS.map(st => <img key={st.key} src={st.shot} alt="" width="520" height="800" loading="lazy" decoding="async" />)}
+          </div>
           <ol className="hm-steps hm-story-steps">
             {STEPS.map((st, i) => (
               <li key={st.key} data-i={i} ref={el => { refs.current[i] = el }} className={i === at ? 'on' : ''}>
@@ -370,8 +382,6 @@ function Story({ plans }) {
                 <h3>{st.title}</h3>
                 <p>{st.desc}</p>
                 <ul>{st.items.map(x => <li key={x}>{Icon.check}<span>{x}</span></li>)}</ul>
-                {st.key === 'aktif' && <PriceTicket plans={plans} />}
-                <div className="hm-story-shot"><Vitrine short src={st.shot} alt={st.alt} /></div>
               </li>
             ))}
           </ol>

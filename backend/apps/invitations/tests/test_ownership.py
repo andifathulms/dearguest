@@ -51,6 +51,8 @@ OWNERSHIP = {
     'api/invitations/<slug:slug>/kamera/shots/<int:shot_id>/done/': 'public',
     'api/kamera-local/<str:token>/': 'public',
     'share/<slug:slug>/': 'public',
+    '^tema/?$': 'public',
+    '^og/pilihan/(?P<key>[a-z0-9.-]+)\\.jpg$': 'public',
     # The blog: live articles only (test_blog.py checks drafts stay hidden).
     'api/blog/': 'public',
     'api/blog/<slug:slug>/': 'public',
@@ -120,6 +122,7 @@ OWNERSHIP = {
     'api/my/invitations/<slug:slug>/request-activation/': ('owner', [('post', '/api/my/invitations/{slug}/request-activation/')]),
     'api/my/invitations/<slug:slug>/request-addons/': ('owner', [('post', '/api/my/invitations/{slug}/request-addons/')]),
     'api/my/invitations/<slug:slug>/activate/': ('owner', [('post', '/api/my/invitations/{slug}/activate/')]),
+    'api/my/invitations/<slug:slug>/sealed/': ('owner', [('post', '/api/my/invitations/{slug}/sealed/')]),
     'api/my/invitations/<slug:slug>/voucher/': ('owner', [
         ('get', '/api/my/invitations/{slug}/voucher/'),
         ('post', '/api/my/invitations/{slug}/voucher/'),

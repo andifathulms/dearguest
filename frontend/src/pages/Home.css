@@ -473,3 +473,49 @@
   .hm .hm-quote-grid > *, #blog .bl-grid > * { scroll-snap-align: start; }
   .hm .hm-quote-grid::-webkit-scrollbar, #blog .bl-grid::-webkit-scrollbar { display: none; }
 }
+
+/* ---- shorter: landing sections breathe less; the story without repeats ---- */
+.hm .dg-band { padding-block: clamp(48px, 6.4vw, 88px); }
+.hm-story-steps { gap: 40px; }
+.hm-story-steps > li { min-height: 0; }
+.hm-story-strip { display: none; }
+@media (max-width: 900px) {
+  .hm-story-strip { display: grid; grid-auto-flow: column; grid-auto-columns: 46%; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin-bottom: 8px; }
+  .hm-story-strip::-webkit-scrollbar { display: none; }
+  .hm-story-strip img { width: 100%; height: auto; aspect-ratio: 520 / 800; object-fit: cover; object-position: top; border-radius: 16px; scroll-snap-align: start; box-shadow: 0 16px 30px -22px rgba(23, 17, 26, .55); }
+  .hm-story-steps { gap: 28px; }
+}
+@media (min-width: 761px) {
+  .hm-moment-art { max-width: 280px; margin-inline: auto; }
+  .hm-moment-card img { max-width: 240px; }
+}
+@media (max-width: 560px) {
+  .hm ~ .dg-footer, .dg-footer { padding-block: 40px calc(28px + env(safe-area-inset-bottom, 0px)); }
+  .dg-footer-grid { gap: 20px 16px; }
+}
+/* the moments: one tile when Kamera Tamu is off sale; on phones the picture beside its words */
+.hm-moments-grid.one { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); max-width: 820px; margin-inline: auto; }
+@media (max-width: 760px) {
+  .hm-moments-grid.one { grid-template-columns: 1fr; }
+  .hm-moment { display: grid; grid-template-columns: 38% minmax(0, 1fr); gap: 4px 14px; align-items: start; }
+  .hm-moment > .hm-moment-art { grid-row: 1 / span 4; max-width: none; margin: 0; }
+  .hm-moment > :not(.hm-moment-art) { grid-column: 2; }
+  .hm-moment ul { display: none; }
+  .hm-moment p { font-size: 14px; }
+  .hm-moment-card img { max-width: 150px; }
+  .hm-addon-row { justify-content: flex-start; }
+  .hm-addon-chip { height: 36px; font-size: 13px; padding: 0 12px; }
+}
+/* the story's bullets are list items too: keep the step rules off them */
+.hm-story-steps ul li { padding-left: 0 !important; display: flex !important; grid-template-rows: none; gap: 10px; }
+@media (max-width: 900px) {
+  .hm-story-steps > li { padding-left: 64px; }
+  .hm-story-steps .hm-seal { position: absolute; left: 0; top: 0; width: 48px; }
+  .hm-story-steps .hm-seal i { font-size: 22px; }
+  .hm-story-steps::before { left: 23px; top: 26px; }
+  .hm-story-steps h3 { margin-top: 2px; }
+  .hm-story-strip img { border: 1px solid var(--dg-line-strong); }
+}
+@media (max-width: 760px) {
+  .hm .hm-helpcard { display: none; }   /* the sticky bar and the FAQ already offer Tanya Admin */
+}

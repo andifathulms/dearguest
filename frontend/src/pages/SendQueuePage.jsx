@@ -373,6 +373,15 @@ function TemplateEditor({ wa, sample, initialTab }) {
     requestAnimationFrame(() => { el?.focus(); el?.setSelectionRange(start + token.length, start + token.length) })
   }
 
+  // "Kirim contoh ke saya dulu": the message, as the sample guest gets it, to the couple's own WhatsApp.
+  const [mine, setMine] = useState(null)
+  useEffect(() => { api.get('/auth/me/').then(({ data }) => setMine(data.whatsapp || '')).catch(() => setMine('')) }, [])
+  const slug = wa.invitation?.slug
+  const realSample = tab !== 'group' && sample?.code && slug
+    ? renderMessage(text, { ...wa.varsFor({ group: sample.group || '', event_ids: sample.event_ids }), nama: sample.name, link: guestUrl(slug, sample.code) })
+    : preview
+  const testHref = mine ? waLink(mine, realSample) : null
+
   async function save(patch) {
     setSaving(true)
     try {
@@ -426,6 +435,12 @@ function TemplateEditor({ wa, sample, initialTab }) {
         <div>
           <div className="sq-preview-label">Pratinjau{tab !== 'group' && sample ? ` untuk ${sample.name}` : ''}</div>
           <pre className="sq-message">{preview}</pre>
+          <div className="sq-test">
+            {testHref
+              ? <a className="gm-btn" href={testHref} target="_blank" rel="noopener noreferrer">Kirim contoh ke saya dulu</a>
+              : mine === '' && <p className="sq-hint">Tambahkan nomor WhatsApp kalian di akun untuk mengirim contoh ke diri sendiri.</p>}
+            {testHref && <p className="sq-hint">WhatsApp terbuka ke nomor kalian sendiri, dengan pesan persis seperti yang diterima {tab === 'group' ? 'grup' : (sample?.name || 'tamu')}{drafts[tab] !== undefined ? ' (termasuk perubahan yang belum disimpan)' : ''}.</p>}
+          </div>
         </div>
       </div>
     </section>

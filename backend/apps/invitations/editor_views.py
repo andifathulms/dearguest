@@ -191,6 +191,20 @@ def _addon_names(slugs):
     return ', '.join(names.get(s, s) for s in slugs) or '-'
 
 
+class SealSeenView(APIView):
+    """POST: the couple has seen the going-live seal; it won't play again on another device."""
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, slug):
+        inv = _owned(request, slug)
+        if not inv:
+            return Response({'detail': 'Undangan tidak ditemukan.'}, status=status.HTTP_404_NOT_FOUND)
+        if inv.is_active and not inv.sealed_at:
+            inv.sealed_at = timezone.now()
+            inv.save(update_fields=['sealed_at'])
+        return Response({'sealed_at': inv.sealed_at})
+
+
 class RequestActivationView(APIView):
     """POST {plan?, addons?}: "Saya sudah bayar" on the publish card."""
     permission_classes = [IsAuthenticated]
