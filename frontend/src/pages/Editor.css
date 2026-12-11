@@ -668,3 +668,10 @@
 @media (prefers-reduced-motion: reduce) { .ed-sheet, .ed-sheet-back { animation: none; } }
 .ed-sheet-root { position: fixed; inset: 0; z-index: 80; min-height: 0; background: none; }
 @media (max-width: 1199px) { .ed-step-eyebrow { display: none; } }
+
+/* the cropper's shape choice (hero, story photos) */
+.crop-shapes { display: flex; gap: 6px; margin-bottom: 10px; }
+.crop-shapes button { min-height: 36px; padding: 0 14px; border-radius: 18px; border: 1px solid var(--dg-line-strong); background: var(--dg-white); font: 600 13px var(--dg-f-ui); cursor: pointer; }
+.crop-shapes button[aria-checked="true"] { background: var(--dg-ink); border-color: var(--dg-ink); color: #fff; }
+.dg.crop-overlay { min-height: 0; }
+.crop-actions { flex-wrap: wrap; } .crop-actions .ed-btn { white-space: nowrap; }
