@@ -103,6 +103,7 @@ REST_FRAMEWORK = {
     ],
     'DEFAULT_THROTTLE_RATES': {
         'register': '10/hour',
+        'slug_check': '120/hour',
         'login': '20/hour',
         'password_reset': '5/hour',
         'activate': '10/hour',

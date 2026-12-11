@@ -544,9 +544,14 @@ class InvitationSettingsSerializer(serializers.ModelSerializer):
 
 
 class InvitationCreateSerializer(serializers.ModelSerializer):
+    # The start wizard asks the names first; they go on the Couple (not the Invitation).
+    bride_name = serializers.CharField(required=False, allow_blank=True, max_length=200, write_only=True)
+    groom_name = serializers.CharField(required=False, allow_blank=True, max_length=200, write_only=True)
+    groom_first = serializers.BooleanField(required=False, default=False, write_only=True)
+
     class Meta:
         model = Invitation
-        fields = ['slug', 'theme', 'wedding_date', 'copy_variant']
+        fields = ['slug', 'theme', 'wedding_date', 'copy_variant', 'bride_name', 'groom_name', 'groom_first']
 
     def validate_theme(self, value):
         return _theme_choice(value)
