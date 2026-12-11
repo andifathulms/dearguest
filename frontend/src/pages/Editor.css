@@ -592,3 +592,8 @@
 @media (prefers-reduced-motion: reduce) { .ed-check:not(.ed-aud-chip) input, .ed-check:not(.ed-aud-chip) input::after { transition: none; } }
 .ed-save.pending { color: #8A5A12; }
 .ed-save.pending::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #C98A1E; }
+
+/* Cara bayar: the manual payment in three numbered steps */
+.ed-howpay { margin: 4px 0 2px; padding: 0; list-style: none; counter-reset: hp; display: grid; gap: 8px; }
+.ed-howpay li { counter-increment: hp; display: grid; grid-template-columns: 24px 1fr; gap: 10px; font-size: 0.9rem; line-height: 1.45; color: var(--dg-ink-soft); }
+.ed-howpay li::before { content: counter(hp); width: 24px; height: 24px; border-radius: 50%; background: var(--dg-ink); color: var(--dg-porcelain); display: grid; place-items: center; font-size: 12px; font-weight: 700; }
