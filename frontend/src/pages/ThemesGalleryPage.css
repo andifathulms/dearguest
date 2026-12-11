@@ -58,3 +58,48 @@
 .tg-adat-others { margin-top: clamp(48px, 7vw, 80px); padding-top: 28px; border-top: 1px solid var(--dg-line); display: grid; gap: 16px; }
 .tg-adat-others .dg-h3 { margin: 0; }
 .tg-adat-row { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* ---- search, count, the keep button and the shortlist tray ---- */
+.tg-search { flex: none; display: flex; align-items: center; gap: 8px; min-width: 220px; padding: 0 14px; height: 40px; border-radius: 999px; border: 1px solid var(--dg-line-strong); background: var(--dg-white); color: var(--dg-muted); }
+.tg-search:focus-within { border-color: var(--dg-ink-soft); box-shadow: 0 0 0 3px rgba(142, 106, 44, .16); }
+.tg-search svg { width: 17px; height: 17px; flex: none; }
+.tg-search input { border: 0; outline: 0; background: none; font: 400 14.5px var(--dg-f-ui); color: var(--dg-ink); width: 100%; min-width: 0; }
+.tg-search input::placeholder { color: var(--dg-placeholder); }
+.tg-filter { justify-content: flex-start; align-items: center; }
+.tg-count { margin: 0 0 18px; font-size: 13.5px; color: var(--dg-muted); }
+.lp-theme-card { position: relative; }
+.tg-keep { position: absolute; z-index: 2; top: 10px; right: 10px; width: 40px; height: 40px; border-radius: 50%; border: 0; display: grid; place-items: center; cursor: pointer;
+  background: rgba(23, 17, 26, .42); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); transition: transform .25s var(--dg-ease), background .25s; }
+.tg-keep svg { width: 20px; height: 20px; fill: none; stroke: #fff; stroke-width: 1.7; stroke-linejoin: round; transition: fill .2s; }
+.tg-keep:hover { transform: scale(1.06); }
+.tg-keep[aria-pressed="true"] { background: rgba(255, 255, 255, .92); animation: tg-keep .45s var(--dg-stamp, var(--dg-ease)); }
+.tg-keep[aria-pressed="true"] svg { fill: #B4473F; stroke: #B4473F; }
+@keyframes tg-keep { 40% { transform: scale(1.22); } }
+
+.tg-tray { position: fixed; z-index: 60; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); width: min(calc(100% - 24px), 760px); animation: tg-tray .4s var(--dg-ease) both; }
+@keyframes tg-tray { from { opacity: 0; transform: translate(-50%, 20px); } }
+.tg-tray-inner { display: flex; align-items: center; gap: 16px; padding: 10px 14px 10px 18px; border-radius: 18px; background: var(--dg-malam); color: var(--dg-on-malam); box-shadow: 0 24px 50px -20px rgba(23, 17, 26, .7); }
+.tg-tray p { margin: 0; display: grid; font-size: 12.5px; color: var(--dg-on-malam-soft); flex: none; }
+.tg-tray p b { font: 400 18px/1.1 var(--dg-f-display); color: var(--dg-on-malam); }
+.tg-tray ul { list-style: none; margin: 0; padding: 0; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; flex: 1; min-width: 0; }
+.tg-tray li { position: relative; flex: none; }
+.tg-tray li a { display: block; width: 44px; text-decoration: none; }
+.tg-tray li img { width: 44px; height: 60px; object-fit: cover; object-position: top; border-radius: 8px; display: block; border: 1px solid var(--dg-malam-line); }
+.tg-tray li a span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.tg-tray li button { position: absolute; top: -6px; right: -6px; width: 22px; height: 22px; border-radius: 50%; border: 0; background: var(--dg-paper); color: var(--dg-ink); font-size: 14px; line-height: 1; cursor: pointer; }
+.tg-tray-clear { flex: none; border: 0; background: none; color: var(--dg-on-malam-soft); font: 600 13px var(--dg-f-ui); cursor: pointer; padding: 8px 4px; }
+@media (max-width: 760px) {
+  .tg-tray { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+  .tg-search { min-width: 180px; }
+  .tg-filter { flex-wrap: nowrap; }
+}
+@media (prefers-reduced-motion: reduce) { .tg-tray, .tg-keep[aria-pressed="true"] { animation: none; } }
+@media (min-width: 761px) { .tg-filter { flex-wrap: wrap; overflow: visible; } }
+.tg-page:has(.tg-tray) .dg-footer { padding-bottom: 120px; }
+.tg-search input, .tg-search input:focus { border: 0; box-shadow: none; outline: none; padding: 0; height: 100%; -webkit-appearance: none; appearance: none; }
+@media (max-width: 760px) {
+  .tg-filter { flex-wrap: wrap; overflow: visible; padding-block: 12px 10px; }
+  .tg-search { flex: 1 1 100%; min-width: 0; }
+  .tg-filter-group { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .tg-filter-group::-webkit-scrollbar { display: none; }
+}

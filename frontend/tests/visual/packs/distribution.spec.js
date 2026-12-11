@@ -136,7 +136,7 @@ test('/tema: stills first, the loop loads only on hover', async ({ page, isMobil
   await expect.poll(() => videos.length).toBeGreaterThan(0)
 })
 
-test('/tema/:id: demo in a phone frame, variant toggle, "Pakai tema ini"', async ({ page }) => {
+test('/tema/:id: demo in a phone frame, names tried on, variant toggle, "Pakai tema ini"', async ({ page }) => {
   const asked = []
   await stubInvitation(page)
   page.on('request', r => { if (r.url().includes(`/api/invitations/${SLUG}/`)) asked.push(new URL(r.url()).searchParams.get('variant')) })
@@ -146,9 +146,14 @@ test('/tema/:id: demo in a phone frame, variant toggle, "Pakai tema ini"', async
   await page.getByRole('button', { name: 'Kristen' }).click()
   await expect(page.locator('.td-phone iframe')).toHaveAttribute('src', `/${SLUG}?variant=kristen`)
   await expect.poll(() => asked).toContain('kristen')
+  // The visitor's names go into the demo in the frame (and nowhere else).
+  await page.getByLabel('Mempelai wanita').fill('Nadia')
+  await page.getByLabel('Mempelai pria').fill('Raka')
+  await expect(page.frameLocator('.td-phone iframe').getByText('Nadia').first()).toBeVisible({ timeout: 20_000 })
+  await expect(page.locator('.td-sum')).toContainText('Salam pembuka')
   await expect(page.locator('.td-info')).toHaveScreenshot('theme-detail-info.png', { timeout: 20_000 })
   // The phone-only sticky bar repeats the link; click the one in the panel.
   await page.locator('.td-info').getByRole('link', { name: 'Pakai tema ini' }).click()
-  await expect(page).toHaveURL(/\/register\?theme=sage$/)
+  await expect(page).toHaveURL(/\/register\?theme=sage&variant=kristen$/)
   expect(await page.evaluate(() => sessionStorage.getItem('vowvella.theme'))).toBe('sage')
 })

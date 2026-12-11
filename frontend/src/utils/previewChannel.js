@@ -7,6 +7,9 @@
 export const DRAFT = 'vv:draft'
 export const FOCUS = 'vv:focus'
 export const READY = 'vv:ready'
+// The theme page's try-on: a visitor types their names and the demo in the
+// frame shows them. Only demo invitations listen, and only to their own parent.
+export const NAMES = 'vv:names'
 
 // Editor section → the part of the invitation it fills.
 const SECTION_SELECTORS = {
@@ -45,4 +48,18 @@ export function listenToEditor({ onDraft, onFocus }) {
 // In the editor: post to the preview iframe, if it's there.
 export function postToPreview(iframe, msg) {
   iframe?.contentWindow?.postMessage(msg, window.location.origin)
+}
+
+// In a demo invitation framed by the theme page: take the visitor's names.
+export function listenForNames(onNames) {
+  if (window.parent === window) return () => {}
+  const origin = window.location.origin
+  function onMessage(e) {
+    if (e.origin !== origin || e.source !== window.parent) return
+    const msg = e.data || {}
+    if (msg.type === NAMES) onNames({ bride: String(msg.bride || '').slice(0, 40), groom: String(msg.groom || '').slice(0, 40) })
+  }
+  window.addEventListener('message', onMessage)
+  window.parent.postMessage({ type: READY }, origin)
+  return () => window.removeEventListener('message', onMessage)
 }

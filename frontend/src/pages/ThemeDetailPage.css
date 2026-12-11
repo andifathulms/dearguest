@@ -38,3 +38,24 @@
 }
 @media (max-width: 760px) { .td-page .dg-footer { padding-bottom: calc(100px + env(safe-area-inset-bottom, 0px)); } }
 .td-adat { color: inherit; text-decoration: none; border-bottom: 1px solid currentColor; }
+
+/* ---- try it on: the couple's names in the demo, and what the text style changes ---- */
+.td-try { border: 0; padding: 18px 0 0; margin: 0; border-top: 1px solid var(--dg-malam-line); display: grid; gap: 10px; }
+.td-try legend, .td-variants legend { float: left; padding: 0; margin-bottom: 10px; font: 600 12px/1 var(--dg-f-ui); letter-spacing: .16em; text-transform: uppercase; color: var(--dg-prada); }
+.td-try-row { clear: both; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 10px; align-items: end; }
+.td-try-row label { display: grid; gap: 6px; font-size: 13px; color: var(--dg-on-malam-soft); }
+.td-try .dg-input { background: rgba(255, 255, 255, .06); border-color: var(--dg-malam-line); color: var(--dg-on-malam); font: 400 22px/1.2 var(--dg-f-display); }
+.td-try .dg-input::placeholder { color: rgba(245, 238, 214, .38); }
+.td-try .dg-input:focus { border-color: var(--dg-prada); box-shadow: 0 0 0 3px rgba(201, 168, 76, .2); }
+.td-amp { font: italic 400 28px/1 var(--dg-f-display); color: var(--dg-prada); padding-bottom: 10px; }
+.td-sum { margin: 4px 0 0; display: grid; gap: 8px; padding: 14px 16px; border-radius: 14px; background: rgba(255, 255, 255, .04); border: 1px solid var(--dg-malam-line); }
+.td-sum div { display: grid; grid-template-columns: 9.5em minmax(0, 1fr); gap: 12px; font-size: 14px; }
+.td-sum dt { color: var(--dg-on-malam-soft); }
+.td-sum dd { margin: 0; color: var(--dg-on-malam); animation: td-swap .35s var(--dg-ease) both; }
+@keyframes td-swap { from { opacity: 0; transform: translateY(4px); } }
+@media (max-width: 560px) {
+  .td-try-row { grid-template-columns: 1fr; }
+  .td-amp { display: none; }
+  .td-sum div { grid-template-columns: 1fr; gap: 2px; }
+}
+@media (prefers-reduced-motion: reduce) { .td-sum dd { animation: none; } }

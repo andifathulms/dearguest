@@ -84,7 +84,11 @@ export default function StartPage() {
   const [theme, setTheme] = useState(() => chosenTheme(THEMES.map(t => t.id)) || (THEMES.find(t => t.id === 'sage') || THEMES[0])?.id)
   const [cat, setCat] = useState('all')
   const [mood, setMood] = useState('all')
-  const [variant, setVariant] = useState('')
+  // A text style picked on a theme page arrives as ?variant=; still confirmed in step 3.
+  const [variant, setVariant] = useState(() => {
+    const v = new URLSearchParams(window.location.search).get('variant')
+    return variantOptions().some(o => o.id === v) ? v : ''
+  })
   const [date, setDate] = useState('')
   const [slugEdit, setSlugEdit] = useState(null)   // null = follow the names
   const [check, setCheck] = useState({ state: 'idle' })
