@@ -172,7 +172,7 @@ function Hero() {
               return (
                 <button key={c.id} type="button" role="radio" aria-checked={i === index} aria-label={t?.name || c.id}
                   onClick={() => { setIndex(i); setTouched(true) }}>
-                  <img src={c.painting} alt="" loading="lazy" />
+                  <img src={c.dot || c.painting} alt="" width="96" height="96" loading="lazy" />
                 </button>
               )
             })}
