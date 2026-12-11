@@ -9,6 +9,7 @@ from apps.invitations import blog
 from apps.invitations.share_views import crawler_view, og_image_view, share_view
 from apps.invitations.health import health_view
 from config.admin_site import VowvellaAdminSite
+from apps.invitations import shortlist_og
 
 # TOTP, lockout and its own path for the default admin site (admin_site.py).
 admin.site.__class__ = VowvellaAdminSite
@@ -16,7 +17,7 @@ ADMIN_SEGMENT = settings.ADMIN_URL.split('/')[0]
 
 # A slug that isn't one of the backend's own prefixes (so /admin still gets its
 # trailing-slash redirect).
-INVITATION = rf'(?!(?:admin|{re.escape(ADMIN_SEGMENT)}|api|media|share|og|static|blog)(?:/|$))(?P<slug>[-\w]+)'
+INVITATION = rf'(?!(?:admin|{re.escape(ADMIN_SEGMENT)}|api|media|share|og|static|blog|tema)(?:/|$))(?P<slug>[-\w]+)'
 
 urlpatterns = [
     path(settings.ADMIN_URL, admin.site.urls),
@@ -25,6 +26,9 @@ urlpatterns = [
     path('api/', include('apps.invitations.urls')),
     path('api/auth/', include('apps.auth_api.urls')),
     path('share/<slug:slug>/', share_view),
+    # A shared theme shortlist's link preview (crawlers only; nginx routes them).
+    re_path(r'^tema/?$', shortlist_og.page),
+    re_path(r'^og/pilihan/(?P<key>[a-z0-9.-]+)\.jpg$', shortlist_og.image),
     # The blog as plain HTML for crawlers (nginx routes them here), its sitemap and feed.
     re_path(r'^blog/?$', blog.index_page),
     path('blog/rss.xml', blog.rss),

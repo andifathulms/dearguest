@@ -177,6 +177,12 @@ def render_og():
         d, og = generic
         for role in OG_ROLES:
             files[OG_ASSETS / '_generic' / f'{role}.woff2'] = (d / og['fonts'][role]).read_bytes()
+    # A shared shortlist's link preview (/tema?pilihan=a,b) shows the chosen covers:
+    # the catalogue's preview stills, copied as they are (byte-stable for `make check`).
+    for t in json.loads(CANONICAL.read_text(encoding='utf-8')).get('themes', []):
+        src = ROOT / 'frontend' / 'public' / (t.get('previewImage') or '').lstrip('/')
+        if t.get('status') != 'hidden' and src.suffix == '.webp' and src.is_file():
+            files[OG_ASSETS / '_previews' / f"{t['id']}.webp"] = src.read_bytes()
     pairings = pairing_names_files()
     for name in sorted(set(pairings.values())):
         files[OG_ASSETS / '_pairings' / name] = (PAIRING_FONTS / name).read_bytes()

@@ -51,6 +51,8 @@ OWNERSHIP = {
     'api/invitations/<slug:slug>/kamera/shots/<int:shot_id>/done/': 'public',
     'api/kamera-local/<str:token>/': 'public',
     'share/<slug:slug>/': 'public',
+    '^tema/?$': 'public',
+    '^og/pilihan/(?P<key>[a-z0-9.-]+)\\.jpg$': 'public',
     # The blog: live articles only (test_blog.py checks drafts stay hidden).
     'api/blog/': 'public',
     'api/blog/<slug:slug>/': 'public',
