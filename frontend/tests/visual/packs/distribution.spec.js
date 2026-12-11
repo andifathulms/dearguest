@@ -151,6 +151,8 @@ test('/tema/:id: demo in a phone frame, names tried on, variant toggle, "Pakai t
   await page.getByLabel('Mempelai pria').fill('Raka')
   await expect(page.frameLocator('.td-phone iframe').getByText('Nadia').first()).toBeVisible({ timeout: 20_000 })
   await expect(page.locator('.td-sum')).toContainText('Salam pembuka')
+  // The panel is taller than a phone: keep the sticky site chrome out of its picture.
+  await page.addStyleTag({ content: '.dg-nav, .dg-sticky { visibility: hidden !important; }' })
   await expect(page.locator('.td-info')).toHaveScreenshot('theme-detail-info.png', { timeout: 20_000 })
   // The phone-only sticky bar repeats the link; click the one in the panel.
   await page.locator('.td-info').getByRole('link', { name: 'Pakai tema ini' }).click()
