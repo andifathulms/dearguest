@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { adatList, catalogThemes, selectableThemes } from '../themes/registry.js'
 import { adatPath } from '../themes/seo.js'
@@ -33,12 +33,42 @@ function luminance(hex) {
 }
 const moodOf = t => (luminance(t.card?.bg) < 0.45 ? 'Gelap' : 'Terang')
 const MOODS = ['Semua suasana', ...['Terang', 'Gelap'].filter(m => CATALOG.some(t => moodOf(t) === m))]
+const ADAT_BY_ID = Object.fromEntries(ADAT.map(a => [a.id, a]))
+const REGIONS = [...new Set(ADAT.map(a => a.region).filter(Boolean))]
+
+// Search reads the name, category, adat, region and description, accents and case ignored.
+const fold = s => (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+const haystack = t => fold([t.name, t.category, t.desc, ADAT_BY_ID[t.adat]?.label, ADAT_BY_ID[t.adat]?.region].join(' '))
+const matches = (t, q) => fold(q).split(/\s+/).filter(Boolean).every(w => haystack(t).includes(w))
+
+// The shortlist: themes a couple marks while browsing, kept on this device.
+const SHORT_KEY = 'vv:shortlist'
+const readShort = () => { try { return JSON.parse(localStorage.getItem(SHORT_KEY) || '[]').filter(id => CATALOG.some(t => t.id === id)) } catch { return [] } }
+function useShortlist() {
+  const [ids, setIds] = useState(readShort)
+  const save = next => { setIds(next); try { localStorage.setItem(SHORT_KEY, JSON.stringify(next)) } catch { /* private mode */ } }
+  return {
+    ids,
+    has: id => ids.includes(id),
+    toggle: id => save(ids.includes(id) ? ids.filter(x => x !== id) : [...ids, id].slice(-6)),
+    clear: () => save([]),
+  }
+}
 
 export default function ThemesGalleryPage() {
   const [category, setCategory] = useState('Semua')
   const [mood, setMood] = useState(MOODS[0])
+  const [query, setQuery] = useState('')
+  const [region, setRegion] = useState('')
+  const short = useShortlist()
   useEffect(trackVisit, [])
-  const list = CATALOG.filter(t => matchCat(t, category) && (mood === MOODS[0] || moodOf(t) === mood))
+  const nusantara = category === 'Pesona Nusantara'
+  const list = useMemo(() => CATALOG.filter(t => matchCat(t, category)
+    && (mood === MOODS[0] || moodOf(t) === mood)
+    && (!nusantara || !region || ADAT_BY_ID[t.adat]?.region === region)
+    && (!query.trim() || matches(t, query))), [category, mood, region, query, nusantara])
+  const reset = () => { setCategory('Semua'); setMood(MOODS[0]); setRegion(''); setQuery('') }
+  const regionAdat = ADAT.filter(a => !region || a.region === region)
 
   return (
     <div className="dg tg-page">
@@ -56,6 +86,10 @@ export default function ThemesGalleryPage() {
 
       <div className="tg-filter-wrap">
         <div className="dg-container tg-filter">
+          <label className="tg-search">
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4.5 4.5" /></svg>
+            <input type="search" aria-label="Cari tema" value={query} onChange={e => setQuery(e.target.value)} placeholder="Cari: bali, emas, bunga…" />
+          </label>
           <div className="tg-filter-group" role="group" aria-label="Kategori">
             {CATEGORIES.map(cat => (
               <button key={cat} type="button" className="dg-chip" aria-pressed={category === cat} onClick={() => setCategory(cat)}>
@@ -71,11 +105,20 @@ export default function ThemesGalleryPage() {
             </div>
           )}
         </div>
-        {/* Pesona Nusantara by adat: each a page of its own (/tema/adat/<id>) */}
-        {category === 'Pesona Nusantara' && ADAT.length > 0 && (
+        {/* Pesona Nusantara: narrow by region here; each adat is a page of its own (/tema/adat/<id>) */}
+        {nusantara && REGIONS.length > 1 && (
+          <div className="dg-container tg-adat" role="group" aria-label="Daerah">
+            <span>Daerah</span>
+            <button type="button" className="dg-chip" aria-pressed={!region} onClick={() => setRegion('')}>Semua</button>
+            {REGIONS.map(r => (
+              <button key={r} type="button" className="dg-chip" aria-pressed={region === r} onClick={() => setRegion(region === r ? '' : r)}>{r}</button>
+            ))}
+          </div>
+        )}
+        {nusantara && regionAdat.length > 0 && (
           <nav className="dg-container tg-adat" aria-label="Tema per adat">
             <span>Per adat</span>
-            {ADAT.map(a => (
+            {regionAdat.map(a => (
               <Link key={a.id} to={adatPath(a.id)} className="dg-chip">{a.label} <span className="count">{a.themes.length}</span></Link>
             ))}
           </nav>
@@ -83,10 +126,14 @@ export default function ThemesGalleryPage() {
       </div>
 
       <main className="dg-container tg-main">
+        <p className="tg-count" aria-live="polite">
+          {list.length === CATALOG.length ? `${list.length} tema` : `${list.length} dari ${CATALOG.length} tema`}
+          {query.trim() && <> untuk “{query.trim()}”</>}
+        </p>
         {list.length === 0 ? (
           <div className="tg-empty">
-            <p>Belum ada tema dengan pilihan ini.</p>
-            <button type="button" className="dg-btn dg-btn-line" onClick={() => { setCategory('Semua'); setMood(MOODS[0]) }}>Tampilkan semua</button>
+            <p>{query.trim() ? `Belum ada tema yang cocok dengan “${query.trim()}”.` : 'Belum ada tema dengan pilihan ini.'}</p>
+            <button type="button" className="dg-btn dg-btn-line" onClick={reset}>Tampilkan semua</button>
           </div>
         ) : (
           <div className="tg-grid">
@@ -94,6 +141,10 @@ export default function ThemesGalleryPage() {
               const soon = t.status === 'coming' || !t.demo
               return (
                 <article className="lp-theme-card" key={t.id}>
+                  <button type="button" className="tg-keep" aria-pressed={short.has(t.id)} onClick={() => short.toggle(t.id)}
+                    aria-label={short.has(t.id) ? `Hapus ${t.name} dari pilihan` : `Simpan ${t.name} ke pilihan`}>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3 4.6 13a4.6 4.6 0 0 1 6.5-6.5l.9.9.9-.9a4.6 4.6 0 0 1 6.5 6.5Z" /></svg>
+                  </button>
                   <Link to={`/tema/${t.id}`} className="tg-card-link" aria-label={`Lihat tema ${t.name}`}>
                     <ThemePreview theme={t} loop badge={soon ? 'Segera hadir' : undefined} eager={i < 2 ? 'high' : i < 4} />
                   </Link>
@@ -119,7 +170,29 @@ export default function ThemesGalleryPage() {
         </div>
       </section>
       <SiteFooter />
+      {short.ids.length > 0 && <Shortlist ids={short.ids} onRemove={short.toggle} onClear={short.clear} />}
       <StickyBar />
     </div>
+  )
+}
+
+// The tray: the themes kept while browsing, each a step from its page.
+function Shortlist({ ids, onRemove, onClear }) {
+  const themes = ids.map(id => CATALOG.find(t => t.id === id)).filter(Boolean)
+  return (
+    <aside className="tg-tray" aria-label="Tema pilihan kalian">
+      <div className="tg-tray-inner">
+        <p><b>Pilihan kalian</b><span>{themes.length} tema</span></p>
+        <ul>
+          {themes.map(t => (
+            <li key={t.id}>
+              <Link to={`/tema/${t.id}`} title={t.name}><img src={t.previewImage} alt="" /><span>{t.name}</span></Link>
+              <button type="button" onClick={() => onRemove(t.id)} aria-label={`Hapus ${t.name}`}>×</button>
+            </li>
+          ))}
+        </ul>
+        <button type="button" className="dg-link tg-tray-clear" onClick={onClear}>Kosongkan</button>
+      </div>
+    </aside>
   )
 }

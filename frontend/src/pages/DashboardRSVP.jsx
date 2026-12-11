@@ -18,10 +18,12 @@ import './Dashboard.css'
 import './DashboardRSVP.css'
 import './TamuRsvp.css'
 
-// Tamu & RSVP: five tabs in the order a couple works through them, the
-// current one in the address (?tab=), and the guests' path from "sent" to
-// "arrived" on top. Guests and answers load here and are shared by the tabs.
+// Tamu & RSVP: Ringkasan first (what matters now and what to do next), then the
+// tabs in the order a couple works through them, the current one in the address
+// (?tab=), and the guests' path from "sent" to "arrived" above the lists.
+// Guests and answers load here and are shared by the tabs.
 const TABS = [
+  { id: 'ringkasan', label: 'Ringkasan', icon: TrIcon.check },
   { id: 'tamu', label: 'Daftar tamu', icon: TrIcon.guests },
   { id: 'konfirmasi', label: 'Konfirmasi', icon: TrIcon.check },
   { id: 'ucapan', label: 'Ucapan', icon: TrIcon.wish },
@@ -46,7 +48,7 @@ export default function DashboardRSVP() {
   const { slug } = useParams()
   const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
-  const tab = TABS.some(x => x.id === params.get('tab')) ? params.get('tab') : 'tamu'
+  const tab = TABS.some(x => x.id === params.get('tab')) ? params.get('tab') : 'ringkasan'
   const filter = STATUS_FILTERS.some(f => f.id === params.get('filter')) ? params.get('filter') : 'all'
   const eventFilter = Number(params.get('acara')) || null
   const wa = useWaMessages(slug)
@@ -57,7 +59,7 @@ export default function DashboardRSVP() {
   const setParam = useCallback(patch => setParams(prev => {
     const next = new URLSearchParams(prev)
     for (const [k, v] of Object.entries(patch)) {
-      if (v == null || v === '' || (k === 'filter' && v === 'all') || (k === 'tab' && v === 'tamu')) next.delete(k)
+      if (v == null || v === '' || (k === 'filter' && v === 'all') || (k === 'tab' && v === 'ringkasan')) next.delete(k)
       else next.set(k, String(v))
     }
     return next
@@ -92,13 +94,18 @@ export default function DashboardRSVP() {
         </div>
         <div className="dr-bar-actions">
           <Link className="dr-bar-link" to={`/dashboard/${slug}/edit`}>Edit undangan</Link>
+          {/* The couple may try both any time (their shots are tests: not counted, never shown to guests). */}
+          <a className="dr-bar-link dr-try" href={`/${slug}/photobooth`} target="_blank" rel="noopener noreferrer"
+            title="Hanya kalian yang bisa mencoba sebelum hari-H. Foto uji coba tidak dihitung dan tidak terlihat tamu.">
+            {TrIcon.camera}Uji coba Photobooth &amp; Kamera
+          </a>
           <Link className="dg-btn dg-btn-gold dg-btn-sm" to={`/dashboard/${slug}/kirim`}>Kirim undangan</Link>
           <button className="dg-btn dg-btn-line dg-btn-sm" onClick={() => logout(navigate)}>Keluar</button>
         </div>
       </header>
 
       <div className="dr-body dg dg-inline">
-        {gstats.total > 0 && (
+        {gstats.total > 0 && tab !== 'ringkasan' && (
           <div className="tr-funnel" aria-label="Perjalanan tamu">
             <Step n={gstats.sent} of={gstats.total} label={`dari ${gstats.total} sudah dikirim`} action="Lihat yang belum dikirim"
               onClick={() => setParam({ tab: 'tamu', filter: 'unsent' })} />
@@ -124,7 +131,9 @@ export default function DashboardRSVP() {
         </div>
 
         <div id="tr-panel" role="tabpanel" aria-labelledby={`tr-tab-${tab}`}>
-          {tab === 'tamu' ? (
+          {tab === 'ringkasan' ? (
+            <Summary slug={slug} g={gstats} answers={answers} setParam={setParam} />
+          ) : tab === 'tamu' ? (
             <GuestManager slug={slug} data={guestData} reload={reloadAll} wa={wa}
               filter={filter} setFilter={f => setParam({ filter: f })}
               eventFilter={eventFilter} setEventFilter={e => setParam({ acara: e })} />
@@ -143,6 +152,65 @@ export default function DashboardRSVP() {
           )}
         </div>
       </div>
+    </div>
+  )
+}
+
+// Ringkasan: one lead number for the current phase, the five standard counts,
+// what to do next, and the latest answers.
+function Summary({ slug, g, answers, setParam }) {
+  const { rsvps = [], stats = {} } = answers
+  const pax = stats.total_pax || 0
+  const lead = !g.total
+    ? { label: 'Tamu di daftar', value: '0', sub: 'Mulai dengan menambahkan tamu.', action: <button type="button" className="dg-btn dg-btn-gold dg-btn-sm" onClick={() => setParam({ tab: 'tamu' })}>Tambah tamu</button> }
+    : g.sent < g.total
+      ? { label: 'Terkirim', value: `${g.sent}/${g.total}`, sub: `${g.total - g.sent} tamu belum dikirimi undangan.`, action: <Link className="dg-btn dg-btn-gold dg-btn-sm" to={`/dashboard/${slug}/kirim`}>Lanjut kirim</Link> }
+      : g.responded < g.sent
+        ? { label: 'Menjawab', value: `${g.responded} dari ${g.sent}`, sub: 'Semua tamu sudah dikirimi. Ingatkan yang belum menjawab.', action: <Link className="dg-btn dg-btn-gold dg-btn-sm" to={`/dashboard/${slug}/kirim?mode=pengingat`}>Ingatkan</Link> }
+        : { label: 'Orang hadir', value: String(pax), sub: 'Semua tamu yang dikirimi sudah menjawab.', action: null }
+  const todo = [
+    g.total - g.sent > 0 && { text: `${g.total - g.sent} tamu belum dikirimi`, act: 'Kirim', to: `/dashboard/${slug}/kirim` },
+    g.awaiting_reply > 0 && { text: `${g.awaiting_reply} tamu belum menjawab`, act: 'Ingatkan', to: `/dashboard/${slug}/kirim?mode=pengingat` },
+    stats.wishes_pending > 0 && { text: `${stats.wishes_pending} ucapan menunggu`, act: 'Tinjau', tab: 'ucapan' },
+  ].filter(Boolean)
+  return (
+    <div className="tr-sum">
+      <div className="tr-sum-lead dg-dark">
+        <p className="dg-eyebrow">{lead.label}</p>
+        <strong className="dg-num">{lead.value}</strong>
+        <p>{lead.sub}</p>
+        {lead.action}
+      </div>
+      <dl className="tr-sum-counts">
+        {[['Diundang', g.total, 'tamu di daftar'], ['Terkirim', g.sent, 'tautan dikirim'], ['Dibuka', g.opened, 'membuka undangan'],
+          ['Menjawab', g.responded, 'mengisi RSVP'], ['Orang hadir', pax, 'dari jawaban hadir']].map(([k, v, hint]) => (
+          <div key={k}><dt>{k}</dt><dd className="dg-num">{v}</dd><small>{hint}</small></div>
+        ))}
+      </dl>
+      <section className="tr-sum-card" aria-labelledby="tr-todo">
+        <h3 id="tr-todo">Perlu kalian lakukan</h3>
+        {todo.length === 0 ? <p className="tr-sum-none">Tidak ada yang perlu dikerjakan sekarang.</p> : (
+          <ul>{todo.map(t => (
+            <li key={t.text}><span>{t.text}</span>
+              {t.to ? <Link className="dg-btn dg-btn-line dg-btn-sm" to={t.to}>{t.act}</Link>
+                : <button type="button" className="dg-btn dg-btn-line dg-btn-sm" onClick={() => setParam({ tab: t.tab })}>{t.act}</button>}
+            </li>
+          ))}</ul>
+        )}
+      </section>
+      <section className="tr-sum-card" aria-labelledby="tr-latest">
+        <h3 id="tr-latest">Jawaban terbaru</h3>
+        {rsvps.length === 0 ? <p className="tr-sum-none">Jawaban tamu muncul di sini begitu mereka mengisi RSVP.</p> : (
+          <ul>{rsvps.slice(0, 5).map(r => (
+            <li key={r.id}><span><b>{r.guest_name}</b> · {r.attending ? `Hadir · ${r.pax} orang` : 'Tidak hadir'}</span>
+              <small>{format(new Date(r.submitted_at), 'dd MMM, HH:mm', { locale: id })}</small></li>
+          ))}</ul>
+        )}
+        {rsvps.length > 5 && <button type="button" className="dg-link tr-sum-more" onClick={() => setParam({ tab: 'konfirmasi' })}>Lihat semua jawaban</button>}
+      </section>
+      <a className="tr-sum-try" href={`/${slug}/photobooth`} target="_blank" rel="noopener noreferrer">
+        {TrIcon.camera}<span><b>Uji coba Photobooth &amp; Kamera Tamu</b><small>Hanya kalian yang bisa mencoba sebelum hari-H. Foto uji coba tidak dihitung dan tidak terlihat tamu.</small></span>
+      </a>
     </div>
   )
 }

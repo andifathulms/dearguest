@@ -209,3 +209,8 @@
   .pq-body { grid-template-columns: minmax(0, 1fr); }
   .pq-preview { max-width: 220px; }
 }
+
+/* Uji coba Photobooth & Kamera: the couple can try both any time */
+.dr-try { display: inline-flex; align-items: center; gap: 6px; }
+.dr-try svg { width: 16px; height: 16px; flex: none; }
+@media (max-width: 560px) { .dr-try { font-size: 13px; } }

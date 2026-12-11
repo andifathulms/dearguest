@@ -552,3 +552,48 @@
 .ed-video-place label { display: inline-flex; align-items: center; gap: 6px; color: var(--dg-ink); cursor: pointer; }
 .ed-hint-bad { color: var(--dg-bad); }
 .ed-video-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+
+/* ---- one step on screen (EditorPage: useStep) ---- */
+.ed-anchor:not([hidden]) { animation: ed-step-in .28s var(--dg-ease, ease) both; }
+@keyframes ed-step-in { from { opacity: 0; transform: translateX(16px); } }
+.ed-step-eyebrow { margin: 0 0 12px; font: 600 12px/1.3 var(--dg-f-ui); letter-spacing: .14em; text-transform: uppercase; color: var(--dg-prada-ink, #7E5A1E); }
+.ed-stepnav { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 20px 0 8px; }
+.ed-stepnav .ed-link svg, .ed-stepnav .ed-btn svg { width: 16px; height: 16px; }
+.ed-stepnav .ed-btn { min-height: 46px; padding-inline: 22px; }
+@media (max-width: 720px) { .ed-stepnav { display: none; } }   /* phones: the bottom bar carries "Lanjut" */
+.ed-welcome { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 14px; padding: 14px 16px; border-radius: 14px; background: #F6ECD8; border: 1px solid #E8D5AE; animation: ed-step-in .32s var(--dg-ease, ease) both; }
+.ed-welcome p { margin: 0; flex: 1; font-size: 14px; line-height: 1.5; color: var(--dg-ink, #221A1F); }
+.ed-opt { margin-left: 8px; padding: 1px 7px; border-radius: 999px; background: var(--dg-paper, #F2EDE6); font-size: 10.5px; font-weight: 600; color: var(--dg-muted, #6B5F67); vertical-align: 1px; }
+@media (prefers-reduced-motion: reduce) { .ed-anchor:not([hidden]), .ed-welcome { animation: none; } }
+
+/* Toggles: the editor's on/off settings as switches (the audience chips stay boxes) */
+.ed-check:not(.ed-aud-chip) input {
+  -webkit-appearance: none; appearance: none; position: relative; width: 42px; height: 26px; margin: 0;
+  border-radius: 999px; background: #CFC5BA; border: 1px solid var(--dg-line-strong, #978A82); cursor: pointer;
+  transition: background-color .18s var(--dg-ease-move, ease), border-color .18s;
+}
+.ed-check:not(.ed-aud-chip) input::after {
+  content: ""; position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; border-radius: 50%; background: #fff;
+  box-shadow: 0 1px 3px rgba(34, 26, 31, .35); transition: transform .18s var(--dg-ease-move, ease);
+}
+.ed-check:not(.ed-aud-chip) input:checked { background: var(--dg-good, #3E7A55); border-color: var(--dg-good, #3E7A55); }
+.ed-check:not(.ed-aud-chip) input:checked::after { transform: translateX(16px); }
+.ed-check:not(.ed-aud-chip) input:focus-visible { outline: 2px solid var(--dg-prada-deep, #8E6A2C); outline-offset: 3px; }
+
+/* The preview as a stage: the invitation in a phone on the night cloth, as guests see it */
+@media (min-width: 1025px) {
+  .ed-preview { margin-top: 1.25rem; padding: 1rem 1.1rem 1.1rem; border-radius: 24px; align-self: flex-start;
+    background: linear-gradient(rgba(23, 17, 26, .94), rgba(23, 17, 26, .94)), url('../brand/art/prada-tile.webp') 0 0 / 192px, #17111A; }
+  .ed-preview-head span { color: var(--dg-on-malam-soft, #B9ADB4); }
+  .ed-preview-head .ed-icon-btn { color: var(--dg-on-malam, #F3ECE6); }
+  .ed-preview iframe { display: block; width: min(100%, 360px); margin: 0 auto; height: calc(100vh - var(--ed-top-h, 104px) - 8rem);
+    border: 7px solid #0B080C; border-radius: 34px; box-shadow: 0 30px 60px -28px rgba(0, 0, 0, .75), 0 0 0 1px rgba(255, 255, 255, .06); }
+}
+@media (prefers-reduced-motion: reduce) { .ed-check:not(.ed-aud-chip) input, .ed-check:not(.ed-aud-chip) input::after { transition: none; } }
+.ed-save.pending { color: #8A5A12; }
+.ed-save.pending::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #C98A1E; }
+
+/* Cara bayar: the manual payment in three numbered steps */
+.ed-howpay { margin: 4px 0 2px; padding: 0; list-style: none; counter-reset: hp; display: grid; gap: 8px; }
+.ed-howpay li { counter-increment: hp; display: grid; grid-template-columns: 24px 1fr; gap: 10px; font-size: 0.9rem; line-height: 1.45; color: var(--dg-ink-soft); }
+.ed-howpay li::before { content: counter(hp); width: 24px; height: 24px; border-radius: 50%; background: var(--dg-ink); color: var(--dg-porcelain); display: grid; place-items: center; font-size: 12px; font-weight: 700; }

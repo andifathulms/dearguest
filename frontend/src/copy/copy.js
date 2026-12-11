@@ -60,3 +60,20 @@ export function withDefaultTexts(invitation) {
     closing_text: invitation.closing_text || t('closing.default'),
   }
 }
+
+// What a gaya teks changes, for the start wizard's cards, read from the copy
+// itself (never retyped): the greeting's first sentence, the default verse's
+// reference and the default events' names.
+export function variantSummary(variant) {
+  const meta = variantMeta(variant)
+  const t = makeT(variant)
+  const greeting = t('greeting.default')
+  const first = (greeting.match(/^.*?[.!?](\s|$)/) || [greeting])[0].trim()
+  return {
+    id: variant,
+    label: meta._label,
+    greeting: first,
+    verse: SCRIPTURE[meta._scripture]?.ref || '',
+    events: (meta._defaultEvents || []).map(e => t(`events.type.${e}`)),
+  }
+}

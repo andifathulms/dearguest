@@ -14,7 +14,7 @@ from rest_framework.response import Response
 from django.core.cache import cache
 from django.db import transaction
 from rest_framework.exceptions import NotFound, PermissionDenied, ValidationError
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import AllowAny, IsAuthenticated
 
 from .admin_access import is_admin
 from .models import Invitation, Couple, Event, Story, Photo, BankAccount, CoupleProfile, MusicPreset, Plan, RSVP, AddOn
@@ -66,17 +66,21 @@ class MyInvitationsView(APIView):
         profile, _ = CoupleProfile.objects.get_or_create(user=request.user)
         if not is_admin(request) and request.user.invitations.count() >= profile.max_invitations:
             return Response(
-                {'detail': f'Batas undangan tercapai ({profile.max_invitations}). Upgrade ke paket Bisnis untuk membuat 2 undangan.'},
+                {'detail': 'Batas undangan tercapai. Tambah Undangan Kedua lewat admin untuk membuat satu lagi.'},
                 status=status.HTTP_403_FORBIDDEN,
             )
         serializer = InvitationCreateSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
+        names = {k: serializer.validated_data.pop(k) for k in ('bride_name', 'groom_name', 'groom_first')
+                 if k in serializer.validated_data}
         inv = serializer.save(couple_user=request.user, is_active=False)
         funnel.record('onboarded', funnel.clean_utm(request.data))
         activity.record('invitation_created', inv, request.user, theme=inv.theme)
         Couple.objects.get_or_create(
             invitation=inv,
-            defaults={'bride_name': '', 'bride_parents': '', 'groom_name': '', 'groom_parents': ''},
+            defaults={'bride_name': names.get('bride_name', '').strip(), 'bride_parents': '',
+                      'groom_name': names.get('groom_name', '').strip(), 'groom_parents': '',
+                      'groom_first': bool(names.get('groom_first'))},
         )
         return Response(EditorInvitationSerializer(inv, context={'request': request}).data, status=status.HTTP_201_CREATED)
 
@@ -301,7 +305,10 @@ class ActivateView(APIView):
 
 
 class SlugCheckView(APIView):
-    permission_classes = [IsAuthenticated]
+    """Is an address free? Public: the start wizard checks it before the account
+    exists (throttled per client IP; it reveals only what /<slug> would)."""
+    permission_classes = [AllowAny]
+    throttle_scope = 'slug_check'
 
     def get(self, request):
         slug = (request.query_params.get('slug') or '').strip().lower()

@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { catalogThemes, getAdat } from '../themes/registry.js'
 import { adatPath, themeMeta } from '../themes/seo.js'
 import { usePageMeta } from './blog/blogShared.jsx'
-import { variantOptions } from '../copy/copy.js'
-import { rememberTheme } from '../utils/themeChoice.js'
+import { variantOptions, variantSummary } from '../copy/copy.js'
+import { chosenNames, rememberNames, rememberTheme } from '../utils/themeChoice.js'
+import { NAMES, READY } from '../utils/previewChannel.js'
 import { useSession } from '../api/session.js'
 import { trackVisit } from '../utils/funnel.js'
 import { SiteNav, SiteFooter, StickyBar } from '../brand/SiteChrome.jsx'
@@ -14,14 +15,29 @@ import './ThemeDetailPage.css'
 
 const CATALOG = catalogThemes()
 
-// One theme: its live demo in a phone frame, with the copy-variant toggle
-// (the server honours ?variant= on demo invitations only), and "Pakai tema
-// ini", which carries the choice through registration into onboarding.
+// One theme: its live demo in a phone frame, with the visitor's own names tried
+// on (posted to the demo, which only listens to its own parent), the copy-variant
+// toggle (the server honours ?variant= on demo invitations only) with what it
+// changes, and "Pakai tema ini", which carries the theme and names into the
+// try-first wizard.
 export default function ThemeDetailPage() {
   const { id } = useParams()
   const theme = CATALOG.find(t => t.id === id)
   const [variant, setVariant] = useState('islam')
   const session = useSession()
+  const [names, setNames] = useState(chosenNames)
+  const frame = useRef(null)
+  const postNames = useCallback(() => {
+    frame.current?.contentWindow?.postMessage({ type: NAMES, ...names }, window.location.origin)
+  }, [names])
+  useEffect(postNames, [postNames])
+  // The demo says when it's listening (again after a variant reload).
+  useEffect(() => {
+    const onMsg = e => { if (e.origin === window.location.origin && e.source === frame.current?.contentWindow && e.data?.type === READY) postNames() }
+    window.addEventListener('message', onMsg)
+    return () => window.removeEventListener('message', onMsg)
+  }, [postNames])
+  const setName = (k, v) => setNames(n => { const next = { ...n, [k]: v }; rememberNames(next.bride, next.groom); return next })
   const adat = theme?.adat ? getAdat(theme.adat) : null
   const meta = theme ? themeMeta(theme, adat) : null
   usePageMeta(meta?.title || 'Tema tidak ditemukan · Vowvella', meta?.desc)
@@ -41,7 +57,7 @@ export default function ThemeDetailPage() {
   }
 
   const live = theme.status !== 'coming' && theme.demo
-  const useHref = `${session ? '/onboarding' : '/register'}?theme=${theme.id}`
+  const useHref = `${session ? '/onboarding' : '/register'}?theme=${theme.id}&variant=${variant}`
   const demoUrl = live ? `/${theme.demo}?variant=${variant}` : null
   // Other themes: same category first, then the rest; four at most.
   const others = CATALOG.filter(t => t.id !== theme.id && t.status !== 'coming')
@@ -56,7 +72,7 @@ export default function ThemeDetailPage() {
         <div className="dg-container td-main">
           <div className="td-phone dg-phone">
             {demoUrl ? (
-              <iframe key={demoUrl} src={demoUrl} title={`Demo tema ${theme.name}`} loading="lazy" />
+              <iframe ref={frame} key={demoUrl} src={demoUrl} title={`Demo tema ${theme.name}`} />
             ) : (
               <img src={theme.previewImage} alt={`Pratinjau tema ${theme.name}`} />
             )}
@@ -75,6 +91,20 @@ export default function ThemeDetailPage() {
             </div>
 
             {live && (
+              <fieldset className="td-try">
+                <legend>Coba dengan nama kalian</legend>
+                <div className="td-try-row">
+                  <label><span>Mempelai wanita</span>
+                    <input className="dg-input" value={names.bride} maxLength={40} placeholder="Andini" autoComplete="off" onChange={e => setName('bride', e.target.value)} /></label>
+                  <span className="td-amp" aria-hidden="true">&amp;</span>
+                  <label><span>Mempelai pria</span>
+                    <input className="dg-input" value={names.groom} maxLength={40} placeholder="Bagus" autoComplete="off" onChange={e => setName('groom', e.target.value)} /></label>
+                </div>
+                <p className="td-note">Nama kalian langsung tampil di demo. Tidak disimpan di mana pun sampai kalian membuat undangan.</p>
+              </fieldset>
+            )}
+
+            {live && (
               <fieldset className="td-variants">
                 <legend>Lihat dengan teks</legend>
                 <div className="td-variant-row">
@@ -84,7 +114,8 @@ export default function ThemeDetailPage() {
                     </button>
                   ))}
                 </div>
-                <p className="td-note">Salam pembuka, nama acara, dan ayat mengikuti pilihan ini. Kalian bisa mengubahnya kapan saja.</p>
+                <VariantSummary key={variant} variant={variant} />
+                <p className="td-note">Kalian bisa mengubahnya kapan saja, kata per kata.</p>
               </fieldset>
             )}
 
@@ -129,5 +160,17 @@ export default function ThemeDetailPage() {
       <SiteFooter />
       {live && <StickyBar primary={use} secondary={{ to: '/tema', label: 'Tema lain' }} />}
     </div>
+  )
+}
+
+// What the chosen text style changes, from the same copy the invitation uses.
+function VariantSummary({ variant }) {
+  const v = variantSummary(variant)
+  return (
+    <dl className="td-sum">
+      <div><dt>Salam pembuka</dt><dd>{v.greeting}</dd></div>
+      {v.verse && <div><dt>Ayat atau kutipan</dt><dd>{v.verse}</dd></div>}
+      {v.events.length > 0 && <div><dt>Acara</dt><dd>{v.events.join(' · ')}</dd></div>}
+    </dl>
   )
 }

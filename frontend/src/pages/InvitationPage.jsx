@@ -1,11 +1,11 @@
-import { useState, useEffect, useRef, lazy, Suspense } from 'react'
+import { useState, useEffect, useMemo, useRef, lazy, Suspense } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import api from '../api/client.js'
 import { guestPath, invitationPath, takeEarly } from '../utils/earlyInvitation.js'
 import ThemeRenderer from '../themes/ThemeRenderer.jsx'
 import { GuestProvider } from '../copy/GuestContext.jsx'
 import { catalogThemes } from '../themes/registry.js'
-import { listenToEditor, scrollPreviewTo } from '../utils/previewChannel.js'
+import { listenToEditor, listenForNames, scrollPreviewTo } from '../utils/previewChannel.js'
 
 // "Pakai tema ini" bar for theme demos opened from /tema/:id (see DemoBar).
 const DemoBar = lazy(() => import('../components/ui/DemoBar.jsx'))
@@ -36,6 +36,12 @@ export default function InvitationPage() {
       onFocus: scrollPreviewTo,
     })
   }, [preview])
+
+  // On a demo framed by the theme page, the visitor's own names try the theme on.
+  // Never on a couple's invitation: only the catalogue's demo slugs listen.
+  const [tryNames, setTryNames] = useState(null)
+  const isDemo = useMemo(() => catalogThemes().some(t => t.demo === slug), [slug])
+  useEffect(() => (isDemo && !preview ? listenForNames(setTryNames) : undefined), [isDemo, preview])
 
   // A legacy ?g= link becomes the clean /<slug>/<code> (same page, no reload).
   useEffect(() => {
@@ -123,11 +129,14 @@ export default function InvitationPage() {
   // Only on a demo opened from the theme page, never inside its phone frame.
   const demoTheme = searchParams.get('from') === 'tema' && window.self === window.top
     ? catalogThemes().find(t => t.demo === slug) : null
+  const shown = tryNames && (tryNames.bride || tryNames.groom) && invitation.couple
+    ? { ...invitation, couple: { ...invitation.couple, bride_name: tryNames.bride || invitation.couple.bride_name, groom_name: tryNames.groom || invitation.couple.groom_name } }
+    : invitation
   return (
     <GuestProvider value={guest}>
       {/* In the editor's live preview, a new photo filter re-renders the page:
           WebKit doesn't always restyle the photos for the attribute alone. */}
-      <ThemeRenderer key={preview ? invitation.photo_filter || 'none' : undefined} invitation={invitation} guestName={guestName} preview={preview} />
+      <ThemeRenderer key={preview ? invitation.photo_filter || 'none' : undefined} invitation={shown} guestName={guestName} preview={preview} />
       {demoTheme && <Suspense fallback={null}><DemoBar theme={demoTheme} /></Suspense>}
       {invitation.checkin_qr && guest && <Suspense fallback={null}><CheckinQr slug={slug} guest={guest} seat={invitation.seat} /></Suspense>}
     </GuestProvider>

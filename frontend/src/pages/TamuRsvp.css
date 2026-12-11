@@ -243,3 +243,28 @@
   .tr-bulk .dg-btn-sm { padding: 9px 12px; font-size: 13px; }
 }
 @media (hover: none) { .tr-bulk-btn:hover { border-color: var(--dg-malam-line); } }
+
+/* ---- Ringkasan: what matters now ---- */
+.tr-sum { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+.tr-sum-lead { grid-column: 1 / -1; display: grid; gap: 6px; justify-items: start; padding: 22px 24px; border-radius: 20px; }
+.tr-sum-lead strong { font: 400 clamp(44px, 6vw, 64px)/1 var(--dg-f-display); background: linear-gradient(105deg, transparent 40%, rgba(255, 244, 214, .55) 50%, transparent 60%) 200% 0 / 250% 100% no-repeat, var(--dg-leaf); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.tr-sum-lead p:not(.dg-eyebrow) { margin: 0 0 6px; color: var(--dg-on-malam-soft); font-size: 14.5px; }
+.tr-sum-counts { grid-column: 1 / -1; margin: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+.tr-sum-counts div { display: grid; gap: 2px; padding: 12px 14px; border-radius: 14px; background: var(--dg-white); border: 1px solid var(--dg-line); }
+.tr-sum-counts dt { font-size: 12.5px; color: var(--dg-muted); }
+.tr-sum-counts dd { margin: 0; font: 400 30px/1.05 var(--dg-f-display); color: var(--dg-ink); animation: tr-count .6s var(--dg-ease) both; }
+.tr-sum-counts small { font-size: 11.5px; color: var(--dg-muted); }
+@keyframes tr-count { from { opacity: 0; transform: translateY(6px); } }
+.tr-sum-card { padding: 18px 20px; border-radius: 18px; background: var(--dg-white); border: 1px solid var(--dg-line); display: grid; gap: 10px; align-content: start; }
+.tr-sum-card h3 { margin: 0; font: 400 22px/1.15 var(--dg-f-display); }
+.tr-sum-card ul { list-style: none; margin: 0; padding: 0; display: grid; }
+.tr-sum-card li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--dg-line); font-size: 14.5px; }
+.tr-sum-card li small { color: var(--dg-muted); font-size: 12.5px; white-space: nowrap; }
+.tr-sum-none { margin: 0; font-size: 14px; color: var(--dg-muted); }
+.tr-sum-more { justify-self: start; border: 0; background: none; padding: 6px 0; cursor: pointer; font: 600 14px var(--dg-f-ui); }
+.tr-sum-try { grid-column: 1 / -1; display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border-radius: 14px; border: 1px dashed var(--dg-line-strong); color: var(--dg-ink); text-decoration: none; }
+.tr-sum-try svg { width: 22px; height: 22px; flex: none; color: var(--dg-prada-deep); margin-top: 2px; }
+.tr-sum-try span { display: grid; gap: 2px; }
+.tr-sum-try small { font-size: 12.5px; color: var(--dg-muted); }
+@media (max-width: 760px) { .tr-sum { grid-template-columns: 1fr; } .tr-sum-counts { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (prefers-reduced-motion: reduce) { .tr-sum-counts dd { animation: none; } }

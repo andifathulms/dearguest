@@ -25,8 +25,10 @@
   --dg-paper: #F2EDE6;
   --dg-ink: #221A1F;
   --dg-ink-soft: #4E4349;
-  --dg-muted: #7A6D75;
-  --dg-line: #E5DED6;
+  --dg-muted: #6B5F67;          /* 5.2:1 on paper (the old #7A6D75 was 4.2:1) */
+  --dg-placeholder: #7A6D75;
+  --dg-line: #E5DED6;           /* dividers only */
+  --dg-line-strong: #978A82;    /* field and control borders: 3.3:1, meets non-text contrast */
   --dg-white: #FFFFFF;
   --dg-malam: #17111A;
   --dg-malam-2: #251C28;
@@ -36,7 +38,8 @@
   --dg-prada: #D2AE62;
   --dg-prada-hover: #DDBC74;
   --dg-prada-deep: #8E6A2C;
-  --dg-wa: #1F9D55;
+  --dg-prada-ink: #7E5A1E;      /* small gold text on porcelain and paper (5.4:1 on paper) */
+  --dg-wa: #177A45;             /* white on it is 5.4:1 (the old #1F9D55 was 3.5:1) */
   --dg-good: #3E7A55;
   --dg-bad: #A8432F;
 
@@ -49,7 +52,13 @@
   --dg-pill: 999px;
   --dg-max: 1160px;
   --dg-gutter: max(20px, env(safe-area-inset-left, 0px));
-  --dg-ease: cubic-bezier(.2, .7, .2, 1);
+  /* Prada Motion: rhymes with the theme packs (their EASE is --dg-ease). Exits take 0.7x the entrance. */
+  --dg-ease: cubic-bezier(.22, 1, .36, 1);       /* entrances and settles */
+  --dg-ease-move: cubic-bezier(.65, 0, .35, 1);  /* between two on-screen states: thumbs, steps, covers */
+  --dg-ease-exit: cubic-bezier(.4, 0, 1, 1);     /* leaving */
+  --dg-stamp: cubic-bezier(.3, 1.4, .5, 1);      /* checks, seals, badges popping */
+  --dg-ease-sheet: cubic-bezier(.32, .72, 0, 1); /* sheets and drawers */
+  --dg-t-press: 100ms; --dg-t-fast: 180ms; --dg-t-ui: 280ms; --dg-t-base: 600ms; --dg-t-draw: 900ms; --dg-t-slow: 1200ms;
 
   font-family: var(--dg-f-ui);
   font-size: 16px;
@@ -73,7 +82,7 @@
 .dg-dark { background: var(--dg-malam); color: var(--dg-on-malam); }
 
 /* ---- type ---- */
-.dg-eyebrow { font: 600 12px/1.2 var(--dg-f-ui); letter-spacing: .18em; text-transform: uppercase; color: var(--dg-prada-deep); margin: 0; }
+.dg-eyebrow { font: 600 12px/1.2 var(--dg-f-ui); letter-spacing: .18em; text-transform: uppercase; color: var(--dg-prada-ink); margin: 0; }
 .dg-dark .dg-eyebrow { color: var(--dg-prada); }
 .dg-display { font: 400 clamp(44px, 6.6vw, 84px)/0.98 var(--dg-f-display); letter-spacing: -0.01em; margin: 0; }
 .dg-h2 { font: 400 clamp(34px, 4.8vw, 56px)/1.04 var(--dg-f-display); letter-spacing: -0.005em; margin: 0; }
@@ -110,11 +119,11 @@
 .dg-btn-line:hover { border-color: var(--dg-ink); }
 .dg-dark .dg-btn-line, .dg-btn-line.on-dark { color: var(--dg-on-malam); border-color: var(--dg-malam-line); }
 .dg-dark .dg-btn-line:hover, .dg-btn-line.on-dark:hover { border-color: var(--dg-prada); }
-.dg-btn-wa { background: transparent; color: var(--dg-wa); border-color: rgba(31, 157, 85, .35); }
+.dg-btn-wa { background: transparent; color: var(--dg-wa); border-color: rgba(23, 122, 69, .45); }
 .dg-btn-wa:hover { border-color: var(--dg-wa); }
 .dg-dark .dg-btn-wa { color: #5BCB8A; border-color: rgba(91, 203, 138, .35); }
-.dg-btn-wa-solid { background: var(--dg-wa); color: #fff; box-shadow: 0 12px 24px -14px rgba(31, 157, 85, .8); }
-.dg-btn-wa-solid:hover { background: #188547; }
+.dg-btn-wa-solid { background: var(--dg-wa); color: #fff; box-shadow: 0 12px 24px -14px rgba(23, 122, 69, .8); }
+.dg-btn-wa-solid:hover { background: #136B3C; }
 
 /* ---- "Tanya Admin": the admin's WhatsApp, always one click away (desktop; phones have the sticky bar) ---- */
 .dg-wa-float {
@@ -246,11 +255,11 @@
 .dg-label { font: 600 13px/1.3 var(--dg-f-ui); color: var(--dg-ink-soft); }
 .dg-input {
   width: 100%; font: 400 15.5px/1.4 var(--dg-f-ui); color: var(--dg-ink);
-  padding: 13px 15px; border-radius: var(--dg-r-s); border: 1px solid var(--dg-line); background: var(--dg-white);
+  padding: 13px 15px; border-radius: var(--dg-r-s); border: 1px solid var(--dg-line-strong); background: var(--dg-white);
   transition: border-color .2s, box-shadow .2s;
 }
 .dg-input:focus { outline: none; border-color: var(--dg-ink-soft); box-shadow: 0 0 0 3px rgba(142, 106, 44, .16); }
-.dg-input::placeholder { color: #A99EA5; }
+.dg-input::placeholder { color: var(--dg-placeholder); }
 
 /* ---- material: "Malam Prada" (brand art from PROMPT-BRAND-ASSETS.md, built by
    scripts/build_brand_art.py). The night is cloth with a gold-leaf lattice pressed into it,

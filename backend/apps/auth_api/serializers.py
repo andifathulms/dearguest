@@ -14,13 +14,17 @@ class RegisterSerializer(serializers.ModelSerializer):
     # Activation happens over WhatsApp, so this doubles as the recovery channel
     # for accounts registered without an email.
     whatsapp = serializers.CharField(write_only=True, max_length=20)
+    # Optional: the start wizard asks only for WhatsApp and a password, and login
+    # accepts the WhatsApp number (or email), so a username is generated.
+    username = serializers.CharField(required=False, allow_blank=True, max_length=150)
 
     class Meta:
         model = User
         fields = ['username', 'email', 'password', 'whatsapp']
 
     def validate_username(self, value):
-        if User.objects.filter(username__iexact=value).exists():
+        value = (value or '').strip()
+        if value and User.objects.filter(username__iexact=value).exists():
             raise serializers.ValidationError('Username sudah digunakan.')
         return value
 
@@ -52,12 +56,25 @@ class RegisterSerializer(serializers.ModelSerializer):
     def create(self, validated_data):
         whatsapp = validated_data.pop('whatsapp')
         user = User.objects.create_user(
-            username=validated_data['username'],
+            username=validated_data.get('username') or generated_username(validated_data.get('email', ''), whatsapp),
             email=validated_data.get('email', ''),
             password=validated_data['password'],
         )
         CoupleProfile.objects.update_or_create(user=user, defaults={'whatsapp': whatsapp})
         return user
+
+
+def generated_username(email, whatsapp):
+    """dinda.raka from dinda.raka@gmail.com, else pasangan4573 from the WhatsApp
+    number's last digits; a number is added while the name is taken."""
+    base = re.sub(r'[^a-z0-9._]', '', (email or '').split('@')[0].lower())[:24]
+    if not base:
+        base = 'pasangan' + re.sub(r'\D', '', whatsapp or '')[-4:]
+    name, n = base, 1
+    while User.objects.filter(username__iexact=name).exists():
+        n += 1
+        name = f'{base}{n}'
+    return name
 
 
 class FlexibleTokenObtainPairSerializer(TokenObtainPairSerializer):

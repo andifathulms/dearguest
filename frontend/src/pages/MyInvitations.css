@@ -10,7 +10,7 @@
 .mi-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; flex-wrap: wrap; margin-bottom: 32px; }
 .mi-head > div { display: grid; gap: 10px; }
 
-.mi-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); gap: 20px; }
+.mi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr)); gap: 20px; }
 .mi-card {
   display: grid; gap: 20px; padding: 20px; border-radius: var(--dg-r-m);
   background: var(--dg-white); border: 1px solid var(--dg-line);
@@ -63,3 +63,37 @@
 .mi-modal-label { font: 600 13px/1.3 var(--dg-f-ui); color: var(--dg-ink-soft); }
 .mi-modal-error { color: var(--dg-bad) !important; }
 .mi-modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
+
+/* "Uji coba Photobooth & Kamera Tamu": always there, before the day too */
+.mi-try { display: grid; gap: 2px; margin-top: 14px; padding: 12px 14px; border-radius: var(--dg-r-s); border: 1px dashed var(--dg-line);
+  font: 600 14px/1.3 var(--dg-f-ui); color: var(--dg-ink); text-decoration: none; transition: border-color .2s; }
+.mi-try:hover { border-color: var(--dg-prada-deep); }
+.mi-try svg { width: 14px; height: 14px; vertical-align: -2px; }
+.mi-try small { font: 400 12.5px/1.45 var(--dg-f-ui); color: #6B5F67; }
+
+/* ---- status home: badge per stage, the timeline, one next step, the counts ---- */
+.mi-badge.coba { background: var(--dg-paper); color: var(--dg-ink-soft); }
+.mi-badge.menunggu, .mi-badge.kode { background: #F6ECD8; color: var(--dg-prada-ink); }
+.mi-badge.aktif { background: #E5F1E8; color: #2F5E41; }
+.mi-countdown { margin-top: 2px; }
+.mi-timeline { --mi-reached: 0; position: relative; list-style: none; margin: 0; padding: 18px 0 0; border-top: 1px solid var(--dg-line); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.mi-timeline::before { content: ""; position: absolute; top: 31px; left: 12.5%; right: 12.5%; height: 1px; background: var(--dg-line-strong); opacity: .5; }
+.mi-timeline::after { content: ""; position: absolute; top: 31px; left: 12.5%; height: 1px; width: calc(25% * var(--mi-reached)); background: var(--dg-prada-deep); transform-origin: left; animation: mi-draw .7s var(--dg-ease-move) .15s both; }
+.mi-timeline.waiting::after { width: 12.5%; }
+.mi-timeline li { position: relative; z-index: 1; display: grid; justify-items: center; gap: 8px; font-size: 12.5px; color: var(--dg-muted); text-align: center; }
+.mi-timeline li span { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--dg-white); border: 1.5px solid var(--dg-line-strong); }
+.mi-timeline li.done span { background: var(--dg-prada-deep); border-color: var(--dg-prada-deep); color: #fff; }
+.mi-timeline li.done span svg { width: 13px; height: 13px; }
+.mi-timeline li.now { color: var(--dg-ink); font-weight: 600; }
+.mi-timeline li.now span { border-color: var(--dg-prada-deep); box-shadow: 0 0 0 4px rgba(142, 106, 44, .14); animation: mi-pulse .9s var(--dg-ease) 1s 1 both; }
+@keyframes mi-draw { from { transform: scaleX(0); } }
+@keyframes mi-pulse { 50% { box-shadow: 0 0 0 9px rgba(210, 174, 98, .25); } }
+.mi-next { display: grid; gap: 8px; justify-items: start; padding: 16px; border-radius: 14px; background: var(--dg-porcelain); border: 1px solid var(--dg-line); }
+.mi-next-label { margin: 0; font: 600 11.5px/1.2 var(--dg-f-ui); letter-spacing: .14em; text-transform: uppercase; color: var(--dg-prada-ink); }
+.mi-next-note { margin: 0; font-size: 14px; line-height: 1.5; color: var(--dg-ink-soft); }
+.mi-counts { margin: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.mi-counts div { display: grid; gap: 2px; padding: 10px; border-radius: 12px; background: var(--dg-paper); }
+.mi-counts dt { font-size: 11.5px; color: var(--dg-muted); }
+.mi-counts dd { margin: 0; font: 400 24px/1 var(--dg-f-display); color: var(--dg-ink); }
+@media (max-width: 520px) { .mi-counts { grid-template-columns: repeat(3, minmax(0, 1fr)); } .mi-timeline li { font-size: 11.5px; } }
+@media (prefers-reduced-motion: reduce) { .mi-timeline::after, .mi-timeline li.now span { animation: none; } }

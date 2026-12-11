@@ -5,6 +5,7 @@ import { normaliseCode, voucherLabel } from '../../utils/vouchers.js'
 import { copyText } from '../../utils/clipboard.js'
 import { Icon } from '../../brand/icons.jsx'
 import { goTo } from './progress.js'
+import SealMoment, { alreadySealed } from '../../brand/SealMoment.jsx'
 
 // Paying and going live: the last step of the editor. The card reads like a
 // receipt (plan, voucher, add-ons, total), and shows one status at a time:
@@ -169,8 +170,21 @@ const namesOf = (addons, slugs) => slugs.map(s => addons.find(a => a.slug === s)
 
 export default function PublishCard({ inv, checks, reload, notify }) {
   const shop = useShop()
-  if (inv.is_active) return <AddonCard inv={inv} shop={shop} reload={reload} notify={notify} />
-  return <ActivateCard inv={inv} checks={checks} shop={shop} reload={reload} notify={notify} />
+  // The seal moment, once, when this card activates the invitation.
+  const [seal, setSeal] = useState(false)
+  const moment = seal && <SealMoment inv={inv} onClose={() => setSeal(false)} />
+  if (inv.is_active) return <>{moment}<AddonCard inv={inv} shop={shop} reload={reload} notify={notify} /></>
+  return <ActivateCard inv={inv} checks={checks} shop={shop} reload={reload} notify={notify}
+    onActivated={() => { if (alreadySealed(inv.slug)) notify('Undangan aktif'); else setSeal(true) }} />
+}
+
+// The admin's whole WhatsApp message can be pasted: the 6-character code
+// (letters and digits, e.g. A7K2QX) is picked out of it.
+export function extractCode(text) {
+  const raw = (text || '').toUpperCase()
+  if (raw.trim().length <= 8) return raw.trim()
+  const tokens = raw.match(/\b[A-Z0-9]{6}\b/g) || []
+  return tokens.find(t => /[A-Z]/.test(t) && /\d/.test(t)) || raw.trim()
 }
 
 // A live invitation: buy add-ons later (Buku Tamu Digital, usually near the day).
@@ -212,7 +226,7 @@ function AddonCard({ inv, shop, reload, notify }) {
   )
 }
 
-function ActivateCard({ inv, checks, shop, reload, notify }) {
+function ActivateCard({ inv, checks, shop, reload, notify, onActivated }) {
   const [code, setCode] = useState('')
   const [activating, setActivating] = useState(false)
   const [err, setErr] = useState('')
@@ -252,7 +266,7 @@ function ActivateCard({ inv, checks, shop, reload, notify }) {
     setErr('')
     if (!code.trim()) { setErr('Masukkan kode aktivasi.'); return }
     setActivating(true)
-    try { await api.post(`/my/invitations/${inv.slug}/activate/`, { code }); notify('Undangan aktif'); reload() }
+    try { await api.post(`/my/invitations/${inv.slug}/activate/`, { code }); onActivated?.(); reload() }
     catch (e) { setErr(e.response?.data?.detail || 'Kode tidak valid.') }
     finally { setActivating(false) }
   }
@@ -264,7 +278,7 @@ function ActivateCard({ inv, checks, shop, reload, notify }) {
   const STEPS = ['Bayar', 'Konfirmasi admin', 'Masukkan kode']
   const codeForm = (
     <div className="ed-pub-row">
-      <input className="ed-input ed-code" aria-label="Kode aktivasi" value={code} onChange={e => setCode(e.target.value)} placeholder="mis. A7K2QX"
+      <input className="ed-input ed-code" aria-label="Kode aktivasi" value={code} onChange={e => setCode(extractCode(e.target.value))} placeholder="mis. A7K2QX, atau tempel pesan admin"
         autoCapitalize="characters" autoComplete="one-time-code" onKeyDown={e => { if (e.key === 'Enter') activate() }} />
       <button className="ed-btn" onClick={activate} disabled={activating}>{activating ? 'Memeriksa…' : 'Aktifkan'}</button>
     </div>
@@ -306,6 +320,11 @@ function ActivateCard({ inv, checks, shop, reload, notify }) {
           <VoucherBox slug={inv.slug} onChange={onVoucher} />
           {plan && <Receipt lines={lines} total={total} />}
           <PayMethods methods={shop.methods} notify={notify} />
+          <ol className="ed-howpay" aria-label="Cara bayar">
+            <li>Bayar lewat QRIS atau transfer ke tujuan di atas.</li>
+            <li>Kirim bukti bayar ke admin lewat WhatsApp (tombol di bawah).</li>
+            <li>Masukkan kode aktivasi dari admin: undangan aktif, tanpa watermark.</li>
+          </ol>
           <WaButton href={waUrl} onClick={request}>Kirim bukti bayar {formatRp(total)}</WaButton>
           <p className="ed-hint">WhatsApp terbuka dengan pesan untuk admin. Lampirkan bukti transfer, lalu kirim. Kode aktivasi dikirim balik lewat WhatsApp.</p>
           {haveCode ? <div className="ed-pub-code">{codeForm}</div>

@@ -84,7 +84,7 @@ OWNERSHIP = {
     'api/auth/me/': 'self',
     'api/auth/reauth/': 'self',
     'api/auth/delete-account/': 'self',
-    'api/my/slug-check/': 'self',
+    'api/my/slug-check/': 'public',   # the start wizard checks an address before the account exists
     'api/my/invitations/': 'self',
     # One couple's data.
     'api/invitations/<slug:slug>/rsvps/': ('owner', [('get', '/api/invitations/{slug}/rsvps/')]),

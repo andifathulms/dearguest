@@ -5,7 +5,8 @@ import { normaliseCode, priceWith, voucherLabel } from '../utils/vouchers.js'
 import { selectableThemes } from '../themes/registry.js'
 import { variantOptions } from '../copy/copy.js'
 import { trackVisit } from '../utils/funnel.js'
-import { rememberTheme } from '../utils/themeChoice.js'
+import { rememberNames, rememberTheme } from '../utils/themeChoice.js'
+import LiveCover, { LIVE } from '../brand/LiveCover.jsx'
 import { useSession } from '../api/session.js'
 import { SiteNav, SiteFooter, StickyBar, useHashScroll } from '../brand/SiteChrome.jsx'
 import { Icon } from '../brand/icons.jsx'
@@ -15,10 +16,6 @@ import { ArticleCard } from './blog/blogShared.jsx'
 import './blog/Blog.css'
 import '../brand/brand.css'
 import './Home.css'
-import shotLive from '../brand/shots/editor-live.webp'
-import shotThemes from '../brand/shots/editor-themes.webp'
-import shotPhoneEdit from '../brand/shots/phone-edit.webp'
-import shotPhonePreview from '../brand/shots/phone-preview.webp'
 import shotCover from '../brand/shots/product-cover.webp'
 import shotGift from '../brand/shots/product-gift.webp'
 import shotGuests from '../brand/shots/product-guests.webp'
@@ -34,14 +31,6 @@ const THEMES = selectableThemes().filter(t => t.previewImage)
 const COUNT = selectableThemes().length
 const CATEGORIES = [...new Set(THEMES.map(t => t.category))]
 const VARIANTS = variantOptions()
-
-// Hero fan: these three when they exist (a dark lacquer centre between two
-// light papers reads best), else the first three themes with a cover.
-const HERO_PREFERRED = ['sunda', 'minang', 'navy']
-const HERO = (() => {
-  const picked = HERO_PREFERRED.map(id => THEMES.find(t => t.id === id)).filter(Boolean)
-  return picked.length === 3 ? picked : THEMES.slice(0, 3)
-})()
 
 const joinId = list => list.length > 1 ? `${list.slice(0, -1).join(', ')} dan ${list.at(-1)}` : (list[0] || '')
 
@@ -99,95 +88,6 @@ function useReveal() {
   return ref
 }
 
-// The ribbon divider, a plum ribbon held by a wax seal with the V pressed in.
-function Ribbon() {
-  const ref = useReveal()
-  return <span ref={ref} className="hm-ribbon" aria-hidden="true"><i>V</i></span>
-}
-
-// Real screenshots of the editor (scripts/capture-landing.mjs, never drawn), in a
-// gilded frame.
-function Shot({ src, alt, width = 1600, height = 1000 }) {
-  const ref = useReveal()
-  return (
-    <figure ref={ref} className="hm-shot">
-      <img src={src} alt={alt} width={width} height={height} loading="lazy" decoding="async" />
-    </figure>
-  )
-}
-
-function Phones() {
-  const ref = useReveal()
-  return (
-    <div ref={ref} className="hm-plinth">
-      <div className="dg-phone hm-plinth-p1"><img src={shotPhoneEdit} alt="Editor di ponsel: memilih tema" width="560" height="1212" loading="lazy" /></div>
-      <div className="dg-phone hm-plinth-p2"><img src={shotPhonePreview} alt="Pratinjau undangan layar penuh di ponsel" width="560" height="1212" loading="lazy" /></div>
-    </div>
-  )
-}
-
-const WHY = [
-  {
-    key: 'live', eyebrow: 'Editor',
-    title: <>Isi sekali, <em>lihat hasilnya saat itu juga</em>.</>,
-    text: 'Setiap ketikan langsung tampil di pratinjau di sebelahnya, persis seperti yang nanti dibuka tamu. Nama, teks, dan tema tersimpan sendiri begitu kalian berhenti mengetik.',
-    points: ['Pratinjau di samping formulir', 'Tersimpan otomatis, lanjutkan kapan saja', 'Coba gratis sampai yakin'],
-    media: <Shot src={shotLive} alt="Editor Vowvella: formulir mempelai di kiri, pratinjau undangan di kanan" />,
-  },
-  {
-    key: 'phone', eyebrow: 'Dari ponsel',
-    title: <>Bisa selesai <em>dari ponsel</em>.</>,
-    text: 'Ketuk Edit untuk mengisi, Pratinjau untuk melihatnya layar penuh. Cocok diisi sambil berembuk dengan keluarga, tanpa harus membuka laptop.',
-    points: ['Langkah demi langkah, dengan tanda yang sudah terisi', 'Foto dan musik diunggah langsung dari galeri'],
-    media: <Phones />,
-  },
-  {
-    key: 'themes', eyebrow: 'Tema berlukis',
-    title: <>Ganti tema kapan saja, <em>datanya tetap</em>.</>,
-    text: `${COUNT} tema dilukis khusus untuk Vowvella, dari ${joinId(CATEGORIES)}. Nama kalian sudah tampil di setiap sampul, dan setiap tema bergerak saat tamu menggulir.`,
-    points: ['Pilih dari sampul yang sudah berisi nama kalian', 'Data, foto, dan daftar tamu tetap utuh'],
-    media: <Shot src={shotThemes} alt="Memilih tema di editor: sampul setiap tema berisi nama mempelai" />,
-  },
-]
-
-// "Kenapa Vowvella": past the night window of the hero, the ivory salon. The real
-// editor, shown as it is.
-function Why() {
-  return (
-    <section className="hm-why" id="kenapa">
-      <div className="hm-salon">
-        <div className="dg-container">
-          <div className="dg-head hm-salon-head">
-            <p className="dg-eyebrow">Kenapa Vowvella</p>
-            <h2 className="dg-h2">Butik undangan, <em>bukan pabrik template</em>.</h2>
-            <p className="dg-lead">
-              Setiap tema dilukis, dan editornya dibuat supaya menyiapkan undangan terasa tenang. Ini tampilannya,
-              apa adanya.
-            </p>
-          </div>
-        </div>
-      </div>
-      <div className="hm-why-rows dg-container">
-        <Ribbon />
-        {WHY.map((w, i) => (
-          <article key={w.key} className={`hm-why-row ${i % 2 ? 'flip' : ''} ${w.key === 'phone' ? 'phones' : ''}`}>
-            <div className="hm-why-media">{w.media}</div>
-            <div className="hm-why-text">
-              <p className="dg-eyebrow">{w.eyebrow}</p>
-              <h3 className="dg-h3">{w.title}</h3>
-              <p>{w.text}</p>
-              <ul>{w.points.map(p => <li key={p}>{Icon.check}<span>{p}</span></li>)}</ul>
-            </div>
-          </article>
-        ))}
-        <div className="hm-why-cta">
-          <Link to="/register" className="dg-btn dg-btn-ink">Coba Editornya Gratis {Icon.arrow}</Link>
-        </div>
-      </div>
-    </section>
-  )
-}
-
 function useMarketing() {
   const [data, setData] = useState({ plans: DEFAULT_PLANS, addons: DEFAULT_ADDONS, testimonials: [] })
   useEffect(() => {
@@ -202,8 +102,32 @@ function useMarketing() {
   return data
 }
 
+// The hero: the visitor types their names and sees them on a real painted cover
+// (LiveCover). The covers cycle until they type or pick one; "Coba gratis"
+// carries the names and the theme into the start wizard. The headline stays
+// static: it is the page's largest paint.
+const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+const slugPart = s => s.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '')
+
 function Hero() {
-  const [center, ...sides] = [HERO[1], HERO[0], HERO[2]]
+  const session = useSession()
+  const [bride, setBride] = useState('')
+  const [groom, setGroom] = useState('')
+  const [index, setIndex] = useState(0)
+  const [touched, setTouched] = useState(false)
+  useEffect(() => {
+    if (touched || reducedMotion() || LIVE.length < 2) return undefined
+    const t = setInterval(() => setIndex(i => (i + 1) % LIVE.length), 4200)
+    return () => clearInterval(t)
+  }, [touched])
+  const live = LIVE[index]
+  const theme = live && THEMES.find(t => t.id === live.id)
+  const typed = bride.trim() || groom.trim()
+  const slug = typed ? [slugPart(bride || 'mempelai'), slugPart(groom || 'mempelai')].filter(Boolean).join('-') : ''
+  const start = () => { if (theme) rememberTheme(theme.id); rememberNames(bride, groom) }
+  const href = `${session ? '/onboarding' : '/register'}${theme ? `?theme=${theme.id}` : ''}`
+  const type = set => e => { set(e.target.value.slice(0, 24)); setTouched(true) }
+
   return (
     <section className="hm-hero dg-dark">
       <div className="dg-container hm-hero-grid">
@@ -211,26 +135,57 @@ function Hero() {
           <p className="dg-eyebrow">Undangan pernikahan digital</p>
           <h1 className="dg-display">Undangan berlukis, dengan <em>nama setiap tamu</em> di sampulnya.</h1>
           <p className="dg-lead">
-            {COUNT} tema berlukis, dari {joinId(CATEGORIES)}. RSVP, peta, amplop digital, dan
-            dinding ucapan sudah termasuk. Kirim satu tautan lewat WhatsApp.
+            {COUNT} tema berlukis, dari {joinId(CATEGORIES)}. Ketik nama kalian, dan lihat sampulnya hidup sekarang juga.
           </p>
-          <div className="hm-actions">
-            <a href="#tema" className="dg-btn dg-btn-gold">Pilih Tema {Icon.arrow}</a>
-            <Link to="/register" className="dg-btn dg-btn-line">Coba Gratis</Link>
+        </div>
+        <div className="hm-hero-form">
+          <div className="hm-names">
+            <div className="hm-names-row">
+              <label>Nama panggilan mempelai wanita
+                <input className="dg-input" value={bride} onChange={type(setBride)} placeholder="mis. Andini" autoComplete="off" autoCapitalize="words" />
+              </label>
+              <span className="hm-amp" aria-hidden="true">&amp;</span>
+              <label>Nama panggilan mempelai pria
+                <input className="dg-input" value={groom} onChange={type(setGroom)} placeholder="mis. Bagus" autoComplete="off" autoCapitalize="words" />
+              </label>
+            </div>
+            <div className="hm-names-go">
+              <Link to={href} className="dg-btn dg-btn-gold" onClick={start}>{typed ? 'Coba gratis dengan nama ini' : 'Coba Gratis'} {Icon.arrow}</Link>
+              {slug && <span className="hm-slug">Alamat undangan: <b>vowvella.id/{slug}</b></span>}
+            </div>
           </div>
-          <dl className="hm-proof">
-            <div><dt className="dg-num">{COUNT}</dt><dd>tema berlukis</dd></div>
-            <div><dt className="dg-num">{VARIANTS.length}</dt><dd>gaya teks: {VARIANTS.map(v => v.label).join(', ')}</dd></div>
-            <div><dt className="dg-num">Rp0</dt><dd>untuk mencoba</dd></div>
-          </dl>
+          <p className="hm-hero-small">Tanpa transfer dulu. Bayar sekali saat siap dibagikan. <a href="#tema" className="dg-link">Lihat {COUNT} tema</a></p>
         </div>
-        <div className="hm-fan" aria-hidden="true">
-          {sides[0] && <div className="dg-phone hm-p hm-p1"><img src={sides[0].previewImage} alt="" /></div>}
-          {center && <div className="dg-phone hm-p hm-p2"><img src={center.previewImage} alt="" fetchpriority="high" /></div>}
-          {sides[1] && <div className="dg-phone hm-p hm-p3"><img src={sides[1].previewImage} alt="" /></div>}
-          <div className="hm-note hm-note1"><small>Kepada Yth.</small><b>Nama tamu kalian</b><small>tampil otomatis di sampul</small></div>
-          <div className="hm-note hm-note2"><b><span className="hm-dot" />Hadir · 2 orang</b><small>RSVP langsung masuk ke dashboard</small></div>
+        <div className="hm-live">
+          <div className="hm-live-phone">
+            <div className="dg-phone hm-p">
+              <div className="dg-phone-screen" role="img" aria-label={`Sampul undangan dengan nama ${bride.trim() || 'Andini'} dan ${groom.trim() || 'Bagus'}, tema ${theme?.name || ''}`}>
+                <LiveCover index={index} bride={bride} groom={groom} guest="Bapak Ahmad Fauzi" />
+              </div>
+            </div>
+            <div className="hm-note hm-note1" aria-hidden="true"><small>Kepada Yth.</small><b>Nama tamu kalian</b><small>tampil otomatis di sampul</small></div>
+            <div className="hm-note hm-note2" aria-hidden="true"><b><span className="hm-dot" />Hadir · 2 orang</b><small>RSVP langsung masuk ke dashboard</small></div>
+          </div>
+          <div className="hm-live-pick" role="radiogroup" aria-label="Coba tema lain">
+            {LIVE.map((c, i) => {
+              const t = THEMES.find(x => x.id === c.id)
+              return (
+                <button key={c.id} type="button" role="radio" aria-checked={i === index} aria-label={t?.name || c.id}
+                  onClick={() => { setIndex(i); setTouched(true) }}>
+                  <img src={c.painting} alt="" loading="lazy" />
+                </button>
+              )
+            })}
+          </div>
+          {theme && <p className="hm-live-name" aria-live="polite"><b>{theme.name}</b> · {theme.category}</p>}
         </div>
+      </div>
+      <div className="dg-container">
+        <dl className="hm-proof">
+          <div><dt className="dg-num">{COUNT}</dt><dd>tema berlukis</dd></div>
+          <div><dt className="dg-num">{VARIANTS.length}</dt><dd>gaya teks: {VARIANTS.map(v => v.label).join(', ')}</dd></div>
+          <div><dt className="dg-num">Rp0</dt><dd>untuk mencoba, sepuasnya</dd></div>
+        </dl>
       </div>
     </section>
   )
@@ -537,6 +492,14 @@ function Pricing({ plans, addons }) {
             </div>
           </div>
         )}
+        <div className="hm-howpay">
+          <p className="dg-eyebrow">Cara bayar</p>
+          <ol>
+            <li><span>1</span>Bayar lewat QRIS atau transfer, langsung dari editor.</li>
+            <li><span>2</span>Kirim bukti bayar ke admin lewat WhatsApp.</li>
+            <li><span>3</span>Masukkan kode aktivasi dari admin: undangan aktif, tanpa watermark.</li>
+          </ol>
+        </div>
         <div className="hm-price-foot">
           <Coupon coupon={coupon} setCoupon={setCoupon} />
           <a className="dg-link" target="_blank" rel="noopener noreferrer"
@@ -660,7 +623,7 @@ function Closing() {
         <span className="dg-garland" aria-hidden="true" />
         <h2 className="dg-display">Hari kalian layak <em>dirayakan dengan indah</em>.</h2>
         <div className="hm-actions">
-          <Link to="/register" className="dg-btn dg-btn-gold">Buat Undangan Gratis</Link>
+          <Link to="/register" className="dg-btn dg-btn-gold">Coba Gratis</Link>
           <Link to="/tema" className="dg-btn dg-btn-line">Lihat Semua Tema</Link>
         </div>
       </div>
@@ -678,7 +641,6 @@ export default function LandingPage() {
       <main>
         <Hero />
         <ThemePicker />
-        <Why />
         <Features />
         <Moments addons={addons} />
         <Steps plans={plans} />

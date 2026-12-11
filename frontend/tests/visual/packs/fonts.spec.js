@@ -36,6 +36,8 @@ test('picking a pairing in the editor switches the preview and saves', async ({ 
   test.skip(await page.locator('.ed-bottom').isVisible(), 'desktop: the preview sits beside the form')
   const preview = page.frameLocator('iframe[title="Pratinjau undangan"]')
   await expect(preview.locator('.pk-root')).toBeVisible({ timeout: 15_000 })
+  // The editor shows one step at a time; the pairings live in Tampilan.
+  await page.locator('.ed-rail-steps a:visible, .ed-nav a:visible').filter({ hasText: /ampilan/ }).first().click()
   await page.getByRole('radio', { name: /Prasasti/ }).click()
   await expect(preview.locator('.pk-root')).toHaveAttribute('data-font', 'prasasti')
   await expect.poll(() => state.font_choice).toBe('prasasti')

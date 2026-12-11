@@ -68,7 +68,7 @@ test('personal link: name from the guest list, one open beacon, none on preview'
 
 test('import: paste, mapped columns, preview flags, save', async ({ page }) => {
   const state = await stubDashboard(page)
-  await page.goto(`/dashboard/${SLUG}`)
+  await page.goto(`/dashboard/${SLUG}?tab=tamu`)   // Ringkasan opens first; the list has the import
   await page.getByRole('button', { name: /Tambah tamu/ }).click()
   await page.getByRole('tab', { name: 'Tempel dari Excel / CSV' }).click()
   await page.getByLabel('Tempel daftar tamu').fill(
@@ -84,7 +84,7 @@ test('import: paste, mapped columns, preview flags, save', async ({ page }) => {
 
 test('guest list: sent and opened, filter "Terkirim tapi belum dibuka"', async ({ page }) => {
   await stubDashboard(page)
-  await page.goto(`/dashboard/${SLUG}`)
+  await page.goto(`/dashboard/${SLUG}?tab=tamu`)
   await expect(page.locator('.tr-step')).toHaveText([/2\s*dari 3 sudah dikirim/, /1\s*sudah dibuka/, /1\s*sudah RSVP/, /0\s*check-in/])
   await expect(page.locator('.tr-row').first()).toContainText('Dibuka 2×')
   await page.getByRole('button', { name: /^Belum dibuka/ }).click()
@@ -136,7 +136,7 @@ test('/tema: stills first, the loop loads only on hover', async ({ page, isMobil
   await expect.poll(() => videos.length).toBeGreaterThan(0)
 })
 
-test('/tema/:id: demo in a phone frame, variant toggle, "Pakai tema ini"', async ({ page }) => {
+test('/tema/:id: demo in a phone frame, names tried on, variant toggle, "Pakai tema ini"', async ({ page }) => {
   const asked = []
   await stubInvitation(page)
   page.on('request', r => { if (r.url().includes(`/api/invitations/${SLUG}/`)) asked.push(new URL(r.url()).searchParams.get('variant')) })
@@ -146,9 +146,16 @@ test('/tema/:id: demo in a phone frame, variant toggle, "Pakai tema ini"', async
   await page.getByRole('button', { name: 'Kristen' }).click()
   await expect(page.locator('.td-phone iframe')).toHaveAttribute('src', `/${SLUG}?variant=kristen`)
   await expect.poll(() => asked).toContain('kristen')
+  // The visitor's names go into the demo in the frame (and nowhere else).
+  await page.getByLabel('Mempelai wanita').fill('Nadia')
+  await page.getByLabel('Mempelai pria').fill('Raka')
+  await expect(page.frameLocator('.td-phone iframe').getByText('Nadia').first()).toBeVisible({ timeout: 20_000 })
+  await expect(page.locator('.td-sum')).toContainText('Salam pembuka')
+  // The panel is taller than a phone: keep the sticky site chrome out of its picture.
+  await page.addStyleTag({ content: '.dg-nav, .dg-sticky { visibility: hidden !important; }' })
   await expect(page.locator('.td-info')).toHaveScreenshot('theme-detail-info.png', { timeout: 20_000 })
   // The phone-only sticky bar repeats the link; click the one in the panel.
   await page.locator('.td-info').getByRole('link', { name: 'Pakai tema ini' }).click()
-  await expect(page).toHaveURL(/\/register\?theme=sage$/)
+  await expect(page).toHaveURL(/\/register\?theme=sage&variant=kristen$/)
   expect(await page.evaluate(() => sessionStorage.getItem('vowvella.theme'))).toBe('sage')
 })

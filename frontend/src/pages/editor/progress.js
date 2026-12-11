@@ -1,15 +1,16 @@
-// The editor's sections, in page order, and what "complete" means for each.
-// Required sections carry checks; optional ones show no mark until they have
-// something in them.
+// The editor's steps, one on screen at a time, and what "complete" means for
+// each. Required steps carry checks; optional ones show no mark until they have
+// something in them. The order follows what a couple fills first: the theme,
+// date and gaya teks were already chosen in the start wizard.
 
 export const SECTIONS = [
-  { id: 'tema', label: 'Tema', long: 'Tema & tampilan' },
   { id: 'mempelai', label: 'Mempelai' },
   { id: 'acara', label: 'Acara' },
-  { id: 'teks', label: 'Teks & ayat' },
-  { id: 'kisah', label: 'Kisah' },
+  { id: 'tema', label: 'Tampilan', long: 'Tema & tampilan' },
   { id: 'galeri', label: 'Galeri' },
   { id: 'amplop', label: 'Amplop & kado' },
+  { id: 'teks', label: 'Teks & ayat' },
+  { id: 'kisah', label: 'Kisah', optional: true },
   { id: 'publikasi', label: 'Publikasikan' },
 ]
 
@@ -42,14 +43,23 @@ export function sectionState(id, inv, checks) {
 
 export const GOTO_EVENT = 'ed:goto'
 
-// Scroll to a field (or section) and focus it, under the sticky header.
+// Open the step that holds a field (or the step itself), then bring it into
+// view and focus it, under the sticky header. Hidden steps stay mounted, so
+// their fields can be found before they show.
 export function goTo(target) {
   const el = document.getElementById(target)
   if (!el) return
-  // The step being jumped to is the active one from the click on (StepNav's
-  // useActiveSection), not each section the smooth scroll passes.
   const section = el.closest('[id^="sec-"]')
   if (section) window.dispatchEvent(new CustomEvent(GOTO_EVENT, { detail: section.id.slice(4) }))
-  el.scrollIntoView({ behavior: 'smooth', block: el.tagName === 'SECTION' ? 'start' : 'center' })
-  if (el.matches('input, textarea, select')) setTimeout(() => el.focus({ preventScroll: true }), 400)
+  setTimeout(() => {
+    if (el.tagName === 'SECTION') window.scrollTo({ top: 0, behavior: 'smooth' })
+    else el.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    if (el.matches('input, textarea, select')) setTimeout(() => el.focus({ preventScroll: true }), 300)
+  }, 40)
+}
+
+// The step a couple should land on: the first one with a missing check.
+export function firstOpenStep(inv, checks) {
+  const open = SECTIONS.find(s => sectionState(s.id, inv, checks) === 'todo')
+  return open ? open.id : SECTIONS[0].id
 }

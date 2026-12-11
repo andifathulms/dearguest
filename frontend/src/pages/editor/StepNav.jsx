@@ -2,62 +2,21 @@ import { useEffect, useRef, useState } from 'react'
 import { Icon } from '../../brand/icons.jsx'
 import { SECTIONS, sectionState, goTo, GOTO_EVENT } from './progress.js'
 
-// Which section the reader is in: the last one whose top has passed under
-// the sticky header. After a click on a step, that step holds until the
-// smooth scroll settles (or the reader scrolls themselves), so the preview
-// is sent to the destination once, not to every section on the way.
-export function useActiveSection(ready) {
-  const [active, setActive] = useState(SECTIONS[0].id)
+// The step on screen. A click on a step, a "Lanjut" or a missing-item link
+// switches it (goTo dispatches GOTO_EVENT); the address keeps it (#sec-acara)
+// so a reload or a shared link opens the same step.
+export function useStep(ready, initial) {
+  const [active, setActive] = useState(initial)
+  useEffect(() => { if (ready && initial) setActive(initial) }, [ready, initial])
   useEffect(() => {
-    if (!ready) return
-    let frame = 0
-    let held = false
-    let settle = 0
-    let cap = 0
-    function release() {
-      held = false
-      clearTimeout(settle); clearTimeout(cap)
-      measure()
-    }
     function onGoTo(e) {
       if (!SECTIONS.some(s => s.id === e.detail)) return
-      held = true
       setActive(e.detail)
-      clearTimeout(settle); clearTimeout(cap)
-      settle = setTimeout(release, 250)   // no scroll at all (already there)
-      cap = setTimeout(release, 2000)
+      try { window.history.replaceState(window.history.state, '', `#sec-${e.detail}`) } catch { /* sandboxed */ }
     }
-    function measure() {
-      frame = 0
-      if (held) return
-      const topH = parseFloat(getComputedStyle(document.querySelector('.ed')).getPropertyValue('--ed-top-h')) || 120
-      let current = SECTIONS[0].id
-      for (const s of SECTIONS) {
-        const el = document.getElementById(`sec-${s.id}`)
-        if (el && el.getBoundingClientRect().top <= topH + 96) current = s.id
-      }
-      // At the very bottom, the last section counts even if its top never reached the line.
-      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) current = SECTIONS.at(-1).id
-      setActive(current)
-    }
-    function onScroll() {
-      if (held) { clearTimeout(settle); settle = setTimeout(release, 160); return }
-      if (!frame) frame = requestAnimationFrame(measure)
-    }
-    // The reader taking over ends the hold at once.
-    const takeOver = () => { if (held) release() }
-    measure()
-    window.addEventListener('scroll', onScroll, { passive: true })
-    window.addEventListener('resize', onScroll)
     window.addEventListener(GOTO_EVENT, onGoTo)
-    for (const t of ['wheel', 'touchstart', 'keydown']) window.addEventListener(t, takeOver, { passive: true })
-    return () => {
-      window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onScroll)
-      window.removeEventListener(GOTO_EVENT, onGoTo)
-      for (const t of ['wheel', 'touchstart', 'keydown']) window.removeEventListener(t, takeOver)
-      cancelAnimationFrame(frame); clearTimeout(settle); clearTimeout(cap)
-    }
-  }, [ready])
+    return () => window.removeEventListener(GOTO_EVENT, onGoTo)
+  }, [])
   return active
 }
 
@@ -115,7 +74,7 @@ export function StepRail({ inv, checks, active }) {
           return (
             <a key={s.id} href={`#sec-${s.id}`} aria-current={active === s.id ? 'true' : undefined} onClick={e => jump(e, s.id)}
               className={s.id === 'publikasi' ? 'last' : ''}>
-              <span>{s.long || s.label}</span><Mark state={state} />
+              <span>{s.long || s.label}{s.optional && <small className="ed-opt">Opsional</small>}</span><Mark state={state} />
             </a>
           )
         })}

@@ -154,7 +154,7 @@ export default function SendQueuePage() {
         </div>
       </header>
 
-      <div className="dr-body sq">
+      <div className="dr-body sq dg dg-inline">
         {!allowed ? (
           <div className="dr-empty">Fitur kirim massal belum tersedia untuk paket undangan ini.</div>
         ) : (
@@ -172,6 +172,7 @@ export default function SendQueuePage() {
               <div className="sq-head">
                 <h2 id="sq-queue-title">{modeKey === 'remind' ? 'Ingatkan yang belum menjawab' : 'Kirim satu per satu'}</h2>
                 <span className="sq-progress">
+                  {modeKey === 'invite' && guests.length > 0 && <Ring done={sentCount} total={guests.length} />}
                   {modeKey === 'remind'
                     ? `${awaiting.length} tamu sudah dikirimi tapi belum RSVP · ${remindedCount} sudah diingatkan`
                     : `${sentCount} dari ${guests.length} tamu sudah dikirimi`}
@@ -198,13 +199,14 @@ export default function SendQueuePage() {
                 <div className="sq-done">
                   {queue.length === 0 && status === 'unsent'
                     ? (modeKey === 'remind'
-                      ? (awaiting.length === 0 ? 'Semua tamu yang sudah dikirimi undangan sudah menjawab RSVP. 🤍' : 'Semua tamu yang belum menjawab sudah diingatkan.')
-                      : 'Semua tamu di daftar ini sudah dikirimi undangan. 🤍')
+                      ? (awaiting.length === 0 ? 'Semua tamu yang sudah dikirimi undangan sudah menjawab RSVP.' : 'Semua tamu yang belum menjawab sudah diingatkan.')
+                      : 'Semua tamu di daftar ini sudah dikirimi undangan.')
                     : 'Sudah sampai di akhir daftar.'}
                   {queue.length > 0 && <button className="gm-btn" onClick={() => setPos(0)}>Mulai lagi dari awal</button>}
                 </div>
               ) : (
                 <GuestCard
+                  key={`${modeKey}-${current.id}`}
                   guest={current}
                   index={Math.min(pos, queue.length - 1)}
                   total={queue.length}
@@ -242,6 +244,18 @@ export default function SendQueuePage() {
       )}
       {toast && !undo && <div className="gm-toast">{toast}</div>}
     </div>
+  )
+}
+
+// How far the sending has got: a ring that fills as guests are sent.
+function Ring({ done, total }) {
+  const r = 15, c = 2 * Math.PI * r, pct = total ? done / total : 0
+  return (
+    <svg className="sq-ring" viewBox="0 0 36 36" width="36" height="36" aria-hidden="true">
+      <circle cx="18" cy="18" r={r} fill="none" stroke="var(--dg-line)" strokeWidth="3" />
+      <circle cx="18" cy="18" r={r} fill="none" stroke="var(--dg-good)" strokeWidth="3" strokeLinecap="round"
+        strokeDasharray={c} strokeDashoffset={c * (1 - pct)} transform="rotate(-90 18 18)" style={{ transition: 'stroke-dashoffset .4s var(--dg-ease-move)' }} />
+    </svg>
   )
 }
 
