@@ -27,3 +27,20 @@ export function rememberNames(bride, groom) {
 export function chosenNames() {
   try { return { bride: '', groom: '', ...JSON.parse(sessionStorage.getItem(NAMES) || '{}') } } catch { return { bride: '', groom: '' } }
 }
+
+// The shortlist: themes a couple marks with the heart while browsing /tema,
+// kept on this device (localStorage), shared with a partner as /tema?pilihan=a,b,
+// and offered first in the start wizard's theme step.
+const SHORT = 'vv:shortlist'
+export const SHORT_MAX = 6
+
+export function readShortlist(validIds) {
+  try {
+    const ids = JSON.parse(localStorage.getItem(SHORT) || '[]')
+    return Array.isArray(ids) ? ids.filter(id => !validIds || validIds.includes(id)) : []
+  } catch { return [] }
+}
+
+export function writeShortlist(ids) {
+  try { localStorage.setItem(SHORT, JSON.stringify(ids.slice(-SHORT_MAX))) } catch { /* private mode */ }
+}

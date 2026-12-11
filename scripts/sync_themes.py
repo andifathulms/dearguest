@@ -50,9 +50,37 @@ COPIES = FILES[CANONICAL]
 MARKER = 'GENERATED from {src} by scripts/sync_themes.py — do not edit by hand.'
 
 
+def pack_features(pack_id):
+    """What the theme gallery filters on, read from the pack's own theme.json:
+    the opening's barrier (curtain / gate / doors), its motion, whether it has
+    painted figures and a berhijab version, and its scene art."""
+    path = FRONTEND / 'themes' / 'packs' / pack_id / 'theme.json'
+    if not pack_id or not path.exists():
+        return None
+    t = json.loads(path.read_text(encoding='utf-8'))
+    slots = t.get('slots') or {}
+    motion = t.get('motion') or {}
+    return {
+        'opening': (t.get('opening') or {}).get('veil'),
+        'exit': motion.get('exit'),
+        'signature': motion.get('signature') or [],
+        'figures': any(k.startswith('figure-') for k in slots),
+        'hijab': any(k.startswith('figure-') and k.endswith('-hijab') for k in slots),
+        'attire': 'attire-bride' in slots or 'attire-groom' in slots,
+        'interlude': 'scene-interlude' in slots,
+        'closing': 'closing-scene' in slots,
+    }
+
+
 def render_copy(canonical=CANONICAL):
-    """The exact bytes every copy of `canonical` must contain."""
+    """The exact bytes every copy of `canonical` must contain. The theme list
+    also carries each pack's features (pack_features), derived, never edited."""
     data = json.loads(canonical.read_text(encoding='utf-8'))
+    if canonical == CANONICAL:
+        for t in data.get('themes', []):
+            features = pack_features((t.get('pack') or {}).get('dir'))
+            if features:
+                t['features'] = features
     marker = MARKER.format(src=canonical.relative_to(ROOT))
     return json.dumps({'_generated': marker, **data}, indent=2, ensure_ascii=False) + '\n'
 

@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import api from '../api/client.js'
 import { selectableThemes } from '../themes/registry.js'
 import { variantOptions, variantSummary } from '../copy/copy.js'
-import { chosenNames, chosenTheme, rememberNames, rememberTheme } from '../utils/themeChoice.js'
+import { chosenNames, chosenTheme, rememberNames, rememberTheme, readShortlist } from '../utils/themeChoice.js'
 import { storedUtm } from '../utils/funnel.js'
 import { formatDateOnly } from '../utils/dates.js'
 import { GoogleIdButton } from '../brand/GoogleButton.jsx'
@@ -81,8 +81,10 @@ export default function StartPage() {
   const [bride, setBride] = useState(saved.bride)
   const [groom, setGroom] = useState(saved.groom)
   const [groomFirst, setGroomFirst] = useState(false)
-  const [theme, setTheme] = useState(() => chosenTheme(THEMES.map(t => t.id)) || (THEMES.find(t => t.id === 'sage') || THEMES[0])?.id)
-  const [cat, setCat] = useState('all')
+  // Themes saved with the heart on /tema come first, and the latest one is preselected.
+  const kept = useMemo(() => readShortlist(THEMES.map(t => t.id)), [])
+  const [theme, setTheme] = useState(() => chosenTheme(THEMES.map(t => t.id)) || kept.at(-1) || (THEMES.find(t => t.id === 'sage') || THEMES[0])?.id)
+  const [cat, setCat] = useState(() => (kept.length > 1 ? 'kept' : 'all'))
   const [mood, setMood] = useState('all')
   // A text style picked on a theme page arrives as ?variant=; still confirmed in step 3.
   const [variant, setVariant] = useState(() => {
@@ -136,7 +138,7 @@ export default function StartPage() {
     return () => clearTimeout(t)
   }, [slug, step]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  const filtered = THEMES.filter(t => (cat === 'all' || t.category === cat) && (mood === 'all' || moodOf(t) === mood))
+  const filtered = THEMES.filter(t => (cat === 'all' || (cat === 'kept' ? kept.includes(t.id) : t.category === cat)) && (mood === 'all' || moodOf(t) === mood))
   const go = n => {
     setDir(n > step ? 'fwd' : 'back')
     setStep(n)
@@ -293,6 +295,7 @@ export default function StartPage() {
               <p className="st-lead">{current.desc}</p>
               <div className="st-filters">
                 <div className="st-chips" role="group" aria-label="Kategori tema">
+                  {kept.length > 0 && <button type="button" className="dg-chip" aria-pressed={cat === 'kept'} onClick={() => setCat('kept')}>Simpanan kalian <span className="count">{kept.length}</span></button>}
                   <button type="button" className="dg-chip" aria-pressed={cat === 'all'} onClick={() => setCat('all')}>Semua <span className="count">{THEMES.length}</span></button>
                   {CATEGORIES.map(c => (
                     <button key={c} type="button" className="dg-chip" aria-pressed={cat === c} onClick={() => setCat(c)}>
