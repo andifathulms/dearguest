@@ -134,3 +134,4 @@ a.gm-btn, a.gm-btn:hover { text-decoration: none; }
 .sq-number .gm-btn { flex: none; }
 .sq-number { grid-template-columns: minmax(0, 1fr); }
 .sq-number > div > input { width: 100%; }
+.sq-test { display: grid; gap: 6px; justify-items: start; margin-top: 10px; } .sq-test .sq-hint { margin: 0; }

@@ -170,6 +170,8 @@ class MeView(APIView):
             # the onboarding asks for the number, reauth uses Google instead.
             'has_password': user.has_usable_password(),
             'needs_whatsapp': not (profile and profile.whatsapp),
+            # The couple's own number: "Kirim contoh ke saya dulu" sends the message there.
+            'whatsapp': (profile.whatsapp if profile else '') or '',
             'invitations': invitations,
             # First slug for convenience / backward compatibility.
             'invitation_slug': invitations[0]['slug'] if invitations else None,
