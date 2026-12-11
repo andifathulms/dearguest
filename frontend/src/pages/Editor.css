@@ -597,3 +597,13 @@
 .ed-howpay { margin: 4px 0 2px; padding: 0; list-style: none; counter-reset: hp; display: grid; gap: 8px; }
 .ed-howpay li { counter-increment: hp; display: grid; grid-template-columns: 24px 1fr; gap: 10px; font-size: 0.9rem; line-height: 1.45; color: var(--dg-ink-soft); }
 .ed-howpay li::before { content: counter(hp); width: 24px; height: 24px; border-radius: 50%; background: var(--dg-ink); color: var(--dg-porcelain); display: grid; place-items: center; font-size: 12px; font-weight: 700; }
+
+/* ---- lists save themselves: a row's note, the undo toast ---- */
+.ed-row-state { margin: 4px 0 0; font-size: 13px; color: var(--dg-muted); }
+.ed-row-state.need { color: #9a5b14; }
+.ed-toast { display: flex; align-items: center; gap: 14px; overflow: hidden; animation: ed-toast-in .28s var(--dg-ease) both; }
+.ed-toast button { border: 0; background: none; color: var(--dg-prada, #d9b15c); font: 600 13.5px var(--dg-f-ui); cursor: pointer; padding: 6px 2px; min-height: 32px; }
+.ed-toast-drain { position: absolute; left: 0; bottom: 0; height: 2px; width: 100%; background: var(--dg-prada, #d9b15c); transform-origin: left; animation: ed-drain 6s linear forwards; }
+@keyframes ed-toast-in { from { opacity: 0; translate: 0 8px; } }
+@keyframes ed-drain { to { transform: scaleX(0); } }
+@media (prefers-reduced-motion: reduce) { .ed-toast { animation: none; } .ed-toast-drain { display: none; } }

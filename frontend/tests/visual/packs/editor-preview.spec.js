@@ -102,3 +102,37 @@ test('photos added while the preview shows the gallery appear at once', async ({
   await expect(preview.locator('.gallery-item')).toHaveCount(FIXTURE.photos.length)
   for (const item of await preview.locator('.gallery-item').all()) await expect(item).toHaveCSS('opacity', '1')
 })
+
+test('lists save themselves; a delete can be undone, then goes', async ({ page }) => {
+  test.skip(test.info().project.name !== 'chromium-1440', 'behaviour, not layout: one project is enough')
+  await stubEditor(page)
+  const calls = []
+  let nextId = 900
+  await page.route(url => /\/stories\//.test(url.pathname), route => {
+    const req = route.request()
+    calls.push(`${req.method()} ${new URL(req.url()).pathname.replace(/.*stories\//, 'stories/')}`)
+    if (req.method() === 'DELETE') return route.fulfill({ status: 204, body: '' })
+    const body = JSON.parse(req.postData() || '{}')
+    return route.fulfill({ status: req.method() === 'POST' ? 201 : 200, json: { id: body.id || nextId++, photo: null, photo_meta: null, ...body } })
+  })
+  await page.goto(`/dashboard/${SLUG}/edit#sec-kisah`)
+  const card = page.locator('#sec-kisah')
+  await card.getByRole('button', { name: /Tambah kisah|Pertama bertemu/ }).first().click()
+  const row = card.locator('.ed-item').last()
+  await row.getByLabel('Judul').fill('Pertama bertemu')
+  await expect(row.locator('.ed-row-state')).toContainText('Cerita')            // not yet complete: says what it needs
+  await row.getByLabel('Cerita').fill('Di perpustakaan kampus.')
+  await expect.poll(() => calls.filter(c => c.startsWith('POST')).length).toBe(1)  // saved on its own, once
+  await expect(row.locator('.ed-row-state')).toHaveCount(0)
+  await expect(page.locator('.ed-save')).toContainText('Tersimpan')
+
+  const count = await card.locator('.ed-item').count()
+  await row.getByRole('button', { name: 'Hapus' }).click()
+  await expect(card.locator('.ed-item')).toHaveCount(count - 1)
+  await page.locator('.ed-toast').getByRole('button', { name: 'Urungkan' }).click()
+  await expect(card.locator('.ed-item')).toHaveCount(count)                     // back, and nothing was deleted
+  expect(calls.some(c => c.startsWith('DELETE'))).toBe(false)
+
+  await card.locator('.ed-item').last().getByRole('button', { name: 'Hapus' }).click()
+  await expect.poll(() => calls.some(c => c.startsWith('DELETE')), { timeout: 9_000 }).toBe(true)
+})

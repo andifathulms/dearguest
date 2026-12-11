@@ -95,6 +95,93 @@ export function useAutosaveForm(key, initial, { save, onSaved }) {
   return { f, set }
 }
 
+// A list's side (events, stories, accounts). Every row saves itself ~1.2s after
+// its last edit, once `missing(row)` is empty; until then the row says what it
+// still needs and the header stays "Belum tersimpan". New rows are created and
+// then carry their id. `fields(row)` is what counts as a change; `save(row)`
+// resolves to the server's row. A delete leaves for 6s first, so it can be undone.
+let keySeq = 0
+export const rowKey = it => it._k || (it.id ? `id${it.id}` : `new${++keySeq}`)
+export const withKeys = list => list.map(it => ({ ...it, _k: rowKey(it) }))
+const LIST_DELAY = 1200
+const UNDO_MS = 6000
+
+export function useListAutosave(key, items, setItems, { fields, missing, save, remove, onSaved, onRemoved }) {
+  const ctx = useEditor()
+  const saved = useRef(new Map())          // row key -> signature last saved
+  const busy = useRef(new Set())
+  const latest = useRef(items)
+  latest.current = items
+  const sig = useCallback(it => JSON.stringify(fields(it)), [fields])
+  // Rows that came from the server are saved as they are.
+  useEffect(() => {
+    for (const it of items) if (it.id && !saved.current.has(it._k)) saved.current.set(it._k, sig(it))
+  }, [items, sig])
+
+  const changed = useCallback(it => saved.current.get(it._k) !== sig(it), [sig])
+  const flush = useCallback(async () => {
+    for (const it of latest.current) {
+      if (!changed(it) || missing(it).length || busy.current.has(it._k)) continue
+      busy.current.add(it._k)
+      try {
+        const data = await ctx.track(save(it))
+        // Only the id (and server-made fields) come back: later keystrokes stay.
+        const patch = onSaved?.(data, it) || {}
+        saved.current.set(it._k, sig({ ...it, ...patch }))
+        setItems(arr => arr.map(r => (r._k === it._k ? { ...r, ...patch } : r)))
+      } catch { /* the header shows it; the next edit or "Coba lagi" retries */ }
+      busy.current.delete(it._k)
+    }
+  }, [ctx, changed, missing, save, setItems, sig, onSaved])
+
+  const dirty = items.some(changed)
+  useEffect(() => {
+    ctx.markDirty(`list:${key}`, dirty)
+    if (!dirty) return undefined
+    const t = setTimeout(flush, LIST_DELAY)
+    return () => clearTimeout(t)
+  }, [ctx, key, dirty, items, flush])
+  useEffect(() => ctx.registerFlush(`list:${key}`, flush), [ctx, key, flush])
+  useEffect(() => () => ctx.markDirty(`list:${key}`, false), [ctx, key])
+
+  // Undoable delete: gone from the list at once, from the server after 6s.
+  const pending = useRef(new Map())
+  const commit = useCallback(k => {
+    const p = pending.current.get(k)
+    if (!p) return
+    pending.current.delete(k)
+    clearTimeout(p.timer)
+    ctx.markDirty(`del:${k}`, false)
+    if (p.row.id) ctx.track(remove(p.row)).then(() => onRemoved?.(p.row)).catch(() => {})
+  }, [ctx, remove, onRemoved])
+  const drop = useCallback((row, notify, label) => {
+    const index = latest.current.findIndex(r => r._k === row._k)
+    setItems(arr => arr.filter(r => r._k !== row._k))
+    const timer = setTimeout(() => commit(row._k), UNDO_MS)
+    pending.current.set(row._k, { row, index, timer })
+    if (row.id) ctx.markDirty(`del:${row._k}`, true)
+    notify(label, { label: 'Urungkan', run: () => {
+      const p = pending.current.get(row._k)
+      if (!p) return
+      clearTimeout(p.timer)
+      pending.current.delete(row._k)
+      ctx.markDirty(`del:${row._k}`, false)
+      setItems(arr => { const next = [...arr]; next.splice(Math.min(p.index, next.length), 0, p.row); return next })
+    } })
+  }, [ctx, commit, setItems])
+  // Leaving the editor sends what was waiting.
+  useEffect(() => () => { for (const k of [...pending.current.keys()]) commit(k) }, [commit])
+
+  return { changed, drop }
+}
+
+// A row's note under its fields: saved, saving soon, or what it still needs.
+export function RowState({ missing, changed }) {
+  if (missing.length) return <p className="ed-row-state need" role="status">Belum tersimpan: isi {missing.join(', ')}</p>
+  if (changed) return <p className="ed-row-state" role="status">Menyimpan…</p>
+  return null
+}
+
 // Merge the drafts over the saved invitation, for the preview.
 export function useMergedInvitation(inv, drafts) {
   return useMemo(() => {
@@ -110,9 +197,8 @@ export function useMergedInvitation(inv, drafts) {
 }
 
 // "Menyimpan…" / "Tersimpan 10.42" / "Gagal menyimpan · Coba lagi" for the header.
-// The header's save state, honest about list entries (events, stories,
-// accounts) still waiting for their "Simpan".
-export function SaveStatus({ status, unsaved, listUnsaved = false, onRetry }) {
+// Lists save themselves too, so "Belum tersimpan" covers every card and row.
+export function SaveStatus({ status, unsaved, onRetry }) {
   let body
   if (status.pending > 0) body = <span className="ed-save saving">Menyimpan…</span>
   else if (status.error) {
@@ -122,7 +208,6 @@ export function SaveStatus({ status, unsaved, listUnsaved = false, onRetry }) {
       </span>
     )
   } else if (unsaved) body = <span className="ed-save saving">Belum tersimpan</span>
-  else if (listUnsaved) body = <span className="ed-save pending" title="Tekan Simpan di acara, kisah, atau rekening yang sedang diubah">Ada isian belum disimpan</span>
   else if (status.at) {
     const t = status.at.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
     body = <span className="ed-save ok">Tersimpan {t}</span>
