@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import api from '../api/client.js'
 import { normaliseCode, priceWith, voucherLabel } from '../utils/vouchers.js'
-import { selectableThemes } from '../themes/registry.js'
+import { selectableThemes, adatList } from '../themes/registry.js'
 import { variantOptions } from '../copy/copy.js'
 import { trackVisit } from '../utils/funnel.js'
 import { rememberNames, rememberTheme } from '../utils/themeChoice.js'
@@ -17,8 +17,6 @@ import './blog/Blog.css'
 import '../brand/brand.css'
 import './Home.css'
 import shotCover from '../brand/shots/product-cover.webp'
-import shotGift from '../brand/shots/product-gift.webp'
-import shotGuests from '../brand/shots/product-guests.webp'
 import shotSend from '../brand/shots/product-send.webp'
 import shotEdit from '../brand/shots/product-edit.webp'
 import shotPhotobooth from '../brand/shots/product-photobooth.webp'
@@ -30,32 +28,23 @@ import shotQrCard from '../brand/shots/product-qrcard.webp'
 const THEMES = selectableThemes().filter(t => t.previewImage)
 const COUNT = selectableThemes().length
 const CATEGORIES = [...new Set(THEMES.map(t => t.category))]
+const ADAT_LABEL = Object.fromEntries(adatList().map(a => [a.id, a.label]))
 const VARIANTS = variantOptions()
 
 const joinId = list => list.length > 1 ? `${list.slice(0, -1).join(', ')} dan ${list.at(-1)}` : (list[0] || '')
 
-const GROUPS = [
-  {
-    who: 'Untuk tamu', title: 'Dibuka, lalu dikenang', shot: shotCover,
-    alt: 'Sampul undangan dengan nama tamu: Kepada Yth. Bapak Ahmad Fauzi',
-    items: ['Nama tamu tampil di sampul undangan', 'Tautan web biasa, bukan file APK', 'Peta lokasi dan "Simpan ke Kalender"'],
-  },
-  {
-    who: 'Untuk kalian', title: 'Tahu siapa yang datang', shot: shotGuests,
-    alt: 'Daftar tamu: berapa yang sudah dikirimi, membuka undangan, dan RSVP',
-    items: ['RSVP dan jumlah tamu langsung masuk', 'Kirim ke daftar tamu lewat WhatsApp', 'Lihat siapa yang sudah membuka undangan'],
-  },
-  {
-    who: 'Untuk keluarga', title: 'Doa dan hadiah, tersimpan rapi', shot: shotGift,
-    alt: 'Amplop digital di undangan: rekening dengan tombol Salin Nomor',
-    items: ['Amplop digital, salin rekening sekali tap', 'Dinding ucapan yang bisa kalian saring', `Teks ${joinId(VARIANTS.map(v => v.label))}`],
-  },
-]
 
+// The one story: three steps, each with what it gives guests, the couple and family.
 const STEPS = [
-  { key: 'isi', title: 'Pilih tema, isi data', desc: 'Nama mempelai, acara, foto, dan rekening amplop. Pratinjaunya tampil langsung saat kalian mengisi.' },
-  { key: 'aktif', title: 'Aktifkan', desc: 'Coba gratis dulu. Bayar sekali saat sudah yakin, tanpa biaya bulanan.' },
-  { key: 'kirim', title: 'Kirim ke tamu', desc: 'Masukkan daftar tamu, lalu kirim tautan pribadi satu per satu lewat WhatsApp.' },
+  { key: 'isi', title: 'Pilih tema, isi data', desc: 'Nama mempelai, acara, foto, dan rekening amplop. Pratinjaunya tampil langsung saat kalian mengisi.',
+    shot: shotEdit, alt: 'Editor di ponsel: memilih tema, nama kalian sudah di setiap sampul',
+    items: ['Nama setiap tamu tampil di sampul', `Teks ${joinId(VARIANTS.map(v => v.label))}`, 'Amplop digital, salin rekening sekali tap'] },
+  { key: 'aktif', title: 'Aktifkan', desc: 'Coba gratis dulu. Bayar sekali saat sudah yakin, tanpa biaya bulanan.',
+    shot: shotCover, alt: 'Sampul undangan dengan nama tamu: Kepada Yth. Bapak Ahmad Fauzi',
+    items: ['Tautan web biasa, bukan file APK', 'Peta lokasi dan "Simpan ke Kalender"', 'Dinding ucapan yang bisa kalian saring'] },
+  { key: 'kirim', title: 'Kirim ke tamu', desc: 'Masukkan daftar tamu, lalu kirim tautan pribadi satu per satu lewat WhatsApp.',
+    shot: shotSend, alt: 'Antrean kirim: pesan untuk tamu berikutnya dan tombol Kirim via WhatsApp',
+    items: ['RSVP dan jumlah tamu langsung masuk', 'Lihat siapa yang sudah membuka undangan', 'Ingatkan yang belum menjawab'] },
 ]
 
 const FAQS = [
@@ -191,15 +180,14 @@ function Hero() {
   )
 }
 
+// The theme shelf: category tabs over a row of whole covers, each a step from its
+// page; the last tile opens the gallery.
 function ThemePicker() {
-  const session = useSession()
   const [cat, setCat] = useState(CATEGORIES[0])
-  const list = useMemo(() => THEMES.filter(t => t.category === cat), [cat])
-  const [id, setId] = useState(list[0]?.id)
-  const theme = THEMES.find(t => t.id === id) || list[0]
-  if (!theme) return null
-  const useHref = `${session ? '/onboarding' : '/register'}?theme=${theme.id}`
-
+  const list = useMemo(() => THEMES.filter(t => t.category === cat).slice(0, 10), [cat])
+  const total = THEMES.filter(t => t.category === cat).length
+  const shelf = useRef(null)
+  const slide = dir => shelf.current?.scrollBy({ left: dir * shelf.current.clientWidth * 0.8, behavior: 'smooth' })
   return (
     <section className="dg-band paper" id="tema">
       <div className="dg-container">
@@ -211,37 +199,32 @@ function ThemePicker() {
           </div>
           <Link to="/tema" className="dg-link hm-all">Lihat semua {COUNT} tema</Link>
         </div>
-
-        <div className="hm-stage dg-dark">
-          <div className="dg-phone hm-stage-phone">
-            <img key={theme.id} src={theme.previewImage} alt={`Sampul tema ${theme.name}`} className="hm-fade" />
+        <div className="hm-shelf-bar">
+          <div className="hm-tabs" role="tablist" aria-label="Kategori tema">
+            {CATEGORIES.map(c => (
+              <button key={c} type="button" role="tab" className="dg-chip" aria-selected={c === cat} aria-pressed={c === cat}
+                onClick={() => { setCat(c); shelf.current?.scrollTo({ left: 0 }) }}>
+                {c} <span className="count">{THEMES.filter(t => t.category === c).length}</span>
+              </button>
+            ))}
           </div>
-          <div className="hm-stage-info">
-            <div className="hm-tabs" role="group" aria-label="Kategori tema">
-              {CATEGORIES.map(c => (
-                <button key={c} type="button" className="dg-chip" aria-pressed={c === cat}
-                  onClick={() => { setCat(c); setId(THEMES.find(t => t.category === c)?.id) }}>
-                  {c} <span className="count">{THEMES.filter(t => t.category === c).length}</span>
-                </button>
-              ))}
-            </div>
-            <h3 className="hm-stage-name">{theme.name}</h3>
-            <p className="hm-stage-desc">{theme.desc}</p>
-            <div className="hm-swatches" aria-label="Warna tema">
-              {theme.colors.map(c => <span key={c} style={{ background: c }} />)}
-            </div>
-            <div className="hm-actions">
-              <Link to={useHref} className="dg-btn dg-btn-gold" onClick={() => rememberTheme(theme.id)}>Pakai Tema Ini</Link>
-              <Link to={`/tema/${theme.id}`} className="dg-btn dg-btn-line">Coba Demo</Link>
-            </div>
-            <div className="hm-thumbs" role="group" aria-label={`Tema ${cat}`}>
-              {list.map(t => (
-                <button key={t.id} type="button" aria-pressed={t.id === theme.id} aria-label={t.name} onClick={() => setId(t.id)}>
-                  <img src={t.previewImage} alt="" loading="lazy" />
-                </button>
-              ))}
-            </div>
+          <div className="hm-shelf-nav">
+            <button type="button" aria-label="Geser ke kiri" onClick={() => slide(-1)}>{Icon.back}</button>
+            <button type="button" aria-label="Geser ke kanan" onClick={() => slide(1)}>{Icon.arrow}</button>
           </div>
+        </div>
+        <div className="hm-shelf" ref={shelf} key={cat}>
+          {list.map((t, i) => (
+            <Link key={t.id} to={`/tema/${t.id}`} className="hm-shelf-card" style={{ '--i': i }}>
+              <span className="hm-shelf-img"><img src={t.previewImage} alt={`Sampul tema ${t.name}`} loading="lazy" decoding="async" width="360" height="560" /></span>
+              <b>{t.name}</b>
+              <small>{t.adat ? `Adat ${ADAT_LABEL[t.adat] || t.adat}` : t.category}</small>
+            </Link>
+          ))}
+          <Link to="/tema" className="hm-shelf-card hm-shelf-more">
+            <span className="hm-shelf-img"><b className="dg-num">{total > list.length ? `+${total - list.length}` : COUNT}</b><span>{total > list.length ? `tema ${cat} lagi` : 'tema berlukis'}</span></span>
+            <b>Lihat semua</b><small>Cari, simpan, bandingkan</small>
+          </Link>
         </div>
       </div>
     </section>
@@ -300,29 +283,6 @@ function HelpCard() {
   )
 }
 
-function Features() {
-  return (
-    <section className="dg-band" id="fitur">
-      <div className="dg-container">
-        <div className="dg-head">
-          <p className="dg-eyebrow">Semua dalam satu tautan</p>
-          <h2 className="dg-h2">Tamu merasa diundang <em>secara pribadi</em>.</h2>
-        </div>
-        <div className="hm-groups">
-          {GROUPS.map(g => (
-            <div className="hm-group" key={g.who}>
-              <Vitrine src={g.shot} alt={g.alt} />
-              <p className="hm-who">{g.who}</p>
-              <h3 className="dg-h3">{g.title}</h3>
-              <ul>{g.items.map(i => <li key={i}>{Icon.check}<span>{i}</span></li>)}</ul>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  )
-}
-
 // The day itself: one QR card on the tables, two keepsakes, both add-ons (their
 // prices from the live add-ons).
 function Moments({ addons }) {
@@ -377,12 +337,19 @@ function Moments({ addons }) {
   )
 }
 
-function Steps({ plans }) {
-  const media = {
-    isi: <Vitrine short src={shotEdit} alt="Editor di ponsel: memilih tema, nama kalian sudah di setiap sampul" />,
-    aktif: <PriceTicket plans={plans} />,
-    kirim: <Vitrine short src={shotSend} alt="Antrean kirim: pesan untuk tamu berikutnya dan tombol Kirim via WhatsApp" />,
-  }
+// Features and "Cara kerja" in one story. On wide screens the phone beside the
+// steps follows the one in view; on phones each step carries its own screen.
+function Story({ plans }) {
+  const [at, setAt] = useState(0)
+  const refs = useRef([])
+  useEffect(() => {
+    if (typeof IntersectionObserver === 'undefined') return undefined
+    const io = new IntersectionObserver(entries => {
+      for (const e of entries) if (e.isIntersecting) setAt(Number(e.target.dataset.i))
+    }, { rootMargin: '-45% 0px -45% 0px' })
+    refs.current.forEach(el => el && io.observe(el))
+    return () => io.disconnect()
+  }, [])
   return (
     <section className="dg-band paper" id="cara-kerja">
       <div className="dg-container">
@@ -390,16 +357,25 @@ function Steps({ plans }) {
           <p className="dg-eyebrow">Cara kerja</p>
           <h2 className="dg-h2">Buat sendiri dalam <em>tiga langkah</em>.</h2>
         </div>
-        <ol className="hm-steps">
-          {STEPS.map((s, i) => (
-            <li key={s.key}>
-              <span className="hm-seal" aria-hidden="true"><i>{i + 1}</i></span>
-              <h3>{s.title}</h3>
-              <p>{s.desc}</p>
-              {media[s.key]}
-            </li>
-          ))}
-        </ol>
+        <div className="hm-story">
+          <div className="hm-story-phone" aria-hidden="true">
+            {STEPS.map((st, i) => (
+              <img key={st.key} src={st.shot} alt="" width="520" height="800" loading="lazy" decoding="async" className={i === at ? 'on' : ''} />
+            ))}
+          </div>
+          <ol className="hm-steps hm-story-steps">
+            {STEPS.map((st, i) => (
+              <li key={st.key} data-i={i} ref={el => { refs.current[i] = el }} className={i === at ? 'on' : ''}>
+                <span className="hm-seal" aria-hidden="true"><i>{i + 1}</i></span>
+                <h3>{st.title}</h3>
+                <p>{st.desc}</p>
+                <ul>{st.items.map(x => <li key={x}>{Icon.check}<span>{x}</span></li>)}</ul>
+                {st.key === 'aktif' && <PriceTicket plans={plans} />}
+                <div className="hm-story-shot"><Vitrine short src={st.shot} alt={st.alt} /></div>
+              </li>
+            ))}
+          </ol>
+        </div>
         <HelpCard />
       </div>
     </section>
@@ -447,6 +423,33 @@ function Coupon({ coupon, setCoupon }) {
   )
 }
 
+// The price as one ticket: try for nothing, then pay once; torn between the two.
+function OneTicket({ plans, coupon }) {
+  const paid = plans.find(p => p.price > 0)
+  const final = coupon ? priceWith(coupon, paid.slug, paid.price) : paid.price
+  const was = final !== paid.price ? paid.price : paid.compare_at_price
+  return (
+    <div className="hm-one">
+      <div className="hm-one-half">
+        <span className="hm-plan-name">Coba &amp; pratinjau</span>
+        <div className="hm-amount"><span className="dg-num"><small>Rp</small>0</span></div>
+        <p className="hm-aud">Pilih tema, isi semuanya, lihat pratinjaunya. Tanpa batas waktu, tanpa kartu.</p>
+        <Link to="/register" className="dg-btn dg-btn-line dg-btn-block">Coba Gratis</Link>
+      </div>
+      <div className="hm-one-cut" aria-hidden="true" />
+      <div className="hm-one-half dg-dark">
+        <div className="hm-plan-top"><span className="hm-plan-name">{paid.name}</span>{paid.badge && <span className="hm-badge">{paid.badge}</span>}</div>
+        <div className="hm-amount">
+          {was ? <s className="dg-num">{formatRp(was)}</s> : null}
+          <span className="dg-num"><small>Rp</small>{formatRp(final, false)}</span>
+        </div>
+        <p className="hm-aud">Sekali bayar saat siap dibagikan. Tanpa biaya bulanan.</p>
+        <ul>{paid.features.map(f => <li key={f}>{Icon.check}<span>{f}</span></li>)}</ul>
+      </div>
+    </div>
+  )
+}
+
 function Pricing({ plans, addons }) {
   const [coupon, setCoupon] = useState(null)
   return (
@@ -458,6 +461,7 @@ function Pricing({ plans, addons }) {
           <h2 className="dg-h2">Satu harga per undangan, <em>tanpa biaya bulanan</em>.</h2>
           <p className="dg-lead">Mulai gratis. Bayar saat undangan siap dibagikan, tambah fitur hanya bila perlu.</p>
         </div>
+        {plans.filter(p => p.price > 0).length === 1 ? <OneTicket plans={plans} coupon={coupon} /> : (
         <div className="hm-prices" style={{ '--cols': `repeat(${Math.min(plans.length, 3)}, minmax(0, 1fr))` }}>
           {plans.map(p => {
             const final = coupon ? priceWith(coupon, p.slug, p.price) : p.price
@@ -479,15 +483,15 @@ function Pricing({ plans, addons }) {
             )
           })}
         </div>
+        )}
         {addons.length > 0 && (
           <div className="hm-addons">
             <h3 className="hm-addons-title">Tambahan, bila perlu</h3>
-            <div className="hm-addon-grid">
+            <div className="hm-addon-row">
               {addons.map(a => (
-                <div key={a.slug} className="hm-addon">
-                  <div className="hm-addon-top"><span className="hm-addon-name">{a.name}</span><span className="dg-num hm-addon-price">+{formatRp(a.price)}</span></div>
-                  {a.description && <p>{a.description}</p>}
-                </div>
+                <span key={a.slug} className="hm-addon-chip" title={a.description || undefined}>
+                  {a.name} <b className="dg-num">+{formatRp(a.price)}</b>
+                </span>
               ))}
             </div>
           </div>
@@ -641,9 +645,8 @@ export default function LandingPage() {
       <main>
         <Hero />
         <ThemePicker />
-        <Features />
+        <Story plans={plans} />
         <Moments addons={addons} />
-        <Steps plans={plans} />
         <Pricing plans={plans} addons={addons} />
         <Testimonials items={testimonials} />
         <FromTheBlog />
