@@ -9,8 +9,7 @@ const ThemeDetailPage = lazy(() => import('./pages/ThemeDetailPage.jsx'))
 const AdatPage = lazy(() => import('./pages/AdatPage.jsx'))
 const DashboardLogin = lazy(() => import('./pages/DashboardLogin.jsx'))
 const DashboardRSVP = lazy(() => import('./pages/DashboardRSVP.jsx'))
-const RegisterPage = lazy(() => import('./pages/RegisterPage.jsx'))
-const OnboardingPage = lazy(() => import('./pages/OnboardingPage.jsx'))
+const StartPage = lazy(() => import('./pages/StartPage.jsx'))
 const ForgotPasswordPage = lazy(() => import('./pages/ForgotPasswordPage.jsx'))
 const ResetPasswordPage = lazy(() => import('./pages/ResetPasswordPage.jsx'))
 const MyInvitationsPage = lazy(() => import('./pages/MyInvitationsPage.jsx'))
@@ -43,12 +42,12 @@ export default function App() {
           <Route path="/tema/:id" element={<ThemeDetailPage />} />
           <Route path="/blog" element={<BlogPage />} />
           <Route path="/blog/:slug" element={<ArticlePage />} />
-          <Route path="/register" element={<RegisterPage />} />
+          <Route path="/register" element={<StartPage />} />
           <Route path="/dashboard" element={<DashboardLogin />} />
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />
           <Route path="/reset-password" element={<ResetPasswordPage />} />
           <Route path="/my" element={<MyInvitationsPage />} />
-          <Route path="/onboarding" element={<OnboardingPage />} />
+          <Route path="/onboarding" element={<StartPage />} />
           <Route path="/dashboard/:slug" element={<DashboardRSVP />} />
           <Route path="/dashboard/:slug/edit" element={<EditorPage />} />
           <Route path="/dashboard/:slug/kirim" element={<SendQueuePage />} />
