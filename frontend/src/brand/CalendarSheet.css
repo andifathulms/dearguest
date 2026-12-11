@@ -1,0 +1,20 @@
+.cal-root { position: fixed; inset: 0; z-index: 150; display: grid; align-items: end; justify-items: center; min-height: 0; background: none; }
+.cal-back { position: absolute; inset: 0; background: rgba(23, 17, 26, .5); animation: cal-fade .22s var(--dg-ease) both; }
+@keyframes cal-fade { from { opacity: 0; } }
+.cal-sheet { position: relative; width: min(100%, 420px); padding: 18px 16px calc(16px + env(safe-area-inset-bottom, 0px)); border-radius: 22px 22px 0 0; background: var(--dg-porcelain, #FBF9F6); color: var(--dg-ink); box-shadow: 0 -20px 60px -20px rgba(0, 0, 0, .5); animation: cal-up .32s var(--dg-ease-sheet, var(--dg-ease)) both; display: grid; gap: 12px; }
+@keyframes cal-up { from { transform: translateY(100%); } }
+@media (min-width: 761px) { .cal-root { align-items: center; } .cal-sheet { border-radius: 22px; animation-name: cal-pop; } @keyframes cal-pop { from { opacity: 0; transform: scale(.97); } } }
+.cal-head { display: flex; align-items: center; justify-content: space-between; }
+.cal-head b { font: 400 24px/1 var(--dg-f-display); }
+.cal-head button { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--dg-line-strong); background: var(--dg-white); font-size: 22px; line-height: 1; cursor: pointer; color: var(--dg-ink); }
+.cal-head button:disabled { opacity: .35; cursor: default; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.cal-dow { text-align: center; font: 600 11.5px/2.2 var(--dg-f-ui); color: var(--dg-muted); text-transform: uppercase; letter-spacing: .06em; }
+.cal-day { aspect-ratio: 1; min-height: 40px; border: 0; border-radius: 50%; background: none; font: 500 15px var(--dg-f-ui); color: var(--dg-ink); cursor: pointer; }
+.cal-day:hover:not(:disabled) { background: var(--dg-paper); }
+.cal-day:disabled { color: #C4BAB2; cursor: default; }
+.cal-day.today { box-shadow: inset 0 0 0 1.5px var(--dg-prada, #c9a84c); }
+.cal-day.on { background: var(--dg-ink); color: #fff; }
+.cal-day:focus-visible { outline: 2px solid var(--dg-ink-soft); outline-offset: 1px; }
+.cal-close { justify-self: center; border: 0; background: none; font: 600 14px var(--dg-f-ui); color: var(--dg-ink-soft); padding: 8px 16px; cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .cal-sheet, .cal-back { animation: none; } }

@@ -8,6 +8,8 @@ import { storedUtm } from '../utils/funnel.js'
 import { formatDateOnly } from '../utils/dates.js'
 import { GoogleIdButton } from '../brand/GoogleButton.jsx'
 import LiveCover, { LIVE } from '../brand/LiveCover.jsx'
+import CalendarSheet from '../brand/CalendarSheet.jsx'
+import { NAMES, READY } from '../utils/previewChannel.js'
 import Logo from '../brand/Logo.jsx'
 import { Icon } from '../brand/icons.jsx'
 import { WA_HELP } from '../brand/site.js'
@@ -92,6 +94,8 @@ export default function StartPage() {
     return variantOptions().some(o => o.id === v) ? v : ''
   })
   const [date, setDate] = useState('')
+  const [cal, setCal] = useState(false)
+  const [playing, setPlaying] = useState(false)
   const [slugEdit, setSlugEdit] = useState(null)   // null = follow the names
   const [check, setCheck] = useState({ state: 'idle' })
   const [alts, setAlts] = useState([])
@@ -240,9 +244,15 @@ export default function StartPage() {
             </div>
           )}
           <p className="st-cap">Tema <b>{current.name}</b> · {current.category}</p>
+          {current.demo && step < 5 && (
+            <button type="button" className="st-play" onClick={() => setPlaying(true)}>
+              <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M8 5.5v13l11-6.5z" /></svg>Putar pembukaan
+            </button>
+          )}
         </div>
       </aside>
 
+      {playing && <OpeningPlayer theme={current} bride={groomFirst ? groom : bride} groom={groomFirst ? bride : groom} onClose={() => setPlaying(false)} />}
       <main className="st-panel">
         {step < 5 && (
           <div className="st-top">
@@ -344,13 +354,17 @@ export default function StartPage() {
                 })}
               </div>
               {err('variant')}
-              <label className="dg-field st-date">
-                <span className="dg-label">Tanggal pernikahan</span>
-                <input type="date" className="dg-input" value={date} min={today()} {...field('date', { onChange: e => setDate(e.target.value) })} />
+              <div className="dg-field st-date">
+                <span className="dg-label" id="st-date-l">Tanggal pernikahan</span>
+                <button type="button" className="dg-input st-date-btn" aria-labelledby="st-date-l" aria-invalid={errors.date ? true : undefined} onClick={() => setCal(true)}>
+                  {date ? dateText : 'Pilih tanggal'}
+                  <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"><rect x="4" y="5" width="16" height="15" rx="2" /><path d="M4 10h16M9 3v4M15 3v4" /></svg>
+                </button>
+                {cal && <CalendarSheet value={date} min={today()} onClose={() => setCal(false)} onPick={d => { setDate(d); if (errors.date) setErrors(({ date: _, ...rest }) => rest) }} />}
                 {date && date >= today() && <span className="st-date-echo">{dateText} · {daysUntil(date) === 0 ? 'hari ini' : `${daysUntil(date)} hari lagi`}</span>}
                 {err('date')}
                 <span className="st-hint">Belum pasti? Pilih perkiraan, bisa diubah di editor.</span>
-              </label>
+              </div>
             </section>
           )}
 
@@ -458,6 +472,28 @@ export default function StartPage() {
           </div>
         )}
       </main>
+    </div>
+  )
+}
+
+// "Putar pembukaan": the theme's demo, full screen in a phone, playing its own
+// opening with the couple's names (the demo's try-on channel).
+function OpeningPlayer({ theme, bride, groom, onClose }) {
+  const frame = useRef(null)
+  useEffect(() => {
+    const send = () => frame.current?.contentWindow?.postMessage({ type: NAMES, bride, groom }, window.location.origin)
+    const onMsg = e => { if (e.origin === window.location.origin && e.source === frame.current?.contentWindow && e.data?.type === READY) send() }
+    const onKey = e => { if (e.key === 'Escape') onClose() }
+    window.addEventListener('message', onMsg)
+    document.addEventListener('keydown', onKey)
+    return () => { window.removeEventListener('message', onMsg); document.removeEventListener('keydown', onKey) }
+  }, [bride, groom, onClose])
+  return (
+    <div className="dg dg-dark st-player" role="dialog" aria-modal="true" aria-label={`Pembukaan tema ${theme.name}`}>
+      <div className="st-player-phone dg-phone">
+        <iframe ref={frame} src={`/${theme.demo}`} title={`Pembukaan tema ${theme.name}`} />
+      </div>
+      <button type="button" className="dg-btn dg-btn-line on-dark dg-btn-sm" onClick={onClose} autoFocus>Tutup</button>
     </div>
   )
 }
