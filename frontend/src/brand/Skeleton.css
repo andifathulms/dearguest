@@ -1,0 +1,10 @@
+.sk-bone { display: block; background: linear-gradient(90deg, #ECE6DF 0%, #F6F2ED 40%, #ECE6DF 80%) 0 0 / 300% 100%; animation: sk-shimmer 1.4s linear infinite; }
+@keyframes sk-shimmer { from { background-position: 100% 0; } to { background-position: -200% 0; } }
+.sk-page { min-height: 100vh; background: var(--dg-porcelain, #FBF9F6); }
+.sk-bar { display: flex; align-items: center; gap: 12px; height: 64px; padding: 0 20px; border-bottom: 1px solid var(--dg-line, #E8E1D8); }
+.sk-bar.dark { background: var(--dg-malam, #17111A); border-color: transparent; }
+.sk-bar.dark .sk-bone { background: linear-gradient(90deg, #2A2230 0%, #3A3040 40%, #2A2230 80%) 0 0 / 300% 100%; }
+.sk-body { max-width: 1100px; margin: 0 auto; padding: 28px 20px; display: grid; gap: 16px; grid-template-columns: repeat(var(--sk-cols, 1), minmax(0, 1fr)); }
+.sk-row { display: flex; gap: 8px; grid-column: 1 / -1; }
+.sk-card { display: grid; gap: 12px; padding: 20px; border-radius: 18px; background: var(--dg-white, #fff); border: 1px solid var(--dg-line, #E8E1D8); }
+@media (prefers-reduced-motion: reduce) { .sk-bone { animation: none; } }

@@ -5,12 +5,12 @@ import { formatEventDate, formatEventTime } from '../utils/dates.js'
 
 const t = makeT()
 
-function label(e) {
+export function label(e) {
   return `${eventLabel(e, t)} · ${formatEventDate(e.start, e.timezone)}, ${formatEventTime(e.start, e.timezone)}`
 }
 
 // Plain text for the caterer / WO, pasted into WhatsApp.
-function summaryText(data) {
+export function summaryText(data) {
   const line = (name, r) =>
     `${name}\n  Hadir: ${r.attending_pax} orang · Belum menjawab: ${r.awaiting} undangan (maks. ${r.awaiting_pax} orang)\n  Perkiraan maksimal: ${r.estimate_max} orang`
   const parts = ['Rekap tamu', '', ...data.events.map(e => line(label(e), e))]

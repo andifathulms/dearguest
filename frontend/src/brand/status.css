@@ -1,0 +1,13 @@
+.st-pill { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px 0 8px; border-radius: 13px;
+  font: 600 11.5px/1 var(--dg-f-ui, sans-serif); letter-spacing: .05em; text-transform: uppercase; white-space: nowrap; }
+.st-pill svg { width: 13px; height: 13px; flex: none; }
+.st-pill-coba { background: #EEE9E3; color: #5A4E56; }
+.st-pill-menunggu { background: #FBF1DC; color: #7A5418; }
+.st-pill-kode { background: #F6E8C6; color: #6E4B10; }
+.st-pill-aktif { background: #E4F1E8; color: #23603D; }
+.st-pill-harih { background: #17111A; color: #F1DFA9; }
+.st-pill-selesai { background: #E9ECEF; color: #3F4A55; }
+.st-pill-berakhir { background: #F3E4E1; color: #8A3226; }
+.mi-skel .sk-page { min-height: 0; background: none; } .mi-skel .sk-bar { display: none; }
+.st-pill.on-dark.st-pill-aktif { background: rgba(47, 122, 79, .28); color: #CBEBD6; }
+.st-pill.on-dark.st-pill-coba { background: rgba(255, 255, 255, .1); color: var(--dg-on-malam, #F5EED6); }

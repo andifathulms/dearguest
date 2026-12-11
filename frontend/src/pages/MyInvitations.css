@@ -97,3 +97,40 @@
 .mi-counts dd { margin: 0; font: 400 24px/1 var(--dg-f-display); color: var(--dg-ink); }
 @media (max-width: 520px) { .mi-counts { grid-template-columns: repeat(3, minmax(0, 1fr)); } .mi-timeline li { font-size: 11.5px; } }
 @media (prefers-reduced-motion: reduce) { .mi-timeline::after, .mi-timeline li.now span { animation: none; } }
+
+/* ---- the couple's own cover, and the code right on the card ---- */
+.mi-cover-live { width: 92px !important; aspect-ratio: 540 / 968; overflow: hidden; position: relative; box-shadow: 0 0 0 1px rgba(201, 168, 76, .55), 0 14px 28px -20px rgba(23, 17, 26, .6); }
+.mi-code { display: grid; gap: 10px; justify-items: start; }
+.mi-code-hint { margin: 0; font-size: 13px; color: var(--dg-muted); }
+.mi-code-err { margin: 0; font-size: 13.5px; color: var(--dg-bad); }
+
+/* ---- Sebelum Hari-H, the account menu, the dates ---- */
+.mi-before { display: grid; gap: 10px; padding: 16px 18px; border-radius: 16px; background: var(--dg-paper); }
+.mi-before-head { display: flex; align-items: center; gap: 12px; }
+.mi-before-head p { margin: 0; display: grid; }
+.mi-before-head b { font: 400 20px/1.15 var(--dg-f-display); }
+.mi-before-head span { font-size: 13px; color: var(--dg-muted); }
+.mi-before-arc { transition: stroke-dashoffset .7s var(--dg-ease-move, ease); }
+.mi-before ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.mi-before li { display: flex; align-items: baseline; gap: 10px; font-size: 14.5px; }
+.mi-before li > span { width: 18px; height: 18px; flex: none; align-self: center; border-radius: 50%; border: 1.5px solid var(--dg-line-strong); display: grid; place-items: center; }
+.mi-before li.done > span { background: #2F7A4F; border-color: #2F7A4F; color: #fff; }
+.mi-before li.done { color: var(--dg-muted); }
+.mi-before li > span svg { width: 10px; height: 10px; }
+.mi-before li.locked { color: var(--dg-muted); flex-wrap: wrap; }
+.mi-before li small { font-size: 12.5px; color: var(--dg-muted); margin-left: 4px; }
+.mi-before a { color: var(--dg-ink); text-decoration: underline; text-decoration-color: var(--dg-line-strong); text-underline-offset: 3px; }
+.mi-acct { position: relative; }
+.mi-avatar { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--dg-malam-line); background: rgba(201, 168, 76, .18); color: var(--dg-on-malam); font: 400 19px/1 var(--dg-f-display); cursor: pointer; }
+.mi-acct-back { position: fixed; inset: 0; z-index: 70; }
+.mi-acct-list { position: absolute; right: 0; top: calc(100% + 8px); z-index: 71; min-width: 200px; padding: 6px; border-radius: 14px; background: var(--dg-white); box-shadow: 0 24px 50px -20px rgba(23, 17, 26, .45); display: grid; }
+.mi-acct-list a, .mi-acct-list button { display: block; text-align: left; padding: 11px 12px; border-radius: 9px; border: 0; background: none; font: 500 14.5px var(--dg-f-ui); color: var(--dg-ink); text-decoration: none; cursor: pointer; }
+.mi-acct-list a:hover, .mi-acct-list button:hover { background: var(--dg-paper); }
+.mi-dates { margin: 0 0 14px; display: grid; gap: 6px; }
+.mi-dates div { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 14px; }
+.mi-dates dt { font-weight: 600; }
+.mi-dates dd { margin: 0; color: var(--dg-ink-soft); }
+@media (prefers-reduced-motion: reduce) { .mi-before-arc { transition: none; } }
+.mi-try { display: block !important; }
+.mi-try > svg { display: inline-block; width: 14px; height: 14px; vertical-align: -2px; margin-left: 4px; }
+.mi-try small { display: block; margin-top: 4px; }

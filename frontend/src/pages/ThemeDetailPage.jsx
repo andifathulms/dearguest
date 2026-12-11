@@ -26,10 +26,12 @@ export default function ThemeDetailPage() {
   const [variant, setVariant] = useState('islam')
   const session = useSession()
   const [names, setNames] = useState(chosenNames)
+  const [guest, setGuest] = useState('')
+  const [replay, setReplay] = useState(0)
   const frame = useRef(null)
   const postNames = useCallback(() => {
-    frame.current?.contentWindow?.postMessage({ type: NAMES, ...names }, window.location.origin)
-  }, [names])
+    frame.current?.contentWindow?.postMessage({ type: NAMES, ...names, guest }, window.location.origin)
+  }, [names, guest])
   useEffect(postNames, [postNames])
   // The demo says when it's listening (again after a variant reload).
   useEffect(() => {
@@ -59,9 +61,10 @@ export default function ThemeDetailPage() {
   const live = theme.status !== 'coming' && theme.demo
   const useHref = `${session ? '/onboarding' : '/register'}?theme=${theme.id}&variant=${variant}`
   const demoUrl = live ? `/${theme.demo}?variant=${variant}` : null
-  // Other themes: same category first, then the rest; four at most.
+  // Tema serumpun: the same adat first, then the same category; four at most.
+  const kin = t => (theme.adat && t.adat === theme.adat ? 2 : 0) + (t.category === theme.category ? 1 : 0)
   const others = CATALOG.filter(t => t.id !== theme.id && t.status !== 'coming')
-    .sort((a, b) => (b.category === theme.category) - (a.category === theme.category))
+    .sort((a, b) => kin(b) - kin(a))
     .slice(0, 4)
   const use = { to: useHref, label: 'Pakai tema ini' }
 
@@ -72,9 +75,15 @@ export default function ThemeDetailPage() {
         <div className="dg-container td-main">
           <div className="td-phone dg-phone">
             {demoUrl ? (
-              <iframe ref={frame} key={demoUrl} src={demoUrl} title={`Demo tema ${theme.name}`} />
+              <iframe ref={frame} key={`${demoUrl}#${replay}`} src={demoUrl} title={`Demo tema ${theme.name}`} />
             ) : (
               <img src={theme.previewImage} alt={`Pratinjau tema ${theme.name}`} />
+            )}
+            {demoUrl && (
+              <button type="button" className="td-replay" onClick={() => setReplay(n => n + 1)}>
+                <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7" /><path d="M4 4v4.5h4.5" /></svg>
+                Putar pembukaan
+              </button>
             )}
           </div>
 
@@ -100,7 +109,9 @@ export default function ThemeDetailPage() {
                   <label><span>Mempelai pria</span>
                     <input className="dg-input" value={names.groom} maxLength={40} placeholder="Bagus" autoComplete="off" onChange={e => setName('groom', e.target.value)} /></label>
                 </div>
-                <p className="td-note">Nama kalian langsung tampil di demo. Tidak disimpan di mana pun sampai kalian membuat undangan.</p>
+                <label className="td-guest"><span>Nama tamu di sampul</span>
+                  <input className="dg-input" value={guest} maxLength={60} placeholder="Bapak Ahmad Fauzi" autoComplete="off" onChange={e => setGuest(e.target.value)} /></label>
+                <p className="td-note">Nama kalian dan tamu langsung tampil di demo. Tidak disimpan di mana pun sampai kalian membuat undangan.</p>
               </fieldset>
             )}
 
@@ -138,11 +149,13 @@ export default function ThemeDetailPage() {
         </div>
       </main>
 
+      <Inside theme={theme} adat={adat} />
+
       {others.length > 0 && (
         <section className="dg-band td-others">
           <div className="dg-container">
             <div className="td-others-head">
-              <h2 className="dg-h3">Tema lainnya</h2>
+              <h2 className="dg-h3">{adat && others.some(t => t.adat === adat.id) ? 'Tema serumpun' : 'Tema lainnya'}</h2>
               <Link to="/tema" className="dg-link">Semua tema</Link>
             </div>
             <div className="td-others-row">
@@ -150,7 +163,7 @@ export default function ThemeDetailPage() {
                 <Link key={t.id} to={`/tema/${t.id}`} className="td-other">
                   <img src={t.previewImage} alt="" loading="lazy" />
                   <span>{t.name}</span>
-                  <small>{t.category}</small>
+                  <small>{t.adat === theme.adat && adat ? `Adat ${adat.label}` : t.category}</small>
                 </Link>
               ))}
             </div>
@@ -172,5 +185,60 @@ function VariantSummary({ variant }) {
       {v.verse && <div><dt>Ayat atau kutipan</dt><dd>{v.verse}</dd></div>}
       {v.events.length > 0 && <div><dt>Acara</dt><dd>{v.events.join(' · ')}</dd></div>}
     </dl>
+  )
+}
+
+// What the theme holds and how it moves, from the pack itself (registry features).
+const OPENING = {
+  curtain: ['Tirai pembuka', 'Tamu menyibak tirai lukisan untuk membuka undangan.'],
+  gate: ['Gerbang pembuka', 'Dua sisi gerbang bergeser membuka jalan ke sampul.'],
+  doors: ['Pintu pembuka', 'Dua daun pintu berayun terbuka, segel di tengahnya.'],
+}
+const EXIT = {
+  part: 'Saat digulir, lukisan sampul membelah ke dua sisi.',
+  curtain: 'Saat digulir, sampul tersibak seperti tirai.',
+  bloom: 'Saat digulir, sampul mekar lalu memudar.',
+  doors: 'Saat digulir, sampul terbuka seperti pintu.',
+  gate: 'Saat digulir, sampul bergeser seperti gerbang.',
+}
+const SIGNATURE = {
+  drift: 'kelopak dan daun melayang pelan',
+  sway: 'ranting dan untaian bergoyang',
+  shimmer: 'kilau emas menyapu ornamen',
+  breathe: 'ornamen bernapas, membesar-mengecil halus',
+}
+
+function Inside({ theme, adat }) {
+  const f = theme.features || {}
+  const items = [
+    f.opening && OPENING[f.opening],
+    ['Sampul berlukis', 'Lukisan utuh dengan nama kalian dan nama setiap tamu.'],
+    f.figures && ['Mempelai bergambar', f.hijab ? 'Lukisan pasangan, juga versi berhijab, tampil sampai foto kalian diunggah.' : 'Lukisan pasangan tampil sampai foto kalian diunggah.'],
+    f.attire && ['Busana adat', `Hiasan kepala dan busana${adat ? ` adat ${adat.label}` : ''} sebagai lukisan tersendiri.`],
+    f.interlude && ['Lukisan tengah halaman', 'Satu lukisan lagi di belakang hitung mundur.'],
+    f.closing && ['Penutup malam', 'Pemandangan sampul di malam hari, di bagian penutup.'],
+  ].filter(Boolean)
+  const moves = (f.signature || []).map(k => SIGNATURE[k]).filter(Boolean)
+  return (
+    <section className="dg-band td-inside" aria-labelledby="td-inside-h">
+      <div className="dg-container td-inside-grid">
+        <div>
+          <h2 id="td-inside-h" className="dg-h3">Yang ada di <em>tema ini</em></h2>
+          <ul className="td-inside-list">
+            {items.map(([title, text], i) => (
+              <li key={title} style={{ '--i': i }}><b>{title}</b><span>{text}</span></li>
+            ))}
+          </ul>
+        </div>
+        {(f.exit || moves.length > 0) && (
+          <div className="td-motion">
+            <h2 className="dg-h3">Gerak <em>tema</em></h2>
+            {f.exit && <p>{EXIT[f.exit]}</p>}
+            {moves.length > 0 && <p>Sepanjang halaman, {moves.join(' dan ')}.</p>}
+            <p className="td-motion-note">Pengaturan &ldquo;kurangi gerakan&rdquo; di ponsel tamu menghentikan semua gerak.</p>
+          </div>
+        )}
+      </div>
+    </section>
   )
 }

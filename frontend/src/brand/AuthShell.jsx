@@ -7,6 +7,8 @@ import './brand.css'
 import './AuthShell.css'
 
 const COVERS = selectableThemes().filter(t => t.previewImage)
+// Phones get a short night band instead of the stage: two covers fanned behind the sheet.
+const FAN = ['sage', 'javanese'].map(id => COVERS.find(t => t.id === id)).filter(Boolean)
 
 // Login, register, password reset and onboarding: the form on porcelain, and
 // on wide screens a slowly changing cover on the dark stage beside it, so even
@@ -36,6 +38,12 @@ export default function AuthShell({ children, wide = false, theme }) {
         )}
         {cover && <p className="auth-art-cap">Tema <b>{cover.name}</b> · {cover.category}</p>}
       </aside>
+      <div className="auth-band dg-dark" aria-hidden="true">
+        <Link to="/" className="dg-brand" tabIndex={-1}><Logo /></Link>
+        <div className="auth-fan">
+          {FAN.map((t, n) => <img key={t.id} src={t.previewImage} alt="" style={{ '--n': n }} />)}
+        </div>
+      </div>
       <main className="auth-main">
         <Link to="/" className="dg-brand auth-mobile-brand"><Logo /></Link>
         {children}

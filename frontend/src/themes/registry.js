@@ -31,6 +31,7 @@ function toCard(t) {
     card: t.catalog.card,
     badge: t.catalog.badge,
     demo: t.demoSlug,
+    features: t.features || {},   // derived from the pack (scripts/sync_themes.py pack_features)
   }
 }
 

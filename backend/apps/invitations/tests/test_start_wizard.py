@@ -107,6 +107,10 @@ class HomeSummaryTests(APITestBase):
         self.assertFalse(row['groom_first'])
         self.assertEqual(row['guest_stats']['total'], 1)
         self.assertEqual(row['guest_stats']['attending_pax'], 2)
+        # Data & privasi: the end and the deletion dates, and what was bought.
+        self.assertEqual(row['expires_at'], str(inv.expires_at))
+        self.assertGreater(row['deletion_date'], row['expires_at'])
+        self.assertEqual(row['addons'], [])
 
 
 class PasswordResetByWhatsappTests(APITestBase):

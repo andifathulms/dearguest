@@ -6,6 +6,8 @@ import { invitationUrl } from '../utils/publicUrl.js'
 import { getTheme } from '../themes/registry.js'
 import { makeT, variantOptions, variantMeta } from '../copy/copy.js'
 import { EVENT_TIMEZONES, TZ_LABEL, fromLocalInput, toLocalInputValue } from '../utils/dates.js'
+import Segmented from '../brand/Segmented.jsx'
+import { PageSkeleton } from '../brand/Skeleton.jsx'
 import { readMapsInput, previewMapUrls } from '../utils/maps.js'
 import { seesEvent } from '../utils/events.js'
 import { parseStream } from '../utils/livestream.js'
@@ -47,8 +49,8 @@ import { orderedNames } from '../utils/coupleOrder.js'
 import PublishCard, { StatusStrip } from './editor/PublishCard.jsx'
 import { StepTabs, StepRail, useStep } from './editor/StepNav.jsx'
 import { checksFor, SECTIONS, goTo, firstOpenStep } from './editor/progress.js'
-import { EditorProvider, useEditor, useEditorState, useAutosaveForm, useMergedInvitation, SaveStatus, errorText } from './editor/autosave.jsx'
-import { DRAFT, FOCUS, READY, postToPreview } from '../utils/previewChannel.js'
+import { EditorProvider, useEditor, useEditorState, useAutosaveForm, useMergedInvitation, SaveStatus, errorText, useListAutosave, withKeys, RowState } from './editor/autosave.jsx'
+import { DRAFT, FOCUS, GUEST, READY, postToPreview } from '../utils/previewChannel.js'
 import { PhotoDrop, PhotosDrop, AudioPick } from './editor/media.jsx'
 import { Item, useOpenItems, whenLabel, dateLabel } from './editor/Item.jsx'
 
@@ -400,6 +402,11 @@ const toDraft = e => ({
   groups: e.groups || [], restricted: !!e.invited_only || (e.groups || []).length > 0,
 })
 
+// What makes an event row changed, and what it needs before it can save.
+const eventFields = it => ({ ...Object.fromEntries(EVENT_FIELDS.map(k => [k, it[k] ?? ''])), groups: it.restricted ? it.groups : [], restricted: Boolean(it.restricted) })
+const eventMissing = it => [!it.startLocal && 'Mulai', !it.venue_name?.trim() && 'Nama tempat', !it.address?.trim() && 'Alamat'].filter(Boolean)
+const upsertById = (list, row) => (list.some(x => x.id === row.id) ? list.map(x => (x.id === row.id ? row : x)) : [...list, row])
+
 // The events as the preview should show them while they're being edited:
 // a saved, untouched event as the server sent it, an edited or new one built
 // here (its map links by utils/maps.js). New events need a start time first.
@@ -476,11 +483,11 @@ function EventAudience({ it, i, update, knownGroups, guests, slug }) {
   )
 }
 
-function EventsSection({ inv, reload, notify }) {
+function EventsSection({ inv, reload, notify, patchInv }) {
   const t = makeT(inv.copy_variant)
-  const [items, setItems] = useState(inv.events.map(toDraft))
+  // The rows are the couple's working copy: loaded once, then saved row by row.
+  const [items, setItems] = useState(() => withKeys(inv.events.map(toDraft)))
   const items_ = useOpenItems()
-  useEffect(() => { setItems(inv.events.map(toDraft)) }, [inv.events])
   // Unsaved changes show in the live preview too.
   const { setDraft } = useEditor()
   useEffect(() => { setDraft('events', { events: previewEvents(items, inv.events) }) }, [items, inv.events, setDraft])
@@ -525,31 +532,32 @@ function EventsSection({ inv, reload, notify }) {
     } catch { notify('Gagal mengubah urutan') }
   }
 
-  async function saveOne(it, i) {
-    if (!it.startLocal) { notify('Isi tanggal & waktu mulai'); return }
-    const payload = {
-      event_type: it.event_type, title: it.title, timezone: it.timezone,
-      start: fromLocalInput(it.startLocal, it.timezone), end: it.endLocal ? fromLocalInput(it.endLocal, it.timezone) : null,
-      venue_name: it.venue_name, address: it.address, maps_link: it.maps_link, dress_code: it.dress_code,
-      is_primary: it.is_primary, order: it.id ? it.order : i,
-      invited_only: Boolean(it.restricted), groups: it.restricted ? it.groups : [],
-    }
-    try {
-      if (it.id) await api.put(`/my/invitations/${inv.slug}/events/${it.id}/`, payload)
-      else await api.post(`/my/invitations/${inv.slug}/events/`, payload)
+  // Each event saves itself once it has a start, a place and an address.
+  const list = useListAutosave('events', items, setItems, {
+    fields: eventFields,
+    missing: eventMissing,
+    save: useCallback(it => {
+      const payload = {
+        event_type: it.event_type, title: it.title, timezone: it.timezone,
+        start: fromLocalInput(it.startLocal, it.timezone), end: it.endLocal ? fromLocalInput(it.endLocal, it.timezone) : null,
+        venue_name: it.venue_name, address: it.address, maps_link: it.maps_link, dress_code: it.dress_code,
+        is_primary: it.is_primary, order: it.id ? it.order : items_order(it),
+        invited_only: Boolean(it.restricted), groups: it.restricted ? it.groups : [],
+      }
       try { localStorage.setItem(LAST_TZ_KEY, it.timezone) } catch { /* private mode */ }
-      notify('Acara tersimpan'); reload()
-    } catch (e) {
-      const data = e.response?.data || {}
-      notify(Object.values(data).flat()[0] || 'Gagal menyimpan acara')
-    }
-  }
-  async function delOne(it, i) {
-    if (it.id) {
-      if (!window.confirm('Hapus acara ini?')) return
-      try { await api.delete(`/my/invitations/${inv.slug}/events/${it.id}/`); notify('Acara dihapus'); reload() } catch { notify('Gagal menghapus') }
-    } else setItems(arr => arr.filter((_, j) => j !== i))
-  }
+      return (it.id ? api.put(`/my/invitations/${inv.slug}/events/${it.id}/`, payload) : api.post(`/my/invitations/${inv.slug}/events/`, payload)).then(r => r.data)
+    }, [inv.slug]), // eslint-disable-line react-hooks/exhaustive-deps
+    onSaved: useCallback(data => {
+      patchInv(p => ({ events: upsertById(p.events, data) }))
+      return { id: data.id, order: data.order }
+    }, [patchInv]),
+    remove: useCallback(it => api.delete(`/my/invitations/${inv.slug}/events/${it.id}/`), [inv.slug]),
+    onRemoved: useCallback(it => patchInv(p => ({ events: p.events.filter(e => e.id !== it.id) })), [patchInv]),
+  })
+  const latestItems = useRef(items)
+  latestItems.current = items
+  function items_order(it) { return Math.max(0, latestItems.current.findIndex(r => r._k === it._k)) }
+  const delOne = it => list.drop(it, notify, 'Acara dihapus')
 
   return (
     <div className="ed-card">
@@ -561,7 +569,7 @@ function EventsSection({ inv, reload, notify }) {
         </div>
       )}
       {items.map((it, i) => (
-        <Item key={it.id || `new-${i}`} open={items_.isOpen(it.id || `new-${i}`, !it.id)} onToggle={() => items_.toggle(it.id || `new-${i}`, !it.id)}
+        <Item key={it._k} open={items_.isOpen(it._k, !it.id)} onToggle={() => items_.toggle(it._k, !it.id)}
           title={<>{it.title || t(`events.type.${it.event_type}`)}{it.is_primary && <span className="ed-pill">Acara utama</span>}</>}
           summary={[whenLabel(it.startLocal, TZ_LABEL[it.timezone]), it.venue_name, it.restricted && (it.groups.length > 0 ? `Diundang: ${it.groups.join(', ')}` : 'Hanya tamu yang diundang')].filter(Boolean).join(' · ') || 'Belum diisi'}
           controls={<>
@@ -569,19 +577,16 @@ function EventsSection({ inv, reload, notify }) {
                 <button onClick={() => move(i, -1)} disabled={i === 0} aria-label="Naik">↑</button>
                 <button onClick={() => move(i, 1)} disabled={i === items.length - 1} aria-label="Turun">↓</button>
               </div>
-              <button className="ed-mini ed-btn-danger" onClick={() => delOne(it, i)}>Hapus</button>
+              <button className="ed-mini ed-btn-danger" onClick={() => delOne(it)}>Hapus</button>
             </>}>
           <div className="ed-row2">
-            <div className="ed-field"><label htmlFor={`evt-${i}-type`}>Jenis acara</label>
-              <select id={`evt-${i}-type`} className="ed-select" value={typeValue(it)} onChange={e => pickType(i, e.target.value)}>
-                {EVENT_TYPES.filter(type => type !== 'lainnya').map(type => <option key={type} value={type}>{t(`events.type.${type}`)}</option>)}
-                {presets.length > 0 && (
-                  <optgroup label="Acara lain">
-                    {presets.map(name => <option key={name} value={`preset:${name}`}>{name}</option>)}
-                  </optgroup>
-                )}
-                <option value="lainnya">Acara lain (tulis namanya)</option>
-              </select>
+            <div className="ed-field ed-field-wide"><span className="ed-label-like" id={`evt-${i}-type`}>Jenis acara</span>
+              <div className="ed-chips" role="radiogroup" aria-labelledby={`evt-${i}-type`}>
+                {[...EVENT_TYPES.filter(type => type !== 'lainnya').map(type => [type, t(`events.type.${type}`)]),
+                  ...presets.map(name => [`preset:${name}`, name]), ['lainnya', 'Acara lain']].map(([value, label]) => (
+                  <button key={value} type="button" role="radio" aria-checked={typeValue(it) === value} className="ed-chip" onClick={() => pickType(i, value)}>{label}</button>
+                ))}
+              </div>
             </div>
             <div className="ed-field"><label htmlFor={`evt-${i}-title`}>Nama sendiri (opsional)</label>
               <input id={`evt-${i}-title`} className="ed-input" value={it.title} onChange={e => update(i, 'title', e.target.value)} placeholder="mis. Mappacci, Siraman, Midodareni" />
@@ -592,10 +597,9 @@ function EventsSection({ inv, reload, notify }) {
             <div className="ed-field"><label htmlFor={`evt-${i}-end`}>Selesai (kosongkan = "s.d. selesai")</label><input id={`evt-${i}-end`} className="ed-input" type="datetime-local" value={it.endLocal} onChange={e => update(i, 'endLocal', e.target.value)} /></div>
           </div>
           <div className="ed-row2">
-            <div className="ed-field"><label htmlFor={`evt-${i}-tz`}>Zona waktu</label>
-              <select id={`evt-${i}-tz`} className="ed-select" value={it.timezone} onChange={e => update(i, 'timezone', e.target.value)}>
-                {EVENT_TIMEZONES.map(tz => <option key={tz} value={tz}>{TZ_LABEL[tz]} ({tz})</option>)}
-              </select>
+            <div className="ed-field"><span className="ed-label-like" id={`evt-${i}-tz-l`}>Zona waktu</span>
+              <Segmented label="Zona waktu" id={`evt-${i}-tz`} value={it.timezone} onChange={v => update(i, 'timezone', v)}
+                options={EVENT_TIMEZONES.map(tz => ({ value: tz, label: TZ_LABEL[tz], title: tz }))} />
             </div>
             <div className="ed-field"><label htmlFor={`evt-${i}-primary`}>Acara utama</label>
               <label className="ed-check"><input id={`evt-${i}-primary`} type="radio" name="primary-event" checked={Boolean(it.is_primary)} onChange={() => setItems(arr => arr.map((x, j) => ({ ...x, is_primary: j === i })))} /> Hitung mundur ke acara ini</label>
@@ -608,7 +612,7 @@ function EventsSection({ inv, reload, notify }) {
             <div className="ed-field"><label htmlFor={`evt-${i}-dress`}>Dress code (opsional)</label><input id={`evt-${i}-dress`} className="ed-input" value={it.dress_code} onChange={e => update(i, 'dress_code', e.target.value)} /></div>
           </div>
           <EventAudience it={it} i={i} update={update} knownGroups={guestGroups} guests={guests} slug={inv.slug} />
-          <button className="ed-btn ed-btn-sm" onClick={() => saveOne(it, i)}>Simpan acara</button>
+          <RowState missing={eventMissing(it)} changed={list.changed(it)} />
         </Item>
       ))}
       <div className="ed-add-row">
@@ -622,14 +626,22 @@ function EventsSection({ inv, reload, notify }) {
 }
 
 /* ---------------- Stories ---------------- */
-function StoriesSection({ inv, reload, notify }) {
-  const [items, setItems] = useState(inv.stories)
+const fileSig = f => (f ? `${f.name}:${f.size}:${f.lastModified}` : null)
+const storyFields = it => ({ title: it.title || '', description: it.description || '', date: it.date || '', photo: fileSig(it._photo) })
+const storyMissing = it => [!it.title?.trim() && 'Judul', !it.description?.trim() && 'Cerita'].filter(Boolean)
+const accountFields = it => ({ t: it.account_type, b: it.bank_name || '', n: it.account_number || '', a: it.account_name || '', q: fileSig(it._qris) })
+const accountMissing = it => [
+  !it.bank_name?.trim() && 'Nama bank / e-wallet',
+  it.account_type !== 'qris' && !String(it.account_number || '').trim() && 'Nomor',
+  !it.account_name?.trim() && 'Atas nama',
+  it.account_type === 'qris' && !it.qris_image && !it._qris && 'Gambar QRIS',
+].filter(Boolean)
+function StoriesSection({ inv, reload, notify, patchInv }) {
+  // A picked photo rides on its row (_photo) and uploads after the text saves.
+  const [items, setItems] = useState(() => withKeys(inv.stories))
   const items_ = useOpenItems()
-  // A picked photo waits here (by row) until "Simpan kisah"; it uploads after the text.
-  const [photos, setPhotos] = useState({})
-  useEffect(() => setItems(inv.stories), [inv.stories])
   const update = (i, k, v) => setItems(arr => arr.map((it, j) => j === i ? { ...it, [k]: v } : it))
-  const addDraft = (title = '') => setItems(arr => [...arr, { title, description: '', date: '', order: arr.length }])
+  const addDraft = (title = '') => setItems(arr => withKeys([...arr, { title, description: '', date: '', order: arr.length }]))
 
   async function move(i, dir) {
     const j = i + dir
@@ -645,32 +657,35 @@ function StoriesSection({ inv, reload, notify }) {
     } catch { notify('Gagal mengubah urutan') }
   }
 
-  async function saveOne(it, i) {
-    const { photo, photo_meta, ...text } = it   // eslint-disable-line no-unused-vars
-    const payload = { ...text, date: it.date || null }
-    try {
+  const list = useListAutosave('stories', items, setItems, {
+    fields: storyFields,
+    missing: storyMissing,
+    save: useCallback(async it => {
+      const payload = { title: it.title, description: it.description, date: it.date || null, order: it.order ?? 0 }
       const res = it.id
         ? await api.put(`/my/invitations/${inv.slug}/stories/${it.id}/`, payload)
         : await api.post(`/my/invitations/${inv.slug}/stories/`, payload)
-      if (photos[i]) {
-        const fd = new FormData()
-        fd.append('photo', await compressImage(photos[i]))
-        await api.patch(`/my/invitations/${inv.slug}/stories/${res.data.id}/`, fd)
-        setPhotos(p => ({ ...p, [i]: null }))
-      }
-      notify('Kisah tersimpan'); reload()
-    } catch { notify('Gagal menyimpan. Foto harus berupa gambar (JPG, PNG, WebP).') }
-  }
+      if (!it._photo) return res.data
+      const fd = new FormData()
+      fd.append('photo', await compressImage(it._photo))
+      return (await api.patch(`/my/invitations/${inv.slug}/stories/${res.data.id}/`, fd)).data
+    }, [inv.slug]),
+    onSaved: useCallback(data => {
+      patchInv(p => ({ stories: upsertById(p.stories, data) }))
+      return { id: data.id, photo: data.photo, photo_meta: data.photo_meta, _photo: undefined }
+    }, [patchInv]),
+    remove: useCallback(it => api.delete(`/my/invitations/${inv.slug}/stories/${it.id}/`), [inv.slug]),
+    onRemoved: useCallback(it => patchInv(p => ({ stories: p.stories.filter(x => x.id !== it.id) })), [patchInv]),
+  })
   async function removePhoto(it, i) {
-    if (photos[i]) { setPhotos(p => ({ ...p, [i]: null })); return }
-    try { await api.patch(`/my/invitations/${inv.slug}/stories/${it.id}/`, { photo: null }); notify('Foto dihapus'); reload() } catch { notify('Gagal menghapus foto') }
+    if (it._photo) { update(i, '_photo', undefined); return }
+    try {
+      const { data } = await api.patch(`/my/invitations/${inv.slug}/stories/${it.id}/`, { photo: null })
+      update(i, 'photo', null)
+      patchInv(p => ({ stories: upsertById(p.stories, data) }))
+    } catch { notify('Gagal menghapus foto') }
   }
-  async function delOne(it, i) {
-    if (it.id) {
-      if (!window.confirm('Hapus kisah ini?')) return
-      try { await api.delete(`/my/invitations/${inv.slug}/stories/${it.id}/`); notify('Kisah dihapus'); reload() } catch { notify('Gagal menghapus') }
-    } else setItems(arr => arr.filter((_, j) => j !== i))
-  }
+  const delOne = it => list.drop(it, notify, 'Kisah dihapus')
 
   return (
     <div className="ed-card">
@@ -688,24 +703,24 @@ function StoriesSection({ inv, reload, notify }) {
         </div>
       )}
       {items.map((it, i) => (
-        <Item key={it.id || `new-${i}`} open={items_.isOpen(it.id || `new-${i}`, !it.id)} onToggle={() => items_.toggle(it.id || `new-${i}`, !it.id)}
+        <Item key={it._k} open={items_.isOpen(it._k, !it.id)} onToggle={() => items_.toggle(it._k, !it.id)}
           title={it.title || 'Kisah baru'} summary={[dateLabel(it.date), it.photo && 'dengan foto', it.description && `${it.description.slice(0, 60)}${it.description.length > 60 ? '…' : ''}`].filter(Boolean).join(' · ')}
           controls={<>
               <div className="ed-reorder">
                 <button onClick={() => move(i, -1)} disabled={i === 0} aria-label="Naik">↑</button>
                 <button onClick={() => move(i, 1)} disabled={i === items.length - 1} aria-label="Turun">↓</button>
               </div>
-              <button className="ed-mini ed-btn-danger" onClick={() => delOne(it, i)}>Hapus</button>
+              <button className="ed-mini ed-btn-danger" onClick={() => delOne(it)}>Hapus</button>
             </>}>
           <div className="ed-row2">
             <div className="ed-field"><label htmlFor={`sty-${i}-title`}>Judul</label><input id={`sty-${i}-title`} className="ed-input" value={it.title} onChange={e => update(i, 'title', e.target.value)} /></div>
             <div className="ed-field"><label htmlFor={`sty-${i}-date`}>Tanggal (opsional)</label><input id={`sty-${i}-date`} className="ed-input" type="date" value={it.date || ''} onChange={e => update(i, 'date', e.target.value)} /></div>
           </div>
           <div className="ed-field"><label htmlFor={`sty-${i}-desc`}>Cerita</label><textarea id={`sty-${i}-desc`} className="ed-textarea" value={it.description} onChange={e => update(i, 'description', e.target.value)} /></div>
-          <PhotoDrop id={`sty-${i}-photo`} label="Foto (opsional)" shape="wide" current={it.photo} pending={photos[i]}
-            hint="Satu foto untuk momen ini, tampil di atas ceritanya. Boleh dilewati." onFile={f => setPhotos(p => ({ ...p, [i]: f }))} />
-          {(it.photo || photos[i]) && <button type="button" className="ed-mini ed-btn-danger ed-photo-remove" onClick={() => removePhoto(it, i)}>{photos[i] ? 'Batalkan foto' : 'Hapus foto'}</button>}
-          <button className="ed-btn ed-btn-sm" onClick={() => saveOne(it, i)}>Simpan kisah</button>
+          <PhotoDrop id={`sty-${i}-photo`} label="Foto (opsional)" shape="wide" current={it.photo} pending={it._photo}
+            hint="Satu foto untuk momen ini, tampil di atas ceritanya. Boleh dilewati." onFile={f => update(i, '_photo', f)} />
+          {(it.photo || it._photo) && <button type="button" className="ed-mini ed-btn-danger ed-photo-remove" onClick={() => removePhoto(it, i)}>{it._photo ? 'Batalkan foto' : 'Hapus foto'}</button>}
+          <RowState missing={storyMissing(it)} changed={list.changed(it)} />
         </Item>
       ))}
       {items.length > 0 && <button className="ed-btn-ghost ed-btn ed-btn-sm" onClick={() => addDraft()}>+ Tambah kisah</button>}
@@ -855,31 +870,29 @@ function GallerySection({ inv, reload, notify, patchInv }) {
 }
 
 /* ---------------- Gifts ---------------- */
-function GiftsSection({ inv, reload, notify }) {
-  const [items, setItems] = useState(inv.bank_accounts)
+function GiftsSection({ inv, reload, notify, patchInv }) {
+  // A QRIS picture rides on its row (_qris) and goes up with the row.
+  const [items, setItems] = useState(() => withKeys(inv.bank_accounts))
   const items_ = useOpenItems()
-  const [qris, setQris] = useState({})
-  useEffect(() => setItems(inv.bank_accounts), [inv.bank_accounts])
   const update = (i, k, v) => setItems(arr => arr.map((it, j) => j === i ? { ...it, [k]: v } : it))
-  const addDraft = (account_type = 'bank') => setItems(arr => [...arr, { account_type, bank_name: account_type === 'qris' ? 'QRIS' : '', account_number: '', account_name: '', order: arr.length }])
-
-  async function saveOne(it, i) {
-    try {
+  const addDraft = (account_type = 'bank') => setItems(arr => withKeys([...arr, { account_type, bank_name: account_type === 'qris' ? 'QRIS' : '', account_number: '', account_name: '', order: arr.length }]))
+  const list = useListAutosave('accounts', items, setItems, {
+    fields: accountFields,
+    missing: accountMissing,
+    save: useCallback(it => {
       const fd = new FormData()
       ;['account_type', 'bank_name', 'account_number', 'account_name', 'order'].forEach(k => fd.append(k, it[k] ?? ''))
-      if (qris[i]) fd.append('qris_image', qris[i])
-      if (it.id) await api.put(`/my/invitations/${inv.slug}/bank-accounts/${it.id}/`, fd)
-      else await api.post(`/my/invitations/${inv.slug}/bank-accounts/`, fd)
-      setQris(q => ({ ...q, [i]: null }))
-      notify('Rekening tersimpan'); reload()
-    } catch { notify('Gagal menyimpan') }
-  }
-  async function delOne(it, i) {
-    if (it.id) {
-      if (!window.confirm('Hapus rekening ini?')) return
-      try { await api.delete(`/my/invitations/${inv.slug}/bank-accounts/${it.id}/`); notify('Dihapus'); reload() } catch { notify('Gagal menghapus') }
-    } else setItems(arr => arr.filter((_, j) => j !== i))
-  }
+      if (it._qris) fd.append('qris_image', it._qris)
+      return (it.id ? api.put(`/my/invitations/${inv.slug}/bank-accounts/${it.id}/`, fd) : api.post(`/my/invitations/${inv.slug}/bank-accounts/`, fd)).then(r => r.data)
+    }, [inv.slug]),
+    onSaved: useCallback(data => {
+      patchInv(p => ({ bank_accounts: upsertById(p.bank_accounts, data) }))
+      return { id: data.id, qris_image: data.qris_image, logo: data.logo, _qris: undefined }
+    }, [patchInv]),
+    remove: useCallback(it => api.delete(`/my/invitations/${inv.slug}/bank-accounts/${it.id}/`), [inv.slug]),
+    onRemoved: useCallback(it => patchInv(p => ({ bank_accounts: p.bank_accounts.filter(x => x.id !== it.id) })), [patchInv]),
+  })
+  const delOne = it => list.drop(it, notify, 'Rekening dihapus')
 
   return (
     <div className="ed-card">
@@ -892,9 +905,9 @@ function GiftsSection({ inv, reload, notify }) {
         </div>
       )}
       {items.map((it, i) => (
-        <Item key={it.id || `new-${i}`} open={items_.isOpen(it.id || `new-${i}`, !it.id)} onToggle={() => items_.toggle(it.id || `new-${i}`, !it.id)}
+        <Item key={it._k} open={items_.isOpen(it._k, !it.id)} onToggle={() => items_.toggle(it._k, !it.id)}
           title={it.bank_name || 'Rekening baru'} summary={[it.account_type === 'qris' ? 'QRIS' : it.account_number, it.account_name && `a.n. ${it.account_name}`].filter(Boolean).join(' · ')}
-          controls={<button className="ed-mini ed-btn-danger" onClick={() => delOne(it, i)}>Hapus</button>}>
+          controls={<button className="ed-mini ed-btn-danger" onClick={() => delOne(it)}>Hapus</button>}>
           <div className="ed-row2">
             <div className="ed-field"><label htmlFor={`gift-${i}-type`}>Jenis</label>
               <select id={`gift-${i}-type`} className="ed-select" value={it.account_type} onChange={e => update(i, 'account_type', e.target.value)}>
@@ -908,9 +921,9 @@ function GiftsSection({ inv, reload, notify }) {
           )}
           <div className="ed-field"><label htmlFor={`gift-${i}-holder`}>Atas nama</label><input id={`gift-${i}-holder`} className="ed-input" value={it.account_name} onChange={e => update(i, 'account_name', e.target.value)} /></div>
           {it.account_type === 'qris' && (
-            <PhotoDrop id={`gift-${i}-qris`} label="Gambar QRIS" current={it.qris_image} pending={qris[i]} onFile={f => setQris(q => ({ ...q, [i]: f }))} />
+            <PhotoDrop id={`gift-${i}-qris`} label="Gambar QRIS" current={it.qris_image} pending={it._qris} onFile={f => update(i, '_qris', f)} />
           )}
-          <button className="ed-btn ed-btn-sm" onClick={() => saveOne(it, i)}>Simpan rekening</button>
+          <RowState missing={accountMissing(it)} changed={list.changed(it)} />
         </Item>
       ))}
       <div className="ed-add-row">
@@ -956,12 +969,16 @@ export default function EditorPage() {
   // back to it (Edit / Pratinjau on phones) is instant instead of a reload.
   const [previewLoaded, setPreviewLoaded] = useState(showPreview)
   useEffect(() => { if (showPreview) setPreviewLoaded(true) }, [showPreview])
-  // Unsaved edits in a list entry (events, stories, accounts save by button).
-  const [listDirty, setListDirty] = useState(false)
   const editor = useEditorState()
-  const unsaved = listDirty || editor.dirty.size > 0 || editor.status.pending > 0
+  const unsaved = editor.dirty.size > 0 || editor.status.pending > 0
 
-  const notify = useCallback(msg => { setToast(msg); setTimeout(() => setToast(''), 2200) }, [])
+  // A toast; with an action ("Urungkan") it stays 6s and its button runs it.
+  const toastTimer = useRef(null)
+  const notify = useCallback((msg, action) => {
+    clearTimeout(toastTimer.current)
+    setToast(msg ? { msg, action } : '')
+    toastTimer.current = setTimeout(() => setToast(''), action ? 6000 : 2200)
+  }, [])
   // The sticky header wraps on narrow screens; its real height places the
   // preview and the section anchors below it.
   const rootRef = useRef(null)
@@ -989,7 +1006,7 @@ export default function EditorPage() {
 
   const load = useCallback(() => {
     api.get(`/my/invitations/${slug}/`)
-      .then(res => { setInv(res.data); setStatus('ok'); setListDirty(false) })
+      .then(res => { setInv(res.data); setStatus('ok') })
       .catch(err => {
         if (err.response?.status === 404) navigate('/my')
         else if (err.response?.status === 401) navigate('/dashboard')
@@ -1003,7 +1020,7 @@ export default function EditorPage() {
   const patchInv = useCallback(p => setInv(prev => ({ ...prev, ...(typeof p === 'function' ? p(prev) : p) })), [])
   // After a list saves: refetch, but take only that list from the answer.
   const refresh = useCallback(keys => api.get(`/my/invitations/${slug}/`)
-    .then(({ data }) => { patchInv(Object.fromEntries(keys.map(k => [k, data[k]]))); setListDirty(false) })
+    .then(({ data }) => patchInv(Object.fromEntries(keys.map(k => [k, data[k]]))))
     .catch(() => notify('Gagal memuat ulang')), [slug, patchInv, notify])
   const reloadEvents = useCallback(() => refresh(['events']), [refresh])
   const reloadStories = useCallback(() => refresh(['stories']), [refresh])
@@ -1024,9 +1041,11 @@ export default function EditorPage() {
   // Live preview: the draft goes to the iframe as the couple types, and the
   // preview scrolls to the section being edited.
   const iframeRef = useRef(null)
+  const [previewPart, setPreviewPart] = useState('isi')
+  const [asGuest, setAsGuest] = useState('')
   const merged = useMergedInvitation(inv, editor.drafts)
-  const latest = useRef({ merged, active })
-  latest.current = { merged, active }
+  const latest = useRef({ merged, active, asGuest })
+  latest.current = { merged, active, asGuest }
   useEffect(() => {
     if (!merged) return
     const t = setTimeout(() => postToPreview(iframeRef.current, { type: DRAFT, invitation: latest.current.merged }), 120)
@@ -1034,6 +1053,7 @@ export default function EditorPage() {
   }, [merged])
   useEffect(() => {
     if (!showPreview) return
+    setPreviewPart('isi')   // a new step shows its part of the invitation, not the cover
     const t = setTimeout(() => postToPreview(iframeRef.current, { type: FOCUS, section: latest.current.active }), 350)
     return () => clearTimeout(t)
   }, [active, showPreview])
@@ -1042,6 +1062,7 @@ export default function EditorPage() {
       if (e.origin !== window.location.origin || e.source !== iframeRef.current?.contentWindow || e.data?.type !== READY) return
       postToPreview(iframeRef.current, { type: DRAFT, invitation: latest.current.merged })
       postToPreview(iframeRef.current, { type: FOCUS, section: latest.current.active })
+      if (latest.current.asGuest) postToPreview(iframeRef.current, { type: GUEST, name: latest.current.asGuest })
     }
     window.addEventListener('message', onMessage)
     return () => window.removeEventListener('message', onMessage)
@@ -1053,7 +1074,7 @@ export default function EditorPage() {
   }
 
   const checks = inv ? checksFor(inv, { figures: Boolean(figureSet(manifestFor(inv.theme), inv.portrait_style, hasCouplePhotos(inv))) }) : []
-  if (status === 'loading') return <div className="dg ed ed-state"><p>Memuat editor…</p></div>
+  if (status === 'loading') return <div className="dg"><PageSkeleton label="Memuat editor" dark={false} cards={2} /></div>
   if (status === 'error') return <div className="dg ed ed-state"><p>Gagal memuat. Coba muat ulang.</p></div>
 
   const cardProps = { inv, patchInv, notify }
@@ -1066,7 +1087,7 @@ export default function EditorPage() {
       <header className="ed-top" ref={topRef}>
       <EditorHeader
         inv={inv}
-        saveStatus={<SaveStatus status={editor.status} unsaved={editor.dirty.size > 0} listUnsaved={listDirty} onRetry={editor.retry} />}
+        saveStatus={<SaveStatus status={editor.status} unsaved={editor.dirty.size > 0} onRetry={editor.retry} />}
         showPreview={showPreview}
         onTogglePreview={() => setShowPreview(v => !v)}
         onCopyLink={copyLink}
@@ -1080,7 +1101,7 @@ export default function EditorPage() {
 
       <div className={`ed-main ${showPreview ? 'with-preview' : ''}`}>
       <StepRail inv={inv} checks={checks} active={active} />
-      <div className="ed-body" onChange={e => { if (e.target.closest('[data-list]')) setListDirty(true) }}>
+      <div className="ed-body">
         {fresh && (
           <div className="ed-welcome" role="status">
             <p><b>Draf kalian sudah tersimpan.</b> Nama, tema, dan tanggal sudah terisi. Lengkapi acara &amp; lokasi, lalu foto dan amplop.</p>
@@ -1090,17 +1111,17 @@ export default function EditorPage() {
         <p className="ed-step-eyebrow">Langkah {stepIndex + 1} dari {SECTIONS.length} · {SECTIONS[stepIndex].long || SECTIONS[stepIndex].label}</p>
         <section className="ed-anchor" id="sec-mempelai" hidden={active !== 'mempelai'}><CoupleSection {...cardProps} /></section>
         <section className="ed-anchor" id="sec-acara" hidden={active !== 'acara'}>
-          <div data-list><EventsSection inv={inv} reload={reloadEvents} notify={notify} /></div>
+          <EventsSection inv={inv} reload={reloadEvents} notify={notify} patchInv={patchInv} />
           <GuestInfoCard {...cardProps} />
         </section>
         <section className="ed-anchor" id="sec-tema" hidden={active !== 'tema'}><ThemeSection {...cardProps} /></section>
         <section className="ed-anchor" id="sec-galeri" hidden={active !== 'galeri'}><GallerySection inv={inv} reload={reloadPhotos} notify={notify} patchInv={patchInv} /></section>
         <section className="ed-anchor" id="sec-amplop" hidden={active !== 'amplop'}>
-          <div data-list><GiftsSection inv={inv} reload={reloadAccounts} notify={notify} /></div>
+          <GiftsSection inv={inv} reload={reloadAccounts} notify={notify} patchInv={patchInv} />
           <GiftExtrasCard {...cardProps} />
         </section>
         <section className="ed-anchor" id="sec-teks" hidden={active !== 'teks'}><TextSection {...cardProps} /></section>
-        <section className="ed-anchor" id="sec-kisah" data-list hidden={active !== 'kisah'}><StoriesSection inv={inv} reload={reloadStories} notify={notify} /></section>
+        <section className="ed-anchor" id="sec-kisah" hidden={active !== 'kisah'}><StoriesSection inv={inv} reload={reloadStories} notify={notify} patchInv={patchInv} /></section>
         <section className="ed-anchor" id="sec-publikasi" hidden={active !== 'publikasi'}><PublishCard inv={inv} checks={checks} reload={load} notify={notify} /></section>
         <nav className="ed-stepnav" aria-label="Pindah langkah">
           {prevStep
@@ -1119,16 +1140,31 @@ export default function EditorPage() {
         <div className="ed-preview" hidden={!showPreview}>
           <div className="ed-preview-head">
             <span>Pratinjau</span>
+            <Segmented small label="Bagian pratinjau" value={previewPart} onChange={v => {
+              setPreviewPart(v)
+              postToPreview(iframeRef.current, { type: FOCUS, section: v === 'sampul' ? 'sampul' : (active === 'tema' || active === 'publikasi' ? 'acara' : active) })
+            }} options={[{ value: 'sampul', label: 'Sampul' }, { value: 'isi', label: 'Isi' }]} />
             <a className="ed-icon-btn" href={`/${inv.slug}`} target="_blank" rel="noopener noreferrer" aria-label="Buka di tab baru" title="Buka di tab baru">{Icon.external}</a>
             <button type="button" className="ed-icon-btn ed-preview-close" onClick={() => setShowPreview(false)} aria-label="Tutup pratinjau" title="Tutup pratinjau">{Icon.close}</button>
           </div>
+          <label className="ed-asguest">
+            <span>Lihat sebagai tamu</span>
+            <input className="ed-input" value={asGuest} maxLength={60} placeholder="mis. Bapak Ahmad Fauzi" autoComplete="off"
+              onChange={e => { setAsGuest(e.target.value); setPreviewPart('sampul'); postToPreview(iframeRef.current, { type: GUEST, name: e.target.value }); postToPreview(iframeRef.current, { type: FOCUS, section: 'sampul' }) }} />
+          </label>
           <iframe ref={iframeRef} title="Pratinjau undangan" src={`/${inv.slug}?preview=1`} />
         </div>
       )}
       </div>
 
       <BottomBar inv={inv} active={active} showPreview={showPreview} setShowPreview={setShowPreview} />
-      {toast && <div className="ed-toast" role="status">{toast}</div>}
+      {toast && (
+        <div className="ed-toast" role="status" key={toast.msg}>
+          <span>{toast.msg}</span>
+          {toast.action && <button type="button" onClick={() => { toast.action.run(); setToast('') }}>{toast.action.label}</button>}
+          {toast.action && <i className="ed-toast-drain" aria-hidden="true" />}
+        </div>
+      )}
     </div>
     </EditorProvider>
   )

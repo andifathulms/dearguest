@@ -1,27 +1,29 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import api from '../api/client.js'
 import AuthShell from '../brand/AuthShell.jsx'
 import { waLink } from '../brand/site.js'
-import { authError } from './authShared.jsx'
+import { authProblem, AuthAlert } from './authShared.jsx'
 import './Auth.css'
 
 export default function ForgotPasswordPage() {
-  const [ident, setIdent] = useState('')
+  // Whatever was typed on Masuk comes along.
+  const location = useLocation()
+  const [ident, setIdent] = useState(() => location.state?.ident || '')
   const [sent, setSent] = useState(false)
-  const [error, setError] = useState('')
+  const [problem, setProblem] = useState(null)
   const [loading, setLoading] = useState(false)
   const helpLink = waLink(`Halo admin Vowvella, saya lupa kata sandi akun "${ident}". Mohon bantuannya.`)
 
   async function handleSubmit(e) {
     e.preventDefault()
     setLoading(true)
-    setError('')
+    setProblem(null)
     try {
       await api.post('/auth/password-reset/', { username_or_email: ident.trim() })
       setSent(true)   // the same answer whether or not the account exists
     } catch (err) {
-      setError(authError(err))   // only a network or rate problem lands here
+      setProblem(authProblem(err))   // only a network or rate problem lands here
     } finally {
       setLoading(false)
     }
@@ -46,11 +48,11 @@ export default function ForgotPasswordPage() {
         ) : (
           <>
             <p className="auth-sub">Tulis nomor WhatsApp, email, atau username akun kalian. Kami kirim tautan untuk membuat kata sandi baru ke email akun itu.</p>
-            {error && <div className="auth-error" role="alert">{error}</div>}
+            <AuthAlert problem={problem} help={helpLink} />
             <form onSubmit={handleSubmit}>
               <div className="auth-field">
                 <label className="auth-label" htmlFor="fp-ident">Nomor WhatsApp, email, atau username</label>
-                <input className="auth-input" id="fp-ident" value={ident} onChange={e => { setIdent(e.target.value); if (error) setError('') }}
+                <input className="auth-input" id="fp-ident" value={ident} onChange={e => { setIdent(e.target.value); setProblem(null) }}
                   placeholder="mis. 081234567890" autoComplete="username" required />
               </div>
               <button className="auth-btn" type="submit" disabled={loading}>{loading ? 'Mengirim…' : 'Kirim tautan'}</button>

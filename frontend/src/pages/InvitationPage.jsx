@@ -33,13 +33,16 @@ export default function InvitationPage() {
     if (!preview) return
     return listenToEditor({
       onDraft: draft => { gotDraft.current = true; setInvitation(draft); setStatus('ok') },
-      onFocus: scrollPreviewTo,
+      // "Sampul" shows the cover (with a guest's name, if one was typed); any other part hides it.
+      onFocus: section => { setPreviewCover(section === 'sampul'); scrollPreviewTo(section) },
+      onGuest: name => setTryNames(cur => ({ ...(cur || {}), guest: name })),
     })
   }, [preview])
 
   // On a demo framed by the theme page, the visitor's own names try the theme on.
   // Never on a couple's invitation: only the catalogue's demo slugs listen.
   const [tryNames, setTryNames] = useState(null)
+  const [previewCover, setPreviewCover] = useState(false)
   const isDemo = useMemo(() => catalogThemes().some(t => t.demo === slug), [slug])
   useEffect(() => (isDemo && !preview ? listenForNames(setTryNames) : undefined), [isDemo, preview])
 
@@ -125,7 +128,7 @@ export default function InvitationPage() {
   }
 
   // A ?to= name still shows on the cover of a general link (never on previews).
-  const guestName = guest?.name || (pathCode ? '' : searchParams.get('to') || '')
+  const guestName = tryNames?.guest?.trim() || guest?.name || (pathCode ? '' : searchParams.get('to') || '')
   // Only on a demo opened from the theme page, never inside its phone frame.
   const demoTheme = searchParams.get('from') === 'tema' && window.self === window.top
     ? catalogThemes().find(t => t.demo === slug) : null
@@ -136,7 +139,7 @@ export default function InvitationPage() {
     <GuestProvider value={guest}>
       {/* In the editor's live preview, a new photo filter re-renders the page:
           WebKit doesn't always restyle the photos for the attribute alone. */}
-      <ThemeRenderer key={preview ? invitation.photo_filter || 'none' : undefined} invitation={shown} guestName={guestName} preview={preview} />
+      <ThemeRenderer key={preview ? invitation.photo_filter || 'none' : undefined} invitation={shown} guestName={guestName} preview={preview} previewCover={preview && previewCover} />
       {demoTheme && <Suspense fallback={null}><DemoBar theme={demoTheme} /></Suspense>}
       {invitation.checkin_qr && guest && <Suspense fallback={null}><CheckinQr slug={slug} guest={guest} seat={invitation.seat} /></Suspense>}
     </GuestProvider>

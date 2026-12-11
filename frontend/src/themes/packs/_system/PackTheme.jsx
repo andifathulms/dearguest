@@ -57,7 +57,7 @@ function PackSection({ children, tone, edge, prop }) {
   )
 }
 
-export default function PackTheme({ entry, pack, invitation, guestName, preview }) {
+export default function PackTheme({ entry, pack, invitation, guestName, preview, previewCover = false }) {
   // `covered`: the cover shows first (never in the editor's preview), so the
   // page's art loads behind it and can wait for the cover painting.
   const ctx = useMemo(() => ({ entry, pack, invitation, covered: !preview }), [entry, pack, invitation, preview])
@@ -124,7 +124,8 @@ export default function PackTheme({ entry, pack, invitation, guestName, preview 
         >
           <ThemeAsset slot="texture" className="pk-texture" />
           <Particles />
-          {!preview && <Opening Cover={Cover} invitation={invitation} guestName={guestName} />}
+          {/* In the editor's preview the cover shows only when asked for ("Sampul", or a guest's name). */}
+          {(!preview || previewCover) && <Opening Cover={Cover} invitation={invitation} guestName={guestName} />}
 
           <HeroSection
             brideName={orderedNames(couple)[0]}

@@ -6,6 +6,7 @@ import { defaultTemplate, renderMessage, TEMPLATE_KEYS, unknownVariables, VARIAB
 import { normaliseWhatsapp, waLink } from '../utils/whatsapp.js'
 import { guestUrl } from '../utils/publicUrl.js'
 import Logo from '../brand/Logo.jsx'
+import { PageSkeleton } from '../brand/Skeleton.jsx'
 import '../brand/brand.css'
 import './Dashboard.css'
 import './DashboardRSVP.css'
@@ -100,6 +101,34 @@ export default function SendQueuePage() {
     }
   }
 
+  // A number typed on the card is saved to the guest at once.
+  async function saveNumber(guest, raw) {
+    const whatsapp = normaliseWhatsapp(raw)
+    if (!whatsapp) return 'Nomor belum benar. Contoh: 081234567890'
+    try {
+      const { data } = await api.patch(`/invitations/${slug}/guests/${guest.id}/`, { whatsapp })
+      setGuests(list => list.map(g => (g.id === guest.id ? { ...g, whatsapp: data.whatsapp ?? whatsapp } : g)))
+      flash('Nomor tersimpan')
+      return ''
+    } catch (e) {
+      return e.response?.data?.whatsapp?.[0] || 'Gagal menyimpan nomor'
+    }
+  }
+
+  // The card that just left slides out to the left while the next one rises.
+  const [leaving, setLeaving] = useState(null)
+  const lastCard = useRef(null)
+  useEffect(() => {
+    const prev = lastCard.current
+    lastCard.current = current ? { id: current.id, name: current.name } : null
+    if (prev && current && prev.id !== current.id) {
+      setLeaving(prev)
+      const t = setTimeout(() => setLeaving(null), 260)
+      return () => clearTimeout(t)
+    }
+    return undefined
+  }, [current?.id]) // eslint-disable-line react-hooks/exhaustive-deps
+
   // Marked: the "Belum dikirim / diingatkan" list shrinks, so the same
   // position is already the next guest; in the other views move on by one.
   function markSent(guest) {
@@ -139,7 +168,7 @@ export default function SendQueuePage() {
     copyText(text).then(() => flash(msg))
   }
 
-  if (!guests || !wa.ready) return <div className="dr"><div className="dr-center">Memuat…</div></div>
+  if (!guests || !wa.ready) return <div className="dg"><PageSkeleton label="Memuat antrean kirim" cards={1} cols={2} /></div>
   const allowed = wa.invitation.features?.wa_blast !== false
 
   return (
@@ -205,8 +234,11 @@ export default function SendQueuePage() {
                   {queue.length > 0 && <button className="gm-btn" onClick={() => setPos(0)}>Mulai lagi dari awal</button>}
                 </div>
               ) : (
+                <div className="sq-stack">
+                {leaving && <div className="sq-card sq-card-ghost" aria-hidden="true"><div className="sq-name">{leaving.name}</div></div>}
                 <GuestCard
                   key={`${modeKey}-${current.id}`}
+                  onNumber={raw => saveNumber(current, raw)}
                   guest={current}
                   index={Math.min(pos, queue.length - 1)}
                   total={queue.length}
@@ -218,6 +250,7 @@ export default function SendQueuePage() {
                   onSkip={() => setPos(p => p + 1)}
                   onMark={() => (current[mode.field] ? setPos(p => p + 1) : markSent(current))}
                 />
+                </div>
               )}
             </section>
 
@@ -259,9 +292,18 @@ function Ring({ done, total }) {
   )
 }
 
-function GuestCard({ guest, index, total, remind, message, link, onSend, onCopy, onSkip, onMark }) {
+function GuestCard({ guest, index, total, remind, message, link, onSend, onCopy, onSkip, onMark, onNumber }) {
   const number = normaliseWhatsapp(guest.whatsapp)
   const done = remind ? guest.reminded_at : guest.sent_at
+  // The message once, cut to four lines; the whole of it on request.
+  const long = message.split('\n').length > 4 || message.length > 260
+  const [full, setFull] = useState(false)
+  const [num, setNum] = useState('')
+  const [numErr, setNumErr] = useState('')
+  async function addNumber(e) {
+    e.preventDefault()
+    setNumErr(await onNumber(num))
+  }
   return (
     <div className="sq-card" data-testid="sq-card">
       <div className="sq-card-top">
@@ -278,8 +320,19 @@ function GuestCard({ guest, index, total, remind, message, link, onSend, onCopy,
         </div>
         <span className="sq-count">{index + 1} / {total}</span>
       </div>
-      {!number && <p className="sq-note">Tanpa nomor, WhatsApp akan menanyakan kontak tujuan.</p>}
-      <pre className="sq-message">{message}</pre>
+      {!number && (
+        <form className="sq-number" onSubmit={addNumber}>
+          <label htmlFor={`sq-num-${guest.id}`}>Tambah nomor WhatsApp</label>
+          <div>
+            <input id={`sq-num-${guest.id}`} className="ed-input" inputMode="tel" autoComplete="off" placeholder="081234567890"
+              value={num} onChange={e => { setNum(e.target.value); setNumErr('') }} aria-invalid={Boolean(numErr) || undefined} />
+            <button type="submit" className="gm-btn">Simpan</button>
+          </div>
+          <p className={numErr ? 'sq-number-err' : 'sq-note'}>{numErr || 'Atau kirim tanpa nomor: WhatsApp akan menanyakan kontak tujuan.'}</p>
+        </form>
+      )}
+      <pre className="sq-message" data-clamped={long && !full ? '' : undefined}>{message}</pre>
+      {long && <button type="button" className="sq-more" aria-expanded={full} onClick={() => setFull(f => !f)}>{full ? 'Ringkas pesan' : 'Lihat pesan lengkap'}</button>}
       <a className="sq-link" href={link} target="_blank" rel="noopener noreferrer">{link}</a>
       <div className="sq-actions">
         <button className="gm-btn gm-btn-wa sq-send" onClick={onSend}>Kirim via WhatsApp</button>

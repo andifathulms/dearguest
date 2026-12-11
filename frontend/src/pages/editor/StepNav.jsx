@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { Icon } from '../../brand/icons.jsx'
 import { SECTIONS, sectionState, goTo, GOTO_EVENT } from './progress.js'
 
@@ -31,30 +32,57 @@ function jump(e, id) {
   goTo(`sec-${id}`)
 }
 
-// Phones and narrow screens: a scrolling row of tabs under the header, with a
-// thin progress line. The active tab scrolls itself into view.
+// Phones and narrow screens: a 44px step bar ("Langkah 2/8 · Acara") on a gold
+// progress thread; tapping it opens a sheet with every step, its state and the
+// readiness count. The sheet's links are the .ed-nav the tests and goTo use.
 export function StepTabs({ inv, checks, active }) {
-  const ref = useRef(null)
+  const [open, setOpen] = useState(false)
   const done = checks.filter(c => c.ok).length
+  const i = Math.max(0, SECTIONS.findIndex(s => s.id === active))
+  const close = useRef(null)
+  useEffect(() => { setOpen(false) }, [active])
   useEffect(() => {
-    const nav = ref.current
-    const tab = nav?.querySelector('[aria-current="true"]')
-    if (!nav || !tab) return
-    const left = tab.offsetLeft - nav.clientWidth / 2 + tab.offsetWidth / 2
-    nav.scrollTo({ left, behavior: 'smooth' })
-  }, [active])
+    if (!open) return undefined
+    close.current?.focus()
+    const onKey = e => { if (e.key === 'Escape') setOpen(false) }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [open])
   return (
     <div className="ed-tabs-wrap">
-      <nav className="ed-nav" ref={ref} aria-label="Bagian undangan">
-        {SECTIONS.map(s => (
-          <a key={s.id} href={`#sec-${s.id}`} aria-current={active === s.id ? 'true' : undefined} onClick={e => jump(e, s.id)}>
-            <Mark state={sectionState(s.id, inv, checks)} />{s.label}
-          </a>
-        ))}
-      </nav>
+      <button type="button" className="ed-stepbar" aria-expanded={open} aria-controls="ed-stepsheet" onClick={() => setOpen(o => !o)}>
+        <span>Langkah {i + 1}/{SECTIONS.length} · <b>{SECTIONS[i].label}</b></span>
+        <small>{done} dari {checks.length} siap</small>
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="m6 9 6 6 6-6" /></svg>
+      </button>
       <div className="ed-progress-line" role="progressbar" aria-label="Kelengkapan undangan" aria-valuemin={0} aria-valuemax={checks.length} aria-valuenow={done}>
-        <i style={{ width: `${(done / checks.length) * 100}%` }} />
+        <i style={{ width: `${((i + 1) / SECTIONS.length) * 100}%` }} />
       </div>
+      {/* At the page root: the header's backdrop blur would trap a fixed sheet inside it. */}
+      {open && createPortal(
+        <div className="dg ed-sheet-root">
+          <div className="ed-sheet-back" onClick={() => setOpen(false)} aria-hidden="true" />
+          <div className="ed-sheet" id="ed-stepsheet" role="dialog" aria-modal="true" aria-label="Semua langkah">
+            <div className="ed-sheet-head">
+              <p><b>{done} dari {checks.length}</b> bagian utama siap</p>
+              <button type="button" ref={close} className="ed-icon-btn" onClick={() => setOpen(false)} aria-label="Tutup">{Icon.close}</button>
+            </div>
+            <nav className="ed-nav" aria-label="Bagian undangan">
+              {SECTIONS.map((s, n) => {
+                const state = sectionState(s.id, inv, checks)
+                return (
+                  <a key={s.id} href={`#sec-${s.id}`} aria-current={active === s.id ? 'true' : undefined} onClick={e => { jump(e, s.id); setOpen(false) }}>
+                    <em>{n + 1}</em>
+                    <span>{s.long || s.label}<small>{state === 'done' ? 'Lengkap' : state === 'todo' ? 'Perlu diisi' : s.optional ? 'Opsional' : ''}</small></span>
+                    <Mark state={state} />
+                  </a>
+                )
+              })}
+            </nav>
+          </div>
+        </div>,
+        document.body,
+      )}
     </div>
   )
 }

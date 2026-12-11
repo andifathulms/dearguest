@@ -1,0 +1,9 @@
+.seg { position: relative; display: inline-flex; padding: 4px; border-radius: 12px; background: #EFE9E1; isolation: isolate; max-width: 100%; }
+.seg button { position: relative; z-index: 1; min-height: 40px; padding: 0 14px; border: 0; background: none; border-radius: 9px; cursor: pointer;
+  font: 600 14px var(--dg-f-ui, sans-serif); color: var(--dg-muted, #6B5F67); transition: color .2s; white-space: nowrap; }
+.seg button[aria-checked="true"] { color: var(--dg-ink, #17111a); }
+.seg button:focus-visible { outline: 2px solid var(--dg-ink-soft, #4a3d45); outline-offset: -2px; }
+.seg-thumb { position: absolute; z-index: 0; top: 4px; bottom: 4px; left: 4px; border-radius: 9px; background: var(--dg-white, #fff);
+  box-shadow: 0 1px 3px rgba(23, 17, 26, .14); transition: transform .28s var(--dg-ease-move, ease), width .28s var(--dg-ease-move, ease); }
+.seg-sm button { min-height: 34px; padding: 0 12px; font-size: 13px; }
+@media (prefers-reduced-motion: reduce) { .seg-thumb { transition: none; } }
