@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { formatDateOnly } from '../utils/dates.js'
 import api from '../api/client.js'
@@ -7,6 +7,9 @@ import { getTheme, themeName } from '../themes/registry.js'
 import { Icon } from '../brand/icons.jsx'
 import { waLink } from '../brand/site.js'
 import AccountData from '../components/AccountData.jsx'
+import CodeBoxes, { CODE_LEN } from '../brand/CodeBoxes.jsx'
+import LiveCover, { LIVE } from '../brand/LiveCover.jsx'
+import SealMoment, { alreadySealed } from '../brand/SealMoment.jsx'
 import Logo from '../brand/Logo.jsx'
 import '../brand/brand.css'
 import './MyInvitations.css'
@@ -35,19 +38,50 @@ function nextStep(it, stage) {
   const todo = steps.find(s => !s.done && s.key !== 'active' && s.key !== 'guests')
   if (stage === 'coba' && todo) return { text: `Lanjutkan mengisi: ${todo.label.toLowerCase()}`, to: `/dashboard/${it.slug}/edit` }
   if (stage === 'coba') return { text: 'Publikasikan undangan', to: `/dashboard/${it.slug}/edit#sec-publikasi`, note: 'Semua bagian utama sudah terisi. Bayar sekali, lalu bagikan ke tamu.' }
-  if (stage === 'menunggu') return { text: 'Lihat status pembayaran', to: `/dashboard/${it.slug}/edit#sec-publikasi`, note: 'Menunggu konfirmasi admin. Kode aktivasi dikirim lewat WhatsApp setelah pembayaran dicek.' }
-  if (stage === 'kode') return { text: 'Masukkan kode aktivasi', to: `/dashboard/${it.slug}/edit#sec-publikasi`, note: 'Admin sudah menerbitkan kode. Cek WhatsApp, lalu masukkan di editor.' }
+  if (stage === 'menunggu') return { code: true, note: 'Menunggu konfirmasi admin. Kode aktivasi dikirim lewat WhatsApp setelah pembayaran dicek; masukkan di sini begitu datang.' }
+  if (stage === 'kode') return { code: true, note: 'Admin sudah menerbitkan kode. Cek WhatsApp, lalu masukkan di sini.' }
   const g = it.guest_stats || {}
   if (!g.total) return { text: 'Tambah tamu & kirim undangan', to: `/dashboard/${it.slug}`, note: 'Undangan aktif. Masukkan daftar tamu, lalu kirim tautan pribadi lewat WhatsApp.' }
   if (g.sent < g.total) return { text: `Kirim undangan ke ${g.total - g.sent} tamu`, to: `/dashboard/${it.slug}/kirim`, note: 'Undangan aktif. Tamu sudah bisa membukanya.' }
   return { text: 'Lihat Tamu & RSVP', to: `/dashboard/${it.slug}`, note: 'Semua tamu sudah dikirimi undangan.' }
 }
 
+// The code, right here: six boxes, then the seal moment.
+function CodeEntry({ it, onActivated }) {
+  const [code, setCode] = useState('')
+  const [err, setErr] = useState('')
+  const [busy, setBusy] = useState(false)
+  async function activate() {
+    if (code.length < CODE_LEN) { setErr('Kode aktivasi 6 karakter. Cek pesan dari admin.'); return }
+    setBusy(true); setErr('')
+    try { await api.post(`/my/invitations/${it.slug}/activate/`, { code }); onActivated() }
+    catch (e) { setErr(e.response?.status === 429 ? 'Terlalu banyak percobaan. Coba lagi beberapa menit lagi.' : e.response?.data?.detail || 'Kode tidak cocok. Periksa lagi pesan dari admin.') }
+    finally { setBusy(false) }
+  }
+  return (
+    <div className="mi-code">
+      <label className="mi-next-label" htmlFor={`mi-code-${it.slug}-0`}>Kode aktivasi</label>
+      <CodeBoxes value={code} onChange={v => { setCode(v); setErr('') }} onEnter={activate} invalid={Boolean(err)} idPrefix={`mi-code-${it.slug}`} />
+      <button type="button" className="dg-btn dg-btn-ink" onClick={activate} disabled={busy}>{busy ? 'Memeriksa…' : 'Aktifkan'}</button>
+      {err ? <p className="mi-code-err" role="alert">{err}</p> : <p className="mi-code-hint">Tempel seluruh pesan admin: kodenya terisi sendiri.</p>}
+    </div>
+  )
+}
+
+// The couple's own names on their cover when the theme has a text-free painting.
+function CoverOf({ it }) {
+  const i = LIVE.findIndex(c => c.id === it.theme)
+  const [first, second] = it.groom_first ? [it.groom_name, it.bride_name] : [it.bride_name, it.groom_name]
+  if (i >= 0) return <LiveCover index={i} bride={first} groom={second} scale={3.1} className="mi-cover mi-cover-live" />
+  const cover = getTheme(it.theme)?.previewImage
+  return cover ? <img className="mi-cover" src={cover} alt="" /> : <div className="mi-cover" />
+}
+
 // The couple's hub: their cover, a status timeline, and ONE next step.
-function InvitationCard({ it }) {
+function InvitationCard({ it, reload }) {
+  const [seal, setSeal] = useState(false)
   const [first, second] = it.groom_first ? [it.groom_name, it.bride_name] : [it.bride_name, it.groom_name]
   const names = (first || second) ? `${first || '…'} & ${second || '…'}` : it.slug
-  const cover = getTheme(it.theme)?.previewImage
   const stage = stageOf(it)
   const days = daysTo(it.wedding_date)
   const reached = { coba: 0, menunggu: 0, kode: 1, aktif: days !== null && days <= 0 ? 3 : 2 }[stage]
@@ -57,7 +91,7 @@ function InvitationCard({ it }) {
   return (
     <article className="mi-card">
       <div className="mi-card-main">
-        {cover ? <img className="mi-cover" src={cover} alt="" /> : <div className="mi-cover" />}
+        <CoverOf it={it} />
         <div className="mi-card-text">
           <h2>{names}</h2>
           <p className="mi-card-meta">
@@ -79,8 +113,12 @@ function InvitationCard({ it }) {
       <div className="mi-next">
         <p className="mi-next-label">Langkah berikutnya</p>
         {next.note && <p className="mi-next-note">{next.note}</p>}
-        <Link className="dg-btn dg-btn-ink" to={next.to}>{next.text} {Icon.arrow}</Link>
+        {next.code
+          ? <CodeEntry it={it} onActivated={() => (alreadySealed(it.slug) ? reload() : setSeal(true))} />
+          : <Link className="dg-btn dg-btn-ink" to={next.to}>{next.text} {Icon.arrow}</Link>}
       </div>
+      {seal && <SealMoment inv={{ slug: it.slug, theme: it.theme, couple: { bride_name: it.bride_name, groom_name: it.groom_name, groom_first: it.groom_first } }}
+        onClose={() => { setSeal(false); reload() }} />}
 
       {stage === 'aktif' && g.total > 0 && (
         <dl className="mi-counts">
@@ -118,7 +156,7 @@ export default function MyInvitationsPage() {
   const [items, setItems] = useState(null)
   const [max, setMax] = useState(1)
 
-  useEffect(() => {
+  const load = useCallback(() => {
     api.get('/my/invitations/')
       .then(res => { setItems(res.data.invitations || []); setMax(res.data.max_invitations || 1) })
       .catch(err => {
@@ -126,6 +164,7 @@ export default function MyInvitationsPage() {
         else setItems([])
       })
   }, [navigate])
+  useEffect(load, [load])
 
   const logout = () => logoutSession(navigate)
 
@@ -172,7 +211,7 @@ export default function MyInvitationsPage() {
               </div>
             ) : (
               <div className="mi-grid">
-                {items.map(it => <InvitationCard key={it.slug} it={it} />)}
+                {items.map(it => <InvitationCard key={it.slug} it={it} reload={load} />)}
               </div>
             )}
           </>

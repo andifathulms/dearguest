@@ -1,0 +1,15 @@
+/* six boxes for the activation code */
+.cb { display: flex; gap: 8px; }
+.cb-box {
+  width: 46px; height: 56px; box-sizing: border-box; text-align: center; padding: 0;
+  border: 1px solid var(--dg-line-strong, #978A82); border-radius: 12px; background: var(--dg-white, #fff);
+  font: 500 24px/1 var(--dg-f-ui, sans-serif); color: var(--dg-ink, #17111a); text-transform: uppercase;
+  transition: border-color .2s, box-shadow .2s, transform var(--dg-t-press, .1s) var(--dg-ease, ease);
+}
+.cb-box:focus { outline: none; border-color: var(--dg-ink-soft, #4a3d45); box-shadow: 0 0 0 3px rgba(142, 106, 44, .18); }
+.cb-box:not(:placeholder-shown), .cb-box[value]:not([value=""]) { border-color: var(--dg-ink-soft, #4a3d45); }
+.cb[data-invalid] .cb-box { border-color: var(--dg-bad, #a33b2e); }
+.cb[data-invalid] { animation: cb-shake .32s var(--dg-ease-exit, ease); }
+@keyframes cb-shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+@media (max-width: 380px) { .cb { gap: 6px; } .cb-box { width: 40px; height: 50px; font-size: 21px; } }
+@media (prefers-reduced-motion: reduce) { .cb[data-invalid] { animation: none; } }

@@ -97,3 +97,9 @@
 .mi-counts dd { margin: 0; font: 400 24px/1 var(--dg-f-display); color: var(--dg-ink); }
 @media (max-width: 520px) { .mi-counts { grid-template-columns: repeat(3, minmax(0, 1fr)); } .mi-timeline li { font-size: 11.5px; } }
 @media (prefers-reduced-motion: reduce) { .mi-timeline::after, .mi-timeline li.now span { animation: none; } }
+
+/* ---- the couple's own cover, and the code right on the card ---- */
+.mi-cover-live { width: 92px !important; aspect-ratio: 540 / 968; overflow: hidden; position: relative; box-shadow: 0 0 0 1px rgba(201, 168, 76, .55), 0 14px 28px -20px rgba(23, 17, 26, .6); }
+.mi-code { display: grid; gap: 10px; justify-items: start; }
+.mi-code-hint { margin: 0; font-size: 13px; color: var(--dg-muted); }
+.mi-code-err { margin: 0; font-size: 13.5px; color: var(--dg-bad); }
