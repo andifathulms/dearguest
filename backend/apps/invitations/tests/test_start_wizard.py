@@ -107,3 +107,24 @@ class HomeSummaryTests(APITestBase):
         self.assertFalse(row['groom_first'])
         self.assertEqual(row['guest_stats']['total'], 1)
         self.assertEqual(row['guest_stats']['attending_pax'], 2)
+
+
+class PasswordResetByWhatsappTests(APITestBase):
+    """Wizard accounts sign in with their number; the reset form takes it too."""
+    def test_reset_finds_the_account_by_whatsapp(self):
+        from django.core import mail
+        from apps.invitations.models import CoupleProfile
+        user = self.make_user()
+        user.email = 'andini@example.com'
+        user.save(update_fields=['email'])
+        CoupleProfile.objects.update_or_create(user=user, defaults={'whatsapp': '081234567890'})
+        res = self.client.post('/api/auth/password-reset/', {'username_or_email': '+62 812-3456-7890'}, format='json')
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(mail.outbox[0].to, ['andini@example.com'])
+
+    def test_unknown_number_still_answers_the_same(self):
+        from django.core import mail
+        res = self.client.post('/api/auth/password-reset/', {'username_or_email': '089999999999'}, format='json')
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(len(mail.outbox), 0)

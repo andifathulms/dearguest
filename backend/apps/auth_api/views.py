@@ -23,7 +23,7 @@ from apps.invitations.models import CoupleProfile
 
 from . import google
 from .cookies import REFRESH_COOKIE, clear_session, mark_recent, recently_authenticated, set_session
-from .serializers import RegisterSerializer, FlexibleTokenObtainPairSerializer
+from .serializers import RegisterSerializer, FlexibleTokenObtainPairSerializer, _resolve_username
 
 
 class ThrottledLoginView(APIView):
@@ -199,7 +199,9 @@ class PasswordResetView(APIView):
         ident = (request.data.get('username_or_email') or '').strip()
         user = None
         if ident:
-            user = User.objects.filter(username__iexact=ident).first() or User.objects.filter(email__iexact=ident).first()
+            # The same identifiers as login: username, email or WhatsApp number (accounts
+            # made by the try-first wizard have a generated username nobody remembers).
+            user = User.objects.filter(username__iexact=_resolve_username(ident)).first()
         if user and user.email:
             uid = urlsafe_base64_encode(force_bytes(user.pk))
             token = default_token_generator.make_token(user)
