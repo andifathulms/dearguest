@@ -587,7 +587,15 @@ class InvitationListSerializer(serializers.ModelSerializer):
     class Meta:
         model = Invitation
         fields = ['slug', 'theme', 'tier', 'wedding_date', 'is_active', 'activation_requested', 'has_activation_code',
-                  'bride_name', 'groom_name', 'groom_first', 'progress', 'guest_stats']
+                  'bride_name', 'groom_name', 'groom_first', 'progress', 'guest_stats',
+                  'expires_at', 'deletion_date', 'addons']
+
+    # Data & privasi on the home: when the invitation ends and when its guest data goes.
+    deletion_date = serializers.SerializerMethodField()
+
+    def get_deletion_date(self, obj):
+        from .retention import deletion_date
+        return deletion_date(obj).isoformat() if obj.expires_at else None
 
     def get_has_activation_code(self, obj):
         return bool(obj.activation_code)

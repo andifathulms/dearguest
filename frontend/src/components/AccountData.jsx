@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { formatDateOnly } from '../utils/dates.js'
 import { useNavigate } from 'react-router-dom'
 import api from '../api/client.js'
 import { GoogleIdButton } from '../brand/GoogleButton.jsx'
@@ -15,16 +16,26 @@ export default function AccountData({ invitations }) {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const [hasPassword, setHasPassword] = useState(true)
+  const [typed, setTyped] = useState('')   // "HAPUS", typed to delete the account
   useEffect(() => { api.get('/auth/me/').then(({ data }) => setHasPassword(data.has_password !== false)).catch(() => {}) }, [])
+  // The home's account menu opens these from afar.
+  useEffect(() => {
+    const onAsk = e => { document.getElementById('mi-privacy-title')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); if (e.detail === 'delete') ask('delete') }
+    window.addEventListener('vv:privacy', onAsk)
+    return () => window.removeEventListener('vv:privacy', onAsk)
+  }, [])
 
   function ask(kind, slug) {
     setPending({ kind, slug })
     setPassword('')
+    setTyped('')
     setError('')
   }
 
+  const typedOk = pending?.kind !== 'delete' || typed.trim().toUpperCase() === 'HAPUS'
   function confirm(e) {
     e.preventDefault()
+    if (!typedOk) { setError('Ketik HAPUS untuk memastikan.'); return }
     proceed({ password })
   }
 
@@ -55,6 +66,16 @@ export default function AccountData({ invitations }) {
         Daftar tamu, konfirmasi kehadiran, ucapan, foto, musik dan data rekening dihapus otomatis
         90 hari setelah undangan berakhir. Kami mengirim email seminggu sebelumnya.
       </p>
+      {invitations.some(it => it.expires_at) && (
+        <dl className="mi-dates">
+          {invitations.filter(it => it.expires_at).map(it => (
+            <div key={it.slug}>
+              <dt>/{it.slug}</dt>
+              <dd>Berakhir {formatDateOnly(it.expires_at)}{it.deletion_date && <> · data dihapus {formatDateOnly(it.deletion_date)}</>}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
       <div className="mi-privacy-actions">
         {invitations.map(it => (
           <button key={it.slug} className="dg-btn dg-btn-line dg-btn-sm" onClick={() => ask('export', it.slug)}>Unduh semua data /{it.slug}</button>
@@ -80,11 +101,17 @@ export default function AccountData({ invitations }) {
             ) : (
               <GoogleIdButton text="continue_with" onCredential={credential => proceed({ credential })} />
             )}
+            {pending.kind === 'delete' && (
+              <>
+                <label className="mi-modal-label" htmlFor="mi-typed">Ketik <b>HAPUS</b> untuk memastikan</label>
+                <input id="mi-typed" className="dg-input" autoComplete="off" autoCapitalize="characters" value={typed} onChange={e => setTyped(e.target.value)} />
+              </>
+            )}
             {error && <p className="mi-modal-error" role="alert">{error}</p>}
             <div className="mi-modal-actions">
               <button type="button" className="dg-btn dg-btn-line dg-btn-sm" onClick={() => setPending(null)} disabled={busy}>Batal</button>
               {hasPassword && (
-                <button type="submit" className={`dg-btn dg-btn-sm ${pending.kind === 'delete' ? 'dg-btn-line mi-danger' : 'dg-btn-ink'}`} disabled={busy}>
+                <button type="submit" className={`dg-btn dg-btn-sm ${pending.kind === 'delete' ? 'dg-btn-line mi-danger' : 'dg-btn-ink'}`} disabled={busy || !typedOk}>
                   {pending.kind === 'export' ? 'Unduh' : 'Hapus permanen'}
                 </button>
               )}

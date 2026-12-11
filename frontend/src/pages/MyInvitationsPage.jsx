@@ -77,6 +77,48 @@ function CoverOf({ it }) {
   return cover ? <img className="mi-cover" src={cover} alt="" /> : <div className="mi-cover" />
 }
 
+// Sebelum Hari-H: what's left before the day, with a ring. Items that need the
+// invitation live say so instead of hiding.
+function BeforeTheDay({ it, stage }) {
+  const g = it.guest_stats || {}
+  const live = stage === 'aktif'
+  const owns = slug => (it.addons || []).includes(slug)
+  const items = [
+    { label: 'Isi undangan sampai siap', done: (it.progress || []).filter(p => p.key !== 'guests' && p.key !== 'active').every(p => p.done), to: `/dashboard/${it.slug}/edit` },
+    { label: 'Aktifkan undangan', done: live, to: `/dashboard/${it.slug}/edit#sec-publikasi` },
+    { label: 'Masukkan daftar tamu', done: g.total > 0, to: `/dashboard/${it.slug}?tab=tamu`, locked: !live },
+    { label: 'Kirim undangan ke semua tamu', done: g.total > 0 && g.sent >= g.total, to: `/dashboard/${it.slug}/kirim`, locked: !live },
+    { label: 'Ingatkan yang belum menjawab', done: g.sent > 0 && g.responded >= g.sent, to: `/dashboard/${it.slug}/kirim?mode=pengingat`, locked: !live },
+    // The QR card can't be known to be printed: listed, never counted.
+    { label: 'Cetak kartu QR Photobooth', to: `/dashboard/${it.slug}?tab=hari-h`, locked: !live, optional: !owns('photobooth'), extra: true },
+  ]
+  const counted = items.filter(x => !x.extra)
+  const done = counted.filter(x => x.done).length
+  const r = 15, len = 2 * Math.PI * r
+  return (
+    <section className="mi-before" aria-label="Sebelum Hari-H">
+      <div className="mi-before-head">
+        <svg width="38" height="38" viewBox="0 0 38 38" aria-hidden="true">
+          <circle cx="19" cy="19" r={r} fill="none" stroke="currentColor" strokeOpacity=".15" strokeWidth="4" />
+          <circle cx="19" cy="19" r={r} fill="none" stroke="var(--dg-prada, #c9a84c)" strokeWidth="4" strokeLinecap="round"
+            strokeDasharray={len} strokeDashoffset={len * (1 - done / counted.length)} transform="rotate(-90 19 19)" className="mi-before-arc" />
+        </svg>
+        <p><b>Sebelum Hari-H</b><span>{done} dari {counted.length} selesai</span></p>
+      </div>
+      <ul>
+        {items.map(x => (
+          <li key={x.label} className={x.done ? 'done' : x.locked ? 'locked' : ''}>
+            <span aria-hidden="true">{x.done ? Icon.check : null}</span>
+            {x.locked
+              ? <>{x.label}<small>Bisa setelah undangan aktif</small></>
+              : x.done ? x.label : <Link to={x.to}>{x.label}{x.optional && <small> · opsional</small>}</Link>}
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
 // The couple's hub: their cover, a status timeline, and ONE next step.
 function InvitationCard({ it, reload }) {
   const [seal, setSeal] = useState(false)
@@ -130,6 +172,8 @@ function InvitationCard({ it, reload }) {
         </dl>
       )}
 
+      <BeforeTheDay it={it} stage={stage} />
+
       <div className="mi-card-actions">
         <Link className="dg-btn dg-btn-line dg-btn-sm" to={`/dashboard/${it.slug}/edit`}>Buka editor</Link>
         <Link className="dg-btn dg-btn-line dg-btn-sm" to={`/dashboard/${it.slug}`}>Tamu &amp; RSVP</Link>
@@ -149,6 +193,28 @@ function Countdown({ items }) {
   if (!soonest) return null
   const date = formatDateOnly(soonest.it.wedding_date)
   return <p className="dg-small mi-countdown">{soonest.d === 0 ? `Hari ini · ${date}` : `Pernikahan kalian ${soonest.d} hari lagi · ${date}`}</p>
+}
+
+// The avatar: galeri, the data download, deleting the account, logging out.
+function AccountMenu({ initial, onLogout }) {
+  const [open, setOpen] = useState(false)
+  const ask = kind => { setOpen(false); window.dispatchEvent(new CustomEvent('vv:privacy', { detail: kind })) }
+  return (
+    <div className="mi-acct">
+      <button type="button" className="mi-avatar" aria-haspopup="menu" aria-expanded={open} aria-label="Menu akun" onClick={() => setOpen(o => !o)}>{(initial || 'V').toUpperCase()}</button>
+      {open && (
+        <>
+          <div className="mi-acct-back" onClick={() => setOpen(false)} aria-hidden="true" />
+          <div className="mi-acct-list" role="menu">
+            <Link role="menuitem" to="/tema">Galeri tema</Link>
+            <button type="button" role="menuitem" onClick={() => ask('export')}>Unduh data</button>
+            <button type="button" role="menuitem" onClick={() => ask('delete')}>Hapus akun</button>
+            <button type="button" role="menuitem" onClick={onLogout}>Keluar</button>
+          </div>
+        </>
+      )}
+    </div>
+  )
 }
 
 export default function MyInvitationsPage() {
@@ -175,7 +241,7 @@ export default function MyInvitationsPage() {
           <Link to="/" className="dg-brand"><Logo /></Link>
           <div className="mi-topbar-actions">
             <Link to="/tema" className="mi-toplink">Galeri tema</Link>
-            <button type="button" className="dg-btn dg-btn-line dg-btn-sm" onClick={logout}>Keluar</button>
+            <AccountMenu initial={(items?.[0]?.bride_name || items?.[0]?.groom_name || 'V').trim()[0]} onLogout={logout} />
           </div>
         </div>
       </header>
