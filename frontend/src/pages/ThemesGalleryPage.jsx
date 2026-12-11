@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Link, useSearchParams } from 'react-router-dom'
 import { adatList, catalogThemes, selectableThemes } from '../themes/registry.js'
@@ -19,6 +19,23 @@ const ADAT_BY_ID = Object.fromEntries(ADAT.map(a => [a.id, a]))
 const REGIONS = [...new Set(ADAT.map(a => a.region).filter(Boolean))]
 const THEME_COUNT = selectableThemes().length
 const FIRST_PAGE = 26
+
+// How many columns the grid lays out, so the first page plus its "tema lagi" tile
+// ends on a full row (26 + the tile left one card and the tile alone in five columns).
+function useColumns() {
+  const [cols, setCols] = useState(0)
+  const ro = useRef(null)
+  const ref = useCallback(el => {
+    ro.current?.disconnect()
+    if (!el || typeof ResizeObserver === 'undefined') return
+    const read = () => setCols(getComputedStyle(el).gridTemplateColumns.split(' ').filter(Boolean).length)
+    ro.current = new ResizeObserver(read)
+    ro.current.observe(el)
+    read()
+  }, [])
+  return [cols, ref]
+}
+const firstPage = cols => (cols > 0 ? cols * Math.max(1, Math.round((FIRST_PAGE + 1) / cols)) - 1 : FIRST_PAGE)
 
 // Filters come from the registry, so new packs and categories appear by
 // themselves. Mood (light / dark paper) is read from each card's colour; the
@@ -77,7 +94,9 @@ export default function ThemesGalleryPage() {
   useEffect(trackVisit, [])
   const set = (k, v) => setF(cur => ({ ...cur, [k]: v }))
   const list = useMemo(() => CATALOG.filter(t => pass(t, f, query)), [f, query])
-  const shown = all ? list : list.slice(0, FIRST_PAGE)
+  const [cols, gridRef] = useColumns()
+  const first = firstPage(cols)
+  const shown = all ? list : list.slice(0, first)
   const reset = () => { setF(EMPTY); setQuery('') }
   // How many themes each choice would leave, given the other filters.
   const countWith = patch => CATALOG.filter(t => pass(t, { ...f, ...patch }, query)).length
@@ -152,7 +171,7 @@ export default function ThemesGalleryPage() {
             <button type="button" className="dg-btn dg-btn-line" onClick={reset}>Tampilkan semua</button>
           </div>
         ) : (
-          <div className="tg-grid" key={`${query}|${JSON.stringify(f)}`}>
+          <div className="tg-grid" ref={gridRef} key={`${query}|${JSON.stringify(f)}`}>
             {shown.map((t, i) => {
               const soon = t.status === 'coming' || !t.demo
               return (
@@ -179,9 +198,9 @@ export default function ThemesGalleryPage() {
                 </article>
               )
             })}
-            {!all && list.length > FIRST_PAGE && (
+            {!all && list.length > first && (
               <button type="button" className="tg-more" onClick={() => setAll(true)}>
-                <b className="dg-num">{list.length - FIRST_PAGE}</b> tema lagi <span>Tampilkan semua {Icon.arrow}</span>
+                <b className="dg-num">{list.length - first}</b> tema lagi <span>Tampilkan semua {Icon.arrow}</span>
               </button>
             )}
           </div>
