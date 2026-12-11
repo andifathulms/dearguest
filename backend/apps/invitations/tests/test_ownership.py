@@ -120,6 +120,7 @@ OWNERSHIP = {
     'api/my/invitations/<slug:slug>/request-activation/': ('owner', [('post', '/api/my/invitations/{slug}/request-activation/')]),
     'api/my/invitations/<slug:slug>/request-addons/': ('owner', [('post', '/api/my/invitations/{slug}/request-addons/')]),
     'api/my/invitations/<slug:slug>/activate/': ('owner', [('post', '/api/my/invitations/{slug}/activate/')]),
+    'api/my/invitations/<slug:slug>/sealed/': ('owner', [('post', '/api/my/invitations/{slug}/sealed/')]),
     'api/my/invitations/<slug:slug>/voucher/': ('owner', [
         ('get', '/api/my/invitations/{slug}/voucher/'),
         ('post', '/api/my/invitations/{slug}/voucher/'),

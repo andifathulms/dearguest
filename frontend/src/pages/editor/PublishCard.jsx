@@ -180,7 +180,7 @@ export default function PublishCard({ inv, checks, reload, notify }) {
   const moment = seal && <SealMoment inv={inv} onClose={() => setSeal(false)} />
   if (inv.is_active) return <>{moment}<AddonCard inv={inv} shop={shop} reload={reload} notify={notify} /></>
   return <ActivateCard inv={inv} checks={checks} shop={shop} reload={reload} notify={notify}
-    onActivated={() => { if (alreadySealed(inv.slug)) notify('Undangan aktif'); else setSeal(true) }} />
+    onActivated={() => { if (alreadySealed(inv.slug, inv.sealed_at)) notify('Undangan aktif'); else setSeal(true) }} />
 }
 
 

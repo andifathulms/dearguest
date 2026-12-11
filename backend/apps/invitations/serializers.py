@@ -494,10 +494,10 @@ class InvitationSettingsSerializer(serializers.ModelSerializer):
             'slug', 'theme', 'wedding_date', 'opening_text', 'closing_text', 'dress_code', 'photo_filter', 'portrait_style',
             'copy_variant', 'scripture_mode', 'scripture_ref', 'scripture_text',
             'gift_recipient', 'gift_address', 'gift_phone', 'wishes_require_approval', 'wish_blocklist',
-            'music_file', 'hero_photo', 'livestream_url', 'gallery_videos', 'gallery_videos_place', 'wishlist_url', 'gift_confirm', 'default_max_pax', 'font_choice', 'text_scale', 'is_active', 'watermark', 'expires_at',
+            'music_file', 'hero_photo', 'livestream_url', 'gallery_videos', 'gallery_videos_place', 'wishlist_url', 'gift_confirm', 'default_max_pax', 'font_choice', 'text_scale', 'is_active', 'watermark', 'expires_at', 'sealed_at',
             'wa_templates',
         ]
-        read_only_fields = ['slug', 'is_active', 'watermark', 'expires_at']
+        read_only_fields = ['slug', 'is_active', 'watermark', 'expires_at', 'sealed_at']
 
     def validate_font_choice(self, value):
         if value and not re.fullmatch(r'[a-z0-9-]{1,40}', value):
@@ -588,7 +588,7 @@ class InvitationListSerializer(serializers.ModelSerializer):
         model = Invitation
         fields = ['slug', 'theme', 'tier', 'wedding_date', 'is_active', 'activation_requested', 'has_activation_code',
                   'bride_name', 'groom_name', 'groom_first', 'progress', 'guest_stats',
-                  'expires_at', 'deletion_date', 'addons']
+                  'expires_at', 'deletion_date', 'addons', 'sealed_at']
 
     # Data & privasi on the home: when the invitation ends and when its guest data goes.
     deletion_date = serializers.SerializerMethodField()

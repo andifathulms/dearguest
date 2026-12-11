@@ -152,7 +152,7 @@ function InvitationCard({ it, reload }) {
         <p className="mi-next-label">Langkah berikutnya</p>
         {next.note && <p className="mi-next-note">{next.note}</p>}
         {next.code
-          ? <CodeEntry it={it} onActivated={() => (alreadySealed(it.slug) ? reload() : setSeal(true))} />
+          ? <CodeEntry it={it} onActivated={() => (alreadySealed(it.slug, it.sealed_at) ? reload() : setSeal(true))} />
           : <Link className="dg-btn dg-btn-ink" to={next.to}>{next.text} {Icon.arrow}</Link>}
       </div>
       {seal && <SealMoment inv={{ slug: it.slug, theme: it.theme, couple: { bride_name: it.bride_name, groom_name: it.groom_name, groom_first: it.groom_first } }}

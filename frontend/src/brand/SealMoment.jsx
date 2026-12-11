@@ -5,6 +5,7 @@ import LiveCover, { LIVE } from './LiveCover.jsx'
 import { Icon } from './icons.jsx'
 import waxSeal from './art/wax-seal.webp'
 import './SealMoment.css'
+import api from '../api/client.js'
 
 // The moment an invitation goes live (activation succeeded): the couple's own
 // cover on the night cloth, the wax seal stamps their initials, one gold sheen,
@@ -14,8 +15,12 @@ import './SealMoment.css'
 // carries the initials too.
 
 const KEY = slug => `vv:sealed:${slug}`
-export const alreadySealed = slug => { try { return localStorage.getItem(KEY(slug)) === '1' } catch { return false } }
-const remember = slug => { try { localStorage.setItem(KEY(slug), '1') } catch { /* private mode */ } }
+// Seen once, on any device: the server's sealed_at, or this browser's note.
+export const alreadySealed = (slug, sealedAt) => Boolean(sealedAt) || (() => { try { return localStorage.getItem(KEY(slug)) === '1' } catch { return false } })()
+const remember = slug => {
+  try { localStorage.setItem(KEY(slug), '1') } catch { /* private mode */ }
+  api.post(`/my/invitations/${slug}/sealed/`).catch(() => {})
+}
 
 const PETALS = Array.from({ length: 12 }, (_, i) => ({
   left: `${6 + ((i * 37) % 88)}%`, delay: `${1.1 + (i % 6) * 0.22}s`, dur: `${3.6 + (i % 4) * 0.5}s`, size: 9 + (i % 3) * 3, drift: (i % 2 ? 1 : -1) * (18 + (i % 5) * 6),
