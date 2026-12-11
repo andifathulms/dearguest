@@ -22,7 +22,7 @@ export const LIVE = [
   { id: 'floral', top: 31, size: 36 },
   { id: 'navy', top: 29, size: 52, weight: 700 },
   { id: 'bali', top: 29, size: 27 },
-].map(c => ({ ...c, painting: PAINTINGS[`./art/covers/${c.id}.webp`], card: getTheme(c.id)?.catalog.card || {} }))
+].map(c => ({ ...c, painting: PAINTINGS[`./art/covers/${c.id}.webp`], dot: PAINTINGS[`./art/covers/${c.id}-dot.webp`], card: getTheme(c.id)?.catalog.card || {} }))
   .filter(c => c.painting)
 
 const loaded = {}
