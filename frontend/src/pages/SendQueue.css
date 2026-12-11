@@ -109,3 +109,28 @@ a.gm-btn, a.gm-btn:hover { text-decoration: none; }
 .sq .sq-ring { flex: none; }
 @keyframes sq-next { from { opacity: 0; transform: translateY(10px) scale(.98); } }
 @media (prefers-reduced-motion: reduce) { .sq .sq-card, .sq .sq-done { animation: none; } }
+
+/* ---- one card at a time: the message once, a number field, the send button in reach ---- */
+.sq .sq-message[data-clamped] { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; max-height: none; }
+.sq-more { border: 0; background: none; padding: 0 0 10px; cursor: pointer; font: 600 13.5px var(--dg-f-ui); color: var(--dg-ink); text-decoration: underline; text-decoration-color: var(--dg-line-strong); text-underline-offset: 3px; }
+.sq-number { display: grid; gap: 6px; margin: 0 0 12px; padding: 12px; border-radius: 12px; background: #FBF4E6; border: 1px solid #EEDDBB; }
+.sq-number label { font: 600 13px var(--dg-f-ui); }
+.sq-number > div { display: flex; gap: 8px; }
+.sq-number .ed-input { flex: 1; min-height: 44px; padding: 0 12px; border: 1px solid var(--dg-line-strong); border-radius: 10px; font: 400 15px var(--dg-f-ui); }
+.sq-number .sq-note { margin: 0; }
+.sq-number-err { margin: 0; font-size: 13px; color: var(--dg-bad); }
+.sq-stack { position: relative; }
+.sq-card-ghost { position: absolute; inset: 0; z-index: 2; pointer-events: none; animation: sq-leave .22s var(--dg-ease-exit, ease) forwards; }
+@keyframes sq-leave { to { opacity: 0; transform: translateX(-24px) rotate(-2deg); } }
+.sq .sq-card { animation: sq-rise .26s var(--dg-ease) both; }
+@keyframes sq-rise { from { opacity: 0; transform: scale(.96) translateY(6px); } }
+@media (max-width: 899px) {
+  /* the send button stays in thumb reach while the card scrolls */
+  .sq .sq-card .sq-actions { position: sticky; bottom: 0; z-index: 3; margin: 0 -18px -18px; padding: 12px 18px calc(12px + env(safe-area-inset-bottom, 0px));
+    background: linear-gradient(rgba(251, 249, 246, 0), var(--dg-porcelain) 30%); border-radius: 0 0 18px 18px; }
+}
+@media (prefers-reduced-motion: reduce) { .sq-card-ghost { display: none; } .sq .sq-card { animation: none; } }
+.sq-number .ed-input { flex: 1 1 0; min-width: 0; width: auto; box-sizing: border-box; }
+.sq-number .gm-btn { flex: none; }
+.sq-number { grid-template-columns: minmax(0, 1fr); }
+.sq-number > div > input { width: 100%; }
