@@ -216,7 +216,7 @@ function ThemePicker() {
         <div className="hm-shelf" ref={shelf} key={cat}>
           {list.map((t, i) => (
             <Link key={t.id} to={`/tema/${t.id}`} className="hm-shelf-card" style={{ '--i': i }}>
-              <span className="hm-shelf-img"><img src={t.previewImage} alt={`Sampul tema ${t.name}`} loading="lazy" decoding="async" width="360" height="560" /></span>
+              <span className="hm-shelf-img"><img src={t.previewImage} alt={`Sampul tema ${t.name}`} loading="lazy" decoding="async" width="360" height="780" /></span>
               <b>{t.name}</b>
               <small>{t.adat ? `Adat ${ADAT_LABEL[t.adat] || t.adat}` : t.category}</small>
             </Link>
