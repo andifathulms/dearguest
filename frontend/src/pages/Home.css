@@ -424,7 +424,7 @@
 .hm-shelf { display: grid; grid-auto-flow: column; grid-auto-columns: clamp(160px, 19vw, 230px); gap: 18px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px 2px 18px; scrollbar-width: none; }
 .hm-shelf::-webkit-scrollbar { display: none; }
 .hm-shelf-card { scroll-snap-align: start; display: grid; gap: 4px; text-decoration: none; color: var(--dg-ink); animation: hm-rise .6s var(--dg-ease) both; animation-delay: calc(var(--i, 0) * 60ms); }
-.hm-shelf-img { display: block; aspect-ratio: 360 / 560; border-radius: 16px; overflow: hidden; background: var(--dg-paper); box-shadow: 0 22px 40px -30px rgba(23, 17, 26, .6); transition: transform .35s var(--dg-ease); margin-bottom: 8px; }
+.hm-shelf-img { display: block; aspect-ratio: 360 / 780; border-radius: 16px; overflow: hidden; background: var(--dg-paper); box-shadow: 0 22px 40px -30px rgba(23, 17, 26, .6); transition: transform .35s var(--dg-ease); margin-bottom: 8px; }
 .hm-shelf-img img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
 .hm-shelf-card:hover .hm-shelf-img { transform: translateY(-6px); }
 .hm-shelf-card > b { font: 400 22px/1.1 var(--dg-f-display); }
