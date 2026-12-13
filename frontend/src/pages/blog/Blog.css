@@ -152,9 +152,9 @@
 
 .bl-share-end { display: grid; gap: 14px; padding: 24px 0 0; border-top: 1px solid var(--dg-line, #E5DED6); }
 .bl-share-ask { margin: 0; font: italic 400 22px/1.35 var(--dg-f-display); color: var(--dg-ink, #221A1F); }
-.bl-share.block .bl-share-btn { width: auto; height: auto; padding: 11px 16px; border-radius: var(--dg-pill); line-height: 1; }
-/* the labelled set: every channel filled with its colour; copy and the share sheet stay quiet */
-.bl-share.block .bl-share-btn:not(.copy):not(.native) { background: var(--dg-prada-deep, #8E6A2C); border-color: var(--dg-prada-deep, #8E6A2C); color: #fff; }
-.bl-share.block .bl-share-btn:not(.copy):not(.native):hover { filter: brightness(.92); }
-.bl-share.block .bl-share-btn.copy, .bl-share.block .bl-share-btn.native { color: var(--dg-ink, #221A1F); }
+/* the labelled set: one quiet outlined button each, on an even grid (never one alone on a row) */
+.bl-share.block .bl-share-buttons { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); max-width: 560px; }
+.bl-share.block .bl-share-btn { width: auto; height: 46px; padding: 0 16px; border-radius: var(--dg-pill); line-height: 1; color: var(--dg-ink, #221A1F); }
+.bl-share.block .bl-share-btn svg { color: var(--dg-prada-deep, #8E6A2C); }
+.bl-share.block .bl-share-btn:hover svg { color: inherit; }
 @media (prefers-reduced-motion: reduce) { .bl-share-btn { transition: none; } .bl-share-btn:hover { transform: none; } }
