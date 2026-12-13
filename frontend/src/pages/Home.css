@@ -327,7 +327,8 @@
 
 /* ---- closing ---- */
 /* the evening's end: lamps, jasmine and silk along the foot, the headline in the calm above */
-.hm-closing { background: url('../brand/art/closing-desktop.webp') 50% 100% / cover no-repeat, var(--dg-malam); padding-bottom: clamp(140px, 16vw, 220px); }
+/* the painting keeps the page's width, and the band clears its candles: the buttons sit on the dark above them */
+.hm-closing, .hm .dg-band.hm-closing { background: url('../brand/art/closing-desktop.webp') 50% 100% / max(100%, 760px) auto no-repeat, var(--dg-malam); padding-bottom: clamp(180px, 19vw, 290px); }
 .hm-closing-inner { display: grid; gap: 32px; justify-items: center; text-align: center; }
 .hm-closing .dg-display { max-width: 16ch; font-size: clamp(40px, 6vw, 72px); }
 

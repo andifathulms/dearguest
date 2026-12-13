@@ -34,7 +34,7 @@ export default function ArticlePage() {
 
   return (
     <div className="dg bl-page">
-      <SiteNav tone="light" />
+      <SiteNav />
       {article === undefined && <p className="bl-empty bl-pad">Memuat artikel…</p>}
       {article === null && (
         <main className="dg-container bl-pad bl-missing">
