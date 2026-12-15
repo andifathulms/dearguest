@@ -50,7 +50,7 @@ map "$og_crawler$invitation_path$blog_path" $og_proxy {
 map $request_uri $robots_tag {
     default                                                     "noindex, nofollow";
     "~^/(\?.*)?$"                                                "";
-    "~^/tema(/[a-z0-9-]+)?/?(\?.*)?$"                            "";
+    "~^/tema(/adat)?(/[a-z0-9-]+)?/?(\?.*)?$"                      "";
     "~^/blog(/[a-z0-9-]+)?/?(\?.*)?$"                            "";
     "~^/(register|robots\.txt|sitemap\.xml)"                    "";
     "~^/(assets|social|theme-previews)/"                         "";
